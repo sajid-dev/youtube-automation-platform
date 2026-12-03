@@ -1,0 +1,279 @@
+openapi: 3.1.0
+info:
+  title: Renderer service
+  version: 1.0.0
+  description: >
+    Internal media service reachable only on the Compose backend network. Works only on files under
+    /work (shared volume). No credentials, no internet access. Synchronous endpoints finish within
+    120 seconds; rendering is an asynchronous job, one at a time.
+servers:
+  - url: http://renderer:8080
+paths:
+  /health:
+    get:
+      summary: Liveness and readiness
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { const: ok }
+                  ffmpeg_version: { type: string }
+                  running_job: { type: [string, "null"] }
+  /probe:
+    post:
+      summary: Media facts and technical checks for one file
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path]
+              properties:
+                path: { type: string, pattern: "^/work/" }
+      responses:
+        "200":
+          description: Probe result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProbeResult" }
+        "422": { $ref: "#/components/responses/Error" }
+  /image-check:
+    post:
+      summary: Basic usability check for a generated image (opens, size, not blank)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path, expected_width, expected_height]
+              properties:
+                path: { type: string, pattern: "^/work/" }
+                expected_width: { type: integer }
+                expected_height: { type: integer }
+      responses:
+        "200":
+          description: Check result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, issues]
+                properties:
+                  ok: { type: boolean }
+                  issues: { type: array, items: { type: string } }
+  /audio/concat:
+    post:
+      summary: Join scene audio, normalize loudness, return offsets
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [inputs, output_path]
+              properties:
+                inputs: { type: array, items: { type: string, pattern: "^/work/" }, minItems: 1 }
+                output_path: { type: string, pattern: "^/work/" }
+                target_lufs: { type: number, default: -14 }
+      responses:
+        "200":
+          description: Joined audio
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [path, duration_ms, scene_offsets_ms]
+                properties:
+                  path: { type: string }
+                  duration_ms: { type: integer }
+                  scene_offsets_ms: { type: array, items: { type: integer } }
+        "422": { $ref: "#/components/responses/Error" }
+  /captions:
+    post:
+      summary: Build caption files from TTS character alignments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [alignments, scene_offsets_ms, output_dir, style]
+              properties:
+                alignments: { type: array, items: { type: string, pattern: "^/work/" } }
+                scene_offsets_ms: { type: array, items: { type: integer } }
+                output_dir: { type: string, pattern: "^/work/" }
+                style: { enum: [long_form, shorts_burn_in] }
+                max_chars_per_line: { type: integer, default: 42 }
+                max_cue_ms: { type: integer, default: 7000 }
+                font: { type: [string, "null"] }
+                colors: { type: [object, "null"] }
+      responses:
+        "200":
+          description: Caption files
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [srt, vtt, json, cue_count, max_offset_error_ms]
+                properties:
+                  srt: { type: string }
+                  vtt: { type: string }
+                  json: { type: string }
+                  ass: { type: [string, "null"] }
+                  cue_count: { type: integer }
+                  max_offset_error_ms: { type: integer }
+        "422": { $ref: "#/components/responses/Error" }
+  /thumbnail:
+    post:
+      summary: Compose thumbnail from background image, text and branding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [background_path, text, output_path]
+              properties:
+                background_path: { type: string, pattern: "^/work/" }
+                text: { type: string, maxLength: 40 }
+                output_path: { type: string, pattern: "^/work/" }
+                width: { type: integer, default: 1280 }
+                height: { type: integer, default: 720 }
+                branding:
+                  type: object
+                  properties:
+                    logo_path: { type: [string, "null"] }
+                    font_path: { type: [string, "null"] }
+                    primary_color: { type: string }
+                    accent_color: { type: string }
+      responses:
+        "200":
+          description: Thumbnail
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [path, bytes, width, height]
+                properties:
+                  path: { type: string }
+                  bytes: { type: integer, maximum: 2097152 }
+                  width: { type: integer }
+                  height: { type: integer }
+  /jobs:
+    post:
+      summary: Submit a render job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RenderSpec" }
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [job_id, status]
+                properties:
+                  job_id: { type: string }
+                  status: { enum: [queued, running] }
+        "409":
+          description: A job with the same idempotency_key exists; returns that job
+        "422": { $ref: "#/components/responses/Error" }
+  /jobs/{job_id}:
+    get:
+      summary: Job status
+      parameters:
+        - { name: job_id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [job_id, status]
+                properties:
+                  job_id: { type: string }
+                  status: { enum: [queued, running, succeeded, failed] }
+                  progress: { type: number, minimum: 0, maximum: 1 }
+                  output_path: { type: [string, "null"] }
+                  probe: { oneOf: [{ $ref: "#/components/schemas/ProbeResult" }, { type: "null" }] }
+                  error: { oneOf: [{ $ref: "#/components/schemas/Error" }, { type: "null" }] }
+                  log_path: { type: string }
+        "404": { $ref: "#/components/responses/Error" }
+components:
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Error:
+      type: object
+      required: [retryable, code, message]
+      properties:
+        retryable: { type: boolean }
+        code: { type: string, description: "missing_input, invalid_spec, ffmpeg_failed, out_of_resources, interrupted" }
+        message: { type: string }
+    ProbeResult:
+      type: object
+      required: [duration_ms, has_audio]
+      properties:
+        duration_ms: { type: integer }
+        width: { type: [integer, "null"] }
+        height: { type: [integer, "null"] }
+        fps: { type: [number, "null"] }
+        video_codec: { type: [string, "null"] }
+        has_audio: { type: boolean }
+        audio_duration_ms: { type: [integer, "null"] }
+        integrated_lufs: { type: [number, "null"] }
+        max_silence_ms: { type: [integer, "null"] }
+        decodes_fully: { type: boolean }
+        bytes: { type: integer }
+        sha256: { type: string }
+    RenderSpec:
+      type: object
+      required: [idempotency_key, format, width, height, fps, scenes, voiceover_path, output_path]
+      properties:
+        idempotency_key: { type: string, description: "video_id + attempt + input hash" }
+        format: { enum: [short, long] }
+        width: { type: integer }
+        height: { type: integer }
+        fps: { type: integer, default: 30 }
+        scenes:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [scene_no, visual_type, visual_path, duration_ms]
+            properties:
+              scene_no: { type: integer }
+              visual_type: { enum: [image, clip, image_motion] }
+              visual_path: { type: string, pattern: "^/work/" }
+              duration_ms: { type: integer, minimum: 500 }
+              motion: { enum: [zoom_in, zoom_out, pan_left, pan_right, none] }
+              onscreen_text: { type: [string, "null"] }
+              fade_ms: { type: integer, default: 250 }
+        voiceover_path: { type: string, pattern: "^/work/" }
+        burn_captions_path: { type: [string, "null"], description: "ASS file for Shorts" }
+        branding:
+          type: object
+          properties:
+            logo_path: { type: [string, "null"] }
+            logo_corner: { enum: [top_left, top_right, bottom_left, bottom_right] }
+        output_path: { type: string, pattern: "^/work/" }
+        quality:
+          type: object
+          properties:
+            crf: { type: integer, default: 20 }
+            preset: { enum: [veryfast, faster, fast, medium], default: medium }
+            audio_bitrate_kbps: { type: integer, default: 192 }

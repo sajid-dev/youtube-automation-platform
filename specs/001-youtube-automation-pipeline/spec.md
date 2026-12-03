@@ -1,0 +1,1051 @@
+# Feature Specification: End-to-End AI YouTube Production and Publishing Automation
+
+**Feature Branch**: `001-youtube-automation-pipeline` (spec directory; no feature branch created,
+work is on `main`)
+
+**Created**: 2026-12-02
+
+**Status**: Draft
+
+**Input**: User description: "Review and update the existing product specification for the
+AI-powered YouTube automation platform. Treat PROJECT_REQUIREMENTS.md as the authoritative source.
+Specify the complete end-to-end automation system: niche discovery and topic research, multiple
+channels, daily scheduling of three videos, Shorts and long-form production, script and
+storyboard, images and selected video clips, voiceover and captions, thumbnail and metadata,
+FFmpeg rendering, quality validation, Google Drive organization, human approval, YouTube upload
+and publishing, budget and cost tracking, local Docker deployment, and failure handling and
+recovery. For each major feature define purpose, user stories, functional requirements, inputs and
+outputs, business rules, failure scenarios, and acceptance criteria."
+
+**Authoritative source**: `PROJECT_REQUIREMENTS.md` (repository root). Where this spec and that
+file disagree, that file wins; contradictions found while writing this spec are resolved in the
+"Resolved Contradictions" section and remaining decisions are listed under "Open Questions".
+
+**Governing constitution**: `.specify/memory/constitution.md` v1.0.0.
+
+## Clarifications
+
+### Session 2026-12-02
+
+- Q: How should the Operator approve or reject videos? → A: The system sends an outbound
+  notification with Drive links; the Operator approves or rejects on a form page served only on
+  the local computer. No inbound internet access to the system is opened.
+- Q: Which sources should niche discovery and topic research use? → A: Public YouTube data
+  (search results, view counts, channel sizes) plus an AI model with built-in web search for
+  sources. No Google Trends and no paid keyword or SEO tools.
+- Q: Which providers should be first for text, images, and video clips? → A: Anthropic Claude for
+  text (research, scripts, checks, metadata); fal.ai for images and video clips; ElevenLabs for
+  voiceover (already approved). Specific models are chosen in configuration.
+- Q: Should the per-video cost cap differ for Shorts and long-form videos? → A: Yes. Default caps
+  are $5 per Short and $10 per long-form video, with a $30 global daily cap; the default mix
+  therefore spends at most $20 on videos, leaving $10 for research and retries.
+- Q: How should the Google sign-in app used to authorize channels and Drive be set up? → A: The
+  Operator's own Google sign-in app is set to "In production" without Google verification; the
+  Operator accepts the "unverified app" warning once per authorization, and authorizations do not
+  expire weekly.
+
+## User Scenarios & Testing *(mandatory)*
+
+**Actor**: the **Operator** — the single person who installs and runs the system, approves niches
+and channels, reviews videos, and decides what becomes public. There are no other user roles.
+
+### User Story 1 - Install and run the system locally (Priority: P1)
+
+The Operator installs the system on their own computer by following the documentation, provides
+provider accounts and credentials once, and gets all services running and healthy. If the
+computer restarts, the system comes back on its own with no lost data.
+
+**Why this priority**: nothing else works without a running, recoverable installation.
+
+**Independent Test**: on a clean machine, follow the installation guide, start the system, confirm
+every service reports healthy, restart the machine, and confirm it returns to healthy with the
+same data.
+
+**Acceptance Scenarios**:
+
+1. **Given** a clean computer with the prerequisites from the guide, **When** the Operator follows
+   the installation steps, **Then** all services start and report healthy without undocumented
+   steps.
+2. **Given** a running system with production data, **When** the computer restarts, **Then** all
+   services return to healthy automatically and all prior data is intact.
+3. **Given** a database backup, **When** the Operator follows the restore procedure on an empty
+   installation, **Then** the system state matches the backup.
+
+---
+
+### User Story 2 - Produce a review-ready video for one channel (Priority: P1)
+
+For an active channel with an approved niche, the system picks a suitable topic, researches it,
+writes and checks a script, plans scenes, generates images, selected video clips, voiceover,
+captions, thumbnail, and metadata, renders the final video, validates it, and files every artifact
+in that video's own Google Drive folder — without the Operator doing anything.
+
+**Why this priority**: this is the core value of the product.
+
+**Independent Test**: with one active channel (using a test niche and mock or real providers),
+trigger production of one Short and one long-form video and confirm each reaches "ready for
+review" with a complete Drive folder and a passing quality report.
+
+**Acceptance Scenarios**:
+
+1. **Given** an active channel and enough remaining budget, **When** production of a Short is
+   triggered, **Then** a 30–60 second vertical video with voiceover and captions reaches "ready for
+   review" and its Drive folder contains every required artifact.
+2. **Given** the same, **When** production of a long-form video is triggered, **Then** a 5–10
+   minute horizontal video reaches "ready for review" with a complete Drive folder.
+3. **Given** no topic for the channel passes selection rules, **When** production is due, **Then**
+   no video is produced for that slot and the skip and its reason are recorded.
+4. **Given** a rendered video fails quality validation, **When** validation completes, **Then** the
+   video is not sent for review and the failure reasons are recorded and reported.
+
+---
+
+### User Story 3 - Review, approve, and publish (Priority: P1)
+
+The Operator is notified when a video is ready, opens a review package (preview, title,
+description, tags, thumbnail, quality report, cost report), and approves or rejects it. Approved
+videos are uploaded privately to the correct channel and then made public (immediately or at a
+time the Operator picks). Nothing becomes public without the Operator's recorded approval.
+
+**Why this priority**: publishing is the end goal, and the approval gate is a non-negotiable
+safety control.
+
+**Independent Test**: take a review-ready video, approve it, and confirm it appears on the correct
+channel as public with the approved metadata; take another, reject it, and confirm it is never
+uploaded publicly.
+
+**Acceptance Scenarios**:
+
+1. **Given** a review-ready video, **When** the Operator approves it for publishing, **Then** it is
+   uploaded to its own channel, made public as chosen, and its YouTube ID and URL are recorded.
+2. **Given** a review-ready video, **When** the Operator rejects it with a reason, **Then** it is
+   not made public and the reason is recorded against the topic.
+3. **Given** a video awaiting review, **When** no decision is made, **Then** it stays private or
+   unpublished indefinitely and the Operator receives reminders; nothing is published.
+4. **Given** an approved video whose files or metadata change before publishing, **When** the
+   publish step runs, **Then** publishing is refused and the video returns to review.
+
+---
+
+### User Story 4 - Stay within budget and see what everything costs (Priority: P2)
+
+The Operator sets a per-video cost cap and a global daily cap. The system checks remaining budget
+before every paid step, stops or uses a pre-approved cheaper alternative when a limit would be
+exceeded, and reports costs per provider, model, channel, and video.
+
+**Why this priority**: uncontrolled AI spend is the main financial risk.
+
+**Independent Test**: set a low daily cap, trigger production, and confirm no paid step starts once
+the cap would be exceeded, the affected video is marked budget-blocked, and the Operator is
+notified; confirm the cost report matches the recorded costs.
+
+**Acceptance Scenarios**:
+
+1. **Given** remaining daily budget is lower than the next step's estimated cost, **When** that
+   step is due, **Then** it does not run, the video is marked budget-blocked, and the Operator is
+   notified.
+2. **Given** a step that is retried, **When** each attempt is paid, **Then** every attempt is
+   recorded and counted toward the caps.
+3. **Given** a completed day, **When** the daily summary is produced, **Then** it shows spend by
+   provider, model, channel, and video, compared with the caps.
+
+---
+
+### User Story 5 - Recover from failures without losing work or paying twice (Priority: P2)
+
+When a provider fails, the internet drops, or the computer restarts mid-production, the system
+retries what can be retried, notifies the Operator of what cannot, and resumes each video from
+its last completed step. It never creates a duplicate video for the same slot or uploads the same
+video twice.
+
+**Why this priority**: daily unattended production is only useful if interruptions do not need
+manual cleanup.
+
+**Independent Test**: interrupt production mid-way (stop the system during image generation),
+restart, and confirm the video resumes from the interrupted step and completed steps are not
+repeated or re-billed.
+
+**Acceptance Scenarios**:
+
+1. **Given** a provider returns a temporary error, **When** the step runs, **Then** it is retried
+   with increasing delays up to the configured limit and succeeds or fails with a notification.
+2. **Given** the system stopped during production, **When** it restarts and recovery runs,
+   **Then** each unfinished video continues from its last completed step.
+3. **Given** the daily schedule is triggered twice, **When** both triggers run, **Then** only one
+   set of videos is produced.
+4. **Given** an upload was interrupted, **When** it is retried, **Then** the channel ends up with
+   exactly one copy of the video.
+
+---
+
+### User Story 6 - Daily production across multiple channels (Priority: P2)
+
+Each day the system plans three videos in total (initially two Shorts and one long-form) across
+all eligible channels, following each channel's configured allocation, and keeps every channel's
+content, branding, voice, files, and uploads separate.
+
+**Why this priority**: multi-channel operation is required, but one channel already delivers value.
+
+**Independent Test**: with two active channels, run one day's schedule and confirm three videos
+total are planned, allocated per configuration, produced with each channel's own settings, filed
+under each channel's own folders, and (after approval) uploaded only to their own channel.
+
+**Acceptance Scenarios**:
+
+1. **Given** two eligible channels and default settings, **When** the daily schedule runs, **Then**
+   exactly three slots are planned in total (two Shorts, one long-form), not three per channel.
+2. **Given** a channel is paused or its authorization has expired, **When** the schedule runs,
+   **Then** that channel receives no slots and the Operator is told why.
+3. **Given** a video for channel A, **When** it is uploaded, **Then** it can only go to channel A;
+   if the connected account is not channel A, the upload is refused.
+
+---
+
+### User Story 7 - Discover niches and set up channels (Priority: P3)
+
+The Operator asks the system (or lets it run on a schedule) to research possible niches without a
+fixed list. The system returns ranked recommendations with evidence. The Operator approves a niche
+and either links it to an existing authorized channel or creates a new YouTube channel by hand and
+onboards it with the documented procedure.
+
+**Why this priority**: needed to start and expand, but happens far less often than daily
+production.
+
+**Independent Test**: run niche discovery, confirm a ranked list with scores, evidence, and sources
+is produced; approve one, link it to a channel, and confirm the channel becomes eligible for
+production.
+
+**Acceptance Scenarios**:
+
+1. **Given** discovery is run, **When** it completes, **Then** the Operator receives ranked niche
+   recommendations, each with scores on all evaluation criteria, content pillars, example topics,
+   and source references.
+2. **Given** a recommended niche, **When** the Operator has not approved it, **Then** no channel
+   produces content for it.
+3. **Given** an approved niche needs a new channel, **When** the Operator follows the onboarding
+   procedure, **Then** the channel is registered with its YouTube channel ID, its own credential
+   reference, and its own Drive folder tree, and becomes eligible after authorization is verified.
+
+---
+
+### Edge Cases
+
+- No eligible channel exists (none active, none authorized): the day's production is skipped and
+  the Operator is notified.
+- Fewer suitable topics than slots: unfilled slots are skipped, never padded with weak topics.
+- Daily budget runs out part-way: videos already in progress stop at the next paid step and are
+  marked budget-blocked; they may resume the next budget day if the Operator allows it.
+- Voiceover length falls outside the format's duration range: the script is adjusted and the
+  voiceover regenerated, within the retry and budget limits; otherwise the video fails.
+- A selected video clip cannot be generated (failure or cost): the scene falls back to an image
+  with a motion effect.
+- A video is waiting for review when its topic becomes outdated: the Operator rejects it; the
+  system never publishes it automatically.
+- YouTube upload quota is exhausted: uploads wait until the quota resets and the Operator is told.
+- A channel's authorization is revoked or expires: uploads for that channel stop, its new slots
+  are withheld, and the Operator is told to re-authorize.
+- Google Drive is unavailable or full: production pauses before saving, retries, and notifies;
+  no stage is marked complete until its files are stored.
+- Two copies of the same video folder or upload would be created by a retry: prevented by the
+  video's unique production key and recorded upload state.
+- The Operator changes caps or the daily mix mid-day: the change applies to steps not yet started.
+- A provider's price changes: the Operator updates configured pricing; estimates use the new value
+  from then on; past cost records are not rewritten.
+
+## Requirements *(mandatory)*
+
+### Approved Configuration (binding constraints from PROJECT_REQUIREMENTS.md)
+
+| Setting | Approved value | Configurable |
+| ------- | -------------- | ------------ |
+| Niche discovery | AI-driven, no fixed niche list | — |
+| Channel structure | Separate YouTube channel per approved niche | — |
+| Daily production | 3 videos total across all channels | Yes |
+| Initial daily mix | 2 Shorts + 1 long-form | Yes |
+| Shorts duration | 30–60 seconds | Yes |
+| Long-form duration | 5–10 minutes | Yes |
+| Visuals | AI-generated images plus selected AI-generated video clips | — |
+| Voiceover | AI text-to-speech, ElevenLabs initially, replaceable | Yes (provider) |
+| Captions | SRT, VTT, JSON | — |
+| Orchestration | Self-hosted n8n | — |
+| Hosting | Local computer using Docker | — |
+| Structured state | PostgreSQL | — |
+| Asset storage | Google Drive | — |
+| Rendering | FFmpeg in a dedicated rendering service | — |
+| Publishing | Manual human approval required | — |
+| Default upload privacy | Private until explicitly approved for public | — |
+| Target cost per video | $5–$10 | Yes |
+| Global daily AI budget | $15–$30 | Yes |
+
+**Initial AI providers (clarified 2026-12-02)**: Anthropic Claude for text generation and
+checking; fal.ai for images and video clips; ElevenLabs for voiceover. Each stays replaceable
+through configuration (FR-605, FR-702); model choices and prices are configuration values, not
+part of this spec.
+
+The named technologies above are approved product constraints, not open design choices. The rest
+of this specification describes behavior and avoids prescribing how it is built.
+
+**Shared definitions**
+
+- **Eligible channel**: active, linked to an approved niche, authorization verified, not paused.
+- **Slot**: one planned video for a given date, format, and channel.
+- **Production key**: channel + production date + slot number; unique per video.
+- **Paid step**: any step that calls a provider that charges for usage.
+- **Budget day**: the 24-hour period in the configured budget timezone.
+- **Review package**: preview link, title, description, tags, thumbnail, quality report, cost
+  report, and research sources for one video.
+
+### Functional Requirements
+
+Requirements are grouped by feature. Numbers use the feature number as a prefix (FR-1xx is
+feature 1, and so on). Business rules are BR-xxx and acceptance criteria AC-xxx.
+
+#### F1. AI niche discovery and topic research
+
+**Purpose**: find niches worth a channel, and pick and research a good topic for each video.
+
+**Inputs**: discovery request (on demand or scheduled); available research sources; existing
+niches, channels, and content history; approved budget.
+**Outputs**: ranked niche recommendations with scores, rationale, content pillars, example topics,
+and evidence; per-video selected topic with collected research sources (`research_sources.json`).
+
+**Functional requirements**
+
+- **FR-101**: System MUST discover candidate niches dynamically, without restricting candidates
+  to a predefined niche list, using two research sources: public YouTube data (search results,
+  view counts, upload frequency, channel subscriber counts) and an AI model with built-in web
+  search that returns cited sources.
+- **FR-102**: System MUST score each candidate niche on audience demand, competition, content
+  opportunity, production feasibility (can be made with AI visuals and voiceover alone), and
+  monetization potential, and MUST record the rationale for each score.
+- **FR-103**: System MUST identify recurring topics and 3–7 content pillars for each recommended
+  niche.
+- **FR-104**: System MUST keep the evidence and source references (with retrieval date) behind
+  each recommendation.
+- **FR-105**: System MUST produce a ranked list of niche recommendations and notify the Operator.
+- **FR-106**: Discovery MUST run on demand and MAY run on a configurable schedule.
+- **FR-107**: For each slot, System MUST generate candidate topics from the channel's approved
+  niche and content pillars and select the best candidate by audience interest, content
+  opportunity, and fit with the format (Short or long-form).
+- **FR-108**: System MUST collect sources for the selected topic and store them with the video.
+- **FR-109**: System MUST reject candidate topics that duplicate or closely repeat the channel's
+  published, in-progress, or rejected topics (similarity above a configured threshold).
+- **FR-110**: Research MUST stay within YouTube's daily query quota; when the quota is reached,
+  research pauses until it resets and reports partial results as partial.
+
+**Business rules**
+
+- **BR-101**: A niche cannot produce content until the Operator approves it (see F12).
+- **BR-102**: Niches that require on-camera people, or whose content is high-risk advice (medical,
+  legal, financial), MUST be flagged and scored low on feasibility; they are not silently excluded.
+- **BR-103**: Discovery and topic research costs are recorded and count toward the global daily
+  budget (see F14).
+- **BR-104**: Each factual topic MUST have at least 2 independent sources; otherwise it is not
+  selected.
+
+**Failure scenarios**: research sources unavailable (retry, then report partial results clearly
+marked); no candidate passes scoring (report "no recommendation" rather than lowering standards);
+no topic passes selection (skip slot with reason).
+
+**Acceptance criteria**
+
+- **AC-101**: Every recommendation shows all five scores, rationale, pillars, at least 3 example
+  topics, and at least 3 source references.
+- **AC-102**: Over 90 days, no channel has two videos whose topics exceed the similarity
+  threshold.
+- **AC-103**: Every produced video has a stored list of at least 2 sources.
+
+#### F2. Multiple independent YouTube channels
+
+**Purpose**: run several channels, one per approved niche, without mixing their data, branding,
+files, or uploads.
+
+**Inputs**: Operator-created YouTube channel; channel authorization; channel settings.
+**Outputs**: registered channel record with YouTube channel ID, credential reference, Drive folder
+tree, and settings; eligibility status.
+
+**Functional requirements**
+
+- **FR-201**: System MUST support any number of independent channels.
+- **FR-202**: System MUST link each approved niche to exactly one channel, and each channel to
+  exactly one active niche.
+- **FR-203**: System MUST store per-channel settings: name, YouTube channel ID, credential
+  reference, branding (logo, colors, fonts, intro/outro if any), voice settings, language, content
+  preferences, audience setting (made for kids or not), allowed formats, and allocation weight.
+- **FR-204**: System MUST create and record the channel's Drive folder tree on onboarding (see F11).
+- **FR-205**: System MUST verify, before marking a channel eligible and before every upload, that
+  the authorized account is the channel's stored YouTube channel ID.
+- **FR-206**: The repository MUST include a documented procedure for creating a channel by hand,
+  authorizing it, and registering it. The procedure MUST cover setting up the Operator's own Google
+  sign-in app in "In production" status without Google verification, accepting the
+  "unverified app" warning, and choosing the correct channel during authorization.
+- **FR-207**: System MUST check every channel's authorization and the Drive authorization before
+  each daily plan; an expired or revoked authorization makes the channel ineligible and notifies
+  the Operator with the re-authorization steps.
+- **FR-208**: The Operator MUST be able to pause and resume a channel.
+
+**Business rules**
+
+- **BR-201**: The system never creates YouTube channels; the Operator creates them by hand.
+- **BR-202**: Each channel uses its own authorization; one channel's credential is never used for
+  another.
+- **BR-203**: Every video, asset, cost record, approval, and upload belongs to exactly one channel.
+- **BR-204**: Channel settings are never filled from another channel's settings.
+
+**Failure scenarios**: authorization expired or revoked (channel becomes ineligible, Operator
+notified); authorized account does not match stored channel ID (registration or upload refused);
+Drive folder creation fails (onboarding incomplete, channel stays ineligible).
+
+**Acceptance criteria**
+
+- **AC-201**: With two channels, every video, file, cost, and upload is attributable to exactly one
+  channel, and no file of one channel exists in another channel's folders.
+- **AC-202**: An attempted upload using a mismatched authorization is refused and reported 100% of
+  the time.
+
+#### F3. Daily scheduling of three total videos
+
+**Purpose**: plan each day's production across all eligible channels.
+
+**Inputs**: date; eligible channels; daily mix (default 2 Shorts + 1 long-form); per-channel
+allocation; remaining budget.
+**Outputs**: a daily plan of slots (format, channel, slot number); a content calendar entry per
+channel; recorded skips with reasons.
+
+**Functional requirements**
+
+- **FR-301**: System MUST plan, once per day at a configured time, the configured total number of
+  videos (default 3) across all eligible channels combined.
+- **FR-302**: System MUST apply the configured format mix (default 2 Shorts, 1 long-form).
+- **FR-303**: System MUST distribute slots by each channel's allocation weight and allowed
+  formats; with equal weights it rotates which channel gets the long-form slot day to day.
+- **FR-304**: The Operator MUST be able to change the total, the mix, the run time, and the
+  allocations without changing the production process.
+- **FR-305**: System MUST record each planned slot in the channel's content calendar.
+- **FR-306**: System MUST skip a slot, with a recorded reason, when no suitable topic exists or the
+  budget cannot cover the video's estimated total cost.
+- **FR-307**: The Operator MUST be able to trigger an extra production run for a channel and format
+  on demand, subject to the same budget and approval rules.
+
+**Business rules**
+
+- **BR-301**: The daily total is a ceiling, not a quota; quality and budget take precedence.
+- **BR-302**: A video starts only if its estimated total cost fits both the per-video cap and the
+  remaining daily budget.
+- **BR-303**: Planning the same date twice MUST NOT create additional slots.
+- **BR-304**: A failed or skipped slot is not automatically refilled the same day (see Open
+  Questions).
+
+**Failure scenarios**: no eligible channels (skip day, notify); scheduler runs twice (second run
+finds the existing plan); system was off at the scheduled time (plan runs on next start if still
+within the same day).
+
+**Acceptance criteria**
+
+- **AC-301**: Over 30 days with sufficient budget and topics, every day has exactly 3 planned slots
+  in total with the configured mix.
+- **AC-302**: Triggering the daily plan twice for one date yields one plan.
+
+#### F4. Shorts and long-form production
+
+**Purpose**: produce both formats with format-specific rules from one pipeline.
+
+**Inputs**: slot (format, channel); format settings.
+**Outputs**: a video record progressing through the stages in F5–F10 to "ready for review".
+
+**Functional requirements**
+
+- **FR-401**: System MUST produce Shorts of 30–60 seconds in vertical 9:16 format.
+- **FR-402**: System MUST produce long-form videos of 5–10 minutes in horizontal 16:9 format.
+- **FR-403**: Duration ranges, scene counts, clip limits, and similar format settings MUST be
+  configurable per format.
+- **FR-404**: Each video MUST move through these stages in order, with status recorded for each:
+  topic selection, research, script, script check, storyboard, scene and shot plan, images, video
+  clips, voiceover, captions, thumbnail, metadata, render, quality validation, review, upload,
+  publish tracking.
+
+**Business rules**
+
+- **BR-401**: A Short targets about 75–150 spoken words; a long-form video about 750–1,500 words
+  (about 150 words per minute), adjusted by measured voiceover length.
+- **BR-402**: A Short opens with a hook in its first 3 seconds.
+
+**Failure scenarios**: final length outside the range (fix via script or voiceover adjustment, or
+fail validation).
+
+**Acceptance criteria**
+
+- **AC-401**: 100% of Shorts sent for review are 30–60 seconds and vertical; 100% of long-form
+  videos sent for review are 5–10 minutes and horizontal.
+
+#### F5. Script and storyboard generation
+
+**Purpose**: turn the researched topic into a checked script and a scene-by-scene plan.
+
+**Inputs**: topic, research sources, channel settings (tone, language, audience), format.
+**Outputs**: `script.md`; script check result; `storyboard.json` with scenes and shots.
+
+**Functional requirements**
+
+- **FR-501**: System MUST generate a script that fits the format's length and the channel's tone
+  and language.
+- **FR-502**: System MUST check each script for quality (hook, structure, clarity, length) and
+  facts: every factual claim is supported by a collected source or removed.
+- **FR-503**: System MUST regenerate a script that fails the check, up to a configured limit
+  (default 2 attempts), then fail the video with reasons.
+- **FR-504**: System MUST create a storyboard that splits the script into scenes, each with its
+  narration segment, approximate timing, visual description, visual type (image or video clip),
+  and any on-screen text.
+- **FR-505**: System MUST create a shot plan for each scene (framing, motion, transitions) and keep
+  a consistent visual style for the channel.
+- **FR-506**: System MUST record which prompt version produced each script and storyboard.
+
+**Business rules**
+
+- **BR-501**: Scripts must not give individualized medical, legal, or financial advice and must
+  not present unsupported claims as fact.
+- **BR-502**: Only scenes the storyboard marks as high-value (for example the opening hook or key
+  moments) are eligible for video clips, up to the format's clip limit.
+
+**Failure scenarios**: script repeatedly fails checks (video fails, Operator notified); sources
+contradict each other (claim removed or presented as disputed).
+
+**Acceptance criteria**
+
+- **AC-501**: Every script sent onward has a passing check result linking each factual claim to a
+  source.
+- **AC-502**: Every storyboard covers the full script with no gaps in narration.
+
+#### F6. AI image and selected video clip generation
+
+**Purpose**: create the visuals for every scene.
+
+**Inputs**: storyboard, shot plan, channel visual style, format dimensions.
+**Outputs**: images in `images/`; clips in `video_clips/`; generation records with cost.
+
+**Functional requirements**
+
+- **FR-601**: System MUST generate at least one image for every scene at the format's aspect ratio.
+- **FR-602**: System MUST generate video clips only for scenes marked eligible, up to the
+  configured per-format limit (default: 2 per Short, 4 per long-form).
+- **FR-603**: System MUST fall back to an image with a motion effect for any clip that fails or
+  would exceed the budget.
+- **FR-604**: System MUST check each visual for basic usability (file opens, correct size, no
+  obvious generation failure such as a blank frame) and regenerate failures up to a configured
+  limit.
+- **FR-605**: Image and clip providers MUST be replaceable through configuration.
+
+**Business rules**
+
+- **BR-601**: Visuals must not depict real identifiable people or trademarked logos unless the
+  topic requires it and it is allowed by policy; they follow the channel style.
+
+**Failure scenarios**: provider outage (retry, then fail stage); content refused by provider
+(rewrite prompt once, then fall back or fail); cost limit (fall back for clips; fail for images).
+
+**Acceptance criteria**
+
+- **AC-601**: Every scene in a rendered video has a visual; no video exceeds its clip limit.
+
+#### F7. Voiceover and caption generation
+
+**Purpose**: narrate the script and produce synchronized captions.
+
+**Inputs**: final script, channel voice settings, language.
+**Outputs**: `voiceover.mp3` (and parts in `audio/`); `captions.srt`, `captions.vtt`,
+`captions.json` (word-level timings).
+
+**Functional requirements**
+
+- **FR-701**: System MUST generate the voiceover with the channel's configured voice, initially
+  through ElevenLabs.
+- **FR-702**: Changing the voiceover provider MUST require only a configuration change.
+- **FR-703**: System MUST measure voiceover length and, if outside the format's range, adjust the
+  script and regenerate within the retry and budget limits.
+- **FR-704**: System MUST produce captions in SRT, VTT, and JSON, aligned to the actual voiceover
+  audio.
+- **FR-705**: Caption timing MUST be within the configured tolerance of the spoken audio (default
+  300 ms).
+
+**Business rules**
+
+- **BR-701**: Caption text matches the spoken words; it is not a separate paraphrase.
+
+**Failure scenarios**: TTS outage or quota (retry, then fail stage); alignment fails (re-run once,
+then fail validation).
+
+**Acceptance criteria**
+
+- **AC-701**: Every review-ready video has all three caption files and passes the timing check.
+
+#### F8. Thumbnail and metadata generation
+
+**Purpose**: produce what YouTube needs to present the video.
+
+**Inputs**: script, topic, channel branding, format.
+**Outputs**: `thumbnail.png`; `metadata.json` (title, description, tags, category, language,
+audience setting, synthetic-content disclosure, hashtags).
+
+**Functional requirements**
+
+- **FR-801**: System MUST generate a thumbnail for every video using the channel's branding; for
+  long-form at 1280×720.
+- **FR-802**: System MUST generate a title (≤100 characters), description (≤5,000 characters, with
+  source credits where appropriate), and tags (≤500 characters total).
+- **FR-803**: System MUST set the audience ("made for kids") value from the channel setting.
+- **FR-804**: System MUST set the altered or synthetic content disclosure according to YouTube's
+  policy for realistic AI-generated content, and show it to the Operator in the review package.
+- **FR-805**: Shorts metadata MUST include the hashtag `#Shorts`.
+
+**Business rules**
+
+- **BR-801**: Titles and thumbnails must not misrepresent the video's content.
+- **BR-802**: For Shorts, the thumbnail is stored and applied only where YouTube allows it; failure
+  to apply a Shorts thumbnail does not fail the video.
+
+**Failure scenarios**: metadata exceeds limits (regenerate or trim); thumbnail generation fails
+(retry, then fail stage).
+
+**Acceptance criteria**
+
+- **AC-801**: 100% of uploaded videos have metadata within YouTube's limits and an explicit
+  audience setting and disclosure value.
+
+#### F9. FFmpeg rendering
+
+**Purpose**: assemble the final video from its parts in a dedicated rendering service.
+
+**Inputs**: storyboard timeline, images, clips, voiceover, captions, branding assets, format.
+**Outputs**: `final_video.mp4`; render log.
+
+**Functional requirements**
+
+- **FR-901**: Rendering MUST run in the dedicated rendering service, not inside the orchestration
+  tool.
+- **FR-902**: System MUST render Shorts at 1080×1920 and long-form at 1920×1080 in a standard MP4
+  format accepted by YouTube.
+- **FR-903**: System MUST apply the storyboard's timing, motion effects, transitions, on-screen
+  text, and channel branding.
+- **FR-904**: Shorts MUST have burned-in captions; long-form videos MUST rely on uploaded caption
+  files (see Open Questions).
+- **FR-905**: Render jobs MUST be repeatable: re-rendering the same inputs gives an equivalent
+  result.
+- **FR-906**: System MUST remove local temporary render files after the outputs are stored in Drive.
+
+**Failure scenarios**: missing input file (fail with the missing item named); renderer out of
+resources or crashed (retry once, then fail stage); renderer unavailable (wait and retry, notify).
+
+**Acceptance criteria**
+
+- **AC-901**: A rendered video's length equals its voiceover length within 0.5 seconds.
+
+#### F10. Video quality validation
+
+**Purpose**: make sure only technically sound, policy-safe, complete videos reach review.
+
+**Inputs**: final video, captions, metadata, script check, Drive folder contents.
+**Outputs**: `quality_report.json` with pass/fail per check and reasons.
+
+**Functional requirements**
+
+- **FR-1001**: System MUST check dimensions and orientation, duration within the format range,
+  audio present and not silent, audio and video lengths matching, caption timing, and that the
+  file plays from start to end.
+- **FR-1002**: System MUST check that every required artifact exists in the video's Drive folder.
+- **FR-1003**: System MUST check content: script check passed, sources stored, metadata within
+  limits, no duplicate of prior channel topics, and no policy concerns flagged.
+- **FR-1004**: System MUST write `quality_report.json` and include it in the review package.
+- **FR-1005**: For a technical failure, System MUST attempt one automatic fix (for example a
+  re-render) before failing the video.
+- **FR-1006**: Check thresholds MUST be configurable.
+
+**Business rules**
+
+- **BR-1001**: Only videos that pass every check are sent for review.
+
+**Failure scenarios**: check fails (video marked "quality failed" with reasons, Operator
+notified); validation itself cannot run (video held, not sent for review).
+
+**Acceptance criteria**
+
+- **AC-1001**: 100% of videos sent for review have a passing quality report.
+
+#### F11. Google Drive asset organization
+
+**Purpose**: keep every generated file in a predictable place per channel, date, and video.
+
+**Inputs**: channel, production date, video number and topic, artifacts.
+**Outputs**: folder tree and files in Drive; recorded folder and file IDs; daily manifest per
+channel and a global daily summary.
+
+**Functional requirements**
+
+- **FR-1101**: System MUST use this layout:
+
+  ```text
+  YouTube-Automation/
+    Channels/<Channel-Name>/
+      Brand/
+      Content-Calendar/
+      Daily-Production/YYYY-MM-DD/
+        manifest.json
+        video-NNN-<topic-slug>/
+          script.md, research_sources.json, storyboard.json, metadata.json,
+          voiceover.mp3, captions.srt, captions.vtt, captions.json,
+          thumbnail.png, final_video.mp4, quality_report.json, cost_report.json
+          images/  video_clips/  audio/  intermediate/
+    Daily-Summaries/YYYY-MM-DD.json
+  ```
+
+- **FR-1102**: Every video MUST have its own folder containing all of its artifacts.
+- **FR-1103**: System MUST record the Drive folder and file ID of every stored artifact.
+- **FR-1104**: System MUST maintain a daily production manifest per channel per date (videos,
+  status, links) and a global daily summary (produced, skipped, failed, published, cost against
+  caps).
+- **FR-1105**: A stage is complete only when its outputs are stored in Drive and recorded.
+- **FR-1106**: Re-running a stage MUST replace its files in place, not create duplicates.
+
+**Business rules**
+
+- **BR-1101**: Drive holds files; the structured record (status, IDs, costs) is the source of
+  truth for what exists.
+- **BR-1102**: Video numbers (`NNN`) are sequential per channel per date starting at 001.
+
+**Failure scenarios**: Drive unavailable or rate-limited (retry, then pause and notify); storage
+full (stop production, notify); file deleted by hand (detected at validation; stage re-run).
+
+**Acceptance criteria**
+
+- **AC-1101**: For every review-ready video, every required file in FR-1101 exists in its folder and
+  its ID is recorded.
+- **AC-1102**: A manifest exists for every channel and date with production, and a summary exists
+  for every date.
+
+#### F12. Human approval
+
+**Purpose**: keep a person in control of what becomes public and which niches and channels run.
+
+**Inputs**: review package; niche recommendation; channel association request.
+**Outputs**: approval records (what, decision, who, when, reason, version reviewed).
+
+**Functional requirements**
+
+- **FR-1201**: System MUST require recorded Operator approval to activate a niche, to link a niche
+  to a channel, and to make any video public or schedule it to become public.
+- **FR-1202**: System MUST send an outbound notification when a review package is ready,
+  containing the video's channel, title, Drive links to the review package, and the address of
+  the local review form.
+- **FR-1203**: The Operator MUST record decisions on a review form available only on the local
+  computer, choosing: approve and publish now, approve and publish at a chosen time, approve but
+  keep private, or reject with a reason. The same form MUST list all items awaiting review
+  (videos, niches, channel links).
+- **FR-1204**: Each approval MUST record the reviewed version of the final video and metadata; any
+  later change voids the approval.
+- **FR-1205**: System MUST send a reminder for videos awaiting review longer than a configured time
+  (default 24 hours).
+- **FR-1206**: Rejection reasons MUST be stored and used to avoid similar topics later.
+- **FR-1207**: Review MUST NOT require opening the system to inbound internet connections.
+
+**Business rules**
+
+- **BR-1201**: There is no automatic approval of any kind — no timeout, default, or fallback.
+- **BR-1202**: Only videos passing validation (F10) can be reviewed.
+
+**Failure scenarios**: notification fails (retry; the review list remains available); approval
+given for an outdated version (refused, re-review requested).
+
+**Acceptance criteria**
+
+- **AC-1201**: Every public video has a matching approval for the exact version published.
+- **AC-1202**: Every active niche and channel link has an approval record.
+
+#### F13. YouTube upload and publishing
+
+**Purpose**: deliver approved videos to the right channel safely and track the outcome.
+
+**Inputs**: approved video, metadata, captions, thumbnail, channel authorization, approval choice.
+**Outputs**: YouTube video ID and URL; upload and publishing status history.
+
+**Functional requirements**
+
+- **FR-1301**: After approval, System MUST upload the video to its own channel with privacy
+  explicitly set to private on every upload request (YouTube makes uploads public when no privacy
+  is given), with its metadata, caption files, and thumbnail (where allowed).
+- **FR-1302**: System MUST confirm the authorized account matches the channel before uploading.
+- **FR-1303**: System MUST wait for YouTube processing to finish, then apply the approved choice:
+  make public now, schedule for the chosen time, or keep private.
+- **FR-1304**: System MUST record the YouTube video ID and URL as soon as YouTube returns them.
+- **FR-1305**: System MUST track status: queued, uploading, processing, private, scheduled,
+  public, failed — with timestamps.
+- **FR-1306**: System MUST check YouTube's daily upload quota before uploading and defer uploads
+  that would exceed it.
+- **FR-1307**: System MUST notify the Operator when a video is public or when an upload fails.
+
+**Business rules**
+
+- **BR-1301**: A video that already has a YouTube video ID is never uploaded again.
+- **BR-1302**: Privacy changes to public happen only with a valid approval (F12).
+
+**Failure scenarios**: upload interrupted (resume or retry without duplicating); processing fails
+or YouTube rejects the file (status failed, Operator notified); quota exhausted (deferred to reset);
+authorization expired (stop, notify to re-authorize).
+
+**Acceptance criteria**
+
+- **AC-1301**: Zero duplicate uploads and zero wrong-channel uploads over the system's lifetime.
+- **AC-1302**: Every uploaded video has its ID, URL, and status recorded.
+
+#### F14. Budget and cost tracking
+
+**Purpose**: keep spending predictable and visible.
+
+**Inputs**: configured pricing per provider and model; per-video cap; global daily cap; channel
+allocations; usage reported by providers.
+**Outputs**: cost records; `cost_report.json` per video; budget status in the daily summary;
+budget-blocked statuses and notifications.
+
+**Functional requirements**
+
+- **FR-1401**: System MUST keep provider pricing in configuration, editable by the Operator.
+- **FR-1402**: System MUST enforce a configurable per-video cap set separately for each format
+  (defaults: $5 per Short, $10 per long-form video) and a configurable global daily cap (approved
+  range $15–$30; default $30).
+- **FR-1403**: Before every paid step, System MUST check that the step's estimated cost fits within
+  both the video's remaining cap and the day's remaining budget (including amounts reserved by
+  steps in progress).
+- **FR-1404**: System MUST record estimated and actual cost for every paid call by provider, model,
+  channel, video, stage, and attempt.
+- **FR-1405**: Retries MUST be recorded and counted toward caps.
+- **FR-1406**: System MUST reject channel allocations whose total exceeds the global daily cap.
+- **FR-1407**: When a limit would be exceeded, System MUST stop the step (marking the video
+  budget-blocked) or use a pre-approved cheaper alternative, and notify the Operator.
+- **FR-1408**: System MUST produce a per-video `cost_report.json` that matches its recorded costs,
+  and include costs in the daily summary.
+- **FR-1409**: System MUST warn the Operator when the average cost per video over 7 days is above
+  the target range.
+
+**Business rules**
+
+- **BR-1401**: Costs not tied to a video (niche discovery, topic research before selection) are
+  recorded under the channel or "global" and count toward the daily cap.
+- **BR-1402**: Pricing is never hardcoded.
+- **BR-1403**: A cheaper alternative is used only if the Operator listed it as approved.
+
+**Failure scenarios**: provider does not report actual cost (estimate is recorded and marked
+estimated); actual cost exceeds estimate (recorded; next checks use actual spend).
+
+**Acceptance criteria**
+
+- **AC-1401**: No paid step starts when its estimate would exceed a cap.
+- **AC-1402**: Each video's cost report equals the sum of its cost records to the cent.
+
+#### F15. Local Docker deployment
+
+**Purpose**: run everything reliably on one local computer.
+
+**Inputs**: installation guide; environment configuration; credentials.
+**Outputs**: running services (orchestrator, database, renderer, and Redis only if queue mode is
+adopted); backups; logs.
+
+**Functional requirements**
+
+- **FR-1501**: The system MUST run with Docker Compose on one computer.
+- **FR-1502**: Every service MUST have persistent storage for its state, a health check, and an
+  automatic restart policy.
+- **FR-1503**: Configuration MUST come from environment settings; an example file MUST list every
+  setting with placeholder values.
+- **FR-1504**: Credentials MUST be stored securely and never appear in files committed to the
+  repository, logs, or Drive.
+- **FR-1505**: The database and renderer MUST be reachable only from inside the system; the
+  orchestration interface MUST be reachable only from the local computer and require login.
+- **FR-1506**: System MUST take a daily database backup, keep at least 7, and document how to
+  restore.
+- **FR-1507**: Logs MUST be size-limited and rotated; resource limits MUST be set (at least for the
+  renderer).
+- **FR-1508**: The repository MUST contain installation, startup, shutdown, backup, restore, channel
+  onboarding, credential rotation, and failure recovery guides.
+
+**Business rules**
+
+- **BR-1501**: Use the simplest setup that meets the requirements; no extra services without a
+  documented reason.
+
+**Failure scenarios**: service unhealthy (restart automatically, notify if it keeps failing);
+disk full (stop production, notify); backup fails (notify).
+
+**Acceptance criteria**
+
+- **AC-1501**: Following the guide on a clean machine reaches a healthy system without undocumented
+  steps.
+- **AC-1502**: A restore test from backup succeeds before first production use.
+
+#### F16. Workflow failure handling and recovery
+
+**Purpose**: keep daily production running through errors and interruptions.
+
+**Inputs**: stage errors; system restarts; duplicate triggers.
+**Outputs**: retries; failure records; notifications; resumed videos.
+
+**Functional requirements**
+
+- **FR-1601**: System MUST classify failures as temporary (retry) or permanent (no retry; for
+  example invalid credentials, invalid input, budget limit).
+- **FR-1602**: System MUST retry temporary failures with increasing delays up to a configured limit
+  (default 3 attempts).
+- **FR-1603**: System MUST record every failure with channel, video, stage, time, and reason, and
+  notify the Operator of permanent failures.
+- **FR-1604**: System MUST prevent the same video from running in two executions at once.
+- **FR-1605**: System MUST resume unfinished videos from their last completed stage after a restart,
+  and MUST NOT repeat or re-bill completed stages.
+- **FR-1606**: The Operator MUST be able to retry a failed video from its failed stage, or abandon
+  it.
+- **FR-1607**: System MUST keep a record of each execution and each video's status history.
+
+**Business rules**
+
+- **BR-1601**: A stage is either fully complete (outputs stored and recorded) or not complete; no
+  partially recorded stage is treated as done.
+
+**Failure scenarios**: notification channel down (failure still recorded and shown in the daily
+summary); database unavailable (production pauses; nothing marked complete).
+
+**Acceptance criteria**
+
+- **AC-1601**: After an interruption at any stage, the video resumes and completes without repeating
+  completed stages.
+- **AC-1602**: Permanent failures are reported to the Operator within 5 minutes.
+
+### Key Entities *(include if feature involves data)*
+
+- **Niche**: a content area; status (recommended, approved, rejected, retired), scores, rationale,
+  content pillars, evidence.
+- **Niche Evidence**: a source reference supporting a niche recommendation (link, summary,
+  retrieval date).
+- **Channel**: a YouTube channel; YouTube channel ID, credential reference, linked niche, settings,
+  branding, Drive folder IDs, eligibility status.
+- **Content Pillar**: a recurring theme within a niche used to generate topics.
+- **Topic**: a proposed or used video subject for a channel; similarity fingerprint; status
+  (candidate, selected, used, rejected) and rejection reason.
+- **Daily Plan / Slot**: the day's planned videos; date, format, channel, slot number, status, skip
+  reason.
+- **Video**: one production, identified by its production key; format, topic, current stage,
+  status history, Drive folder ID.
+- **Stage Run**: one attempt at one stage for one video; status, start and end time, error, outputs.
+- **Asset**: a stored file for a video; type, Drive file ID, version, prompt version where relevant.
+- **Approval**: a recorded decision on a niche, channel link, or video version; decision, reviewer,
+  time, reason, reviewed version.
+- **Upload**: the YouTube delivery of a video; YouTube video ID, URL, privacy, schedule, status
+  history.
+- **Cost Entry**: one paid call; provider, model, channel, video, stage, attempt, estimated and
+  actual cost.
+- **Budget Settings and Provider Pricing**: per-format video caps, global daily cap, channel
+  allocations, approved alternatives, prices per provider and model.
+- **Provider Settings**: which provider and model is active for each capability, optionally per
+  channel.
+- **Daily Manifest / Daily Summary**: per-channel and global records of each day's production,
+  outcomes, and costs.
+- **Failure Event**: a recorded failure with context and notification status.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: On at least 90% of days over a 30-day period with an eligible channel and sufficient
+  budget, all 3 planned videos reach "ready for review" within 6 hours of the daily start time.
+- **SC-002**: Zero videos become public without a recorded approval for the exact version
+  published.
+- **SC-003**: Over 30 days, no video costs more than its format's cap, the average cost per video
+  is $10 or less, and no paid step ever starts once a cap would be exceeded.
+- **SC-004**: 100% of videos sent for review meet the format's duration and orientation, have
+  audible narration, and have captions within the timing tolerance.
+- **SC-005**: Zero duplicate uploads and zero uploads to the wrong channel.
+- **SC-006**: After an unexpected restart, at least 95% of in-progress videos finish without manual
+  cleanup and without paying again for completed steps; services are healthy within 10 minutes.
+- **SC-007**: The Operator can review and decide on a video in 5 minutes or less on average, using
+  only the review package.
+- **SC-008**: 100% of review-ready videos have a complete folder of required files, and every cost
+  report matches recorded costs to the cent.
+- **SC-009**: The Operator can switch the voiceover provider through configuration alone and get a
+  review-ready video the same day.
+- **SC-010**: A new installation, following only the guide, produces its first review-ready video
+  within 2 hours of starting (excluding time waiting on YouTube or provider account approvals).
+- **SC-011**: Permanent failures reach the Operator within 5 minutes.
+- **SC-012**: At least 70% of review-ready videos are approved after the first 2 weeks of operation.
+
+## Assumptions
+
+- One Operator runs and reviews everything; there are no other users, roles, or tenants.
+- The computer is on and connected to the internet during the production window; missed runs
+  catch up on the next start within the same day.
+- The Operator already has, or will create, the YouTube channels, a Google account with enough
+  Drive storage, and accounts with the AI providers (including ElevenLabs).
+- Channels used for custom thumbnails are verified by the Operator as YouTube requires.
+- The Operator creates their own Google Cloud project and sign-in app; this spec does not define
+  any account, credential, or channel ID values.
+- Default content language is English; each channel can set its own.
+- Videos use narration and visuals only; no background music in the first version.
+- Research uses only public YouTube data and AI web search; demand is judged from YouTube view
+  and upload statistics, not from search-volume tools.
+- Default caps are $5 per Short, $10 per long-form video, and $30 per day until the Operator
+  changes them.
+- Budget day and daily start time use the Operator's local timezone, set explicitly in
+  configuration.
+- Intermediate files are kept in Drive until the Operator decides a cleanup policy.
+- Reviews require the Operator to be at the local computer; approving from a phone is not
+  supported in the first version.
+
+### Out of Scope
+
+- Commercial SaaS features, multiple tenants, user accounts, roles, and permission systems.
+- Analytics dashboards and business intelligence beyond the daily summary.
+- Automatic YouTube channel creation.
+- Comment moderation, community posts, and audience engagement.
+- Additional services or cloud infrastructure beyond the local Docker setup.
+
+### Resolved Contradictions
+
+1. **Upload order vs. private default**: requirements list human review (step 15) before upload
+   (step 16) but also say uploads are private until approved. Resolved: review happens on the
+   Drive review package; after approval the video is uploaded as private, then made public or
+   scheduled per the approval. A private upload never happens without approval.
+2. **Daily target vs. quality**: "3 videos per day" vs. "never generate low-quality content to meet
+   the target". Resolved: 3 is a ceiling; slots are skipped instead of lowering standards.
+3. **Shorts thumbnails**: requirements ask for a thumbnail per video, but YouTube may not accept
+   custom Shorts thumbnails. Resolved: always generate and store; apply where allowed.
+4. **Research costs vs. per-video budget**: niche and topic research is not always tied to a video.
+   Resolved: recorded separately and counted toward the global daily cap.
+
+### Open Questions
+
+These have working defaults in this spec; confirm or change them with `/speckit-clarify`.
+
+1. **Notification channel**: which outbound channel carries review and failure notifications
+   (email by default, or an outbound-only message to Telegram or similar)? Approval itself is
+   settled (local form).
+2. **Captions style**: burned-in captions on Shorts only (default), on both formats, or neither?
+3. **Background music**: none in the first version (default), or licensed or AI-generated music?
+4. **Niche discovery**: how often to run automatically (default: on demand only) and how much of
+   the daily budget it may use per run?
+5. **Channel allocation**: weighted with long-form rotation (default), or fixed per channel?
+6. **Failed slots**: leave unfilled (default) or refill the same day when budget and time allow?
+7. **Intermediate file retention**: keep indefinitely (default) or delete after publishing plus a
+   set number of days?
+8. **Content languages**: English only at first, or other languages from day one?
+
+## Requirements Traceability
+
+| PROJECT_REQUIREMENTS.md section | Covered by |
+| ------------------------------- | ---------- |
+| 1. Objective (end-to-end, local Docker, maintainable, cost control) | F1–F16, US1–US7 |
+| 2. Approved configuration | Approved Configuration table; FR-301–302, FR-401–402, FR-701, FR-1402 |
+| 3A. Niche discovery and research | F1 (FR-101–110), FR-1201 |
+| 3B. Multiple channels | F2 (FR-201–208), BR-201 |
+| 3C. Daily production | F3 (FR-301–307), FR-109 |
+| 3D. Pipeline stages 1–17 | FR-404; F1, F5–F10, F12, F13 |
+| 3D. Replaceable providers, ElevenLabs first | FR-605, FR-701–702 |
+| 3E. Google Drive organization, manifest, summary | F11 (FR-1101–1106) |
+| 3F. Budget and cost controls | F14 (FR-1401–1409), BR-302 |
+| 3G. Local Docker infrastructure | F15 (FR-1501–1508) |
+| 3H. Reliability, security, quality | F10, F15, F16, FR-205, FR-207, FR-1204, BR-1301 |
+| 4. Workflow principles | Approved Configuration; FR-901, FR-1105, BR-1101, F12 |
+| 5. Scope boundaries | Out of Scope; Assumptions |
