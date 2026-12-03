@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stage-workflow.schema.json",
+  "title": "Stage workflow contract",
+  "description": "Input and output of every stage-* workflow called by main-advance-video. Stages never call providers directly; they use cap-* and int-* workflows. Binaries never travel in this contract; files are referenced by /work paths and assets rows.",
+  "$defs": {
+    "stageName": {
+      "enum": ["topic_select", "research", "script_write", "script_check", "storyboard", "images", "video_clips", "voiceover", "captions", "thumbnail", "metadata", "render", "validate", "package", "review_request", "upload", "publish"]
+    },
+    "error": {
+      "type": "object",
+      "description": "Normalized error object used by every int-*, cap-* and stage-* workflow (constitution II).",
+      "required": ["retryable", "code", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "retryable": { "type": "boolean" },
+        "code": {
+          "type": "string",
+          "description": "Stable code, e.g. provider_timeout, provider_rate_limited, provider_refused, auth_failed, invalid_input, budget_exceeded_video, budget_exceeded_day, budget_exceeded_channel, pricing_missing, quota_exhausted, channel_mismatch, drive_unavailable, render_failed, validation_failed"
+        },
+        "message": { "type": "string" },
+        "provider": { "type": ["string", "null"] },
+        "http_status": { "type": ["integer", "null"] }
+      }
+    }
+  },
+  "type": "object",
+  "properties": {
+    "input": {
+      "type": "object",
+      "required": ["video_id", "channel_id", "stage", "stage_run_id", "attempt", "format", "work_dir", "dry_run"],
+      "additionalProperties": false,
+      "properties": {
+        "video_id": { "type": "integer" },
+        "channel_id": { "type": "integer" },
+        "stage": { "$ref": "#/$defs/stageName" },
+        "stage_run_id": { "type": "integer" },
+        "attempt": { "type": "integer", "minimum": 1 },
+        "format": { "enum": ["short", "long"] },
+        "work_dir": { "type": "string", "pattern": "^/work/" },
+        "external_job_id": { "type": ["string", "null"], "description": "Present when resuming a waiting async stage" },
+        "feedback": { "type": ["object", "null"], "description": "Issues passed back from a later stage (e.g. script_check, voiceover length)" },
+        "dry_run": { "type": "boolean", "description": "True forces mock providers in every capability call" }
+      }
+    },
+    "output": {
+      "type": "object",
+      "required": ["outcome"],
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "enum": ["succeeded", "waiting", "failed", "skipped", "budget_blocked", "send_back"],
+          "description": "send_back: return to an earlier stage (send_back_to) with feedback; counts toward that stage's attempts"
+        },
+        "external_job_id": { "type": ["string", "null"], "description": "Required when outcome = waiting" },
+        "poll_after_seconds": { "type": ["integer", "null"], "minimum": 10 },
+        "send_back_to": { "oneOf": [{ "$ref": "#/$defs/stageName" }, { "type": "null" }] },
+        "feedback": { "type": ["object", "null"] },
+        "skip_reason": { "type": ["string", "null"] },
+        "error": { "oneOf": [{ "$ref": "#/$defs/error" }, { "type": "null" }] },
+        "assets": {
+          "type": "array",
+          "description": "Asset rows written or replaced by this stage (already stored in Drive)",
+          "items": {
+            "type": "object",
+            "required": ["asset_type", "relative_path", "drive_file_id"],
+            "properties": {
+              "asset_type": { "type": "string" },
+              "relative_path": { "type": "string" },
+              "drive_file_id": { "type": "string" }
+            }
+          }
+        },
+        "outputs": { "type": "object", "description": "Small structured results stored in stage_runs.outputs" }
+      },
+      "allOf": [
+        { "if": { "properties": { "outcome": { "const": "waiting" } } }, "then": { "required": ["external_job_id"] } },
+        { "if": { "properties": { "outcome": { "enum": ["failed", "budget_blocked"] } } }, "then": { "required": ["error"] } },
+        { "if": { "properties": { "outcome": { "const": "send_back" } } }, "then": { "required": ["send_back_to", "feedback"] } }
+      ]
+    }
+  }
+}
