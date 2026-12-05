@@ -1,0 +1,355 @@
+{
+  "connections": {
+    "Active version": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Extract schema": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Add schema",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Extract text": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Fill variables",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Fill variables": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read schema file",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan failed?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan failed?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return plan error",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Read prompt file",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read prompt file": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Extract text",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Prompt file missing",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read schema file": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Extract schema",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Add schema",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Active version",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Loads the active version of a prompt from /data/prompts/<area>/<name>.v<N>.md (version from settings.prompt_versions[\"<area>/<name>\"]), fills {{variables}}, and returns {ok, text, prompt_version, output_schema}; output_schema is the JSON schema in <area>/<name>.v<N>.schema.json next to the prompt, or null when there is none. Fails with missing_variable when a placeholder has no value. Input: {name: \"area/name\", variables}. FR-506.",
+  "id": "IntPrompt0000001",
+  "name": "int-prompt",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "ff632beb-3923-5e95-abe4-b762f305c71b",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "663a0a35-6fdd-5f6e-a40c-efbd7ff9a55e",
+      "name": "Active version",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "SELECT $1::jsonb || jsonb_build_object('version', setting('prompt_versions') ->> ($1::jsonb ->> 'name')) AS item;"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "8e40cb69-96f0-503b-910d-20d979c4668a",
+      "name": "Plan",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => {\n  const j = i.json.item;\n  if (!/^[a-z0-9_]+\\/[a-z0-9_]+$/.test(j.name || '')) return { json: { error: { code: 'invalid_input', message: 'name must be \"area/name\"' } } };\n  if (!/^[0-9]+$/.test(String(j.version ?? ''))) return { json: { error: { code: 'prompt_version_missing', message: `settings.prompt_versions has no version for ${j.name}` } } };\n  return { json: { name: j.name, version: Number(j.version), variables: j.variables || {},\n                   path: `/data/prompts/${j.name}.v${j.version}.md`, prompt_version: `${j.name}.v${j.version}` } };\n});"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "15c3c26f-2e09-52e2-825c-380d5f1d2a34",
+      "name": "Plan failed?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "363f655d-3705-5447-998d-e78bff9fb676",
+              "leftValue": "={{ !!$json.error }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "283d1880-83b3-52d9-8c9d-17446c1c7402",
+      "name": "Return plan error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nconst items = $input.all();\nreturn items.map(i => {\n  const $json = i.json;\n  return { json: { ok: false, error: { retryable: false, code: $json.error.code, message: String($json.error.message).slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "1cf237be-f1c9-511e-80e2-c568f80e9526",
+      "name": "Read prompt file",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "fileSelector": "={{ $json.path }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "bf1e277a-e707-5ba6-99e3-2078834c3915",
+      "name": "Prompt file missing",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nconst items = $input.all();\nreturn items.map(i => {\n  const $json = i.json;\n  return { json: { ok: false, error: { retryable: false, code: 'prompt_missing', message: String('prompt file not found: ' + $('Plan').first().json.path).slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "b9445064-5ae2-53df-b0db-734342bb20c2",
+      "name": "Extract text",
+      "parameters": {
+        "destinationKey": "template",
+        "operation": "text",
+        "options": {}
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "0292746f-f62e-5b32-a200-9e9c897fdeec",
+      "name": "Fill variables",
+      "parameters": {
+        "jsCode": "const plan = $('Plan').first().json;\nconst tpl = String($input.first().json.template || '');\nconst missing = [];\nconst text = tpl.replace(/\\{\\{\\s*([A-Za-z0-9_]+)\\s*\\}\\}/g, (m, key) => {\n  const v = plan.variables[key];\n  if (v === undefined || v === null) { missing.push(key); return m; }\n  return typeof v === 'string' ? v : JSON.stringify(v);\n});\nif (missing.length) {\n  return [{ json: { ok: false, error: { retryable: false, code: 'missing_variable', message: `missing variables: ${[...new Set(missing)].join(', ')}`, provider: null, http_status: null } } }];\n}\nreturn [{ json: { ok: true, text, prompt_version: plan.prompt_version, error: null } }];"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "13b1791a-ed7b-5613-9046-3942db0f4f8a",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nconst items = $input.all();\nreturn items.map(i => {\n  const $json = i.json;\n  return { json: { ok: false, error: { retryable: false, code: 'db_error', message: String(errText($json)).slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "0cb815b9-debd-5e24-a938-725664316ec6",
+      "name": "Read schema file",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "fileSelector": "={{ $('Plan').first().json.path.replace(/\\.md$/, '.schema.json') }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "691c4d86-7e1a-54f6-a416-f34209ef208b",
+      "name": "Extract schema",
+      "parameters": {
+        "destinationKey": "schema_text",
+        "operation": "text",
+        "options": {}
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "86721658-cbc2-56cb-b087-a0689920c62c",
+      "name": "Add schema",
+      "parameters": {
+        "jsCode": "// Optional output schema next to the prompt: <area>/<name>.v<N>.schema.json (null when there is none).\nconst res = $('Fill variables').first().json;\nif (!res.ok) return [{ json: res }];\nconst t = $input.first().json.schema_text;\nlet schema = null;\nif (typeof t === 'string') {\n  try { schema = JSON.parse(t); } catch (e) {\n    return [{ json: { ok: false, error: { retryable: false, code: 'prompt_schema_invalid', message: `${$('Plan').first().json.prompt_version}: schema file is not valid JSON`, provider: null, http_status: null } } }];\n  }\n}\nreturn [{ json: { ...res, output_schema: schema } }];"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

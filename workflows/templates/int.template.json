@@ -1,0 +1,190 @@
+{
+  "connections": {
+    "Call external service": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return result",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Invalid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return invalid input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Call external service",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Validate input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Validate input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Invalid?",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "TEMPLATE for int-* workflows (copy, rename, replace 'Call external service'). Returns {ok, result, error} with the normalized error object; HTTP errors mapped to retryable/non-retryable. See docs/workflow-conventions.md.",
+  "id": "TplInt0000000001",
+  "name": "int-template",
+  "nodes": [
+    {
+      "id": "542853ed-60ce-52f7-9c06-1453874c31c8",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "7236915d-042e-5fd4-b6cb-5aebd919d405",
+      "name": "Validate input",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ...i.json, invalid: (i.json && typeof i.json === 'object' && Object.keys(i.json).length) ? null : 'input object is required' } }));"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "531e225e-ac87-570e-9c2b-a25821ffee76",
+      "name": "Invalid?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "92834cae-c03d-5b5f-88c5-2a6b08d5b5b6",
+              "leftValue": "={{ !!$json.invalid }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "8b3cd236-2325-51f6-85f8-aa5ece6af01b",
+      "name": "Return invalid input",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ok: false, result: null, error: { retryable: false, code: 'invalid_input', message: i.json.invalid, provider: null, http_status: null } } }));"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "e98ae65e-d075-5fb0-85a7-51385b471cd5",
+      "name": "Call external service",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "GET",
+        "options": {
+          "timeout": 30000
+        },
+        "url": "https://example.invalid/replace-me"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "cbe52802-8be0-5391-8d36-4d87b605fc2f",
+      "name": "Return result",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ok: true, result: i.json, error: null } }));"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "fcddc6ac-2134-5de2-843c-620fa2e70cfc",
+      "name": "Normalize error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nconst httpError = (j, provider, unavailableCode) => {\n  const e = (j.error && typeof j.error === 'object') ? j.error : {};\n  const msg = errText(j);\n  let status = Number(e.httpCode || e.status || e.statusCode || (String(msg).match(/^(\\d{3})\\b/) || [])[1]) || null;\n  let code = 'provider_error', retryable = false;\n  if (status === 429 || /rateLimit|userRateLimit|quotaExceeded/i.test(msg)) { code = 'provider_rate_limited'; retryable = true; }\n  else if (status && status >= 500) { code = unavailableCode; retryable = true; }\n  else if (status === 401 || status === 403) { code = 'auth_failed'; }\n  else if (status === 404) { code = 'not_found'; }\n  else if (!status && /ECONN|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|socket|timeout|network/i.test(msg)) { code = unavailableCode; retryable = true; }\n  return { ok: false, error: { retryable, code, message: String(msg).slice(0, 500), provider, http_status: status } };\n};\nreturn $input.all().map(i => ({ json: { ...httpError(i.json, 'replace_me', 'provider_unavailable'), result: null } }));"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  }
+}

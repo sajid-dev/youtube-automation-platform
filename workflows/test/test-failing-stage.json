@@ -1,0 +1,92 @@
+{
+  "connections": {
+    "Claim": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Fail",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Claim",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "TEST STACK ONLY. Dummy stage for ops-error-handler tests: claims the given stage run and video lease with its own execution ID (as main-advance-video would), then fails. Webhook POST /webhook/test-failing-stage {stage_run_id, video_id}.",
+  "id": "TestFailStage001",
+  "name": "test-failing-stage",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "46d1b1ba-ef58-51c0-b400-d7fec2b752a0",
+      "name": "Webhook",
+      "parameters": {
+        "httpMethod": "POST",
+        "options": {},
+        "path": "test-failing-stage",
+        "responseMode": "onReceived"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "5d2c7a10-3f6e-4b8a-9c41-7e0b2a6d1f02"
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "5e1526bf-0f23-5471-a347-5ae5d963d5b3",
+      "name": "Claim",
+      "onError": "stopWorkflow",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json), String($execution.id) ] }}"
+        },
+        "query": "WITH j AS (SELECT $1::jsonb AS j),\na AS (UPDATE stage_runs SET status = 'running', n8n_execution_id = $2, started_at = now()\n       WHERE id = (SELECT (j->'body'->>'stage_run_id')::bigint FROM j) RETURNING 1),\nb AS (UPDATE videos SET lease_owner = $2, lease_expires_at = now() + interval '20 minutes'\n       WHERE id = (SELECT (j->'body'->>'video_id')::bigint FROM j) RETURNING 1)\nSELECT (SELECT count(*) FROM a) AS runs, (SELECT count(*) FROM b) AS leases;"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "71f546dd-5204-5442-8f61-ef75d4b3b8f4",
+      "name": "Fail",
+      "parameters": {
+        "errorMessage": "deliberate test failure"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

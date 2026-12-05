@@ -1,0 +1,824 @@
+{
+  "connections": {
+    "Begin stage": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Run stage?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Finish stage": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify stage?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Init": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Init ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Init ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Begin stage",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Keep finish": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Next stage?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mark running": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Stage input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Next stage?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Begin stage",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Stop reason",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Stop reason",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify stage": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Keep finish",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify stage?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Stage notice",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Next stage?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify stop": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify stop?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Stop notice",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Release",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Release": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Run stage": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Stage output",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Stage crashed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Run stage?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mark running",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Stop reason",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Stage crashed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Finish stage",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Stage input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Run stage",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Stage notice": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify stage",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Stage output": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Finish stage",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Init",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Stop notice": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify stop",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Stop reason": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify stop?",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Per-video stage runner (plan.md section 11; T050). Input {video_id, owner} from main-production-tick, which holds the video's lease. Loop: stage_begin() picks the next stage from videos.current_stage and the stage order, opens a stage_runs row (pending) and returns the stage workflow ID from settings.stage_workflows; the run is set running and the stage workflow is called by ID with the stage contract input; its output goes to stage_finish(), which applies succeeded / waiting / send_back / skipped / budget_blocked / failed (retryable failures get next_attempt_at = now + base x 2^(attempt-1) until max_attempts) and renews the lease. A stage that crashes counts as a retryable failure (stage_crashed). Stops at waiting, a terminal outcome, a stage with no workflow yet, review, or after 45 minutes; then releases the lease. Failures and budget blocks are notified.",
+  "id": "MainAdvanceVideo",
+  "name": "main-advance-video",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "f188251b-d113-5fc0-9ed4-672943cb46e7",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "cb12b3ac-a770-5762-854b-d154b0ba08cf",
+      "name": "Init",
+      "parameters": {
+        "jsCode": "const j = $json;\nif (!Number.isSafeInteger(j.video_id) || typeof j.owner !== 'string' || !j.owner) {\n  return [{ json: { error: { retryable: false, code: 'invalid_input', message: 'video_id and owner are required', provider: null, http_status: null } } }];\n}\nreturn [{ json: { video_id: j.video_id, owner: j.owner, deadline: Date.now() + 45 * 60 * 1000, steps: [] } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "8be2015f-b6cb-532e-bf1b-d96b592c5ebb",
+      "name": "Init ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "52ae1a9f-6b2e-5aa3-bc36-620ee5f54784",
+              "leftValue": "={{ !$json.error }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "d041b8a6-f13e-5845-b6c9-2e0e08b752e7",
+      "name": "Begin stage",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ String($('Init').first().json.video_id), $('Init').first().json.owner, String($execution.id) ] }}"
+        },
+        "query": "SELECT stage_begin($1::bigint, $2, $3) AS b;"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "d8a6860d-6c7a-52d9-b938-3bdfed540272",
+      "name": "Run stage?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c9e5802e-9022-5297-a688-ed325605589d",
+              "leftValue": "={{ $json.b.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "42ab5982-7bfa-5bb2-b875-b5d789e4e02c",
+      "name": "Mark running",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ String($json.b.run_id), JSON.stringify($json.b.input) ] }}"
+        },
+        "query": "UPDATE stage_runs SET status = 'running', started_at = coalesce(started_at, now())\n WHERE id = $1::bigint AND status = 'pending'\nRETURNING $2::jsonb AS input;"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "f42df8bd-2c4f-5464-add6-b1471ec35876",
+      "name": "Stage input",
+      "parameters": {
+        "jsCode": "return [{ json: $json.input }];"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "d56b7213-537d-545c-a2d5-3784db658b41",
+      "name": "Run stage",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Begin stage').first().json.b.workflow_id }}"
+        }
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "ef26b99d-c49a-54d8-9439-57130813427c",
+      "name": "Stage output",
+      "parameters": {
+        "jsCode": "// The stage's first output item is its result; anything without an outcome is rejected by stage_finish.\nconst o = $input.first() ? $input.first().json : {};\nreturn [{ json: { out: o && typeof o === 'object' ? o : {} } }];"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "08f135aa-85df-5e99-84c8-36b40137701b",
+      "name": "Stage crashed",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nreturn [{ json: { out: { outcome: 'failed', error: { retryable: true, code: 'stage_crashed',\n  message: String(e.message || e.description || 'the stage workflow stopped with an error').slice(0, 500), provider: null, http_status: null } } } }];"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "7ac54ed0-ca53-5585-8630-061fd3bfc974",
+      "name": "Finish stage",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ String($('Begin stage').first().json.b.run_id), $('Init').first().json.owner, JSON.stringify($json.out) ] }}"
+        },
+        "query": "SELECT stage_finish($1::bigint, $2, $3::jsonb) AS f;"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "903c00c9-b839-5be9-a4b4-422bb7fc2345",
+      "name": "Notify stage?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "af0eda72-be94-5d9f-9c20-1ab678944c1f",
+              "leftValue": "={{ $json.f.notify === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "09e91bf0-dc0a-5fc9-bb70-2ca3cf048d9a",
+      "name": "Stage notice",
+      "parameters": {
+        "jsCode": "const f = $('Finish stage').first().json.f;\nreturn [{ json: { subject: `Video ${f.video_id}: ${f.video_status} at ${f.stage}`, kind: `video_${f.video_status}`,\n  channel_id: f.channel_id, video_id: f.video_id, body_text: `${f.message}\\n\\nOpen the video in the web application to retry or abandon it.` } }];"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "89387604-d408-565b-bd35-b3f3a2683f21",
+      "name": "Notify stage",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntNotify0000001"
+        }
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "9f56ac16-f89d-57a8-9233-dc2f958d9f09",
+      "name": "Keep finish",
+      "parameters": {
+        "jsCode": "return [{ json: { f: $('Finish stage').first().json.f } }];"
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "85f0e728-5767-5fb1-8f82-d5ea652631f3",
+      "name": "Next stage?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "43673438-3925-588a-aea0-7f8c75b9ea7a",
+              "leftValue": "={{ $json.f.continue === true && Date.now() < $('Init').first().json.deadline }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "b0fa8c33-8338-5fb1-8779-28c43c47aa17",
+      "name": "Stop reason",
+      "parameters": {
+        "jsCode": "// Why the loop ended, taken from the item itself (loop nodes have one run per iteration).\nconst j = $json;\nlet stop;\nif (j.f) stop = { reason: j.f.continue ? 'time_limit' : `stage_${j.f.video_status === 'producing' || j.f.video_status === 'publishing' ? 'waiting' : j.f.video_status}`, notify: false, message: j.f.message, stage: j.f.stage };\nelse if (j.b) stop = { reason: j.b.reason, notify: j.b.notify === true, message: `${j.b.reason}${j.b.stage ? ' at ' + j.b.stage : ''}`, stage: j.b.stage || null };\nelse stop = { reason: 'db_error', notify: false, message: (j.error && j.error.message) || 'database error', stage: null, error: j.error || null };\nreturn [{ json: { stop } }];"
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "086ed3df-ac46-54fb-828f-a6a999aed993",
+      "name": "Notify stop?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "76a2d14f-9ed2-5ec2-bd3c-fe788e93471c",
+              "leftValue": "={{ $json.stop.notify === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "a6575331-6340-5708-ae45-e0fdc13c1294",
+      "name": "Stop notice",
+      "parameters": {
+        "jsCode": "const s = $json.stop, v = $('Init').first().json.video_id;\nreturn [{ json: { subject: `Video ${v}: failed at ${s.stage}`, kind: 'video_failed', video_id: v,\n  body_text: `Video ${v} stopped at ${s.stage}: ${s.reason}. Open the video in the web application to retry or abandon it.` } }];"
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "99b2f81c-a4e2-52c7-92d7-e3d9ff92ad0d",
+      "name": "Notify stop",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntNotify0000001"
+        }
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "13695ac1-0e49-5fd6-a715-532fa3618a07",
+      "name": "Release",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ String($('Init').first().json.video_id), $('Init').first().json.owner ] }}"
+        },
+        "query": "SELECT video_release($1::bigint, $2) AS released, (SELECT status FROM videos WHERE id = $1::bigint) AS status, (SELECT current_stage FROM videos WHERE id = $1::bigint) AS stage;"
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "35c6fef1-a426-52f1-9187-e38b5c52efed",
+      "name": "Result",
+      "parameters": {
+        "jsCode": "const s = $('Stop reason').first().json.stop;\nreturn [{ json: { ok: s.reason !== 'db_error', video_id: $('Init').first().json.video_id, status: $json.status, stage: $json.stage,\n  stopped_because: s.reason, last_message: s.message, error: s.error || null } }];"
+      },
+      "position": [
+        2160,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "fdceb1f2-4af1-599c-b13d-f20f5c357c04",
+      "name": "Return error",
+      "parameters": {
+        "jsCode": "return [{ json: { ok: false, error: $json.error } }];"
+      },
+      "position": [
+        2400,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "021470af-9a39-5ca8-befb-51c44d97f53d",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        2640,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

@@ -1,0 +1,49 @@
+{
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 2400,
+    "output_tokens": 600,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0
+  },
+  "json": {
+    "candidates": [
+      {
+        "name": "Everyday food science",
+        "summary": "Curious home cooks who want to know why recipes work.",
+        "search_queries": [
+          "why does bread brown",
+          "science of cooking explained"
+        ],
+        "source_ids": [
+          "s1",
+          "s2"
+        ]
+      },
+      {
+        "name": "History of everyday objects",
+        "summary": "Viewers who enjoy short origin stories of familiar things.",
+        "search_queries": [
+          "history of the pencil",
+          "origin of everyday objects"
+        ],
+        "source_ids": [
+          "s3",
+          "s4"
+        ]
+      },
+      {
+        "name": "Space facts for beginners",
+        "summary": "Beginners curious about planets, stars and missions.",
+        "search_queries": [
+          "space facts explained",
+          "how big is the sun"
+        ],
+        "source_ids": [
+          "s5",
+          "s6"
+        ]
+      }
+    ]
+  }
+}

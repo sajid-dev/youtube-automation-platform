@@ -1,0 +1,36 @@
+{
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 2600,
+    "output_tokens": 700,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0
+  },
+  "json": {
+    "summary": "Mock research summary: the topic is well covered by reputable sources that agree on the main facts.",
+    "key_facts": [
+      {
+        "fact": "Mock fact one, supported by an institutional source.",
+        "source_ids": [
+          "s1"
+        ]
+      },
+      {
+        "fact": "Mock fact two, supported by two independent sources.",
+        "source_ids": [
+          "s2",
+          "s3"
+        ]
+      },
+      {
+        "fact": "Mock fact three, with a number from a reference work.",
+        "source_ids": [
+          "s3"
+        ]
+      }
+    ],
+    "caveats": [
+      "Mock caveat: one detail is debated between sources."
+    ]
+  }
+}

@@ -1,1 +1,23 @@
+# macOS
 .DS_Store
+
+# Secrets and local environment (never commit)
+.env
+.env.*
+!.env.example
+
+# Runtime data
+backups/
+work/
+.test-artifacts/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Web application (Next.js)
+web/node_modules/
+web/.next/
+web/*.tsbuildinfo

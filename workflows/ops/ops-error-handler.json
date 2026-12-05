@@ -1,0 +1,144 @@
+{
+  "connections": {
+    "Build notification": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Extract": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Record failure",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "On workflow error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Extract",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Record failure": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Build notification",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Error Workflow of every main-, stage-, ops- and ui- workflow (FR-1603). Records a stage_failed event for each open stage run of the failed execution (or workflow_failed when none), marks those runs failed and retryable, releases video leases held by that execution, and notifies the Operator.",
+  "id": "OpsErrorHandler1",
+  "name": "ops-error-handler",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "42e1fb06-92c8-5b71-ac3c-09f26bab6ee0",
+      "name": "On workflow error",
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1
+    },
+    {
+      "id": "f67f7670-8da8-5229-b595-0eb8aa1b3682",
+      "name": "Extract",
+      "parameters": {
+        "jsCode": "const j = $input.first().json;\nreturn [{ json: {\n  execution_id: String(j.execution?.id ?? ''),\n  workflow_id: j.workflow?.id ?? null,\n  workflow_name: j.workflow?.name ?? 'unknown',\n  node: j.execution?.lastNodeExecuted ?? null,\n  message: String(j.execution?.error?.message ?? j.trigger?.error?.message ?? 'unknown error').slice(0, 1000),\n  mode: j.execution?.mode ?? null,\n} }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "b1d7cbd9-4e84-50a8-b3f9-d743c8151a36",
+      "name": "Record failure",
+      "onError": "stopWorkflow",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH j AS (SELECT $1::jsonb AS j),\nruns AS (\n  UPDATE stage_runs sr\n     SET status = 'failed', error_code = 'workflow_error', retryable = true, finished_at = now(),\n         error_message = left((SELECT j->>'workflow_name' FROM j) || ': ' || (SELECT j->>'message' FROM j), 1000)\n   WHERE sr.n8n_execution_id = (SELECT j->>'execution_id' FROM j) AND sr.status IN ('pending', 'running')\n  RETURNING sr.id, sr.video_id, sr.stage),\nleases AS (\n  UPDATE videos SET lease_owner = NULL, lease_expires_at = NULL\n   WHERE lease_owner = (SELECT j->>'execution_id' FROM j)\n  RETURNING id),\nev AS (\n  INSERT INTO events (level, type, channel_id, video_id, stage, n8n_execution_id, message, data)\n  SELECT 'error'::event_level, 'stage_failed', v.channel_id, r.video_id, r.stage, j->>'execution_id', j->>'message',\n         jsonb_build_object('workflow', j->>'workflow_name', 'node', j->>'node', 'stage_run_id', r.id)\n    FROM runs r JOIN videos v ON v.id = r.video_id, j\n  UNION ALL\n  SELECT 'error'::event_level, 'workflow_failed', (SELECT id FROM channels WHERE slug = '_global'), NULL, NULL,\n         j->>'execution_id', j->>'message',\n         jsonb_build_object('workflow', j->>'workflow_name', 'node', j->>'node')\n    FROM j WHERE NOT EXISTS (SELECT 1 FROM runs)\n  RETURNING id, channel_id, video_id, stage)\nSELECT ev.id AS event_id, ev.channel_id, ev.video_id, ev.stage,\n       (SELECT count(*) FROM leases) AS leases_released,\n       (SELECT j->>'workflow_name' FROM j) AS workflow_name, (SELECT j->>'message' FROM j) AS message,\n       (SELECT j->>'execution_id' FROM j) AS execution_id\n  FROM ev;"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "92fda8ed-cede-5ecc-b653-bdd4c5dc66c8",
+      "name": "Build notification",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => {\n  const e = i.json;\n  const what = e.video_id ? `video ${e.video_id}, stage ${e.stage}` : `workflow ${e.workflow_name}`;\n  return { json: {\n    kind: 'workflow_error', event_id: Number(e.event_id), channel_id: Number(e.channel_id),\n    video_id: e.video_id ? Number(e.video_id) : null,\n    subject: `Failure: ${what}`,\n    body_text: `n8n execution ${e.execution_id} of ${e.workflow_name} failed.\\n\\n${e.message}\\n\\n` +\n      `The stage will be retried automatically when attempts remain. See the review page \"Needs attention\" section.`,\n  } };\n});"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "d8639c2c-919a-59ad-a02c-b3194969faed",
+      "name": "Notify",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntNotify0000001"
+        }
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

@@ -1,0 +1,67 @@
+{
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3200,
+    "output_tokens": 1400,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0
+  },
+  "json": {
+    "style": {
+      "palette": [
+        "#F2C14E",
+        "#8C4A2F",
+        "#2E4057",
+        "#F7F3E3"
+      ],
+      "look": "Warm, softly lit kitchen-science illustrations with clean shapes and gentle depth of field."
+    },
+    "scenes": [
+      {
+        "narration": "Why does bread turn golden brown in the oven, while the same dough stays pale in the microwave?",
+        "visual_type": "clip",
+        "visual_prompt": "A loaf of bread browning inside a glowing oven next to a pale loaf in a microwave",
+        "motion": "zoom_in",
+        "onscreen_text": "Oven vs microwave",
+        "framing": "close-up",
+        "transition": "fade"
+      },
+      {
+        "narration": "The browning comes from the Maillard reaction, a chain of reactions between sugars and amino acids from proteins.",
+        "visual_type": "image",
+        "visual_prompt": "Stylised sugar and amino acid molecules linking together above a slice of bread",
+        "motion": "pan_right",
+        "onscreen_text": "The Maillard reaction",
+        "framing": "medium",
+        "transition": "cut"
+      },
+      {
+        "narration": "It speeds up once the surface of the food gets hotter than about 140 degrees Celsius. A microwave mostly heats the water inside the bread, so the surface stays near 100 degrees and never browns.",
+        "visual_type": "image",
+        "visual_prompt": "A thermometer beside a bread crust, warm light on the left and steam on the right",
+        "motion": "zoom_out",
+        "onscreen_text": "Above 140 °C",
+        "framing": "medium",
+        "transition": "cut"
+      },
+      {
+        "narration": "The reaction creates hundreds of new flavour and aroma compounds, which is why toast tastes different from bread. The same chemistry browns seared steak, roasted coffee beans and fried onions.",
+        "visual_type": "clip",
+        "visual_prompt": "Toast, a seared steak, roasted coffee beans and golden onions arranged on a wooden table",
+        "motion": "pan_left",
+        "onscreen_text": null,
+        "framing": "close-up",
+        "transition": "fade"
+      },
+      {
+        "narration": "So next time you want a deeper crust, give it a hotter, drier surface.",
+        "visual_type": "image",
+        "visual_prompt": "A crusty golden loaf cooling on a rack in a sunny kitchen",
+        "motion": "zoom_in",
+        "onscreen_text": "Hotter and drier",
+        "framing": "medium",
+        "transition": "cut"
+      }
+    ]
+  }
+}

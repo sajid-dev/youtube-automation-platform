@@ -52,7 +52,7 @@ erDiagram
 | `video_format` | `short`, `long` |
 | `video_status` | `planned`, `producing`, `budget_blocked`, `quality_failed`, `failed`, `skipped`, `ready_for_review`, `rejected`, `approved`, `publishing`, `published`, `abandoned` |
 | `stage_name` | `topic_select`, `research`, `script_write`, `script_check`, `storyboard`, `images`, `video_clips`, `voiceover`, `captions`, `thumbnail`, `metadata`, `render`, `validate`, `package`, `review_request`, `upload`, `publish` |
-| `stage_status` | `running`, `waiting`, `succeeded`, `failed`, `skipped`, `budget_blocked` |
+| `stage_status` | `pending`, `running`, `waiting`, `succeeded`, `failed`, `skipped`, `budget_blocked` |
 | `topic_status` | `candidate`, `selected`, `used`, `rejected`, `discarded` |
 | `visual_type` | `image`, `clip`, `image_motion` (clip fallback) |
 | `approval_subject` | `niche`, `channel_link`, `video` |
@@ -65,22 +65,51 @@ erDiagram
 
 ### `settings`
 
-Key-value configuration edited through `ui-settings` or seeds.
+Key-value configuration edited through `ui-settings` (called by the web application's settings
+page) or seeds.
 
 | Column | Type | Rules |
 | ------ | ---- | ----- |
 | `key` | text PK | |
-| `value` | jsonb not null | validated by a CHECK per known key (e.g. caps > 0) |
+| `value` | jsonb not null | validated by a CHECK per known key (e.g. caps > 0; per-video caps ≤ 10 and daily cap ≤ 30, the approved maximums) |
 | `updated_at` | timestamptz | |
 
-Seeded keys (defaults): `timezone` (Operator's, required at install), `daily_start_time`
+Seeded keys (defaults): `timezone` (Operator's, required at install), `operator_name` (reviewer
+name recorded on approvals, set at install), `notify_email` (notification recipient and sender, set
+at install), `daily_start_time`
 `"06:00"`, `daily_total` 3, `daily_mix` `{"short":2,"long":1}`, `cap_per_video_usd`
 `{"short":5,"long":10}`, `daily_cap_usd` 30, `estimated_cost_usd` `{"short":4,"long":8}`,
 `max_parallel_videos` 2, `max_attempts` 3, `retry_base_seconds` 60, `lease_minutes` 20,
 `duration_range_s` `{"short":[30,60],"long":[300,600]}`, `clip_limit` `{"short":2,"long":4}`,
 `caption_tolerance_ms` 300, `topic_similarity_threshold` 0.45, `review_reminder_hours` 24,
 `resume_budget_blocked` false, `niche_discovery_cap_usd` 3, `stage_workflows` (stage → workflow
-ID), `prompt_versions` (prompt name → version), `work_retention_days` 7.
+ID), `prompt_versions` (prompt name → version), `work_retention_days` 7, `integration_modes`
+`{"drive":"live","youtube":"live","notify":"email"}` (`drive` also accepts `mock` and
+`mock_unavailable`, a simulated outage for failure tests; the test stack seeds mock modes). Optional,
+test stack only: `mock_youtube` `{"authenticated_channel_ids": {"<expected>": "<returned>"}}` makes the
+mock adapter report another channel (mismatch tests).
+
+Added in Milestone 3 (migration `20261203000011_scheduling.sql`): `scheduler_enabled` (boolean,
+default `true`; `false` stops the scheduled production tick, the test stack seeds `false`);
+`stage_workflows` gains `topic_select` → `StageTopicSelect` and `research` → `StageResearch001`
+(keys the Operator already set are kept); `prompt_versions` gains the niche, topic and research
+prompts. Optional, mock modes only: `mock_llm` and `mock_web_research` (`{"<area/name>":
+"<variant>"}`) make `cap-llm` / `cap-web-research` read `fixtures/<kind>/<area>/<name>--<variant>.json`
+for that prompt (failure-path tests).
+
+Added in Milestone 4 (migration `20261203000012_media_stages.sql`, validated by
+`settings_media_value_valid`): `script_rewrite_limit` 2 (0-5; failed script checks sent back before the
+video fails, FR-503), `image_regenerate_limit` 2 (0-5; extra generations for an unusable image, FR-604),
+`voice_speed_range` `[0.8, 1.2]` (within 0.5-2; speeds the voiceover may use to fix its length, FR-703),
+`clip_duration_s` 5 (1-10), `clip_poll_seconds` 30 (10-3600). `stage_workflows` gains the nine stages from
+`script_write` to `metadata`, `prompt_versions` the five Milestone 4 prompts (keys already set are kept).
+Optional, mock providers only: `mock_media` `{"image": "blank"|"refuse", "video_clip": "refuse"|"fail"|
+"pending"|"fail_scene_NN", "tts": "slow"|"very_slow"}` (failure-path tests; see fixtures/README.md).
+
+Added for the web application (pending migration `20261202000010_web_settings.sql`, task T114):
+`web_base_url` (string, `http://` or `https://` URL without a trailing slash, default
+`"http://localhost:3000"`): the browser address of the web application, used to build review links
+in notifications and reminders. It is not a secret and not used for access control.
 
 ### `provider_configs`
 
@@ -105,21 +134,30 @@ Unique: one active row per `(capability, route, channel_id)` (partial unique ind
 | ------ | ---- | ----- |
 | `id` | PK | |
 | `provider`, `model` | text not null | |
-| `unit` | text not null | `input_mtok`, `output_mtok`, `cache_read_mtok`, `web_search_1k`, `image`, `video_second`, `tts_1k_chars` |
+| `unit` | text not null | `input_mtok`, `output_mtok`, `cache_read_mtok`, `cache_write_mtok`, `web_search_1k`, `image`, `video_second`, `tts_1k_chars` |
 | `usd_per_unit` | numeric(10,4) not null, ≥ 0 | |
 | `effective_from` | date not null | newest row ≤ today applies; old rows kept for history |
 
 Unique `(provider, model, unit, effective_from)`. Seeds do **not** invent prices: rows are created
-by the Operator following `docs/runbooks/provider-pricing.md`; `mock` rows are seeded at 0.
+by the Operator following `docs/runbooks/provider-pricing.md` (T097; until then section 3 of
+`docs/runbooks/provider-keys.md`); `mock` rows are seeded at 0.
 
 ### `provider_quotas` and `quota_usage`
 
 `provider_quotas`: `provider`, `bucket` (e.g. `youtube_default`, `youtube_uploads`,
 `youtube_search`), `method`, `unit_cost` int, `daily_limit` int, `reset_timezone` text
-(`America/Los_Angeles` for YouTube). Unique `(provider, bucket, method)`.
+(`America/Los_Angeles` for YouTube), `confirmed` boolean default false (true once the Operator has
+checked the number in the Google Cloud Console; channel-onboarding runbook). Unique
+`(provider, bucket, method)`.
 
 `quota_usage`: `provider`, `bucket`, `usage_date` date, `units_used` int ≥ 0. PK
 `(provider, bucket, usage_date)`; incremented in the same transaction that approves a call.
+`quota_charge(provider, methods text[]) → jsonb` (Milestone 3) charges one or more methods of one
+bucket in one statement, all or nothing: when the total does not fit the bucket's daily limit
+(day in `reset_timezone`) nothing is charged and the answer is `{ok: false, code: "quota_exhausted",
+units_used, daily_limit, resets_at}`; an unknown method or methods from different buckets raise
+`invalid_input`. Used by `int-youtube-research` (search first, then video and channel statistics
+together).
 
 ## Discovery and channels
 
@@ -169,21 +207,42 @@ niche (checked by the discovery workflow before saving).
 
 Trigger: sum of `daily_budget_usd` over non-system channels must not exceed `settings.daily_cap_usd`
 (FR-1406). Eligible channel = `status = active` and `last_auth_ok` and `niche_id` not null.
+A second trigger (created with `approvals`) allows `status = active` only when the channel's niche
+has `status = approved` and a non-void `channel_link` approval with decision `approve` exists for
+that niche and channel (FR-1201).
 
 ### `drive_folders`
 
 `id`, `channel_id` FK not null, `path` text not null unique (e.g.
 `Channels/Cooking-Science/Daily-Production/2026-12-03/video-001-maillard`), `drive_folder_id` text
-not null unique, `parent_id` FK drive_folders null. Global folders (`Daily-Summaries`) belong to
-`_global`.
+not null unique, `parent_id` FK drive_folders null. Paths are stored without the
+`YouTube-Automation/` prefix, except the root row `YouTube-Automation` itself. The shared ancestors
+`YouTube-Automation` and `Channels` and the global `Daily-Summaries` tree belong to `_global`.
+
+Path functions (migration `20261202000009_drive_paths.sql`), used by `int-drive-folder` and
+`int-drive-file` so paths are computed and checked in one place:
+
+| Function | Result |
+| -------- | ------ |
+| `drive_name(text)` | Folder-safe name: runs of other characters become one dash (`Cooking Science!` → `Cooking-Science`) |
+| `topic_slug(text)` | Lowercase slug, at most 40 characters, `untitled` when empty |
+| `channel_drive_path(channel_id)` | `Channels/<drive_name(display_name)>`, or `Daily-Summaries` for `_global` |
+| `video_drive_path(video_id)` | `<channel path>/Daily-Production/<YYYY-MM-DD>/video-NNN-<topic slug>`; null before topic and sequence number are set |
+| `video_work_dir(video_id)` | `videos.work_dir`, else `/work/<slug>/<YYYY-MM-DD>/video-NNN-<topic slug>` |
+| `drive_path_access(channel_id, path)` | `own` inside the channel's tree, `ancestor` for `YouTube-Automation`/`Channels`, else null (refused) |
+
+`channels` also gets a unique index on `lower(drive_name(display_name))` (two channels never share a
+Drive tree) and CHECK `drive_name(display_name) <> ''`.
 
 ## Production
 
 ### `daily_plans`
 
-`plan_date` date PK, `status` text (`planned`, `no_eligible_channels`), `total_slots` int,
+`plan_date` date PK, `status` text (`open`, `planned`, `no_eligible_channels`), `total_slots` int,
 `mix` jsonb, `allocations` jsonb (channel → formats), `notes` text. One row per date prevents
-double planning (BR-303).
+double planning (BR-303). `open` (migration `20261203000011_scheduling.sql`): the date row exists
+because an on-demand video took a slot before the daily plan ran; `plan_day()` turns it into
+`planned` or `no_eligible_channels` exactly once, filling only the slots still free.
 
 ### `topics`
 
@@ -242,11 +301,14 @@ stateDiagram-v2
   quality_failed --> producing: Operator retry
   failed --> abandoned
   quality_failed --> abandoned
+  budget_blocked --> abandoned
   ready_for_review --> approved
   ready_for_review --> rejected
   approved --> publishing: upload started
+  approved --> ready_for_review: approval voided
   publishing --> published: public / scheduled / kept private
   publishing --> failed
+  failed --> publishing: Operator retry of upload or publish
   published --> [*]
 ```
 
@@ -257,8 +319,14 @@ A trigger rejects any transition not in this diagram.
 `id`, `video_id` FK not null, `scene_no` smallint not null, `narration` text not null,
 `planned_duration_ms` int, `audio_duration_ms` int null, `visual_type` `visual_type` not null,
 `visual_prompt` text not null, `motion` text (`zoom_in`, `zoom_out`, `pan_left`, `pan_right`,
-`none`), `onscreen_text` text null, `shot` jsonb (framing, transition). Unique
-`(video_id, scene_no)`. CHECK on the video: count of `clip` scenes ≤ `settings.clip_limit` for the
+`none`), `onscreen_text` text null, `shot` jsonb (framing, transition), `content_updated_at`
+timestamptz not null (Milestone 4: when the scene's content last changed; only `storyboard_save` moves it,
+so audio durations and the clip fallback, which change `updated_at`, do not make stored images stale).
+Unique `(video_id, scene_no)`. Scenes are written by `storyboard_save(video_id, scenes jsonb) → jsonb`
+(Milestone 4): an upsert by `scene_no` that leaves an unchanged scene untouched, clears
+`audio_duration_ms` and moves `content_updated_at` on a changed one, deletes scenes beyond the new count
+(their assets are kept, detached from the scene) and returns `{scene_count, changed}`. A clip scene whose
+clip failed or was refused becomes `image_motion` (stage video_clips). CHECK on the video: count of `clip` scenes ≤ `settings.clip_limit` for the
 format (enforced by the storyboard stage and re-checked at validation).
 
 ### `stage_runs`
@@ -280,7 +348,8 @@ format (enforced by the storyboard stage and re-checked at validation).
 | `feedback` | jsonb null | e.g. script-check issues passed back to `script_write` |
 
 Unique `(video_id, stage, attempt)`. Partial unique index: at most one row per `(video_id, stage)`
-with status `running` or `waiting` (prevents concurrent runs, FR-1604).
+with status `pending`, `running`, or `waiting` (prevents concurrent runs, FR-1604). Each attempt is
+inserted as `pending` and set to `running` when the stage workflow is called.
 
 ### `assets`
 
@@ -373,7 +442,7 @@ Charged amount = `actual_usd` when settled, else `estimated_usd` when reserved, 
 
 | Function | Behavior |
 | -------- | -------- |
-| `budget_reserve(channel_id, video_id, stage_run_id, capability, provider, model, units jsonb) → cost_entry_id` | Prices units (raises `pricing_missing` if any unit has no price); locks the day row; raises `budget_exceeded_video` or `budget_exceeded_day` (or `budget_exceeded_channel`) when the estimate does not fit; inserts a `reserved` entry; updates `reserved_usd` |
+| `budget_reserve(channel_id, video_id, stage_run_id, capability, provider, model, units jsonb) → cost_entry_id` | Prices units (raises `pricing_missing` if any unit has no price); locks the day row; raises `budget_exceeded_video` (video spent + video reserved + estimate > format cap), `budget_exceeded_day` (day spent + day reserved + estimate > daily cap), or `budget_exceeded_channel` when the estimate does not fit; caps read from current `settings` on every call; inserts a `reserved` entry; updates `reserved_usd` |
 | `budget_settle(cost_entry_id, units_actual jsonb, actual_usd numeric null) → void` | Moves amount from reserved to spent; updates `videos.spent_usd` |
 | `budget_release(cost_entry_id) → void` | Marks a never-sent reservation `released` with zero cost |
 | `budget_status(channel_id, video_id) → jsonb` | Remaining per-video, per-channel, and daily amounts |
@@ -386,6 +455,26 @@ null (`_global` when none), `video_id` FK null, `stage` `stage_name` null, `n8n_
 text, `message` text, `data` jsonb, `notified_at` timestamptz null. Index on `(video_id,
 occurred_at)`.
 
+## Scheduling functions (Milestone 3)
+
+Migration `20261203000011_scheduling.sql`. Each function changes state in one transaction so the n8n
+workflows stay thin and two executions never interleave halfway (constitution VII; plan.md §2, §9,
+§11). Tested row by row in `tests/db/test_scheduling_functions.py`.
+
+| Function | Behavior |
+| -------- | -------- |
+| `log_event(level, type, channel_id, video_id, stage, message, data) → bigint` | Inserts an event (`_global` when no channel) and returns its ID |
+| `budget_call(jsonb) → jsonb` | `int-budget` entry point: `reserve`, `settle`, `release`, `status`; `limit_usd` adds a run's own cap (`budget_exceeded_run`, e.g. `niche_discovery_cap_usd`) |
+| `open_production_date(date) → daily_plans` | Creates the date row as `open` if missing and locks it |
+| `plan_day(date) → jsonb` | Allocates the slots still free for the date (`daily_total` and `daily_mix` minus non-skipped videos) to channels that are `active` with `last_auth_ok` and allow the format: fewest videos that day per `allocation_weight` first, long-form to the channel whose last long-form video is oldest; creates `planned` videos with the format's estimated cost; sets the plan `planned` or `no_eligible_channels`; logs `daily_plan_created` / `no_eligible_channels` and returns `{plan_date, status, already_planned, created, unfilled, notes, notify, event_id}`. A second call for a planned date changes nothing (`already_planned`) |
+| `produce_now(channel_id, format, date) → jsonb` | On-demand video (FR-307): `400 invalid_input` for an unknown or system channel, `422 channel_not_eligible` unless the channel is active and allows the format, `409 slot_unavailable` once the date has the mix's number of videos of that format or the daily total (skipped excluded); otherwise creates the video (next slot number) and logs `operator_action` |
+| `claim_videos(owner) → jsonb` | Leases up to `max_parallel_videos` (minus live leases) videos in `planned`/`producing`/`approved`/`publishing` dated today or earlier, with a free lease and a due `next_attempt_at`, `FOR UPDATE SKIP LOCKED`; a `planned` video of a non-active channel is not claimed; a `planned` video whose estimated cost does not fit the video cap, the day or the channel allocation is `skipped` with the reason (BR-302). Returns `{claimed, skipped}` |
+| `video_work_path(video_id) → text` | `videos.work_dir`, else `/work/<slug>/<date>` |
+| `stage_begin(video_id, owner, execution_id) → jsonb` | Checks the lease; re-enters a `waiting` run once `poll_after` passed (same run, `external_job_id` passed on); fails an open run left by a dead execution (`interrupted`, retryable); otherwise opens a `pending` run for `current_stage` (first stage `topic_select`) with the stage workflow from `settings.stage_workflows`, the next attempt number and feedback sent back by a later stage. Refuses with a reason: `lease_lost`, `not_runnable`, `waiting`, `awaiting_review` (upload/publish before approval), `stage_not_available` (no workflow yet; retried in an hour), `attempts_exhausted` (video `failed`) |
+| `stage_finish(run_id, owner, outcome jsonb) → jsonb` | Applies the stage contract outcome: `succeeded` (next stage), `waiting` (needs `external_job_id`), `send_back` (an earlier stage only, with feedback), `skipped`, `budget_blocked`, `failed` (retryable → `next_attempt_at = now + retry_base_seconds × 2^(attempt−1)` until `max_attempts`, else video `failed`); anything else is `failed` with `invalid_output`. Renews the lease and returns `{continue, notify, message, video_status}` |
+| `video_release(video_id, owner) → boolean` | Frees the lease if `owner` holds it |
+| `quota_charge(provider, methods) → jsonb` | See `provider_quotas` above |
+
 ## Validation rules from the spec (where enforced)
 
 | Rule | Enforced by |
@@ -394,10 +483,30 @@ occurred_at)`.
 | Channel ownership of every record | `NOT NULL channel_id`; consistency triggers on `assets`, `publications`, `approvals`, `cost_entries` |
 | No public video without a valid approval | `stage-publish` check + partial unique non-void approval; trigger voids approvals when a `final_video` or `metadata` asset changes |
 | Caps and allocations | `budget_reserve()`; channel allocation trigger |
+| Channel activation needs an approved niche and channel-link approval | activation trigger on `channels` |
 | One upload per video | `publications` PK on `video_id`; unique `youtube_video_id` |
 | No concurrent stage runs | partial unique index on `stage_runs` |
 | Valid status changes | enum types + transition trigger on `videos` |
 | Topic duplicates | trigram similarity query in `stage-topic-select` against the channel's last 365 days |
+
+## Database roles and access (architecture update 2026-12-02)
+
+No table is added or duplicated for the web application. It reads the tables above directly and
+changes data only through n8n (plan section 14).
+
+| Role | Database | Rights | Used by |
+| ---- | -------- | ------ | ------- |
+| `ytauto` (`YTAUTO_DB_USER`) | `ytauto` | owner: all DDL and DML | `migrate`, n8n credential `ytauto-db`, backups |
+| `ytauto_web` (`WEB_DB_USER`, new) | `ytauto` only | `CONNECT`; `USAGE` on schema `public`; `SELECT` on all tables; `EXECUTE` on functions (PostgreSQL's default; no application function is `SECURITY DEFINER`, so a writing function such as `budget_reserve()` fails for this role on the table grants; the T113 database test asserts both); default privileges `FOR ROLE ytauto` grant `SELECT` on future tables. No `INSERT`, `UPDATE`, `DELETE`, `TRUNCATE`, or DDL; no `CONNECT` on `n8n` | `web` service |
+| `n8n` (`N8N_DB_USER`) | `n8n` only | owner | n8n internals |
+
+- The role is global (not part of `pg_dump`), so it is created by `db/init/02-create-web-role.sh`
+  on a new volume and by `scripts/setup-web-role.sh` on an existing volume or after a restore; both
+  are idempotent and set the password from `WEB_DB_PASSWORD`.
+- Session state for the single Operator lives in a sealed cookie; there is no users or sessions
+  table (spec BR-1702).
+- Web-originated changes are recorded by n8n in the existing `events` table with
+  `data.source = "web"`, and in `approvals` exactly as before.
 
 ## Data volume
 

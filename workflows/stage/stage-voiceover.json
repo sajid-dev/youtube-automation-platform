@@ -1,0 +1,822 @@
+{
+  "connections": {
+    "Again?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Requests",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Join?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Db failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Durations": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store list",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Join": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Joined?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Join input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Join",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Join?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Join input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Joined?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Durations",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Step failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Measure": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Again?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Db failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Planned?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Planned?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Requests",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Requests": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Speak",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Speak": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Measure",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Validate input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Step failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Stored",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store list": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Stored": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Stored?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Stored?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Succeeded",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Succeeded": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Validate input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Valid?",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Stage voiceover (FR-701-FR-704; T072). Stage contract in/out. One cap-tts call per scene (the channel's voice, previous/next scene text for continuity) writing audio/scene-NN.mp3 and its character alignment. If the total is outside settings.duration_range_s by at most 15 %, every scene is generated again once at the speed that brings it to 95 % of the maximum (or 105 % of the minimum), if that speed is inside settings.voice_speed_range; otherwise the script goes back to script_write with feedback {issues, word_target}. The scene files are joined and loudness-normalized by the renderer (POST /audio/concat -> voiceover.mp3, scene offsets), scenes.audio_duration_ms is set, and the scene audio (scene_audio), alignments (alignment) and voiceover.mp3 (voiceover) are stored. Outputs: duration_ms, scene_offsets_ms, scene_durations_ms, alignments, speed, passes. Mock: settings.mock_media.tts slow | very_slow for the length paths.",
+  "id": "StageVoiceover01",
+  "name": "stage-voiceover",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "840849ed-3911-50e3-a459-8a6ff235f395",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "6852be94-7485-5ee6-ab81-f7d33bf78e8a",
+      "name": "Validate input",
+      "parameters": {
+        "jsCode": "// Stage contract input (contracts/stage-workflow.schema.json).\nconst j = $json, STAGE = 'voiceover';\nconst bad = (message) => [{ json: { invalid: true, out: { outcome: 'failed', error: { retryable: false, code: 'invalid_input', message, provider: null, http_status: null } } } }];\nfor (const k of ['video_id', 'channel_id', 'stage_run_id', 'attempt']) if (!Number.isSafeInteger(j[k])) return bad(`${k} must be an integer`);\nif (j.stage !== STAGE) return bad(`stage must be ${STAGE}`);\nif (!['short', 'long'].includes(j.format)) return bad('format must be short or long');\nif (typeof j.work_dir !== 'string' || !j.work_dir.startsWith('/work/')) return bad('work_dir must be under /work/');\nreturn [{ json: { ...j, dry_run: !!j.dry_run } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "0e60ae5c-2ed9-5629-bcc8-e47c92d145c8",
+      "name": "Valid?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "fa325f5b-747f-5321-963e-7661e9c5b077",
+              "leftValue": "={{ !$json.invalid }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "4f4e7453-ff03-5723-942a-3a9149c4f786",
+      "name": "Load",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT j AS input, video_work_dir(v.id) AS work_dir, c.voice, setting('duration_range_s') AS duration_range,\n       setting('voice_speed_range') AS speed_range, ((SELECT s.outputs FROM stage_runs s WHERE s.video_id = v.id AND s.stage = 'script_write' AND s.status = 'succeeded' AND NOT s.outputs ? 'send_back_to' ORDER BY s.attempt DESC LIMIT 1) ->> 'word_count')::int AS words,\n       (SELECT coalesce(jsonb_agg(jsonb_build_object('scene_id', s.id, 'scene_no', s.scene_no, 'narration', s.narration) ORDER BY s.scene_no), '[]')\n          FROM scenes s WHERE s.video_id = v.id) AS scenes\n  FROM i JOIN videos v ON v.id = (j ->> 'video_id')::bigint AND v.channel_id = (j ->> 'channel_id')::bigint\n  JOIN channels c ON c.id = v.channel_id LEFT JOIN topics t ON t.id = v.topic_id;"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "2d7b29b0-68f6-5e33-9e3c-f3f64e95f8f3",
+      "name": "Plan",
+      "parameters": {
+        "jsCode": "const r = $json;\nconst fail = (code, message) => [{ json: { out: { outcome: 'failed', error: { retryable: false, code, message, provider: null, http_status: null } } } }];\nif (!r.input) return fail('invalid_input', 'the video does not exist on this channel');\nif (!r.scenes.length) return fail('storyboard_missing', 'the video has no scenes; storyboard must run first');\nreturn [{ json: { speed: 1, pass: 1 } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "a2b04370-e0de-5bfe-831a-bcd0e7544590",
+      "name": "Planned?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "919b65dd-b8d9-5f0a-b059-084d64c9a604",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "ac83123d-74bd-5275-9617-0b8ee5639d69",
+      "name": "Requests",
+      "parameters": {
+        "jsCode": "const nn = (n) => String(n).padStart(2, '0');\nconst load = $('Load').first().json, j = load.input, sc = load.scenes, speed = $json.speed, pass = $json.pass;\nreturn sc.map((s, k) => ({ json: { channel_id: j.channel_id, video_id: j.video_id, stage_run_id: j.stage_run_id, dry_run: j.dry_run,\n  text: s.narration, voice: load.voice, speed, previous_text: k ? sc[k - 1].narration : null, next_text: sc[k + 1] ? sc[k + 1].narration : null,\n  output_path: `${load.work_dir}/audio/scene-${nn(s.scene_no)}.mp3`, scene_no: s.scene_no, scene_id: s.scene_id, pass } }));"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "4aa3bc68-f00b-596a-bc41-65670cfc2c0f",
+      "name": "Speak",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CapTts0000000001"
+        }
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "0c6bd624-c74c-57ff-83f2-cb4156d016be",
+      "name": "Measure",
+      "parameters": {
+        "jsCode": "// In range -> join. Out by <= 15 % on the first pass and a speed in range fixes it -> speak again. Else back to the script.\nconst reqs = $('Requests').all().map(i => i.json), outs = $input.all().map(i => i.json), load = $('Load').first().json, j = load.input;\nconst bad = outs.find(o => o.ok !== true);\nif (bad) {\n  const e = bad.error || { retryable: true, code: 'capability_failed', message: 'the voiceover returned no result' };\n  const budget = /^budget_exceeded_|^pricing_missing$/.test(e.code || '');\n  return [{ json: { out: { outcome: budget ? 'budget_blocked' : 'failed', error: { retryable: !budget && e.retryable !== false, code: e.code,\n    message: String(e.message || '').slice(0, 500), provider: e.provider ?? null, http_status: e.http_status ?? null } } } }];\n}\nconst total = outs.reduce((a, o) => a + o.result.duration_ms, 0), [min, max] = load.duration_range[j.format].map(x => x * 1000);\nconst pass = reqs[0].pass, speed = reqs[0].speed;\nif (total >= min && total <= max) return [{ json: { next: 'join', total, speed, pass } }];\nconst long = total > max, target = long ? max * 0.95 : min * 1.05, dev = long ? (total - max) / max : (min - total) / min;\nconst newSpeed = Math.round(speed * total / target * 100) / 100, [lo, hi] = load.speed_range;\nif (pass === 1 && dev <= 0.15 && newSpeed >= lo && newSpeed <= hi) return [{ json: { next: 'again', speed: newSpeed, pass: 2 } }];\nconst words = load.words || null, wordTarget = words ? Math.round(words * target / total) : null;\nconst reason = `the voiceover lasts ${(total / 1000).toFixed(1)} s at speed ${speed}; the format needs ${min / 1000}-${max / 1000} s`;\nreturn [{ json: { out: { outcome: 'send_back', send_back_to: 'script_write', outputs: { total_ms: total, speed, passes: pass },\n  feedback: { issues: [{ kind: 'length', detail: reason }], word_target: wordTarget, reason } } } }];"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "fc9d427a-eb5e-5c3a-b0a1-741b9325b736",
+      "name": "Again?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "d2da6210-903e-564e-98f4-bdade6f839c3",
+              "leftValue": "={{ $json.next === 'again' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "e9aff528-6db8-56ea-9753-9efe740b0cde",
+      "name": "Join?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cb276332-9223-514d-a4b1-f3de812d0286",
+              "leftValue": "={{ $json.next === 'join' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "5be07cd6-29af-571e-9ec5-798903d738d5",
+      "name": "Join input",
+      "parameters": {
+        "jsCode": "const load = $('Load').first().json;\nreturn [{ json: { operation: 'audio_concat', inputs: $('Speak').all().map(i => i.json.result.path), output_path: `${load.work_dir}/voiceover.mp3` } }];"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "7fe1bb8b-3c48-5ecf-9bd9-c0cedd114852",
+      "name": "Join",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntRenderer00001"
+        }
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "9c764364-35f5-570b-be55-f7cbabf676ba",
+      "name": "Joined?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c80f247f-d185-553a-ba93-0af6b58b292e",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "43b5374d-4f7b-5475-8f99-4c168381ca55",
+      "name": "Durations",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ video_id: $('Validate input').first().json.video_id, scenes: $('Requests').all().map((r, k) => ({ scene_id: r.json.scene_id, ms: $json.result.scene_durations_ms[k] })) }) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nUPDATE scenes s SET audio_duration_ms = (x ->> 'ms')::int\n  FROM i, jsonb_array_elements(j -> 'scenes') x\n WHERE s.id = (x ->> 'scene_id')::bigint AND s.video_id = (j ->> 'video_id')::bigint\nRETURNING s.id;"
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "677ba49c-b82c-5819-9e91-188f041fbc9e",
+      "name": "Store list",
+      "parameters": {
+        "jsCode": "const nn = (n) => String(n).padStart(2, '0');\nconst v = $('Validate input').first().json, speak = $('Speak').all().map(i => i.json), reqs = $('Requests').all().map(i => i.json);\nconst join = $('Join').first().json.result, base = { operation: 'store', channel_id: v.channel_id, video_id: v.video_id };\nconst items = [];\nreqs.forEach((q, k) => {\n  const o = speak[k];\n  items.push({ ...base, asset_type: 'scene_audio', relative_path: `audio/scene-${nn(q.scene_no)}.mp3`, scene_id: q.scene_id, duration_ms: join.scene_durations_ms[k], provider: o.provider, model: o.model });\n  items.push({ ...base, asset_type: 'alignment', relative_path: `audio/scene-${nn(q.scene_no)}.alignment.json`, scene_id: q.scene_id, provider: o.provider, model: o.model });\n});\nitems.push({ ...base, asset_type: 'voiceover', relative_path: 'voiceover.mp3', duration_ms: join.duration_ms, provider: speak[0].provider, model: speak[0].model });\nreturn items.map(json => ({ json }));"
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "79f8ba5a-f4ec-5944-b7ef-73a6871bb8b2",
+      "name": "Succeeded",
+      "parameters": {
+        "jsCode": "const nn = (n) => String(n).padStart(2, '0');\nconst join = $('Join').first().json.result, m = $('Measure').first().json, reqs = $('Requests').all().map(i => i.json);\nreturn [{ json: { out: { outcome: 'succeeded', error: null, assets: $json.assets, outputs: { duration_ms: join.duration_ms, scene_offsets_ms: join.scene_offsets_ms,\n  scene_durations_ms: join.scene_durations_ms, scene_nos: reqs.map(q => q.scene_no), alignments: reqs.map(q => `audio/scene-${nn(q.scene_no)}.alignment.json`),\n  speed: reqs[0].speed, passes: reqs[0].pass, measured_ms: m.total } } } }];"
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "8dda66ea-8bf4-52ca-8217-338dabd9d023",
+      "name": "Store",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntDriveFile0001"
+        }
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "8def81c5-e3e7-5382-9406-1c7d9903de20",
+      "name": "Stored",
+      "parameters": {
+        "jsCode": "const outs = $input.all().map(i => i.json);\nconst bad = outs.find(o => o.ok !== true);\nif (bad) {\n  const e = bad.error || { retryable: true, code: 'stage_failed', message: 'a step returned no result' };\n  const budget = /^budget_exceeded_|^pricing_missing$/.test(e.code || '');\n  return [{ json: { out: { outcome: budget ? 'budget_blocked' : 'failed', error: { retryable: !budget && e.retryable !== false, code: e.code || 'stage_failed',\n    message: String(e.message || '').slice(0, 500), provider: e.provider ?? null, http_status: e.http_status ?? null } } } }];\n}\nreturn [{ json: { assets: outs.filter(o => o.drive_file_id).map(o => ({ asset_type: o.asset_type, relative_path: o.relative_path, drive_file_id: o.drive_file_id, asset_id: o.asset_id, version: o.version })) } }];"
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "1e74bcbc-3d53-5336-a458-be518b224ebc",
+      "name": "Stored?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "83699551-7513-597b-b207-14a4aea868f6",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "48e6c3c3-e89e-5603-85b3-d23610bd73bc",
+      "name": "Step failed",
+      "parameters": {
+        "jsCode": "const e = $json.error || { retryable: true, code: 'stage_failed', message: 'the step returned no result' };\nreturn [{ json: { out: { outcome: 'failed', error: { retryable: e.retryable !== false, code: e.code || 'stage_failed', message: String(e.message || '').slice(0, 500), provider: e.provider ?? null, http_status: e.http_status ?? null } } } }];"
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "246db93c-fc8d-5a4a-8c54-42cb4abc1749",
+      "name": "Db failed",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nreturn [{ json: { out: { outcome: 'failed', error: { retryable: e.code === 'db_error' || !e.code, code: e.code || 'db_error', message: String(e.message || 'database error').slice(0, 500), provider: null, http_status: null } } } }];"
+      },
+      "position": [
+        2160,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "aa64f697-30e9-5f92-be1f-1c021a7e02d8",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        2400,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "061a19cc-e073-58ee-a7b6-a3cabc25f9c5",
+      "name": "Output",
+      "parameters": {
+        "jsCode": "return [{ json: $json.out }];"
+      },
+      "position": [
+        2640,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

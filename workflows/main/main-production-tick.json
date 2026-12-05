@@ -1,0 +1,602 @@
+{
+  "connections": {
+    "Advance": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Advance and wait": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Any claimed?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Wait?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Claim": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Claimed",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Claimed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Any claimed?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Daily plan": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Claim",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Due?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Claim",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Enabled?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Schedule input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Every 2 minutes": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Scheduler on?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan due?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Due?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Daily plan",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Schedule input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan due?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Scheduler on?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Enabled?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan due?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Wait?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Advance and wait",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Advance",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Production tick (FR-301, FR-1604, BR-302; T051). Schedule every 2 minutes (only while settings.scheduler_enabled is true; the test stack keeps it off and calls the tick through Execute Workflow). Runs main-daily-plan when today's plan (settings.timezone) is missing or only 'open' and daily_start_time has passed (the plan's only trigger). Then claim_videos() leases up to max_parallel_videos videos in planned / producing / approved / publishing with a free lease and a due next_attempt_at (FOR UPDATE SKIP LOCKED, so two ticks never claim one video); a planned video starts only when its estimated cost fits the budget, otherwise it is skipped with the reason. Each claimed video runs main-advance-video without waiting. Input (Execute Workflow) {skip_plan?, wait?}; wait = true runs the claimed videos to their stop before returning (tests).",
+  "id": "MainProdTick0001",
+  "name": "main-production-tick",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "b67eb4da-0581-5cb8-9e27-4cbd1730f9d8",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "29f2a971-4fc8-50a2-ae77-e27a75c98ed8",
+      "name": "Every 2 minutes",
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "c36a9fb8-c7b5-51ed-8232-50f30256d7a2",
+      "name": "Scheduler on?",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": ""
+        },
+        "query": "SELECT coalesce((setting('scheduler_enabled') #>> '{}')::boolean, false) AS enabled;"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "6cd8606f-d51c-5ef0-9da7-896718818ea0",
+      "name": "Enabled?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "107d44a5-1591-5095-a06b-af9d0986727b",
+              "leftValue": "={{ $json.enabled === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "8ed098f0-c91b-5197-b582-73f8ac9517e4",
+      "name": "Schedule input",
+      "parameters": {
+        "jsCode": "return [{ json: { source: 'schedule' } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "38b83e41-3d45-54ec-9f90-e8db963b94b4",
+      "name": "Plan due?",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "SELECT $1::jsonb AS input, budget_today() AS today,\n       NOT coalesce(($1::jsonb ->> 'skip_plan')::boolean, false)\n       AND (now() AT TIME ZONE (setting('timezone') #>> '{}'))::time >= (setting('daily_start_time') #>> '{}')::time\n       AND NOT EXISTS (SELECT 1 FROM daily_plans WHERE plan_date = budget_today() AND status <> 'open') AS due;"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "cd4efe94-442e-52ac-9950-2035fe4cf960",
+      "name": "Due?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "92c81488-e1bc-50fe-8bff-19ca5023fe5d",
+              "leftValue": "={{ $json.due === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "6fcb698f-bde1-5916-b570-bf86ad66bf7c",
+      "name": "Plan input",
+      "parameters": {
+        "jsCode": "return [{ json: { date: $json.today } }];"
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "1240985f-705d-5bf0-89ed-0a1757183dfb",
+      "name": "Daily plan",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "MainDailyPlan001"
+        }
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "f047c5e1-75b3-5eb1-b2de-d7444c1d077e",
+      "name": "Claim",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ String($execution.id) ] }}"
+        },
+        "query": "SELECT claim_videos('tick-' || $1) AS c;"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "bc97737a-8c06-55d4-8788-ad1250ae3c31",
+      "name": "Claimed",
+      "parameters": {
+        "jsCode": "const c = $json.c, owner = `tick-${$execution.id}`;\nif (!c.claimed.length) return [{ json: { none: true, skipped: c.skipped } }];\nreturn c.claimed.map(id => ({ json: { video_id: Number(id), owner } }));"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "2098ce2c-bffc-5e3c-a17c-002589bd22ba",
+      "name": "Any claimed?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "d9087057-c1f2-55b3-9c23-d4a4677ef90d",
+              "leftValue": "={{ !$json.none }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "54d0bcaf-58f7-5d68-9f1f-7e737b1d8fab",
+      "name": "Wait?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "292ac830-ff41-5730-b48f-c8942510a8fc",
+              "leftValue": "={{ $('Plan due?').first().json.input.wait === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "db608416-19cd-5912-b95a-5bd0fcc6baff",
+      "name": "Advance",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "MainAdvanceVideo"
+        }
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "d74a8288-d598-50fa-8c23-f12a84cd5f8b",
+      "name": "Advance and wait",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "MainAdvanceVideo"
+        }
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "559d9db8-062b-5c20-973b-a2cb000316e6",
+      "name": "Result",
+      "parameters": {
+        "jsCode": "const c = $('Claim').first().json.c;\nlet plan = null;\ntry { const p = $('Daily plan').first().json; plan = { ok: p.ok, status: p.status, created: (p.created || []).length, error: p.error || null }; } catch (e) { plan = null; }\nlet runs = null;\ntry { runs = $('Advance and wait').all().map(i => i.json); } catch (e) { runs = null; }\nreturn [{ json: { ok: true, plan, claimed: c.claimed, skipped: c.skipped, runs, error: null } }];"
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "b76ad842-768c-58e4-b0ef-46ce34eea834",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

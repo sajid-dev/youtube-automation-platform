@@ -135,3 +135,9 @@ Rule: `total_usd` equals the sum of `entries[].usd` and of the database ledger t
 `schema_version`, `date`, `timezone`, `planned`, `produced`, `skipped` (with reasons), `failed`,
 `awaiting_review`, `published`, `spend_usd` (total, by provider, model, channel, video),
 `daily_cap_usd`, `avg_cost_7d_usd`, `warnings[]`.
+
+## `intermediate/`
+
+Render inputs that are not deliverables: `render_spec.json` (the job sent to the renderer) and,
+for Shorts, `captions.ass` (burn-in subtitles). Renderer scratch under `/work/.../intermediate/render/`
+(segments, temporary files) is never uploaded and is deleted after packaging (spec FR-906).

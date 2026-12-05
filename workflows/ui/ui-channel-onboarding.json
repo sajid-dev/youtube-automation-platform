@@ -1,0 +1,1081 @@
+{
+  "connections": {
+    "Any approved niche?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Choose niche",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "No approved niche",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Approved niches": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Any approved niche?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Brand files": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Brand files to store?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Brand files to store?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store brand files",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Finish channel",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Brand work folder": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Save uploads",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Refused",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Choose niche": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "From form",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Create folders": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Brand files",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Find channel": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Run auth health",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Finish channel": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Refused",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Folder requests": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Create folders",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "From form": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Brand work folder",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "From form?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Form result",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Insert channel": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Inserted?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Refused",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Inserted?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Folder requests",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Refused",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Refused": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "From form?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Register (JSON)": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Start registration",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Register channel": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Approved niches",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Result": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "From form?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Run auth health": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Verify result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Save uploads": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Write logo",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start registration": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Insert channel",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store brand files": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Finish channel",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Uploads saved": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Start registration",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Verify channel": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Find channel",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Write font": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Uploads saved",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Write logo": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Write font",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Channel onboarding (FR-203-206, FR-1201). Form 'Register channel' (Basic Auth review-basic-auth, path /form/channel-onboarding) records the channel in status onboarding with a pending niche-to-channel link (only approved niches selectable), creates Channels/<Name>/{Brand,Content-Calendar,Daily-Production} and stores the logo and font in Brand/. Form 'Verify channel' (/form/channel-verify) runs ops-auth-health; the channel becomes active only after the link is approved on the review page and verification passes. The Execute Workflow trigger runs the same registration with JSON input (tests, scripts).",
+  "id": "UiChannelOnboard",
+  "name": "ui-channel-onboarding",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "ReviewBasicAuth1",
+          "name": "review-basic-auth"
+        }
+      },
+      "id": "1fa8d1ca-cf59-5dc7-bc3a-5c5000d0b5ff",
+      "name": "Register channel",
+      "parameters": {
+        "authentication": "basicAuth",
+        "formDescription": "Creates the channel in status onboarding. It becomes active after you approve the niche-to-channel link on the review page and run Verify channel.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Display name",
+              "fieldType": "text",
+              "placeholder": "e.g. Cooking Science",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Channel slug",
+              "fieldType": "text",
+              "placeholder": "lowercase letters, digits, dashes, e.g. cooking-science",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "YouTube channel ID",
+              "fieldType": "text",
+              "placeholder": "UC...",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Language",
+              "fieldType": "text",
+              "placeholder": "BCP-47, e.g. en",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Voice ID",
+              "fieldType": "text",
+              "placeholder": "TTS voice ID for this channel",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Voice settings (JSON)",
+              "fieldType": "textarea",
+              "placeholder": "{}",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Made for kids",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "No"
+                  },
+                  {
+                    "option": "Yes"
+                  }
+                ]
+              },
+              "fieldType": "dropdown",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Allowed formats",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "short"
+                  },
+                  {
+                    "option": "long"
+                  }
+                ]
+              },
+              "fieldType": "checkbox",
+              "limitSelection": "range",
+              "maxSelections": 2,
+              "minSelections": 1,
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Allocation weight",
+              "fieldType": "number",
+              "placeholder": "1",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Daily budget USD (optional)",
+              "fieldType": "number",
+              "placeholder": "",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Adapter workflow ID",
+              "fieldType": "text",
+              "placeholder": "printed by scripts/new-channel-adapter.sh",
+              "requiredField": true
+            },
+            {
+              "acceptFileTypes": ".png,.jpg,.jpeg,.svg",
+              "fieldLabel": "Brand logo",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "requiredField": false
+            },
+            {
+              "acceptFileTypes": ".ttf,.otf",
+              "fieldLabel": "Brand font",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "requiredField": false
+            }
+          ]
+        },
+        "formTitle": "Register a channel",
+        "options": {
+          "appendAttribution": false,
+          "path": "channel-onboarding"
+        }
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "webhookId": "5d2c7a10-3f6e-4b8a-9c41-7e0b2a6d1f11"
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "6cc6176f-0ccc-56d9-a440-1708e5422ee3",
+      "name": "Approved niches",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {},
+        "query": "SELECT coalesce(json_agg(json_build_object('id', n.id, 'label', n.id || ' - ' || n.name) ORDER BY n.name), '[]') AS niches\n  FROM niches n WHERE n.status = 'approved' AND NOT EXISTS (SELECT 1 FROM channels c WHERE c.niche_id = n.id);"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "0393167e-e750-5896-b6af-2d9d55c0619b",
+      "name": "Any approved niche?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c2f2d4dd-0797-503c-9c08-85813a1c6bbd",
+              "leftValue": "={{ ($json.niches || []).length > 0 }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "dfa551f5-fa91-597a-8197-1ac998671ac9",
+      "name": "Choose niche",
+      "parameters": {
+        "defineForm": "json",
+        "jsonOutput": "={{ JSON.stringify([{ fieldLabel: 'Niche', fieldType: 'dropdown', requiredField: true, fieldOptions: { values: $json.niches.map(n => ({ option: n.label })) } }]) }}",
+        "operation": "page",
+        "options": {
+          "formDescription": "Only approved niches without a channel are listed.",
+          "formTitle": "Choose the channel's niche"
+        }
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1
+    },
+    {
+      "id": "13646783-0416-5d54-86d6-de93c90db6bc",
+      "name": "No approved niche",
+      "parameters": {
+        "completionMessage": "Approve a niche on the review page first; nothing was recorded.",
+        "completionTitle": "No approved niche",
+        "operation": "completion",
+        "options": {},
+        "respondWith": "text"
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1
+    },
+    {
+      "id": "548248e8-432e-508f-bee9-0d9eba12aeab",
+      "name": "From form",
+      "parameters": {
+        "jsCode": "const f = $('Register channel').first();\nconst j = f.json, bin = f.binary || {};\nconst num = (v) => (v === '' || v === null || v === undefined) ? null : Number(v);\nconst pickBin = (word) => Object.keys(bin).find(k => k.toLowerCase().includes(word));\nconst nicheLabel = String($input.first().json.Niche || '');\nlet voice = {};\ntry { voice = JSON.parse(j['Voice settings (JSON)'] || '{}'); } catch (e) { voice = { invalid_json: true }; }\nconst formats = Array.isArray(j['Allowed formats']) ? j['Allowed formats'] : [j['Allowed formats']].filter(Boolean);\nconst out = {\n  source: 'form', display_name: j['Display name'], slug: j['Channel slug'], youtube_channel_id: j['YouTube channel ID'],\n  language: j['Language'], voice: { ...(j['Voice ID'] ? { voice_id: j['Voice ID'] } : {}), ...voice },\n  made_for_kids: j['Made for kids'] === 'Yes', allowed_formats: formats,\n  allocation_weight: num(j['Allocation weight']) ?? 1, daily_budget_usd: num(j['Daily budget USD (optional)']),\n  adapter_workflow_id: j['Adapter workflow ID'], niche_id: Number(nicheLabel.split(' - ')[0]),\n  logo_key: pickBin('logo') || null, font_key: pickBin('font') || null,\n};\nreturn [{ json: out, binary: bin }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "b62058b0-d9d3-5127-a66d-5b8a05e3135d",
+      "name": "Register (JSON)",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        960,
+        300
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "f8e317f4-0d2e-5379-ba65-7d37532e9211",
+      "name": "Insert channel",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j),\nins AS (\n  INSERT INTO channels (slug, display_name, status, niche_id, youtube_channel_id, adapter_workflow_id,\n                        credential_ref, language, voice, made_for_kids, allowed_formats, allocation_weight,\n                        daily_budget_usd)\n  SELECT j->>'slug', j->>'display_name', 'onboarding',\n         (SELECT n.id FROM niches n WHERE n.id = (j->>'niche_id')::bigint AND n.status = 'approved'),\n         j->>'youtube_channel_id', j->>'adapter_workflow_id', 'youtube-' || (j->>'slug'),\n         coalesce(nullif(j->>'language', ''), 'en'), coalesce(j->'voice', '{}'::jsonb),\n         coalesce((j->>'made_for_kids')::boolean, false),\n         coalesce(ARRAY(SELECT jsonb_array_elements_text(j->'allowed_formats'))::video_format[], '{short,long}'),\n         coalesce((j->>'allocation_weight')::numeric, 1), (j->>'daily_budget_usd')::numeric\n    FROM i\n   WHERE (j->>'niche_id') IS NOT NULL\n     AND EXISTS (SELECT 1 FROM niches n WHERE n.id = (j->>'niche_id')::bigint AND n.status = 'approved')\n     AND (j->'voice') IS DISTINCT FROM '{\"invalid_json\": true}'::jsonb\n  -- channel_drive_path() cannot see the row inserted by this statement\n  RETURNING id, slug, display_name, niche_id, 'Channels/' || drive_name(display_name) AS root_path),\nev AS (\n  INSERT INTO events (level, type, channel_id, message, data)\n  SELECT 'info', 'channel_link_requested', ins.id,\n         'niche-to-channel link awaiting approval on the review page',\n         jsonb_build_object('niche_id', ins.niche_id) FROM ins\n  RETURNING id)\nSELECT ins.id AS channel_id, ins.slug, ins.display_name, ins.root_path, (SELECT id FROM ev) AS event_id\n  FROM ins;"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "a80b36ed-febe-5305-b0db-83328c38a5a0",
+      "name": "Inserted?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "745ee6e1-1bf6-5e66-b7a0-44bf33089d0b",
+              "leftValue": "={{ !!$json.channel_id }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "52e4a358-1395-5d6c-9a9d-bbacba56c222",
+      "name": "Folder requests",
+      "parameters": {
+        "jsCode": "const c = $input.first().json;\nreturn ['Brand', 'Content-Calendar', 'Daily-Production'].map(f => ({ json: { channel_id: Number(c.channel_id), path: `${c.root_path}/${f}`, operation: 'ensure' } }));"
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "73e64dfc-4b6a-5782-8835-41298dadf999",
+      "name": "Create folders",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntDriveFolder01"
+        }
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "e11fd71b-f0f4-5964-a4a3-9972a25f86d4",
+      "name": "Brand files",
+      "parameters": {
+        "jsCode": "const c = $('Insert channel').first().json, src = $('Start registration').first();\nconst results = $input.all().map(i => i.json);\nconst failed = results.filter(r => r.ok !== true);\nif (failed.length) return [{ json: { folders_ok: false, error: failed[0].error } }];\nconst j = src.json, out = [];\nconst add = (kind, path) => { if (path) out.push({ json: { operation: 'store_channel_file', channel_id: Number(c.channel_id), folder: 'Brand', kind,\n  file_name: path.split('/').pop(), local_path: path } }); };\nadd('logo', j.logo_path); add('font', j.font_path);\nreturn out.length ? out : [{ json: { folders_ok: true, none: true } }];"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "54e4873b-26e5-566a-ab3c-97dc07b6fd10",
+      "name": "Brand files to store?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c4a43d16-bbf2-5bad-a34a-10eaa8da5510",
+              "leftValue": "={{ !$json.none && $json.folders_ok !== false }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "f7140d60-bf73-572c-b72a-627d212e97ee",
+      "name": "Store brand files",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntDriveFile0001"
+        }
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "executeOnce": true,
+      "id": "ea830485-2fb7-539a-8bfe-676e6c415ee3",
+      "name": "Finish channel",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ channel_id: $('Insert channel').first().json.channel_id, branding: Object.fromEntries($input.all().filter(i => i.json.ok === true && i.json.drive_file_id).map(i => [ i.json.kind || 'file', { drive_file_id: i.json.drive_file_id, file_name: i.json.file_name, sha256: i.json.sha256 } ])) }) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j),\nc AS (SELECT (j->>'channel_id')::bigint AS id FROM i)\nUPDATE channels SET\n  drive_root_folder_id = (SELECT drive_folder_id FROM drive_folders WHERE path = channel_drive_path((SELECT id FROM c))),\n  branding = branding || coalesce((SELECT j->'branding' FROM i), '{}'::jsonb)\n WHERE id = (SELECT id FROM c)\nRETURNING id AS channel_id, slug, status, drive_root_folder_id,\n  (SELECT coalesce(json_agg(path ORDER BY path), '[]') FROM drive_folders WHERE channel_id = channels.id) AS drive_folders;"
+      },
+      "position": [
+        2880,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "74e84afe-474d-5671-a037-a10add53c0ad",
+      "name": "Result",
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nconst brandFailed = $('Brand files to store?').isExecuted && $('Store brand files').isExecuted\n  ? $('Store brand files').all().filter(i => i.json.ok !== true).map(i => i.json.error) : [];\nconst folderErr = $('Brand files').first().json.folders_ok === false ? $('Brand files').first().json.error : null;\nreturn [{ json: { ok: !folderErr && brandFailed.length === 0, channel_id: Number(r.channel_id), slug: r.slug, status: r.status,\n  drive_root_folder_id: r.drive_root_folder_id, drive_folders: r.drive_folders,\n  error: folderErr || brandFailed[0] || null,\n  source: $('Register channel').isExecuted ? 'form' : 'json' } }];"
+      },
+      "position": [
+        3120,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "3bbfa49a-a00c-5092-bee2-774c0b4386fe",
+      "name": "Refused",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nconst j = $input.first().json;\nconst msg = j.channel_id === undefined && !j.error ? 'niche is not approved, or the voice settings are not valid JSON' : errText(j);\nreturn [{ json: { ok: false, channel_id: null, source: $('Register channel').isExecuted ? 'form' : 'json',\n  error: { retryable: false, code: 'invalid_input', message: String(msg).slice(0, 500), provider: null, http_status: null } } }];"
+      },
+      "position": [
+        1680,
+        300
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "443b5218-4b79-5096-b90c-916abb508473",
+      "name": "Start registration",
+      "parameters": {
+        "jsCode": "// Common entry for the form and the JSON trigger. Form uploads are written to /work/<slug>/brand/ first.\nreturn $input.all().map(i => ({ json: i.json, binary: i.binary }));"
+      },
+      "position": [
+        960,
+        150
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "bc6ddcd2-cdcb-59e2-9640-e29e7a5f7823",
+      "name": "From form?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "28e5222a-fcf2-5391-a67b-f8fb8581268c",
+              "leftValue": "={{ $json.source === 'form' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        3360,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "994fda81-6a42-5486-a044-4b492ed2f44e",
+      "name": "Return result",
+      "parameters": {
+        "jsCode": "return $input.all();"
+      },
+      "position": [
+        3600,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "19f17743-b476-53d8-bed8-87f18677fd19",
+      "name": "Form result",
+      "parameters": {
+        "completionMessage": "={{ $json.ok ? `Channel ${$json.slug} is in status ${$json.status}. Next: approve the niche-to-channel link on the review page, then open /form/channel-verify.` : `Nothing was recorded: ${$json.error?.message}` }}",
+        "completionTitle": "={{ $json.ok ? 'Channel registered' : 'Channel not registered' }}",
+        "operation": "completion",
+        "options": {},
+        "respondWith": "text"
+      },
+      "position": [
+        3600,
+        0
+      ],
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1
+    },
+    {
+      "id": "2be1aa8d-a0b5-5767-81e9-37a8823fdaa8",
+      "name": "Brand work folder",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify({ path: '/work/' + $json.slug + '/brand' }) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "http://renderer:8080/workdirs"
+      },
+      "position": [
+        1080,
+        150
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "1b6f0ea5-49da-5aac-83ce-e2370204ad61",
+      "name": "Save uploads",
+      "parameters": {
+        "jsCode": "// Names the uploaded brand files inside /work/<slug>/brand/ (written by the next two nodes).\nconst it = $('From form').first(), j = it.json, out = { ...j };\nfor (const kind of ['logo', 'font']) {\n  const key = j[`${kind}_key`];\n  if (key && it.binary?.[key]) out[`${kind}_path`] = `/work/${j.slug}/brand/${kind}-${String(it.binary[key].fileName || kind).replace(/[^A-Za-z0-9._-]/g, '_')}`;\n}\nreturn [{ json: out, binary: it.binary }];"
+      },
+      "position": [
+        1200,
+        150
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "5b8d8c2e-e538-5c21-aa9f-9ccac7506f6c",
+      "name": "Write logo",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "dataPropertyName": "={{ $json.logo_key || 'none' }}",
+        "fileName": "={{ $json.logo_path || '/work/_uploads/none' }}",
+        "operation": "write",
+        "options": {}
+      },
+      "position": [
+        1440,
+        150
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "846e3db6-da41-575f-8063-c248147d2004",
+      "name": "Write font",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "dataPropertyName": "={{ $('Save uploads').first().json.font_key || 'none' }}",
+        "fileName": "={{ $('Save uploads').first().json.font_path || '/work/_uploads/none' }}",
+        "operation": "write",
+        "options": {}
+      },
+      "position": [
+        1680,
+        150
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "215ac04a-ab5f-52c9-9fa4-ef8f740c8072",
+      "name": "Uploads saved",
+      "parameters": {
+        "jsonOutput": "={{ $('Save uploads').first().json }}",
+        "mode": "raw",
+        "options": {}
+      },
+      "position": [
+        1920,
+        150
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "ReviewBasicAuth1",
+          "name": "review-basic-auth"
+        }
+      },
+      "id": "9da336fd-b4bb-543f-ae5e-1f03e2790e29",
+      "name": "Verify channel",
+      "parameters": {
+        "authentication": "basicAuth",
+        "formDescription": "Checks the channel's YouTube authorization and Google Drive access. Activates the channel when its niche-to-channel link is approved.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Channel slug",
+              "fieldType": "text",
+              "requiredField": true
+            }
+          ]
+        },
+        "formTitle": "Verify a channel",
+        "options": {
+          "appendAttribution": false,
+          "path": "channel-verify"
+        }
+      },
+      "position": [
+        0,
+        600
+      ],
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "webhookId": "5d2c7a10-3f6e-4b8a-9c41-7e0b2a6d1f12"
+    },
+    {
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "90bf4a3f-c66c-5d72-9cc8-8dc3fce5e283",
+      "name": "Find channel",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ String($json['Channel slug'] || '') ] }}"
+        },
+        "query": "SELECT id AS channel_id FROM channels WHERE slug = $1 AND status <> 'system';"
+      },
+      "position": [
+        240,
+        600
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "37a2bb36-16b8-5016-bcb2-392d74c8d861",
+      "name": "Run auth health",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "OpsAuthHealth001"
+        }
+      },
+      "position": [
+        480,
+        600
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "0b911ea6-18ee-51fa-a268-676107c04db6",
+      "name": "Verify result",
+      "parameters": {
+        "completionMessage": "={{ $json.channels?.length ? `Status: ${$json.channels[0].status}. YouTube authorization: ${$json.channels[0].auth_ok ? 'ok' : ($json.channels[0].code || 'failed')}. Google Drive: ${$json.drive_ok ? 'ok' : 'failed'}.` : 'No channel with that slug.' }}",
+        "completionTitle": "={{ ($json.channels || [])[0]?.status === 'active' ? 'Channel active' : 'Channel not active' }}",
+        "operation": "completion",
+        "options": {},
+        "respondWith": "text"
+      },
+      "position": [
+        720,
+        600
+      ],
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

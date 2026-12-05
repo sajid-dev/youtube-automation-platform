@@ -1,0 +1,878 @@
+{
+  "connections": {
+    "Begin": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Evaluate": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Evaluate ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Evaluate input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Evaluate",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Evaluate ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Select niches",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Failure",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Failure": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Log failure?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Failure notice": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify failure",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Log failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Failure notice",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Failed result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Log failure?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Log failed",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Failed result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Failure",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify failure": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Failed result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Research",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Failure",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Queries": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Queries ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Queries ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "YouTube stats",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Failure",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Research": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Research ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Research ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Queries",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Failure",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Save niches": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Schedule input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Begin",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Select niches": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Save niches",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Begin",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Weekly schedule": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Schedule input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "YouTube stats": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Evaluate input",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Niche discovery and evaluation (FR-101-106, AC-101; T045). Started by the web application's run_niche_discovery action (ui-review-decision, without waiting) or by the weekly schedule, which is disabled by default (FR-106: enable the Schedule node in the editor). Input {run_key?, count? (3-8, default 5), language?, dry_run?, source?}. Refuses to start while another run has started in the last 60 minutes without finishing (discovery_running); a run started by the web action arrives with its run_key and its start event already logged. Steps: cap-web-research niche/candidates with extraction niche/candidates_extract -> int-youtube-research for the first search query of each candidate (sources y1..) -> cap-llm niche/evaluate. Saves as recommended only niches the evaluation recommends that have >= 3 known evidence sources and >= 3 example topics, under one discovery_run_key; an existing recommended niche of the same name is refreshed, approved, rejected and retired niches are never changed. All costs go to channel _global and stop at settings.niche_discovery_cap_usd (budget_exceeded_run). Missing YouTube statistics (quota) mark the run partial. Logs niche_discovery_started / _completed / _failed and notifies the Operator.",
+  "id": "MainNicheDiscovr",
+  "name": "main-niche-discovery",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "a02a4c92-7909-5d34-b14a-b49846593cd2",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "disabled": true,
+      "id": "fef9459c-5f0b-529a-a54e-64bb3bece7a4",
+      "name": "Weekly schedule",
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "5fd5a265-6730-5f18-8b9c-b5c719b59333",
+      "name": "Schedule input",
+      "parameters": {
+        "jsCode": "return [{ json: { source: 'schedule' } }];"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "b0e01cac-6bf4-563a-87c8-9e082a57e102",
+      "name": "Begin",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j),\ng AS (SELECT id FROM channels WHERE slug = '_global'),\nrunning AS (\n  SELECT s.data ->> 'run_key' AS run_key FROM events s\n   WHERE s.type = 'niche_discovery_started' AND s.created_at > now() - interval '60 minutes'\n     AND s.data ->> 'run_key' IS DISTINCT FROM (SELECT nullif(j ->> 'run_key', '') FROM i)\n     AND NOT EXISTS (SELECT 1 FROM events f WHERE f.type IN ('niche_discovery_completed', 'niche_discovery_failed')\n                       AND f.data ->> 'run_key' = s.data ->> 'run_key')\n   LIMIT 1),\nk AS (SELECT coalesce(nullif(j ->> 'run_key', ''),\n             'nd-' || to_char(now() AT TIME ZONE 'UTC', 'YYYYMMDD-HH24MISS') || '-' || substr(md5(random()::text), 1, 6)) AS run_key\n        FROM i),\nstarted AS (\n  SELECT log_event('info', 'niche_discovery_started', NULL, NULL, NULL, 'Niche discovery started',\n                   jsonb_build_object('run_key', k.run_key, 'source', coalesce(j ->> 'source', 'manual')))\n    FROM k, i WHERE NOT EXISTS (SELECT 1 FROM running)\n     AND NOT EXISTS (SELECT 1 FROM events e WHERE e.type = 'niche_discovery_started' AND e.data ->> 'run_key' = k.run_key))\nSELECT j AS input, k.run_key, (SELECT id FROM g) AS global_id, (SELECT run_key FROM running) AS running_key,\n       (setting('niche_discovery_cap_usd') #>> '{}')::numeric AS cap_usd,\n       (SELECT coalesce(string_agg(name, '; ' ORDER BY name), 'none') FROM niches) AS known_niches,\n       (SELECT count(*) FROM started) AS started\n  FROM i, k;"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "2b083a96-c1aa-50e9-ba89-5cb966994ba3",
+      "name": "Plan",
+      "parameters": {
+        "jsCode": "const b = $json, j = b.input || {};\nif (b.running_key) return [{ json: { stop: { retryable: true, code: 'discovery_running', message: `discovery run ${b.running_key} is still running` }, log: false } }];\nconst count = j.count === undefined ? 5 : Number(j.count);\nif (!Number.isInteger(count) || count < 3 || count > 8) return [{ json: { stop: { retryable: false, code: 'invalid_input', message: 'count must be 3-8' }, log: true } }];\nif (j.language != null && !/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(j.language)) return [{ json: { stop: { retryable: false, code: 'invalid_input', message: 'language must be a language code' }, log: true } }];\nreturn [{ json: { channel_id: Number(b.global_id), video_id: null, stage_run_id: null, route: 'default', dry_run: !!j.dry_run,\n  prompt_name: 'niche/candidates', variables: { count, language: j.language || 'en', known_niches: b.known_niches },\n  extract_prompt: 'niche/candidates_extract', extract_variables: {}, limit_usd: Number(b.cap_usd) } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "fb1baf00-8a45-55e4-a9e8-6d6f490ab618",
+      "name": "Plan ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "6bf2691b-0bbc-56cd-a2ed-73acd2050e9c",
+              "leftValue": "={{ !$json.stop }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "997ec96b-8671-5991-b2c7-3d1d213f1735",
+      "name": "Research",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CapWebResearch01"
+        }
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "9992de9b-eb45-55ab-a40f-201147df3418",
+      "name": "Research ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "4f764c40-f1ec-56a0-a96e-9d107170e1d8",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "68d6b9e3-5c49-51cd-9d92-c948b4e7c5b3",
+      "name": "Queries",
+      "parameters": {
+        "jsCode": "// One YouTube search per candidate (its first query); search.list costs 100 quota units each.\nconst cands = (($json.result.extracted || {}).candidates || []).filter(c => c && c.name && Array.isArray(c.search_queries) && c.search_queries.length);\nif (!cands.length) return [{ json: { stop: { retryable: true, code: 'invalid_output', message: 'the research produced no candidates' } } }];\nreturn cands.slice(0, 8).map((c, i) => ({ json: { query: String(c.search_queries[0]).slice(0, 200), max_results: 5, candidate: i,\n  relevance_language: $('Plan').first().json.variables.language.split('-')[0] } }));"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "053cddad-f96d-550a-8f64-924a4b14cb0c",
+      "name": "Queries ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "595db353-b178-501c-9633-2625d851c898",
+              "leftValue": "={{ !$json.stop }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "6277d685-4926-54da-8ad6-137fed988572",
+      "name": "YouTube stats",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntYtResearch001"
+        }
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "49f47414-86cb-59dc-9d28-a04a6b6f5d5c",
+      "name": "Evaluate input",
+      "parameters": {
+        "jsCode": "// Web sources keep their s-ids; YouTube videos become y1..; the evaluation must cite them by ID.\nconst research = $('Research').first().json, plan = $('Plan').first().json;\nconst cands = research.result.extracted.candidates;\nconst sources = research.result.sources.map(s => ({ id: s.id, kind: 'web', title: s.title, url: s.url, metrics: {} }));\nlet partial = false, n = 0;\n$input.all().forEach((it, idx) => {\n  const r = it.json, q = $('Queries').all()[idx].json;\n  if (!r.ok) { partial = true; return; }\n  if (r.result.partial) partial = true;\n  for (const v of r.result.items) {\n    n += 1;\n    sources.push({ id: `y${n}`, kind: 'youtube_video', title: v.title, url: `https://www.youtube.com/watch?v=${v.video_id}`,\n      metrics: { query: q.query, candidate: cands[q.candidate].name, view_count: v.view_count, like_count: v.like_count,\n        comment_count: v.comment_count, channel_title: v.channel_title, channel_subscriber_count: v.channel_subscriber_count, published_at: v.published_at } });\n  }\n});\nconst limit = Math.max(plan.limit_usd - Number(research.cost.actual_usd || 0), 0);\nreturn [{ json: { channel_id: plan.channel_id, video_id: null, stage_run_id: null, route: 'default', dry_run: plan.dry_run,\n  prompt_name: 'niche/evaluate', limit_usd: limit, sources, partial,\n  variables: { candidates: JSON.stringify(cands.map(c => ({ name: c.name, summary: c.summary, search_queries: c.search_queries, source_ids: c.source_ids }))),\n    sources: JSON.stringify(sources.map(s => ({ id: s.id, kind: s.kind, title: s.title, url: s.url, metrics: s.metrics }))) } } }];"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "687eae72-9109-575e-a56a-326114c26e07",
+      "name": "Evaluate",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CapLlm0000000001"
+        }
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "36045858-65ba-557e-bb6d-eee8bfd52de9",
+      "name": "Evaluate ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "2a5948ad-7076-583a-bbee-82db50a604ed",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "9ec490a4-1110-5337-80d9-8c5b067054bb",
+      "name": "Select niches",
+      "parameters": {
+        "jsCode": "// AC-101: a niche is saved only when recommended, with >= 3 known evidence sources and >= 3 example topics.\nconst ev = $('Evaluate input').first().json, byId = Object.fromEntries(ev.sources.map(s => [s.id, s]));\nconst saved = [], dropped = [];\nconst keys = ['demand', 'competition', 'opportunity', 'feasibility', 'monetization'];\nfor (const n of ($json.result.json || {}).niches || []) {\n  const evidence = [...new Set(n.evidence_source_ids || [])].filter(id => byId[id]).map(id => byId[id]);\n  const examples = (n.example_topics || []).filter(t => typeof t === 'string' && t.trim());\n  const pillars = (n.content_pillars || []).filter(p => p && /^[a-z0-9_-]+$/.test(p.key || '') && p.name);\n  const scoresOk = keys.every(k => n.scores && n.scores[k] && typeof n.scores[k].score === 'number' && n.scores[k].score >= 0 && n.scores[k].score <= 10 && n.scores[k].rationale);\n  let reason = null;\n  if (!n.recommended) reason = `not recommended (${(n.risk_flags || []).join(', ') || 'evaluation'})`;\n  else if (evidence.length < 3) reason = `only ${evidence.length} evidence sources`;\n  else if (examples.length < 3) reason = `only ${examples.length} example topics`;\n  else if (!scoresOk || !(n.overall_score >= 0 && n.overall_score <= 10)) reason = 'invalid scores';\n  else if (pillars.length < 3 || pillars.length > 7) reason = `${pillars.length} valid content pillars`;\n  if (reason) { dropped.push({ name: n.name, reason }); continue; }\n  saved.push({ name: String(n.name).trim().slice(0, 200), scores: n.scores, overall_score: n.overall_score, risk_flags: n.risk_flags || [],\n    content_pillars: pillars, example_topics: examples,\n    evidence: evidence.map(s => ({ url: s.url, title: s.title, source_type: s.kind, metrics: s.metrics })) });\n}\nsaved.sort((a, b) => b.overall_score - a.overall_score);\nconst research = $('Research').first().json, cost = Number(research.cost.actual_usd || 0) + Number($json.cost.actual_usd || 0);\nreturn [{ json: { run_key: $('Begin').first().json.run_key, saved, dropped, partial: ev.partial, cost_usd: Math.round(cost * 10000) / 10000 } }];"
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "eb50fee3-afc9-57b6-b75b-853c70851152",
+      "name": "Save niches",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j),\nn AS (SELECT x FROM i, jsonb_array_elements(j -> 'saved') AS x),\nup AS (\n  INSERT INTO niches AS t (name, status, scores, overall_score, risk_flags, content_pillars, example_topics, discovery_run_key)\n  SELECT x ->> 'name', 'recommended', x -> 'scores', round((x ->> 'overall_score')::numeric, 2),\n         ARRAY(SELECT jsonb_array_elements_text(x -> 'risk_flags')), x -> 'content_pillars',\n         ARRAY(SELECT jsonb_array_elements_text(x -> 'example_topics')), (SELECT j ->> 'run_key' FROM i)\n    FROM n\n  ON CONFLICT (name) DO UPDATE SET scores = EXCLUDED.scores, overall_score = EXCLUDED.overall_score,\n     risk_flags = EXCLUDED.risk_flags, content_pillars = EXCLUDED.content_pillars,\n     example_topics = EXCLUDED.example_topics, discovery_run_key = EXCLUDED.discovery_run_key\n   WHERE t.status = 'recommended'\n  RETURNING t.id, t.name),\nev AS (\n  INSERT INTO niche_evidence AS e (niche_id, url, title, source_type, metrics, retrieved_at)\n  SELECT up.id, s ->> 'url', s ->> 'title', s ->> 'source_type', coalesce(s -> 'metrics', '{}'), now()\n    FROM up JOIN n ON n.x ->> 'name' = up.name, jsonb_array_elements(n.x -> 'evidence') AS s\n  ON CONFLICT (niche_id, url) DO UPDATE SET title = EXCLUDED.title, metrics = EXCLUDED.metrics, retrieved_at = EXCLUDED.retrieved_at\n  RETURNING 1),\ndone AS (\n  SELECT log_event('info', 'niche_discovery_completed', NULL, NULL, NULL,\n           format('Niche discovery %s: %s recommended, %s dropped%s', j ->> 'run_key', (SELECT count(*) FROM up),\n                  jsonb_array_length(j -> 'dropped'), CASE WHEN (j ->> 'partial')::boolean THEN ' (partial: YouTube statistics missing)' ELSE '' END),\n           jsonb_build_object('run_key', j ->> 'run_key', 'saved', (SELECT coalesce(jsonb_agg(up.name), '[]') FROM up),\n             'unchanged', (SELECT coalesce(jsonb_agg(x ->> 'name'), '[]') FROM n WHERE x ->> 'name' NOT IN (SELECT name FROM up)),\n             'dropped', j -> 'dropped', 'partial', (j ->> 'partial')::boolean, 'cost_usd', (j ->> 'cost_usd')::numeric,\n             'evidence_rows', (SELECT count(*) FROM ev))) AS event_id\n    FROM i)\nSELECT (SELECT event_id FROM done) AS event_id, (SELECT coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', name)), '[]') FROM up) AS saved;"
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "5e0dee94-0c93-5fba-be27-24833fa9a0b8",
+      "name": "Notify input",
+      "parameters": {
+        "jsCode": "const s = $('Select niches').first().json, r = $json;\nconst lines = s.saved.map((n, i) => `${i + 1}. ${n.name} (overall ${n.overall_score})`);\nconst body = [`Niche discovery ${s.run_key} finished${s.partial ? ' with partial YouTube statistics (quota)' : ''}.`, '',\n  lines.length ? 'Recommended for your review:' : 'No niche met the evidence rules this time.', ...lines,\n  ...(s.dropped.length ? ['', 'Not saved:', ...s.dropped.map(d => `- ${d.name}: ${d.reason}`)] : []), '', `Cost: $${s.cost_usd}`].join('\\n');\nreturn [{ json: { subject: `Niche discovery: ${s.saved.length} niche(s) to review`, body_text: body, kind: 'niche_discovery', event_id: r.event_id } }];"
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "bc2209d6-c071-5cd0-95a0-a0979fe36bd1",
+      "name": "Notify",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntNotify0000001"
+        }
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "eff0d60b-ab10-5d7e-9732-e370874e1fe8",
+      "name": "Result",
+      "parameters": {
+        "jsCode": "const s = $('Select niches').first().json;\nreturn [{ json: { ok: true, run_key: s.run_key, saved: $('Save niches').first().json.saved, dropped: s.dropped, partial: s.partial, cost_usd: s.cost_usd, error: null } }];"
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "3a1c9dad-ae0c-54ba-a26d-b8961cc08155",
+      "name": "Failure",
+      "parameters": {
+        "jsCode": "// Every failure after the start is logged as niche_discovery_failed and sent to the Operator.\nconst j = $json;\nconst e = j.stop || j.error || { retryable: true, code: 'discovery_failed', message: 'niche discovery failed' };\nlet runKey = null, log = j.log !== false;\n// Begin has a success and an error output and both reach this node: name the success branch (0).\ntry { runKey = $('Begin').first(0).json.run_key || null; } catch (x) { runKey = null; }\nif (j.stop && j.log === false) log = false;\nreturn [{ json: { log, run_key: runKey, error: { retryable: !!e.retryable, code: e.code, message: String(e.message || '').slice(0, 500), provider: e.provider || null, http_status: e.http_status ?? null } } }];"
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "d5b4f4b5-831d-5718-b92a-0f3053dcc39d",
+      "name": "Log failure?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "0fd1af50-0a2b-5b85-8b16-98ce715c04af",
+              "leftValue": "={{ $json.log === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "486876df-fff5-5afe-8d55-a89ed064ca32",
+      "name": "Log failed",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "SELECT log_event('error', 'niche_discovery_failed', NULL, NULL, NULL,\n                 format('Niche discovery %s failed: %s', j ->> 'run_key', j #>> '{error,message}'),\n                 jsonb_build_object('run_key', j ->> 'run_key', 'error', j -> 'error')) AS event_id\n  FROM (SELECT $1::jsonb AS j) i;"
+      },
+      "position": [
+        2160,
+        200
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "1edff2cd-79b0-5fd7-b7a7-9cb74c04dbfa",
+      "name": "Failure notice",
+      "parameters": {
+        "jsCode": "const f = $('Failure').first().json;\nreturn [{ json: { subject: 'Niche discovery failed', kind: 'niche_discovery_failed', event_id: $json.event_id,\n  body_text: `Niche discovery ${f.run_key} stopped: ${f.error.code} - ${f.error.message}` } }];"
+      },
+      "position": [
+        2400,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "abfdba8e-c421-5c09-8a8d-4dd6771d6e8a",
+      "name": "Notify failure",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntNotify0000001"
+        }
+      },
+      "position": [
+        2640,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "d39404f1-aca8-522f-9932-f5e09d9a15ef",
+      "name": "Failed result",
+      "parameters": {
+        "jsCode": "const f = $('Failure').first().json;\nreturn [{ json: { ok: false, run_key: f.run_key, saved: [], dropped: [], partial: false, cost_usd: null, error: f.error } }];"
+      },
+      "position": [
+        0,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "ace4756b-eb19-55d7-a635-68acd838ea1a",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        240,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

@@ -1,0 +1,88 @@
+{
+  "connections": {
+    "Mock identity": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mock identity",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Mock channel adapter used when settings.integration_modes.youtube = mock (test stack, dry runs). Same contract as a real adapter, no credential. The authenticated channel is expected_channel_id unless settings.mock_youtube.authenticated_channel_ids maps it to another ID (used to test channel_mismatch).",
+  "id": "IntYtAdapterMock",
+  "name": "int-youtube-adapter--mock",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "3751b6c6-6bdf-50b1-bafa-f7485c54fd52",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "df22bb9e-fa3d-5277-986f-73df259f8f61",
+      "name": "Mock identity",
+      "onError": "stopWorkflow",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "SELECT $1::jsonb AS input,\n       coalesce(setting('mock_youtube') -> 'authenticated_channel_ids' ->> ($1::jsonb ->> 'expected_channel_id'),\n                $1::jsonb ->> 'expected_channel_id') AS authenticated;"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "46e26873-1e72-5510-a3ea-0851adfcf13b",
+      "name": "Respond",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => {\n  const j = i.json.input || {}, got = i.json.authenticated;\n  if (!j.expected_channel_id || got !== j.expected_channel_id) {\n    return { json: { ok: false, error: { retryable: false, code: 'channel_mismatch', provider: 'youtube', http_status: null,\n      message: `authenticated channel ${got || 'none'} is not the expected ${j.expected_channel_id}` } } };\n  }\n  if (j.operation === 'channel_check') return { json: { ok: true, channel_id: got, error: null } };\n  if (j.operation === 'api_request') return { json: { ok: true, response: { kind: 'mock', items: [] }, error: null } };\n  if (j.operation === 'upload_video') {\n    const id = 'mock' + Math.abs([...String(j.file_path) + Date.now()].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)).toString(36);\n    return { json: { ok: true, response: { kind: 'youtube#video', id, status: { privacyStatus: j.metadata?.status?.privacyStatus ?? null } }, error: null } };\n  }\n  return { json: { ok: false, error: { retryable: false, code: 'invalid_input', message: 'unknown operation', provider: 'youtube', http_status: null } } };\n});"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

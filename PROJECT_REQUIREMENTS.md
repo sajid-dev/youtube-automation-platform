@@ -211,3 +211,55 @@ Do not unnecessarily expand the project into:
 A simple administrative or approval interface may be introduced only when it materially improves the workflow.
 
 Prioritize working automation, production quality, reliability, and maintainability.
+
+## Next.js Web Application — Approved Architecture Update
+
+Add a Next.js + TypeScript web application to the existing YouTube automation platform.
+
+### Architecture
+
+- Next.js is the web UI and application API layer.
+- n8n remains the central automation and workflow orchestration engine.
+- PostgreSQL remains the source of truth.
+- FFmpeg remains a dedicated rendering service.
+- All services run together through the existing local Docker Compose deployment.
+- Google Drive remains the asset storage provider.
+
+### Responsibilities
+
+The Next.js application must provide:
+
+1. Dashboard and production overview.
+2. YouTube channel management.
+3. AI niche discovery and approval.
+4. Topic and content management.
+5. Script and storyboard review.
+6. Rendered video preview and review.
+7. Caption and thumbnail review.
+8. Human approval and rejection.
+9. Private upload and public publishing approval.
+10. Workflow monitoring and production history.
+11. Provider configuration and budget settings.
+
+### Integration requirements
+
+- Use authenticated Next.js server-side APIs.
+- Communicate with n8n through controlled, authenticated integration endpoints.
+- Never expose n8n credentials or administrative APIs to browser code.
+- Reuse the existing PostgreSQL database and data model wherever possible.
+- Avoid duplicating workflow or production state.
+- Keep long-running AI and rendering operations inside n8n and the FFmpeg service.
+- Provide workflow status and execution history through the UI.
+- Preserve existing workflow behavior and completed implementation.
+
+### Docker deployment
+
+Add Next.js as a separate service in the existing Docker Compose configuration.
+
+Do not replace or unnecessarily restructure existing services, volumes, networks, credentials, or workflows.
+
+### Implementation approach
+
+Integrate Next.js incrementally. Inspect existing implementation before deciding database changes, API contracts, or workflow modifications.
+
+Do not rewrite completed functionality merely to accommodate the UI.

@@ -1,0 +1,410 @@
+{
+  "connections": {
+    "Again?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Attempt",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Attempt": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Generate",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Image check",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Generate": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Generated?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Generated?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Image check": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Usable?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Retry": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Again?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Attempt",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Usable?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Retry",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Images stage worker: one scene (T070). Input {channel_id, video_id, stage_run_id, dry_run, scene_id, scene_no, prompt, style, aspect_ratio, width, height, output_path, relative_path, regen_limit}. Generates the image with cap-image, checks it with the renderer (POST /image-check: decodes, expected size, not blank), generates again up to regen_limit times while it is unusable, then stores it in Drive (asset image, linked to the scene). Returns {ok, asset_type, relative_path, drive_file_id, asset_id, version, regenerations, error}; still unusable -> image_unusable (retryable). Called by stage-images only.",
+  "id": "StageImagesScene",
+  "name": "stage-images-scene",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "b61b92f6-747c-5c92-8a96-17b34bda25e0",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "8b4249fd-c88c-58ae-b417-a0bfe3abf762",
+      "name": "Attempt",
+      "parameters": {
+        "jsCode": "return [{ json: { ...$json, try_no: $json.try_no || 0 } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "617bba9e-847f-5144-ae8c-435afb18df52",
+      "name": "Generate",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CapImage00000001"
+        }
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "1d6b0340-3d80-50ff-8cd8-f567acf58c26",
+      "name": "Generated?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "d4b1e3b3-4eda-541c-be19-353049fa4c9d",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "ee428c06-6a0d-5963-89cc-13f731934446",
+      "name": "Check input",
+      "parameters": {
+        "jsCode": "const a = $('Attempt').first().json;\nreturn [{ json: { operation: 'image_check', path: a.output_path, expected_width: a.width, expected_height: a.height } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "da7ac012-503b-5cac-b68e-d77c52095b1c",
+      "name": "Image check",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntRenderer00001"
+        }
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "eafc01d4-fffe-59c1-8069-d999be6e5687",
+      "name": "Usable?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a780e1eb-65d4-5f80-a491-8d554a843dd4",
+              "leftValue": "={{ $json.ok === true && $json.result && $json.result.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "24eed50e-2865-52b6-9eae-ead94e7193f5",
+      "name": "Store input",
+      "parameters": {
+        "jsCode": "const a = $('Attempt').first().json, g = $('Generate').first().json;\nreturn [{ json: { operation: 'store', channel_id: a.channel_id, video_id: a.video_id, asset_type: 'image', relative_path: a.relative_path,\n  scene_id: a.scene_id, provider: g.provider, model: g.model, width: g.result.width, height: g.result.height } }];"
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "fb919312-52f4-534c-8fcf-42a775410b94",
+      "name": "Store",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntDriveFile0001"
+        }
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "bddd9e91-4678-5951-9a8f-69cd83ca7f55",
+      "name": "Retry",
+      "parameters": {
+        "jsCode": "// Unusable image: generate again (a fresh request) while regenerations remain; then image_unusable.\nconst a = $('Attempt').first().json, c = $json;\nconst issues = c.ok ? (c.result.issues || []) : [c.error ? c.error.message : 'the image check failed'];\nif (a.try_no < a.regen_limit) return [{ json: { ...a, try_no: a.try_no + 1, last_issues: issues } }];\nreturn [{ json: { error: { retryable: true, code: 'image_unusable', message: `scene ${a.scene_no}: the image is still unusable after ${a.try_no} regeneration(s): ${issues.join('; ')}`.slice(0, 500), provider: null, http_status: null } } }];"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "d361bd9a-8141-53be-a18a-b58c9925b884",
+      "name": "Again?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b08f364c-4be4-5a50-b3aa-c5981385ab24",
+              "leftValue": "={{ !$json.error }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "64f752ce-e585-5766-9d52-f4e6777c9b06",
+      "name": "Return",
+      "parameters": {
+        "jsCode": "const a = $('Attempt').first().json, r = $json;\nif (r.ok !== true) return [{ json: { ok: false, scene_no: a.scene_no, error: r.error || { retryable: true, code: 'stage_failed', message: 'the step returned no result', provider: null, http_status: null } } }];\nreturn [{ json: { ok: true, scene_no: a.scene_no, asset_type: 'image', relative_path: a.relative_path, drive_file_id: r.drive_file_id, asset_id: r.asset_id,\n  version: r.version, regenerations: a.try_no, error: null } }];"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

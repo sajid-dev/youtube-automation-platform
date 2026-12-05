@@ -1,0 +1,822 @@
+{
+  "connections": {
+    "Build": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Built?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Built?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Save scenes",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Cap failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Db failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "File": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Write files",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Db failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Planned?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Build",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Cap failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan scenes": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Planned?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan scenes",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Save scenes": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "File",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Validate input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Stored",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Stored": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Stored?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Stored?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Succeeded",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Succeeded": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Validate input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Valid?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Write files": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Written",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Written": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Written?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Written?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Stage storyboard (FR-601, FR-602, FR-605; T069). Stage contract in/out. Plans the scenes with cap-llm (route storyboard, prompt storyboard/plan) from the checked script's spoken text, the format's orientation, scene range (short 4-8, long 12-30) and settings.clip_limit, and the channel's branding.style_notes. Rejects a storyboard whose narration, joined, differs from the script (storyboard_mismatch, retryable); clip scenes beyond the clip limit become image scenes. planned_duration_ms = 400 ms per word. Saves the scenes with storyboard_save() (an unchanged scene keeps its row, so its stored image stays valid) and writes storyboard.json (contracts/artifacts.md), stored in Drive (asset storyboard). Mock: fixture variant follows the format.",
+  "id": "StageStoryboard1",
+  "name": "stage-storyboard",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "1ae53946-fb85-528d-9e27-587eb520c77c",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "a323b512-43f8-54cf-8776-8a5a95d6aa64",
+      "name": "Validate input",
+      "parameters": {
+        "jsCode": "// Stage contract input (contracts/stage-workflow.schema.json).\nconst j = $json, STAGE = 'storyboard';\nconst bad = (message) => [{ json: { invalid: true, out: { outcome: 'failed', error: { retryable: false, code: 'invalid_input', message, provider: null, http_status: null } } } }];\nfor (const k of ['video_id', 'channel_id', 'stage_run_id', 'attempt']) if (!Number.isSafeInteger(j[k])) return bad(`${k} must be an integer`);\nif (j.stage !== STAGE) return bad(`stage must be ${STAGE}`);\nif (!['short', 'long'].includes(j.format)) return bad('format must be short or long');\nif (typeof j.work_dir !== 'string' || !j.work_dir.startsWith('/work/')) return bad('work_dir must be under /work/');\nreturn [{ json: { ...j, dry_run: !!j.dry_run } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "c368d92e-beb1-57a7-b9d9-005ab5f03d06",
+      "name": "Valid?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "6a2c3c27-ae98-5ee7-acc4-4a7605a90161",
+              "leftValue": "={{ !$json.invalid }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "edb0ae73-2a6f-5232-801d-756f51446aa6",
+      "name": "Load",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT j AS input, c.display_name, coalesce(c.branding ->> 'style_notes', '') AS style_notes, video_work_dir(v.id) AS work_dir,\n       setting('duration_range_s') AS duration_range, setting('clip_limit') AS clip_limit, (SELECT s.outputs FROM stage_runs s WHERE s.video_id = v.id AND s.stage = 'script_write' AND s.status = 'succeeded' AND NOT s.outputs ? 'send_back_to' ORDER BY s.attempt DESC LIMIT 1) AS script\n  FROM i JOIN videos v ON v.id = (j ->> 'video_id')::bigint AND v.channel_id = (j ->> 'channel_id')::bigint\n  JOIN channels c ON c.id = v.channel_id LEFT JOIN topics t ON t.id = v.topic_id;"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "3fde61bf-7215-5041-a05b-84c5f7faa223",
+      "name": "Plan",
+      "parameters": {
+        "jsCode": "const fmtLabel = (f, r) => f === 'short' ? `YouTube Short (${r[0]}-${r[1]} seconds, vertical)` : `long-form YouTube video (${Math.round(r[0] / 60)}-${Math.round(r[1] / 60)} minutes)`;\n\nconst r = $json;\nconst fail = (code, message) => [{ json: { out: { outcome: 'failed', error: { retryable: false, code, message, provider: null, http_status: null } } } }];\nif (!r.input) return fail('invalid_input', 'the video does not exist on this channel');\nif (!r.script || !r.script.spoken_text) return fail('script_missing', 'the video has no checked script');\nconst j = r.input;\nreturn [{ json: { channel_id: j.channel_id, video_id: j.video_id, stage_run_id: j.stage_run_id, route: 'storyboard', dry_run: j.dry_run,\n  prompt_name: 'storyboard/plan', mock_fallback_variant: j.format, clip_limit: r.clip_limit[j.format],\n  variables: { format_label: fmtLabel(j.format, r.duration_range[j.format]), orientation: j.format === 'short' ? 'vertical 9:16' : 'horizontal 16:9',\n    channel_name: r.display_name, script_text: r.script.spoken_text, scene_range: j.format === 'short' ? '4-8' : '12-30',\n    clip_limit: r.clip_limit[j.format], style_notes: r.style_notes || 'none' } } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "aeb3d122-8bd4-565d-99e1-7eec8f712b60",
+      "name": "Planned?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cb1b6e3d-cf8f-5184-96f0-998f2a3a6248",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "8ed408a2-55a5-5919-a0c3-f3abc67579e0",
+      "name": "Plan scenes",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CapLlm0000000001"
+        }
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "f9b9e56b-64c0-5fe4-b883-c8859cbe4390",
+      "name": "Plan ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "67827278-bb20-594a-b3bf-efebdbe73b1e",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "e648fa3c-7660-51be-8718-eb741cbb7e5c",
+      "name": "Build",
+      "parameters": {
+        "jsCode": "const r = $json, b = (r.result || {}).json || {}, p = $('Plan').first().json, load = $('Load').first().json, v = $('Validate input').first().json;\nconst norm = (t) => String(t || '').replace(/\\s+/g, ' ').trim();\nconst bad = (code, message) => [{ json: { out: { outcome: 'failed', error: { retryable: true, code, message, provider: r.provider, http_status: null } } } }];\nif (!Array.isArray(b.scenes) || !b.scenes.length) return bad('invalid_output', 'the storyboard has no scenes');\nif (norm(b.scenes.map(s => s.narration).join(' ')) !== norm(load.script.spoken_text)) return bad('storyboard_mismatch', 'the scenes\\' narration does not match the checked script word for word');\nlet clips = 0;\nconst demoted = [];\nconst MOTIONS = ['zoom_in', 'zoom_out', 'pan_left', 'pan_right', 'none'];\nconst scenes = b.scenes.map((s, k) => {\n  let vt = s.visual_type === 'clip' ? 'clip' : 'image';\n  if (vt === 'clip' && ++clips > p.clip_limit) { vt = 'image'; demoted.push(k + 1); }\n  const n = norm(s.narration);\n  return { scene_no: k + 1, narration: n, planned_duration_ms: Math.max(n.split(' ').length * 400, 1000), visual_type: vt,\n    visual_prompt: String(s.visual_prompt || '').trim() || n, motion: MOTIONS.includes(s.motion) ? s.motion : 'none',\n    onscreen_text: s.onscreen_text || null, shot: { framing: s.framing || 'medium', transition: s.transition === 'fade' ? 'fade' : 'cut' } };\n});\nconst style = { palette: (b.style && b.style.palette) || [], look: (b.style && b.style.look) || '' };\nreturn [{ json: { video_id: v.video_id, scenes, style, demoted, prompt_version: r.prompt_version,\n  file: { path: `${load.work_dir}/storyboard.json`, asset_type: 'storyboard', relative_path: 'storyboard.json', prompt_version: r.prompt_version,\n    json: { schema_version: 1, video_id: v.video_id, format: v.format, style, scenes } } } }];"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "fb1233b8-4f98-50b7-8cdb-74c500c50a42",
+      "name": "Built?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "f40a9ff7-708c-56f1-bc2b-b9cd02695829",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "8a3ac35f-99db-56fe-ac55-19ea0a83eb9c",
+      "name": "Save scenes",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ video_id: $json.video_id, scenes: $json.scenes }) ] }}"
+        },
+        "query": "SELECT storyboard_save(($1::jsonb ->> 'video_id')::bigint, $1::jsonb -> 'scenes') AS saved;"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "cf43e1f1-47c7-5f2c-85d8-863d4c6d5fc6",
+      "name": "File",
+      "parameters": {
+        "jsCode": "return [{ json: $('Build').first().json.file }];"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "716167e3-525f-5b63-b2be-aded62d2219d",
+      "name": "Succeeded",
+      "parameters": {
+        "jsCode": "const b = $('Build').first().json, saved = $('Save scenes').first().json.saved;\nreturn [{ json: { out: { outcome: 'succeeded', error: null, assets: $json.assets,\n  outputs: { scene_count: saved.scene_count, changed_scenes: saved.changed, clip_scenes: b.scenes.filter(s => s.visual_type === 'clip').map(s => s.scene_no),\n    demoted_clips: b.demoted, style: b.style, planned_duration_ms: b.scenes.reduce((a, s) => a + s.planned_duration_ms, 0), prompt_version: b.prompt_version } } } }];"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "2b698b21-e17f-5953-8bea-84a578a196d4",
+      "name": "Write files",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntWorkFile00001"
+        }
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "0331dc8e-6f7d-5aee-b03f-ac520937bffb",
+      "name": "Written",
+      "parameters": {
+        "jsCode": "const outs = $input.all().map(i => i.json);\nconst bad = outs.find(o => o.ok !== true);\nif (bad) {\n  const e = bad.error || { retryable: true, code: 'stage_failed', message: 'a step returned no result' };\n  const budget = /^budget_exceeded_|^pricing_missing$/.test(e.code || '');\n  return [{ json: { out: { outcome: budget ? 'budget_blocked' : 'failed', error: { retryable: !budget && e.retryable !== false, code: e.code || 'stage_failed',\n    message: String(e.message || '').slice(0, 500), provider: e.provider ?? null, http_status: e.http_status ?? null } } } }];\n}\nreturn [{ json: { assets: outs.filter(o => o.drive_file_id).map(o => ({ asset_type: o.asset_type, relative_path: o.relative_path, drive_file_id: o.drive_file_id, asset_id: o.asset_id, version: o.version })) } }];"
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "f50b1f7d-6dfd-59d5-874b-90c073f771d9",
+      "name": "Written?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c661a9a3-6ee9-5360-9d50-ef947db4669e",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "5e132aa0-eb2f-5b7a-b924-f1c466d02a77",
+      "name": "Store input",
+      "parameters": {
+        "jsCode": "const v = $('Validate input').first().json;\nreturn $('File').all().map(i => ({ json: { operation: 'store', channel_id: v.channel_id, video_id: v.video_id, asset_type: i.json.asset_type,\n  relative_path: i.json.relative_path, prompt_version: i.json.prompt_version || null, provider: i.json.provider || null, model: i.json.model || null } }));"
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "d559c970-334f-5bb3-bf32-a52ab52e7799",
+      "name": "Store",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntDriveFile0001"
+        }
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "63e7ad94-8c6e-528e-9a1b-3edb0f8522e5",
+      "name": "Stored",
+      "parameters": {
+        "jsCode": "const outs = $input.all().map(i => i.json);\nconst bad = outs.find(o => o.ok !== true);\nif (bad) {\n  const e = bad.error || { retryable: true, code: 'stage_failed', message: 'a step returned no result' };\n  const budget = /^budget_exceeded_|^pricing_missing$/.test(e.code || '');\n  return [{ json: { out: { outcome: budget ? 'budget_blocked' : 'failed', error: { retryable: !budget && e.retryable !== false, code: e.code || 'stage_failed',\n    message: String(e.message || '').slice(0, 500), provider: e.provider ?? null, http_status: e.http_status ?? null } } } }];\n}\nreturn [{ json: { assets: outs.filter(o => o.drive_file_id).map(o => ({ asset_type: o.asset_type, relative_path: o.relative_path, drive_file_id: o.drive_file_id, asset_id: o.asset_id, version: o.version })) } }];"
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "e363ebcd-ace5-549d-8c8c-52d7702a7f23",
+      "name": "Stored?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "d93fa3ed-9f2c-51a4-a653-3338dab781a4",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "bb28964a-2d38-5fad-be76-4d038e887bc3",
+      "name": "Cap failed",
+      "parameters": {
+        "jsCode": "// Capability error -> stage outcome: budget refusals block the video, everything else fails (retry per error).\nconst e = $json.error || { retryable: true, code: 'capability_failed', message: 'the capability returned no result', provider: null, http_status: null };\nconst outcome = /^budget_exceeded_|^pricing_missing$/.test(e.code) ? 'budget_blocked' : 'failed';\nreturn [{ json: { out: { outcome, error: { retryable: outcome === 'failed' && !!e.retryable, code: e.code, message: String(e.message || '').slice(0, 500), provider: e.provider ?? null, http_status: e.http_status ?? null } } } }];"
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "e925b8b2-29de-56ce-9047-c8fcdec118f2",
+      "name": "Db failed",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nreturn [{ json: { out: { outcome: 'failed', error: { retryable: e.code === 'db_error' || !e.code, code: e.code || 'db_error', message: String(e.message || 'database error').slice(0, 500), provider: null, http_status: null } } } }];"
+      },
+      "position": [
+        2160,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "ce07eee9-006b-5d79-8057-b67f45173923",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        2400,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "74e8de76-2daa-51d7-8c2e-3127e4e0546c",
+      "name": "Output",
+      "parameters": {
+        "jsCode": "return [{ json: $json.out }];"
+      },
+      "position": [
+        2640,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

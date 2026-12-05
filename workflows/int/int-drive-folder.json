@@ -1,0 +1,917 @@
+{
+  "connections": {
+    "At Drive root": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Target",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Cache folder": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return folder",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check Drive": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return check ok",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize Drive error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check live?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check Drive",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return check ok",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Create folder": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Use created",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize Drive error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Decide": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Route",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Ensure parent": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Parent ok?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return parent error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Found?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Use found",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Create folder",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Has parent?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Parent request",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "At Drive root",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Live?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Search folder",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Use mock id",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Parent ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "With parent",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return parent error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Parent request": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Ensure parent",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Resolve": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Decide",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Route": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return cached",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Check live?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Has parent?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Search folder": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Found?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize Drive error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Resolve",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Target": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Live?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Use created": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Cache folder",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Use found": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Cache folder",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Use mock id": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Cache folder",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "With parent": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Target",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Ensures a Drive folder path exists and returns its ID (FR-1101, FR-204). Resolution per path: drive_folders cache, else ensure the parent (recursive call), search Drive by name and parent, create if missing, cache. Refuses paths outside the channel's own tree (invalid_path, constitution IV). operation 'check' verifies the Drive credential. Modes from settings.integration_modes.drive: live (credential drive-main, scope drive.file), mock (deterministic IDs), mock_unavailable (test failures). Input: {channel_id, path, operation?: ensure|check}.",
+  "id": "IntDriveFolder01",
+  "name": "int-drive-folder",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "02d10036-2785-57b5-8715-9b3172b7acb4",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "63d4f20b-13da-5f4e-957d-62542a75e00a",
+      "name": "Resolve",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j),\np AS (\n  SELECT coalesce((j->>'channel_id')::bigint, (SELECT id FROM channels WHERE slug = '_global')) AS channel_id,\n         j->>'path' AS path, coalesce(j->>'operation', 'ensure') AS op FROM i)\nSELECT p.channel_id, p.path, p.op,\n       coalesce(setting('integration_modes')->>'drive', 'live') AS mode,\n       CASE WHEN p.path = 'YouTube-Automation' THEN 'ancestor' ELSE drive_path_access(p.channel_id, p.path) END AS access,\n       CASE WHEN drive_path_access(p.channel_id, p.path) = 'own' THEN p.channel_id\n            ELSE (SELECT id FROM channels WHERE slug = '_global') END AS owner_id,\n       CASE WHEN p.path = 'YouTube-Automation' THEN NULL\n            WHEN position('/' in p.path) = 0 THEN 'YouTube-Automation'\n            ELSE regexp_replace(p.path, '/[^/]+$', '') END AS parent_path,\n       regexp_replace(p.path, '^.*/', '') AS name,\n       (SELECT drive_folder_id FROM drive_folders WHERE path = p.path) AS cached_id,\n       'mockfolder-' || substr(md5(coalesce(p.path, '')), 1, 24) AS mock_id\n  FROM p;"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "f2b6ae4d-83f0-546e-af58-b144adf8975a",
+      "name": "Decide",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => {\n  const j = i.json;\n  const fail = (code, message, retryable = false) => ({ json: { ...j, action: 0, error: { retryable, code, message, provider: 'google_drive', http_status: null } } });\n  if (j.op === 'check') {\n    if (j.mode === 'mock_unavailable') return fail('drive_unavailable', 'simulated Drive outage (mock_unavailable)', true);\n    return { json: { ...j, action: 2 } };\n  }\n  if (!j.path || !j.access) return fail('invalid_path', `path ${j.path} is outside channel ${j.channel_id}'s Drive tree`);\n  if (j.cached_id) return { json: { ...j, action: 1 } };\n  if (j.mode === 'mock_unavailable') return fail('drive_unavailable', 'simulated Drive outage (mock_unavailable)', true);\n  return { json: { ...j, action: 3 } };\n});"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "ce6db8d8-8183-5ced-a64d-19ee3dc009cd",
+      "name": "Route",
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 4,
+        "output": "={{ $json.action }}"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2
+    },
+    {
+      "id": "32c37b89-81f5-5cb2-94e0-95ded7d1f254",
+      "name": "Return error",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ok: false, folder_id: null, path: i.json.path, error: i.json.error } }));"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "cc6bad72-865c-55ac-92ec-00193e0486e6",
+      "name": "Return cached",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ok: true, folder_id: i.json.cached_id, path: i.json.path, error: null } }));"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "24ea5ac8-cf1d-5043-9ffb-158d144f2be1",
+      "name": "Check live?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a512c78c-bacd-5e6d-b956-ae62e5aad72b",
+              "leftValue": "={{ $json.mode === 'live' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "DriveMainCred001",
+          "name": "drive-main"
+        }
+      },
+      "id": "28079256-5ba2-526c-9139-bc3c48a23ef1",
+      "name": "Check Drive",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "jsonQuery": "={{ JSON.stringify({ pageSize: 1, fields: 'files(id)', q: \"'root' in parents and trashed = false\" }) }}",
+        "method": "GET",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "options": {
+          "timeout": 30000
+        },
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "url": "https://www.googleapis.com/drive/v3/files"
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "4cbb4bd4-7467-5bf1-b96e-94eec1a173ac",
+      "name": "Return check ok",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ok: true, folder_id: null, path: null, error: null } }));"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "ead8f2d2-a3d7-54a5-bcb5-794cf9e780dd",
+      "name": "Has parent?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "123628ed-db69-58ec-9244-47bb87b1529c",
+              "leftValue": "={{ !!$json.parent_path }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "aed9e15f-0420-5855-bfbb-633aa60aae49",
+      "name": "Parent request",
+      "parameters": {
+        "jsonOutput": "={{ ({ channel_id: $json.channel_id, path: $json.parent_path, operation: 'ensure' }) }}",
+        "mode": "raw",
+        "options": {}
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "id": "b3f5c685-d97f-5541-87f3-567841c30f7c",
+      "name": "Ensure parent",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntDriveFolder01"
+        }
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "081a49d3-483b-512d-8d64-85657f4fcf01",
+      "name": "Parent ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "2ba8af02-89be-5edf-8822-d05d2502d60c",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2880,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "8fc16b3b-280b-5ee9-afc9-fd2ba99c977f",
+      "name": "Return parent error",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ok: false, folder_id: null, path: $('Decide').first().json.path, error: i.json.error } }));"
+      },
+      "position": [
+        3120,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "cf851904-4054-5ced-9603-957cac8a7969",
+      "name": "With parent",
+      "parameters": {
+        "jsonOutput": "={{ ({ ...$('Decide').first().json, parent_id: $json.folder_id }) }}",
+        "mode": "raw",
+        "options": {}
+      },
+      "position": [
+        3360,
+        0
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "id": "11e2caeb-898a-52d8-926b-8245f778916f",
+      "name": "At Drive root",
+      "parameters": {
+        "jsonOutput": "={{ ({ ...$('Decide').first().json, parent_id: 'root' }) }}",
+        "mode": "raw",
+        "options": {}
+      },
+      "position": [
+        3600,
+        0
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "id": "5b7c49aa-737d-50d3-9fdf-6287cdaeb17a",
+      "name": "Target",
+      "parameters": {
+        "jsCode": "return $input.all();"
+      },
+      "position": [
+        3840,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "1f5b917e-9875-5378-afeb-8558b9466c4b",
+      "name": "Live?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "34e6f2d1-f01f-558a-b376-041f522cba85",
+              "leftValue": "={{ $json.mode === 'live' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        4080,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "DriveMainCred001",
+          "name": "drive-main"
+        }
+      },
+      "id": "6a83a6ac-7b42-5a57-8c4f-240248b0ef4c",
+      "name": "Search folder",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "jsonQuery": "={{ JSON.stringify({ q: `name = '${$json.name}' and '${$json.parent_id}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`, fields: 'files(id,name)', spaces: 'drive', pageSize: 10 }) }}",
+        "method": "GET",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "options": {
+          "timeout": 30000
+        },
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "url": "https://www.googleapis.com/drive/v3/files"
+      },
+      "position": [
+        4320,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "ff5b9fc6-6b6e-54e6-b9d9-ad753a211036",
+      "name": "Found?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "39e48f36-a1b4-5e30-9dec-173b3bafaeca",
+              "leftValue": "={{ ($json.files || []).length > 0 }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        4560,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "7fb2ea69-348e-5751-bf52-a6d60fb09713",
+      "name": "Use found",
+      "parameters": {
+        "jsonOutput": "={{ ({ folder_id: $json.files[0].id }) }}",
+        "mode": "raw",
+        "options": {}
+      },
+      "position": [
+        4800,
+        0
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "DriveMainCred001",
+          "name": "drive-main"
+        }
+      },
+      "id": "1e2316c3-7142-57f0-831e-d12d10991083",
+      "name": "Create folder",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify({ name: $('Target').first().json.name, mimeType: 'application/vnd.google-apps.folder', parents: [$('Target').first().json.parent_id] }) }}",
+        "jsonQuery": "={{ JSON.stringify({ fields: 'id' }) }}",
+        "method": "POST",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "sendQuery": true,
+        "specifyBody": "json",
+        "specifyQuery": "json",
+        "url": "https://www.googleapis.com/drive/v3/files"
+      },
+      "position": [
+        5040,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "bfc0cbaf-8192-555c-a057-015592e4a5bd",
+      "name": "Use created",
+      "parameters": {
+        "jsonOutput": "={{ ({ folder_id: $json.id }) }}",
+        "mode": "raw",
+        "options": {}
+      },
+      "position": [
+        5280,
+        0
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "id": "244990fa-c389-581d-8813-f701f2d49e75",
+      "name": "Use mock id",
+      "parameters": {
+        "jsonOutput": "={{ ({ folder_id: $json.mock_id }) }}",
+        "mode": "raw",
+        "options": {}
+      },
+      "position": [
+        5520,
+        0
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "d65024bd-2231-55c5-b419-fb9eee9d21bd",
+      "name": "Cache folder",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ ...$('Decide').first().json, folder_id: $json.folder_id }) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j),\nins AS (\n  INSERT INTO drive_folders (channel_id, path, drive_folder_id, parent_id)\n  SELECT (j->>'owner_id')::bigint, j->>'path', j->>'folder_id',\n         (SELECT id FROM drive_folders WHERE path = j->>'parent_path')\n    FROM i\n  ON CONFLICT (path) DO NOTHING\n  RETURNING drive_folder_id)\nSELECT coalesce((SELECT drive_folder_id FROM ins),\n                (SELECT drive_folder_id FROM drive_folders WHERE path = (SELECT j->>'path' FROM i))) AS folder_id,\n       (SELECT j->>'path' FROM i) AS path;"
+      },
+      "position": [
+        5760,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "cba5491a-1245-599d-8a5a-4bd4569f79fc",
+      "name": "Return folder",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ok: true, folder_id: i.json.folder_id, path: i.json.path, error: null } }));"
+      },
+      "position": [
+        6000,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "59ac3cbe-c786-5182-b197-75aad0427a4b",
+      "name": "Normalize Drive error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nconst httpError = (j, provider, unavailableCode) => {\n  const e = (j.error && typeof j.error === 'object') ? j.error : {};\n  const msg = errText(j);\n  let status = Number(e.httpCode || e.status || e.statusCode || (String(msg).match(/^(\\d{3})\\b/) || [])[1]) || null;\n  let code = 'provider_error', retryable = false;\n  if (status === 429 || /rateLimit|userRateLimit|quotaExceeded/i.test(msg)) { code = 'provider_rate_limited'; retryable = true; }\n  else if (status && status >= 500) { code = unavailableCode; retryable = true; }\n  else if (status === 401 || status === 403) { code = 'auth_failed'; }\n  else if (status === 404) { code = 'not_found'; }\n  else if (!status && /ECONN|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|socket|timeout|network/i.test(msg)) { code = unavailableCode; retryable = true; }\n  return { ok: false, error: { retryable, code, message: String(msg).slice(0, 500), provider, http_status: status } };\n};\nreturn $input.all().map(i => ({ json: { ...httpError(i.json, 'google_drive', 'drive_unavailable'), folder_id: null, path: $('Decide').first().json.path } }));"
+      },
+      "position": [
+        6240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "589413bb-d987-5c72-b0eb-6f78a3c78347",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nconst items = $input.all();\nreturn items.map(i => {\n  const $json = i.json;\n  return { json: { ok: false, error: { retryable: false, code: 'db_error', message: String(errText($json)).slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        6480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}
