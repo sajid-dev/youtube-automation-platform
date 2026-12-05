@@ -40,6 +40,16 @@ Expected: `postgres`, `n8n`, `renderer`, `backup` are `healthy`; `migrate` exite
 
 Expected: every workflow under `workflows/` (except `workflows/test/`) imported with its stable ID.
 
+Web application (after the web milestone, tasks T111–T118):
+
+```bash
+scripts/set-web-password.sh
+```
+
+Open <http://localhost:3000>, sign in. Expected: the overview page loads; `docker compose ps` shows
+`web` healthy with port `127.0.0.1:3000`; opening <http://localhost:3000/api/actions> with a GET
+or without signing in is refused.
+
 ## Automated checks (no external accounts, zero cost)
 
 ```bash
@@ -53,6 +63,7 @@ end-to-end `test-*` workflows. Expected: all pass. Scenarios covered:
 | # | Scenario | Expected outcome |
 | - | -------- | ---------------- |
 | V1 | Daily plan with two mock channels | Exactly 3 videos planned (2 Shorts, 1 long-form) in total; running the plan again adds nothing |
+| V1b | On-demand Short before the daily plan, then the plan, then another on-demand Short | Plan adds 1 Short + 1 long-form; the day stays at 3; the extra request is refused |
 | V2 | Produce one Short and one long-form with mock providers | Both reach `ready_for_review`; every file listed in spec FR-1101 recorded in `assets` with a Drive ID (mock Drive folder in test stack); quality reports pass |
 | V3 | Daily cap set to $0.01 with mock prices > 0 | First paid step refused; video `budget_blocked`; event and notification recorded; no further cost entries |
 | V4 | Kill n8n during `images`, restart | Video resumes at `images`; no duplicate cost entries for completed stages |
@@ -63,23 +74,24 @@ end-to-end `test-*` workflows. Expected: all pass. Scenarios covered:
 
 ## Manual validation with real providers (one test channel, stays private)
 
-**V8 – Configure**: enter provider pricing rows following `docs/runbooks/provider-pricing.md`;
-create n8n credentials (Anthropic, fal.ai, ElevenLabs, Google Drive, YouTube API key, SMTP, review
-Basic Auth); set caps to low values for testing (e.g. $2 per Short, $5 daily).
+**V8 – Configure**: enter provider pricing rows following `docs/runbooks/provider-pricing.md`
+(web application → Settings → Providers); create n8n credentials (Anthropic, fal.ai, ElevenLabs,
+Google Drive, YouTube API key, SMTP, review Basic Auth for the onboarding form); set caps to low values for testing (e.g. $2 per Short, $5 daily).
 Expected: `ops-auth-health` reports Drive OK.
 
-**V9 – Niche discovery**: open `http://127.0.0.1:5678/webhook/review`, press "run niche
-discovery". Expected: within about 15 minutes a ranked list appears, each with five scores,
+**V9 – Niche discovery**: sign in to `http://localhost:3000`, press "Run niche discovery" on
+the overview. Expected: within about 15 minutes a ranked list appears, each with five scores,
 pillars, ≥ 3 example topics, ≥ 3 evidence links; cost recorded under `_global` and within
 `niche_discovery_cap_usd`.
 
 **V10 – Onboard the test channel**: approve one niche; complete `ui-channel-onboarding`; create
 the channel's YouTube credential and adapter workflow following
-`docs/runbooks/channel-onboarding.md`; press "verify". Expected: channel `active`; Drive tree
+`docs/runbooks/channel-onboarding.md`; press "Verify" on the channel's web page. Expected: channel `active`; Drive tree
 created; a deliberately wrong adapter is refused.
 
-**V11 – Produce**: trigger an on-demand Short for the test channel. Expected: notification email
-with Drive links; review page shows the package; total cost ≤ cap; captions in sync when watching
+**V11 – Produce**: before the daily start time, trigger an on-demand Short for the test channel (it
+takes one of the day's Short slots, so the daily plan later adds at most one more Short). Expected: notification email
+with Drive links and a link to the web review page, which shows the package and plays the preview; total cost ≤ cap; captions in sync when watching
 the preview.
 
 **V12 – Publish privately**: approve with "keep private". Expected: video appears on the test

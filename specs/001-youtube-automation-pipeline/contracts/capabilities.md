@@ -40,9 +40,21 @@ Input: `prompt_name`, `variables` (object), `output_schema` (JSON schema or null
 `max_output_tokens`.
 Result: `{ "json": {...} | null, "text": "..." | null, "stop_reason": "end_turn" }`.
 Rules: Messages API, `anthropic-version: 2026-10-21`; structured output via `output_config.format`
-when a schema is given; effort and model from config params; server-side refusal fallback enabled;
-`stop_reason: "refusal"` after fallback → `provider_refused` (not retryable); `max_tokens` stop →
+when a schema is given; effort and model from config params; server-side refusal fallback off unless
+the route's config names an approved fallback model with pricing (research R6); usage settled
+against the model the response reports; `stop_reason: "refusal"` → `provider_refused` (not retryable); `max_tokens` stop →
 one retry with a higher limit, then `invalid_output`.
+
+Implementation (Milestone 3, `workflows/cap/cap-llm.json`): also accepts `mock_variant` and
+`limit_usd` (a run's own cap, `budget_exceeded_run`). `prompt_version` is `area/name.vN`. Mock
+provider: the response comes from `fixtures/llm/<area>/<name>[--<variant>].json` (`{stop_reason,
+usage, json | text}`; `settings.mock_llm` can name the variant per prompt) through the same budget,
+retry and parsing nodes; a missing fixture → `mock_fixture_missing`. The server-side refusal
+fallback is not implemented (off by default per research R6; enabling it needs the beta to be
+verified at setup with a real key). The live Anthropic call has not been exercised (no key in this
+environment; docs/runbooks/provider-keys.md). Milestone 4 adds `mock_fallback_variant`: the variant used
+when neither `mock_variant` nor `settings.mock_llm` names one (the script and storyboard stages pass the
+video format, so the mock reads `script/write--short` or `--long`).
 
 ## `cap-web-research`
 
@@ -64,12 +76,43 @@ Rules: server tool `web_search_20260209` with `max_uses`; sources taken from
 web-search errors arrive inside result blocks and map to `provider_error` (retryable when the
 error code is transient).
 
+Implementation (Milestone 3, `workflows/cap/cap-web-research.json`): `max_searches` (else the
+config's `params.max_uses`, else 5; at most 20) becomes `max_uses`; up to 5 `pause_turn`
+continuations; source domains have `www.` removed; search errors become `warnings` and only fail the
+call when no source was found. Optional extraction: `extract_prompt` (with `extract_variables`, plus
+`notes` and `sources`) runs `cap-llm` on the notes and returns `result.extracted`. Result also has
+`warnings` and `extracted`. Units include `web_search_1k`. Mock fixtures:
+`fixtures/web_research/<area>/<name>[--<variant>].json` (`{stop_reason, usage, notes, results}` or
+`{turns: [...]}`; `settings.mock_web_research` names a variant per prompt). The live call has not
+been exercised.
+
+## `int-youtube-research` (public YouTube data, API key)
+
+Input: `query` (1–200 characters), `max_results` (1–25, default 10), optional `published_after`
+(RFC 3339), `region_code`, `relevance_language`, `mock_variant`. Charges `search.list` with
+`quota_charge()`, then `videos.list` + `channels.list` together. Result: `{items: [{video_id, title,
+channel_id, channel_title, published_at, view_count, like_count, comment_count,
+channel_subscriber_count}], partial, partial_reason, quota_units}`. When the search itself does not
+fit the quota → `quota_exhausted` (not retryable until `resets_at`); when only the statistics do not
+fit, the items are returned with null statistics and `partial: true`, `partial_reason:
+"quota_exhausted"` (FR-110). Credential `youtube-api-key` (query auth `key`, created as an empty
+placeholder by `scripts/setup-credentials.sh`). Mock: `fixtures/youtube_research/search[--variant].json`.
+The live call has not been exercised.
+
 ## `cap-image`
 
 Input: `prompt`, `negative_prompt` (optional), `aspect_ratio` (`9:16`, `16:9`), `width`,
 `height`, `style` (channel style tokens), `output_path` (under `/work`).
 Result: `{ "path": "/work/…/images/scene-04.png", "width": 1080, "height": 1920 }`.
 Units: `image` × count.
+
+Implementation (Milestone 4, `workflows/cap/cap-image.json`): one image per call; result adds `bytes` and
+`sha256` (from the renderer probe). Provider row `capability = image`: fal.ai synchronous endpoint
+`https://fal.run/<model>` with credential `fal-api`, request `{prompt (style first), image_size {width,
+height}, num_images 1, output_format png, enable_safety_checker true, negative_prompt?}` plus
+`params.request`; the image at `images[0].url` is downloaded at once; a flagged NSFW result →
+`provider_refused`. Failures after the reservation release it. Usability (decodes, size, not blank) is
+checked by the caller through the renderer's `/image-check`. **The live fal.ai call is unverified.**
 
 ## `cap-video-clip`
 
@@ -81,6 +124,15 @@ Two operations, because clips are asynchronous.
   settles cost on `done`, releases or keeps the charge on `failed` per provider rules.
 
 Units: `video_second` × seconds.
+
+Implementation (Milestone 4, `workflows/cap/cap-video-clip.json`): `job_id` is an opaque JSON string that
+carries the reservation, provider, model, aspect and length, and for fal.ai the queue's own `status_url`
+and `response_url` (queue `https://queue.fal.run/<model>`, image sent as a data URI). Poll returns
+`running` while the queue reports anything but `COMPLETED` (a failed status request also counts as
+running); `COMPLETED` with an error or without `video.url` → `failed` with the reservation released
+(assumes fal.ai charges only delivered results; to confirm at setup). Done clips are downloaded,
+probed (`duration_ms`, `width`, `height`, `bytes` in the result) and settled. **The live fal.ai calls are
+unverified.**
 
 ## `cap-tts`
 
@@ -99,8 +151,30 @@ Result:
 
 Units: `tts_1k_chars` × characters / 1000.
 
+Implementation (Milestone 4, `workflows/cap/cap-tts.json`): ElevenLabs `POST /v1/text-to-speech/<voice_id>/
+with-timestamps?output_format=<params.output_format | mp3_44100_128>` with credential `elevenlabs-api`,
+body `{text, model_id, voice_settings {...voice.settings, speed}, previous_text?, next_text?}`; the audio
+(`audio_base64`) and `alignment` (characters with start and end seconds) are written to `output_path` and
+`alignment_path`. Checked before anything is reserved: `text_too_long` (over `params.max_chars`, default
+5000), `voice_not_configured` (live provider without `voice.voice_id`), speed 0.5-2. Duration comes from
+the renderer probe. **The live ElevenLabs call is unverified.**
+
+## `int-renderer` (Milestone 4)
+
+`workflows/int/int-renderer.json`, input `{operation, ...request}`: `workdir`, `probe`, `image_check`,
+`audio_concat`, `captions`, `thumbnail` (synchronous, 120 s) and `submit_job` / `get_job` (the render job
+endpoints arrive with Milestone 5). Returns `{ok, result, error}`; renderer errors keep their `code` and
+`retryable` flag ([renderer-api.yaml](renderer-api.yaml)); no answer → `renderer_unavailable` (retryable).
+
 ## Mock provider (all capabilities)
 
 Returns fixture files from `/data/fixtures/<capability>/` (copied to the requested path), fixed
 usage, and zero cost; honours the same output schema so stages cannot tell the difference. Fixture
 audio and alignments have known durations so caption and render checks are deterministic.
+
+Any provider whose name starts with `mock` takes the mock path (so a second mock row, e.g. `mock_alt`
+with its own price, tests a per-channel provider switch). Media failure variants come from the call's
+`mock_variant` or `settings.mock_media` (`image`: `blank`, `refuse`; `video_clip`: `refuse`, `fail`,
+`pending`, `fail_scene_NN`; `tts`: `slow`, `very_slow`); the mock voice picks the tone nearest to
+14 characters per second times the speed and spreads the characters evenly over it
+([fixtures/README.md](../../../fixtures/README.md)).

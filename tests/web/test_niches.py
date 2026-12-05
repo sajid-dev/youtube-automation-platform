@@ -1,0 +1,199 @@
+"""T046/T047: niche and review pages, and niche / channel-link decisions (contracts/web-app.md /niches,
+/review; contracts/review-webhooks.md POST /webhook/ui/decision).
+
+Each decision is made twice, once through the web application (POST /api/decisions) and once by calling
+the n8n webhook directly, on two subjects set up the same way; the approvals rows, the status changes
+and the events must match.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import urllib.error
+import urllib.request
+import uuid
+
+import pytest
+
+from tests.e2e.conftest import N8N, Harness
+
+DECISION_URL = N8N + "/webhook/ui/decision"
+
+
+@pytest.fixture(scope="module")
+def h(db) -> Harness:
+    return Harness(db)
+
+
+def n8n_decision(stack, body) -> tuple[int, dict | None]:
+    req = urllib.request.Request(DECISION_URL, data=json.dumps(body).encode(), method="POST",
+                                 headers={"Content-Type": "application/json",
+                                          "X-Ytauto-Key": stack.env["WEB_N8N_API_KEY"]})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            status, text = resp.status, resp.read().decode()
+    except urllib.error.HTTPError as err:
+        status, text = err.code, err.read().decode()
+    try:
+        return status, json.loads(text)
+    except json.JSONDecodeError:
+        return status, None
+
+
+def web_decision(client, body) -> tuple[int, dict]:
+    r = client.post("/api/decisions", body)
+    return r.status, r.json()
+
+
+def recommended(h: Harness, evidence: int = 3) -> int:
+    """A recommended niche with evidence (one evidence URL is http, one https)."""
+    n = h.niche(approved=False)
+    for i in range(evidence):
+        scheme = "http" if i == 0 else "https"
+        h.exec(f"""INSERT INTO niche_evidence (niche_id, url, title, source_type, metrics, retrieved_at)
+                   VALUES ({n}, '{scheme}://source{i}.example.org/{uuid.uuid4().hex[:6]}', 'Source {i}',
+                           '{'web' if i < 2 else 'youtube_video'}', '{{"views": {1000 * (i + 1)}}}', now());""")
+    return n
+
+
+def niche_state(h: Harness, n: int) -> dict:
+    return h.q(f"SELECT status::text, approved_at IS NOT NULL AS has_approved_at FROM niches WHERE id = {n}")[0]
+
+
+def niche_approvals(h: Harness, n: int, subject: str = "niche") -> list[dict]:
+    return h.q(f"""SELECT a.subject_type::text, a.decision::text, a.reviewer, a.reason, c.slug = '_global' AS on_global,
+                          a.is_void, a.decided_at IS NOT NULL AS decided
+                     FROM approvals a JOIN channels c ON c.id = a.channel_id
+                    WHERE a.niche_id = {n} AND a.subject_type = '{subject}' ORDER BY a.id""")
+
+
+def niche_events(h: Harness, n: int) -> list[dict]:
+    return h.q(f"""SELECT level::text, type, data - 'approval_id' - 'subject_id' - 'niche_id' - 'n8n_execution_id' AS data
+                     FROM events WHERE type = 'operator_action' AND (data ->> 'niche_id')::bigint = {n} ORDER BY id""")
+
+
+# ---- pages -------------------------------------------------------------------------------------
+def test_niche_list_shows_recommended_niches_and_filters(h, client):
+    n = recommended(h)
+    html = client.get("/niches").text
+    assert f'data-niche-id="{n}" data-status="recommended"' in html
+    assert "Run niche discovery" in html
+    approved = client.get("/niches?status=approved").text
+    assert f'data-niche-id="{n}"' not in approved
+    statuses = set(re.findall(r'data-niche-id="\d+" data-status="(\w+)"', approved))
+    assert statuses == {"approved"}
+
+
+def test_niche_page_shows_scores_pillars_examples_and_evidence(h, client):
+    n = recommended(h)
+    html = client.get(f"/niches/{n}").text
+    for key in ("demand", "competition", "opportunity", "feasibility", "monetization"):
+        assert f'data-score="{key}"' in html
+    assert 'data-testid="niche-pillars"' in html and "two" in html
+    urls = [r["url"] for r in h.q(f"SELECT url FROM niche_evidence WHERE niche_id = {n}")]
+    for url in urls:
+        assert f'href="{url}"' in html
+    assert f'data-decision="niche-{n}"' in html  # decision buttons while recommended
+    assert client.get("/niches/999999999").status == 404
+    assert client.get("/niches/abc").status == 404
+
+
+def test_review_page_lists_pending_niches_links_and_videos(h, client, fixture):
+    n = recommended(h)
+    approved = h.niche()
+    ch = h.channel(niche_id=approved)
+    html = client.get("/review").text
+    assert f'data-niche-id="{n}"' in html
+    assert f'data-channel-id="{ch["id"]}"' in html
+    assert f'data-video-id="{fixture["video2"]}"' in html  # ready_for_review
+    assert f'data-channel-id="{fixture["channel"]}"' not in html.split('data-testid="review-links"')[-1]
+
+
+def test_pages_require_a_session(anon):
+    for path in ("/niches", "/niches/1", "/review"):
+        assert anon.get(path).status == 303, path
+
+
+# ---- decisions: web application == direct webhook ------------------------------------------------
+def test_niche_approval_matches_the_webhook(h, client, stack):
+    a, b = recommended(h), recommended(h)
+    via_web = web_decision(client, {"subject_type": "niche", "subject_id": a, "decision": "approve"})
+    direct = n8n_decision(stack, {"subject_type": "niche", "subject_id": b, "decision": "approve"})
+    assert via_web[0] == direct[0] == 200, (via_web, direct)
+    assert via_web[1]["status"] == direct[1]["status"] == "approved"
+    assert niche_state(h, a) == niche_state(h, b) == {"status": "approved", "has_approved_at": True}
+    assert niche_approvals(h, a) == niche_approvals(h, b) == [
+        {"subject_type": "niche", "decision": "approve", "reviewer": "Test Operator", "reason": None,
+         "on_global": True, "is_void": False, "decided": True}]
+    assert niche_events(h, a) == niche_events(h, b) and len(niche_events(h, a)) == 1
+
+
+def test_niche_rejection_needs_a_reason_and_is_recorded(h, client, stack):
+    a, b = recommended(h), recommended(h)
+    assert web_decision(client, {"subject_type": "niche", "subject_id": a, "decision": "reject"})[0] == 400
+    assert n8n_decision(stack, {"subject_type": "niche", "subject_id": b, "decision": "reject", "reason": "x"})[0] == 400
+    assert niche_state(h, a)["status"] == niche_state(h, b)["status"] == "recommended"
+    body = {"decision": "reject", "reason": "Too close to an existing channel"}
+    assert web_decision(client, {"subject_type": "niche", "subject_id": a, **body})[0] == 200
+    assert n8n_decision(stack, {"subject_type": "niche", "subject_id": b, **body})[0] == 200
+    assert niche_state(h, a) == niche_state(h, b) == {"status": "rejected", "has_approved_at": False}
+    assert niche_approvals(h, a) == niche_approvals(h, b)
+    assert niche_approvals(h, a)[0]["reason"] == "Too close to an existing channel"
+
+
+def test_decided_niche_is_not_pending(h, client):
+    n = recommended(h)
+    assert web_decision(client, {"subject_type": "niche", "subject_id": n, "decision": "approve"})[0] == 200
+    status, body = web_decision(client, {"subject_type": "niche", "subject_id": n, "decision": "reject",
+                                         "reason": "changed my mind"})
+    assert status == 409 and body["code"] == "not_pending", body
+    assert niche_state(h, n)["status"] == "approved" and len(niche_approvals(h, n)) == 1
+
+
+def test_link_to_an_unapproved_niche_is_refused(h, client, stack):
+    a = h.channel(niche_id=recommended(h))
+    b = h.channel(niche_id=recommended(h))
+    via_web = web_decision(client, {"subject_type": "channel_link", "subject_id": a["id"], "decision": "approve"})
+    direct = n8n_decision(stack, {"subject_type": "channel_link", "subject_id": b["id"], "decision": "approve"})
+    assert via_web == direct, (via_web, direct)
+    assert via_web[0] == 422 and via_web[1]["code"] == "niche_not_approved"
+    assert h.val(f"SELECT count(*) FROM approvals WHERE channel_id IN ({a['id']}, {b['id']})") == 0
+
+
+def test_link_approval_matches_the_webhook_and_leaves_the_channel_onboarding(h, client, stack):
+    a, b = h.channel(niche_id=h.niche()), h.channel(niche_id=h.niche())
+    via_web = web_decision(client, {"subject_type": "channel_link", "subject_id": a["id"], "decision": "approve"})
+    direct = n8n_decision(stack, {"subject_type": "channel_link", "subject_id": b["id"], "decision": "approve"})
+    assert via_web[0] == direct[0] == 200, (via_web, direct)
+    rows = [h.q(f"""SELECT subject_type::text, decision::text, reviewer, channel_id = {c['id']} AS own
+                     FROM approvals WHERE channel_id = {c['id']}""") for c in (a, b)]
+    assert rows[0] == rows[1] == [{"subject_type": "channel_link", "decision": "approve",
+                                   "reviewer": "Test Operator", "own": True}]
+    assert h.val(f"SELECT status::text FROM channels WHERE id = {a['id']}") == "onboarding"
+    again = web_decision(client, {"subject_type": "channel_link", "subject_id": a["id"], "decision": "approve"})
+    assert again[0] == 409 and again[1]["code"] == "not_pending"
+
+
+@pytest.mark.parametrize("body", [
+    {"subject_type": "niche", "subject_id": 999999999, "decision": "approve"},
+    {"subject_type": "channel_link", "subject_id": 999999999, "decision": "approve"},
+    {"subject_type": "niche", "subject_id": 1, "decision": "maybe"},
+    {"subject_type": "niche", "subject_id": 1, "decision": "approve", "extra": 1},
+    {"subject_type": "niche", "subject_id": 1, "decision": "reject", "reason": "x" * 501},
+])
+def test_webhook_validates_decisions_itself(stack, body):
+    status, answer = n8n_decision(stack, body)
+    assert status == 400 and answer["code"] == "invalid_input", (status, answer)
+
+
+def test_video_decisions_wait_for_milestone_6(stack):
+    status, answer = n8n_decision(stack, {"subject_type": "video", "subject_id": 1,
+                                          "decision": "approve_keep_private", "contains_synthetic_media": True})
+    assert status == 501 and answer["code"] == "action_not_available", (status, answer)
+
+
+def test_channel_without_niche_has_no_link_to_decide(h, client):
+    ch = h.channel()
+    status, body = web_decision(client, {"subject_type": "channel_link", "subject_id": ch["id"], "decision": "approve"})
+    assert status == 400 and body["code"] == "invalid_input", body

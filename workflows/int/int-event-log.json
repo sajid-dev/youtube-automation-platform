@@ -1,0 +1,108 @@
+{
+  "connections": {
+    "Insert event": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return event",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Insert event",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Writes one structured event (level, type, channel, video, stage, execution ID, message, data) to the events table and returns its ID. Channel defaults to the video's channel, else _global. Input: {level, type, channel_id?, video_id?, stage?, message?, data?, n8n_execution_id?}. FR-1607.",
+  "id": "IntEventLog00001",
+  "name": "int-event-log",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "57f24e9a-6dc7-57bc-954b-9b548aafb444",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "45f8df98-6681-5ba7-a178-ec7c7516636f",
+      "name": "Insert event",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json), String($json.n8n_execution_id || $execution.id) ] }}"
+        },
+        "query": "INSERT INTO events (level, type, channel_id, video_id, stage, n8n_execution_id, message, data)\nSELECT (j->>'level')::event_level,\n       j->>'type',\n       coalesce((j->>'channel_id')::bigint,\n                (SELECT channel_id FROM videos WHERE id = (j->>'video_id')::bigint),\n                (SELECT id FROM channels WHERE slug = '_global')),\n       (j->>'video_id')::bigint,\n       (j->>'stage')::stage_name,\n       $2,\n       coalesce(j->>'message', ''),\n       coalesce(j->'data', '{}'::jsonb)\n  FROM (SELECT $1::jsonb AS j) i\nRETURNING id AS event_id, channel_id;"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "79f00a20-be6f-53fd-859c-a3e92398ec5a",
+      "name": "Return event",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ok: true, event_id: Number(i.json.event_id), channel_id: Number(i.json.channel_id), error: null } }));"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "50460b6d-13dc-5f76-9540-91fa1ea959e5",
+      "name": "Normalize error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nconst items = $input.all();\nreturn items.map(i => {\n  const $json = i.json;\n  return { json: { ok: false, error: { retryable: false, code: 'invalid_input', message: String(errText($json)).slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

@@ -1,0 +1,50 @@
+{
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 9000,
+    "output_tokens": 1500,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0,
+    "server_tool_use": {
+      "web_search_requests": 4
+    }
+  },
+  "notes": "Mock research notes. Food science explainers draw steady interest [s1][s2]. Origin stories of everyday objects perform well as Shorts [s3][s4]. Beginner space content has high demand and many established channels [s5][s6].",
+  "results": [
+    {
+      "url": "https://www.example.org/food-science-demand",
+      "title": "Mock: interest in food science videos",
+      "page_age": "2026-10-01"
+    },
+    {
+      "url": "https://news.example.com/cooking-explainers",
+      "title": "Mock: cooking explainers grow",
+      "page_age": "2026-09-12"
+    },
+    {
+      "url": "https://www.example.net/object-history",
+      "title": "Mock: history of objects channels",
+      "page_age": "2026-08-20"
+    },
+    {
+      "url": "https://blog.example.edu/shorts-history",
+      "title": "Mock: history Shorts formats",
+      "page_age": "2026-07-30"
+    },
+    {
+      "url": "https://science.example.gov/space-public-interest",
+      "title": "Mock: public interest in space",
+      "page_age": "2026-11-02"
+    },
+    {
+      "url": "https://www.example.org/food-science-demand",
+      "title": "Mock: duplicate URL (removed)",
+      "page_age": "2026-10-01"
+    },
+    {
+      "url": "https://astro.example.info/beginner-guides",
+      "title": "Mock: beginner astronomy guides",
+      "page_age": "2026-06-15"
+    }
+  ]
+}

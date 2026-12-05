@@ -1,0 +1,37 @@
+# Test stack overrides. Always used together with docker-compose.yml:
+#   docker compose -p ytauto-test --env-file .env.test -f docker-compose.yml -f docker-compose.test.yml up -d
+# The separate project name gives the test stack its own containers, network and volumes, so it can
+# run next to the production stack. Mock providers and mock Drive/YouTube/notification modes are
+# applied by scripts/run-tests.sh from db/seeds/test/ after migrations.
+
+services:
+  n8n:
+    ports: !override
+      - "127.0.0.1:5679:5678"
+    environment:
+      N8N_EDITOR_BASE_URL: http://localhost:5679/
+      WEBHOOK_URL: http://localhost:5679/
+      # Deterministic time handling in tests
+      TZ: UTC
+      GENERIC_TIMEZONE: UTC
+    labels:
+      ytauto.stack: test
+
+  postgres:
+    labels:
+      ytauto.stack: test
+
+  renderer:
+    labels:
+      ytauto.stack: test
+
+  web:
+    ports: !override
+      - "127.0.0.1:3001:3000"
+    environment:
+      N8N_EDITOR_URL: http://localhost:5679
+      TZ: UTC
+      # Enables POST /api/test/echo -> workflows/test/test-ui-echo.json (write-path tests)
+      WEB_ENABLE_TEST_ROUTES: "1"
+    labels:
+      ytauto.stack: test

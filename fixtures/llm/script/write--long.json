@@ -1,0 +1,326 @@
+{
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3200,
+    "output_tokens": 2600,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0
+  },
+  "json": {
+    "hook": {
+      "text": "Why does a slice of bread turn golden and delicious in a toaster, but stay pale and soft when you warm it in a microwave?",
+      "source_ids": []
+    },
+    "sections": [
+      {
+        "heading": "What browning is",
+        "lines": [
+          {
+            "text": "When cooks talk about browning, they usually mean one specific set of chemical reactions that happens on the surface of hot food.",
+            "source_ids": [
+              "s1"
+            ]
+          },
+          {
+            "text": "Chemists call it the Maillard reaction, after the French scientist Louis-Camille Maillard, who described it more than a century ago.",
+            "source_ids": [
+              "s3"
+            ]
+          },
+          {
+            "text": "It is not burning, and it is not simply drying out; it is new molecules being built from the ones already in the food.",
+            "source_ids": [
+              "s1"
+            ]
+          },
+          {
+            "text": "Understanding it explains a surprising number of everyday kitchen mysteries.",
+            "source_ids": []
+          }
+        ]
+      },
+      {
+        "heading": "The chemistry",
+        "lines": [
+          {
+            "text": "The reaction starts when a sugar, such as glucose, meets an amino acid, one of the building blocks of proteins.",
+            "source_ids": [
+              "s1",
+              "s3"
+            ]
+          },
+          {
+            "text": "Under heat, the two join together and then break apart and recombine through a long cascade of further steps.",
+            "source_ids": [
+              "s3"
+            ]
+          },
+          {
+            "text": "Those steps produce hundreds of different compounds, and many of them have strong smells and flavours.",
+            "source_ids": [
+              "s3"
+            ]
+          },
+          {
+            "text": "Some of the larger molecules formed near the end of the cascade are brown pigments, which is where the colour comes from.",
+            "source_ids": [
+              "s1"
+            ]
+          },
+          {
+            "text": "Because there are so many possible sugars and amino acids, each food browns in its own way and develops its own aroma.",
+            "source_ids": [
+              "s3"
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Heat and water",
+        "lines": [
+          {
+            "text": "The Maillard reaction is slow at room temperature and becomes fast only when the surface gets hot.",
+            "source_ids": [
+              "s1"
+            ]
+          },
+          {
+            "text": "In practice, browning speeds up noticeably once the surface rises above roughly 140 degrees Celsius.",
+            "source_ids": [
+              "s1",
+              "s2"
+            ]
+          },
+          {
+            "text": "Water holds the surface back, because wet food cannot get much hotter than water's boiling point of 100 degrees at sea level.",
+            "source_ids": [
+              "s2"
+            ]
+          },
+          {
+            "text": "That is why a crust forms only after the outer layer has dried out in a hot oven or pan.",
+            "source_ids": [
+              "s2"
+            ]
+          },
+          {
+            "text": "It also explains why boiled or steamed food stays pale, no matter how long it cooks.",
+            "source_ids": []
+          },
+          {
+            "text": "A microwave heats mainly the water inside the food, so the surface stays moist and cool and rarely browns.",
+            "source_ids": [
+              "s2"
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Flavour",
+        "lines": [
+          {
+            "text": "Many of the compounds the reaction creates are responsible for the smells we love most in cooking.",
+            "source_ids": [
+              "s3"
+            ]
+          },
+          {
+            "text": "Toast, roasted coffee, chocolate, roasted nuts and the crust of a steak all owe much of their flavour to it.",
+            "source_ids": [
+              "s1",
+              "s3"
+            ]
+          },
+          {
+            "text": "Even within one food, a little more or less browning changes the taste from mild and bready to deep and roasted.",
+            "source_ids": [
+              "s3"
+            ]
+          },
+          {
+            "text": "Chefs use this deliberately when they sear meat before braising it or toast spices before grinding them.",
+            "source_ids": []
+          }
+        ]
+      },
+      {
+        "heading": "Not the same as caramelisation",
+        "lines": [
+          {
+            "text": "Browning is often confused with caramelisation, but the two are different processes.",
+            "source_ids": [
+              "s3"
+            ]
+          },
+          {
+            "text": "Caramelisation happens when sugar alone breaks down under heat, without any amino acids taking part.",
+            "source_ids": [
+              "s3"
+            ]
+          },
+          {
+            "text": "It usually needs higher temperatures, and it produces the sweet, slightly bitter notes of caramel.",
+            "source_ids": [
+              "s3"
+            ]
+          },
+          {
+            "text": "In many real foods, such as onions cooked slowly in a pan, both processes happen at the same time.",
+            "source_ids": [
+              "s1",
+              "s3"
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "What changes the result",
+        "lines": [
+          {
+            "text": "Several conditions change how quickly food browns, and cooks use them like dials.",
+            "source_ids": [
+              "s1"
+            ]
+          },
+          {
+            "text": "A slightly alkaline surface browns faster, which is why some pretzel recipes dip the dough in an alkaline bath before baking.",
+            "source_ids": [
+              "s1"
+            ]
+          },
+          {
+            "text": "More sugar on the surface also speeds things up, so a brushed egg wash or a little milk gives bread a darker crust.",
+            "source_ids": [
+              "s1"
+            ]
+          },
+          {
+            "text": "Drying the surface first helps too, which is why cooks pat meat dry before searing it.",
+            "source_ids": [
+              "s2"
+            ]
+          },
+          {
+            "text": "Crowding a pan has the opposite effect, because the food releases steam that keeps the surface wet.",
+            "source_ids": [
+              "s2"
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Around the kitchen",
+        "lines": [
+          {
+            "text": "Bakers rely on the reaction for the crust of bread, the colour of biscuits and the golden top of a cake.",
+            "source_ids": [
+              "s1"
+            ]
+          },
+          {
+            "text": "Coffee roasters use it to turn pale green beans into the brown, fragrant beans we grind every morning.",
+            "source_ids": [
+              "s3"
+            ]
+          },
+          {
+            "text": "Chocolate makers roast cocoa beans for the same reason, building deep flavours that raw beans do not have.",
+            "source_ids": [
+              "s3"
+            ]
+          },
+          {
+            "text": "Even a simple fried egg shows it, with a browned, crispy edge where the pan was hottest.",
+            "source_ids": [
+              "s1"
+            ]
+          },
+          {
+            "text": "In each case, the cook is managing heat, moisture and time to get just enough browning and no more.",
+            "source_ids": []
+          }
+        ]
+      },
+      {
+        "heading": "Try it yourself",
+        "lines": [
+          {
+            "text": "You can see the effect of moisture at home with two slices from the same loaf of bread.",
+            "source_ids": []
+          },
+          {
+            "text": "Toast one slice as it is, and brush the other lightly with water before it goes into the toaster.",
+            "source_ids": [
+              "s2"
+            ]
+          },
+          {
+            "text": "The wet slice takes longer to brown, because the water has to evaporate before the surface can get hot enough.",
+            "source_ids": [
+              "s2"
+            ]
+          },
+          {
+            "text": "You can test sugar the same way, by brushing one slice with a little milk and comparing the colours.",
+            "source_ids": [
+              "s1"
+            ]
+          },
+          {
+            "text": "Small experiments like these turn a recipe into something you understand rather than something you only follow.",
+            "source_ids": []
+          }
+        ]
+      },
+      {
+        "heading": "A note on safety",
+        "lines": [
+          {
+            "text": "Food safety agencies point out that very strong browning of starchy foods can also form a compound called acrylamide.",
+            "source_ids": [
+              "s2"
+            ]
+          },
+          {
+            "text": "Their general guidance is to cook starchy foods such as chips and toast to a golden colour rather than a dark brown.",
+            "source_ids": [
+              "s2"
+            ]
+          },
+          {
+            "text": "This is general information, not personal advice; if you have specific health questions, ask a qualified professional.",
+            "source_ids": []
+          }
+        ]
+      },
+      {
+        "heading": "Why it matters",
+        "lines": [
+          {
+            "text": "Once you know what the Maillard reaction needs, a lot of kitchen advice suddenly makes sense.",
+            "source_ids": [
+              "s1"
+            ]
+          },
+          {
+            "text": "High heat, a dry surface and enough sugar and protein are the ingredients for flavour and colour.",
+            "source_ids": [
+              "s1",
+              "s2"
+            ]
+          },
+          {
+            "text": "Too little heat or too much moisture, and the reaction barely starts.",
+            "source_ids": [
+              "s2"
+            ]
+          },
+          {
+            "text": "So the next time you bake bread or sear a steak, you are running one of the most delicious experiments in chemistry.",
+            "source_ids": []
+          }
+        ]
+      }
+    ]
+  }
+}

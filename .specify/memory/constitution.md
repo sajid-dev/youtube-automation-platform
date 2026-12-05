@@ -1,9 +1,37 @@
+<!--
+Sync Impact Report
+- Version change: 1.0.0 → 1.1.0 (MINOR)
+- Reason: the approved Next.js web application (PROJECT_REQUIREMENTS.md "Next.js Web Application —
+  Approved Architecture Update") adds one service and one localhost port. Nothing is removed or
+  redefined incompatibly; every deployment compliant with 1.0.0 stays compliant. No fixed stack
+  component is replaced (n8n, PostgreSQL, Drive, FFmpeg service, Docker Compose all remain).
+- Modified principles:
+  - I. Modular n8n Workflow Design: web application may only trigger workflows via `ui-` webhooks
+  - III. Secure Credential Handling: web secrets, browser-code and provider-key rules (stronger)
+  - V. Human Approval Before Public Exposure: approvals written only by the n8n decision workflow
+    after the hash re-check (stronger)
+  - IX. PostgreSQL Data Integrity: read-only database role for the web application
+  - X. Docker Deployment & Operational Reliability: `web` service added; n8n and web ports may be
+    published, bound to 127.0.0.1 only
+  - XI. Testing, Documentation & Observability: web tests and runbook required
+- Added sections: Principle XII. Local Web Application (Interface Only)
+- Modified sections: Scope, Stack & Production Constraints (fixed stack, out of scope);
+  Development Workflow & Quality Gates (Principles I–XII)
+- Removed sections: none
+- Dependent artifacts (not changed by this command):
+  ⚠ specs/001-youtube-automation-pipeline/plan.md: Constitution Check rows X and Scope still say
+    "Blocked / Amendment required"; header still cites v1.0.0
+  ⚠ specs/001-youtube-automation-pipeline/tasks.md: T111 still open; header cites v1.0.0
+  ✅ .specify/templates/*: read the constitution at run time; no change needed
+- Deferred TODOs: none
+-->
 # AI-Powered YouTube Automation Platform Constitution
 
 This constitution governs a locally hosted, single-operator n8n automation system that researches,
-produces, and (after human approval) publishes videos to multiple YouTube channels. It is not a
-SaaS product. Every rule below is meant to be checked against a workflow export, a migration file,
-the Compose file, the database, or a test run.
+produces, and (after human approval) publishes videos to multiple YouTube channels, with a local
+Next.js web application as the Operator's interface. It is not a SaaS product. Every rule below is
+meant to be checked against a workflow export, a migration file, the Compose file, the database,
+or a test run.
 
 Keywords: **MUST** / **MUST NOT** are mandatory. **SHOULD** is the default; deviating requires a
 written justification in the feature's `plan.md` Complexity Tracking table.
@@ -13,6 +41,10 @@ written justification in the feature's `plan.md` Complexity Tracking table.
 ### I. Modular n8n Workflow Design
 
 n8n is the single orchestration layer. Workflows are small, single-purpose, and composed.
+
+- No other component orchestrates. The web application (XII) MAY start or affect work only by
+  calling an authenticated `ui-` webhook workflow; it MUST NOT call stage, capability, or
+  integration workflows, provider APIs, or the renderer directly.
 
 - Each pipeline stage (research, script, storyboard, images, clips, voiceover, captions,
   thumbnail, metadata, render, validation, review, upload, tracking) MUST be its own workflow,
@@ -66,8 +98,16 @@ Rationale: one implementation per integration means one place to fix, test, and 
   `.gitignore`.
 - Workflow exports MUST be checked for secrets before commit; an automated secret scanner SHOULD
   run as a pre-commit hook.
-- The n8n editor MUST require login and MUST be bound to `127.0.0.1` unless remote access is
-  explicitly documented and protected.
+- The n8n editor and the web application MUST require login and MUST be bound to `127.0.0.1`
+  unless remote access is explicitly documented and protected.
+- The web application MUST NOT accept, store, or display provider API keys or OAuth tokens; they
+  are entered only as n8n credentials.
+- Secrets used by the web application (database password, n8n webhook secret, session secret,
+  Operator password hash) MUST live only in `.env` (and, for the webhook secret, the matching n8n
+  credential). They MUST be read only by server-side code and MUST NOT appear in browser-delivered
+  code, HTML, URLs, or logs; environment variables exposed to the browser (e.g. `NEXT_PUBLIC_*`)
+  MUST NOT hold secrets. An automated test MUST scan the built browser assets for secret values.
+- The Operator password MUST be stored only as a slow, salted hash (argon2id or equivalent).
 - A leaked or suspected-leaked secret MUST be rotated, and the rotation recorded in the runbook.
 
 ### IV. Channel Data & Asset Isolation (NON-NEGOTIABLE)
@@ -98,6 +138,9 @@ Rationale: one implementation per integration means one place to fix, test, and 
   after approval, the approval is void and review repeats.
 - The publish step MUST read the approval record from PostgreSQL immediately before the privacy
   change and refuse to run without a matching, valid approval.
+- Approval records MUST be written only by the n8n decision workflow, after it re-checks that the
+  hashes the reviewer was shown equal the current ones. The web application MUST NOT write
+  approvals or statuses itself, and MUST NOT offer bulk, default, or timed approval.
 - An approval request MUST give the reviewer the preview link, title/description/tags, thumbnail,
   `quality_report.json`, and `cost_report.json`.
 - Only videos that passed automated quality validation (see Production Constraints) may be sent
@@ -167,17 +210,24 @@ Rationale: one implementation per integration means one place to fix, test, and 
 - Drive folder IDs, file IDs, video status, and workflow execution state MUST be tracked in
   PostgreSQL; Drive is storage, not the system of record.
 - Migrations MUST apply cleanly to an empty database before merge.
+- The web application MUST connect with a dedicated read-only role (`SELECT` on application tables,
+  no access to n8n's database, no DML or DDL). No function that writes data may be
+  `SECURITY DEFINER` where that role can execute it. Data the web application shows MUST come from
+  the application tables; it MUST NOT keep its own copy of production, approval, cost, or workflow
+  state.
 
 ### X. Docker Deployment & Operational Reliability
 
-- The whole system MUST run from a single Docker Compose file: n8n, PostgreSQL, and the FFmpeg
-  rendering service. Redis is added only if n8n queue mode is adopted with a documented reason;
-  the default is n8n regular execution mode.
+- The whole system MUST run from a single Docker Compose file: n8n, PostgreSQL, the FFmpeg
+  rendering service, and the Next.js web application. One-shot or helper containers (migrations,
+  backups) are allowed when justified in `plan.md`. Redis is added only if n8n queue mode is
+  adopted with a documented reason; the default is n8n regular execution mode.
 - Image tags MUST be pinned to explicit versions; `latest` is prohibited.
 - Every service MUST define a health check, `restart: unless-stopped`, persistent named volumes
   for state, and memory/CPU limits (the renderer at minimum).
-- Only the n8n port MAY be published, bound to `127.0.0.1`. PostgreSQL and the renderer MUST be
-  reachable only on the internal Compose network.
+- Only the n8n port and the web application port MAY be published, each bound to `127.0.0.1`.
+  PostgreSQL and the renderer MUST be reachable only on the internal Compose network. The web
+  application reaches n8n over the internal network.
 - Container logs MUST use size-capped rotation; n8n execution-data pruning MUST be enabled with a
   documented retention period.
 - PostgreSQL MUST be backed up at least daily with `pg_dump`, keeping at least 7 daily copies, and
@@ -193,27 +243,55 @@ Rationale: one implementation per integration means one place to fix, test, and 
   failure.
 - Each integration sub-workflow MUST have at least one success-path and one failure-path test.
 - The rendering service MUST have automated tests for its job contract and output validation.
+- The web application MUST have automated tests proving that every page and API refuses requests
+  without a session and cross-origin state changes, that a decision made through it produces the
+  same approval records as the n8n path (and is refused when the reviewed version changed), and
+  that no secret value reaches browser-delivered files.
 - A workflow change MUST pass its tests before it is imported into the instance used for real
   production.
 - Every workflow MUST have a description stating purpose, inputs, outputs, credentials used, and
   failure behavior.
 - The repository MUST contain runbooks for: installation and startup, adding and authorizing a
-  channel, rotating credentials, backup and restore, and recovering a failed run.
+  channel, rotating credentials (including the web application's secrets), backup and restore
+  (including recreating the web application's database role), recovering a failed run, and using
+  the web application.
 - Every stage execution MUST be traceable by `video_id`, `channel_id`, stage, n8n execution ID,
   status, start/end time, and cost, queryable from PostgreSQL.
 - A daily production manifest per channel and a global daily summary (videos produced, skipped,
   failed, cost vs. caps) MUST be generated.
 
+### XII. Local Web Application (Interface Only)
+
+The Next.js + TypeScript web application is the Operator's interface: production overview, niche
+and channel-link review, video review and approval, channel management, topic and content views,
+workflow monitoring and production history, and schedule, budget, and provider settings.
+
+- It reads state from PostgreSQL through the read-only role (IX) and changes state only by calling
+  authenticated n8n `ui-` webhooks (I). Each webhook MUST authenticate the caller with a shared
+  secret credential before any node runs, MUST validate input again, and MUST record the change as
+  an event.
+- Calls to n8n MUST be made from server-side code over the internal network; browser code MUST
+  NOT call n8n or hold any credential (III).
+- Long-running work (research, generation, rendering, upload) MUST NOT run in the web application.
+- State changes MUST use non-GET requests from the application's own origin, behind the Operator
+  session. There is one Operator sign-in; user accounts and roles are out of scope.
+- Files shown for preview MUST be limited to recorded assets inside the working volume, mounted
+  read-only.
+
+Rationale: a thin, read-mostly interface keeps n8n the only place where work and rules run, so the
+interface cannot become a second, unreviewed path around approvals, budgets, or credentials.
+
 ## Scope, Stack & Production Constraints
 
 **Fixed stack**: self-hosted n8n, PostgreSQL, Google Drive for assets, a dedicated FFmpeg rendering
-service, Docker Compose on a local machine. Replacing any of these is a MAJOR amendment.
+service, a Next.js + TypeScript web application as the Operator interface, Docker Compose on a
+local machine. Replacing any of these is a MAJOR amendment.
 
 **Out of scope** unless a later amendment justifies it: commercial SaaS features, multi-tenant
-design, enterprise RBAC, admin dashboards, business-intelligence tooling, additional
-microservices, Kubernetes or cloud orchestration, and paid observability or secrets SaaS. A simple
-approval or admin interface is allowed only when the feature's `plan.md` shows it materially
-improves the workflow.
+design, multiple user accounts, enterprise RBAC, admin dashboards or business-intelligence tooling
+beyond the web application's overview and history (XII), additional microservices, Kubernetes or
+cloud orchestration, and paid observability or secrets SaaS. New web application features MUST
+stay within XII and be justified in the feature's `plan.md`.
 
 **Simplicity**: each new service, container, or external dependency MUST be justified in the
 feature's `plan.md` Complexity Tracking table, including the simpler alternative rejected.
@@ -233,7 +311,7 @@ Results MUST be written to `quality_report.json`. Thresholds are configuration v
 ## Development Workflow & Quality Gates
 
 1. Features follow the Spec Kit flow: specify → clarify (as needed) → plan → tasks → implement.
-2. Every `plan.md` MUST complete the Constitution Check against Principles I–XI. Each failed gate
+2. Every `plan.md` MUST complete the Constitution Check against Principles I–XII. Each failed gate
    is either fixed or recorded in Complexity Tracking with a justification.
 3. A change is mergeable only when:
    - workflow JSON exports, migrations, and Compose changes are committed together;
@@ -241,8 +319,9 @@ Results MUST be written to `quality_report.json`. Thresholds are configuration v
    - no secrets are present in the diff;
    - runbooks and workflow descriptions reflect the change.
 4. Real-provider test runs MUST go through the budget pre-flight like production runs.
-5. Changes to the approval gate, budget enforcement, credential handling, or upload idempotency
-   require the operator's explicit review before import into the production instance.
+5. Changes to the approval gate, budget enforcement, credential handling, upload idempotency, or
+   the web application's authentication or write path require the operator's explicit review
+   before import into the production instance.
 
 ## Governance
 
@@ -265,4 +344,4 @@ change only by amendment. The operator SHOULD review this constitution against t
 at least once per quarter and after any incident involving cost overrun, wrong-channel upload,
 unapproved publication, or credential exposure.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
+**Version**: 1.1.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02

@@ -1,0 +1,140 @@
+{
+  "connections": {
+    "Items": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Run target",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Run target": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Respond error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Items",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "TEST STACK ONLY. Webhook POST /webhook/test-harness {workflow_id, input | items} runs the given workflow with Execute Workflow and responds with its output items, so pytest can drive any int-/stage-/ops- workflow with fixture inputs. Never imported into production (scripts/import-workflows.sh skips test/).",
+  "id": "TestHarness00001",
+  "name": "test-harness",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "19859d86-77f6-52b2-a91d-63c6a553d310",
+      "name": "Webhook",
+      "parameters": {
+        "httpMethod": "POST",
+        "options": {},
+        "path": "test-harness",
+        "responseMode": "responseNode"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "5d2c7a10-3f6e-4b8a-9c41-7e0b2a6d1f01"
+    },
+    {
+      "id": "6488d167-4143-5a15-bfb1-a67a61570562",
+      "name": "Items",
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || {};\nconst items = Array.isArray(b.items) ? b.items : [b.input || {}];\nreturn items.map(j => ({ json: j }));"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "59200c91-fef8-5754-b178-2504734653a7",
+      "name": "Run target",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Webhook').first().json.body.workflow_id }}"
+        }
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "c60ef01f-40d9-5028-b65a-e79c6518d32a",
+      "name": "Respond",
+      "parameters": {
+        "options": {},
+        "respondWith": "json",
+        "responseBody": "={{ { items: $input.all().map(i => i.json) } }}"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "bc3fc158-6c11-50dd-9bc9-7a7b25467287",
+      "name": "Respond error",
+      "parameters": {
+        "options": {
+          "responseCode": 500
+        },
+        "respondWith": "json",
+        "responseBody": "={{ { harness_error: $json.error?.message || $json.error || 'failed', items: [] } }}"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

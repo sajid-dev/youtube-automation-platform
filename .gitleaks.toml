@@ -1,0 +1,14 @@
+# Secret scanning configuration (used by the pre-commit hook and scripts/run-tests.sh).
+# Extends gitleaks' default rules. Allowlisted paths contain only placeholders or deliberately
+# fake secrets used by the workflow-lint tests.
+title = "ytauto gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholders and lint-test fixtures"
+paths = [
+  '''^\.env\.example$''',
+  '''^tests/lint/fixtures/''',
+]

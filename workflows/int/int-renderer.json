@@ -1,0 +1,298 @@
+{
+  "connections": {
+    "Check input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Input ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "GET?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Renderer GET",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Renderer POST",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Input ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "GET?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Renderer GET": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Map response",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Unreachable",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Renderer POST": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Map response",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Unreachable",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check input",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Renderer integration (contracts/renderer-api.yaml; T062). Input {operation, ...request}. Operations: workdir (POST /workdirs {path}), probe (POST /probe {path}), image_check (POST /image-check {path, expected_width, expected_height}), audio_concat (POST /audio/concat {inputs, output_path, target_lufs?}), captions (POST /captions), thumbnail (POST /thumbnail), submit_job (POST /jobs, render spec) and get_job (GET /jobs/{job_id}); the job operations reach the renderer's job engine, which arrives with Milestone 5 (T078). Synchronous calls time out after 120 s. Returns {ok, result, error}: renderer errors keep their code and retryable flag (out_of_resources and interrupted are retryable; missing_input, invalid_spec, invalid_path and ffmpeg_failed are not); an unreachable renderer or a timeout is renderer_unavailable (retryable).",
+  "id": "IntRenderer00001",
+  "name": "int-renderer",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "deae835f-a5f9-57af-9723-e38922da6265",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "af5318f8-e77a-5422-be8a-6bca34e78473",
+      "name": "Check input",
+      "parameters": {
+        "jsCode": "const OPS = { workdir: '/workdirs', probe: '/probe', image_check: '/image-check', audio_concat: '/audio/concat', captions: '/captions',\n  thumbnail: '/thumbnail', submit_job: '/jobs', get_job: null };\nreturn $input.all().map(it => {\n  const { operation, ...body } = it.json;\n  if (!Object.prototype.hasOwnProperty.call(OPS, operation)) return { json: { error: { retryable: false, code: 'invalid_input', message: `unknown renderer operation ${operation}`, provider: 'renderer', http_status: null } } };\n  if (operation === 'get_job') {\n    if (typeof body.job_id !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(body.job_id)) return { json: { error: { retryable: false, code: 'invalid_input', message: 'job_id is required', provider: 'renderer', http_status: null } } };\n    return { json: { operation, method: 'GET', path: `/jobs/${body.job_id}` } };\n  }\n  return { json: { operation, method: 'POST', path: OPS[operation], body } };\n});"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "53f47541-a0d1-54e0-80ee-deafa22fe283",
+      "name": "Input ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "30b9f94b-d663-50ea-a155-6edacc6b4d6d",
+              "leftValue": "={{ !$json.error }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "a9f69b3a-b6da-54d8-8f09-538f42a902f7",
+      "name": "GET?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ef5c2a6a-9554-5731-8a72-4a082781f670",
+              "leftValue": "={{ $json.method === 'GET' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "5c671ff7-a211-52a9-80b1-22406d7f247d",
+      "name": "Renderer GET",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "GET",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        },
+        "url": "={{ 'http://renderer:8080' + $json.path }}"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "c725dea9-3e43-5a93-9a03-9747d28bc305",
+      "name": "Renderer POST",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "method": "POST",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "={{ 'http://renderer:8080' + $json.path }}"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "14f7689a-a48f-52f5-a22e-86357014c981",
+      "name": "Map response",
+      "parameters": {
+        "jsCode": "// 2xx (and 409, an existing job with the same idempotency key) is a result; other answers carry the renderer's error.\nreturn $input.all().map(it => {\n  const status = Number(it.json.statusCode), body = it.json.body;\n  if ((status >= 200 && status < 300) || status === 409) return { json: { ok: true, result: body, error: null } };\n  const b = body && typeof body === 'object' ? body : {};\n  const code = b.code || (status === 404 ? 'not_found' : 'renderer_error');\n  return { json: { ok: false, result: null, error: { retryable: typeof b.retryable === 'boolean' ? b.retryable : status >= 500, code,\n    message: String(b.message || b.detail || `renderer answered ${status}`).slice(0, 500), provider: 'renderer', http_status: status } } };\n});"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "bc581e82-f925-5f92-9752-6c32069acc38",
+      "name": "Unreachable",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nreturn [{ json: { ok: false, result: null, error: { retryable: true, code: 'renderer_unavailable',\n  message: String(e.message || e.description || 'the renderer did not answer').slice(0, 500), provider: 'renderer', http_status: null } } }];"
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "c6389b8f-ff7e-53ad-a578-02faf6f3dd25",
+      "name": "Return error",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ok: false, result: null, error: i.json.error } }));"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

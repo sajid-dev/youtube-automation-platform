@@ -70,8 +70,9 @@ must confirm them against live documentation when the relevant integration is bu
 
 - **Decision**: Upload with `status.privacyStatus=private` set explicitly on every request
   (YouTube defaults to public when omitted, per the revision history entry dated 2026-11-02, which
-  also lifted the old private lock on unaudited API projects). Scheduled publishing uses
-  `status.publishAt` with private status. Each upload sets `status.selfDeclaredMadeForKids` from
+  also lifted the old private lock on unaudited API projects). Scheduled publishing sets
+  `status.publishAt` (with private status) in `stage-publish` after processing and the approval
+  re-check, never at upload. Each upload sets `status.selfDeclaredMadeForKids` from
   the channel and `status.containsSyntheticMedia` from the review decision. Captions are uploaded
   with `captions.insert`; thumbnails with `thumbnails.set` (failure tolerated for Shorts).
   Processing is tracked with `videos.list` (`processingDetails`, `status`).
@@ -80,8 +81,8 @@ must confirm them against live documentation when the relevant integration is bu
   costs in late 2026, so the setup runbook includes confirming the numbers in the Cloud Console.
 - **Duplicate-upload guard**: Before `videos.insert`, the system records upload intent. If a
   previous attempt has intent but no stored video ID, it first lists the channel's most recent
-  uploads and adopts a private video with the same title uploaded within 24 hours instead of
-  uploading again.
+  uploads and adopts a private video with the same title, created after the recorded intent, whose
+  duration matches the final video within 1 second, instead of uploading again.
 - **Alternatives**: Upload private before review so the Operator reviews on YouTube (contradicts
   the requirement order; resolved in the spec).
 
@@ -92,9 +93,12 @@ must confirm them against live documentation when the relevant integration is bu
   route, with `output_config.effort` set per route in configuration (`low` for metadata and
   thumbnail text, `medium` for topic selection and storyboards, `high` for scripts and fact
   checks). Structured JSON uses `output_config.format` (JSON schema); no temperature or prefill.
-  Requests send the server-side refusal fallback (`fallbacks: "default"` with the
-  `server-side-fallback-2026-07-01` beta header) so a declined request is retried on a suitable
-  model by the API; a remaining `stop_reason: "refusal"` is a permanent stage failure.
+  The server-side refusal fallback (`fallbacks` with the `server-side-fallback-2026-07-01` beta
+  header, **verify at setup**) is off by default. A route may enable it only if the fallback model
+  can be named and that model is configured as an approved alternative
+  (`provider_configs.fallback_for`) with pricing; otherwise the API could switch models without
+  the Operator's approval (constitution VI, BR-1403). Costs are settled against the model the
+  response reports. A `stop_reason: "refusal"` is a permanent stage failure.
 - **Research**: `cap-web-research` adds the server tool `web_search_20260209` with `max_uses`
   from configuration. Sources are taken from the `web_search_tool_result` blocks (URL, title,
   page age), not from model-written text. Citations cannot be combined with
@@ -178,6 +182,9 @@ must confirm them against live documentation when the relevant integration is bu
 - **Rationale**: Clarification Q1; no inbound internet exposure; no separate web app.
 - **Alternatives**: n8n Form Trigger (cannot list dynamic items well); Telegram buttons (needs an
   inbound tunnel).
+- **Superseded in part (2026-12-02)**: the HTML page moves to the web application (R17); the
+  decision webhook stays in n8n but takes JSON and Header Auth from the web server. Email
+  notifications and the localhost-only rule are unchanged.
 
 ## R12. Schema migrations
 
@@ -229,6 +236,35 @@ must confirm them against live documentation when the relevant integration is bu
   on macOS).
 - **Expected timings** (to validate in the first week): Short render ≤ 10 minutes; long-form
   render ≤ 60 minutes; three videos ready for review within 6 hours of the daily start (SC-001).
+
+## R17. Web application (Next.js) integration
+
+- **Decision**: one `web` service built from `./web` (Next.js App Router, TypeScript, standalone
+  output, pinned Node LTS base image) on `127.0.0.1:3000`. Server components and route handlers
+  read PostgreSQL through a read-only role `ytauto_web`; every change goes to an n8n `ui-` webhook
+  with a shared header secret (`web-api-auth`), over the internal network. Single Operator sign-in
+  with a memory-hard scrypt password hash in `.env` (Node's built-in `crypto.scrypt`, N=2^17, r=8, p=1; chosen over argon2id during T112 to avoid a native add-on, allowed by constitution III "argon2id or equivalent") and a sealed `SameSite=Strict` HttpOnly cookie.
+  Previews stream from the `work` volume mounted read-only.
+- **Rationale**: PROJECT_REQUIREMENTS.md "Next.js Web Application" (approved architecture);
+  keeps n8n as the only automation engine and PostgreSQL as the only state; no new tables; the
+  read-only role makes "the web application cannot bypass approvals" a database fact rather than a
+  coding rule; a header secret is the simplest n8n webhook authentication that never reaches a
+  browser.
+- **Alternatives**:
+  - Web writes directly to PostgreSQL: duplicates validation and event logging outside n8n and
+    gives the web process rights to write `approvals`. Rejected.
+  - n8n public REST API (`/api/v1`) for status and executions: needs an n8n API key with
+    administrative reach in the web process, and execution data is pruned after 14 days.
+    Rejected; the application tables hold the permanent history.
+  - Keep the n8n HTML review page and add the rest to it: no sessions or components, hard to test,
+    would exceed the 40-node rule. Rejected.
+  - A users table, NextAuth/Auth.js, or OAuth sign-in: multi-user machinery for one Operator
+    (spec Out of Scope). Rejected.
+  - Previews via Drive only: needs Drive tokens in the web process or a public link. Kept only as
+    the fallback link.
+- **Verify at implementation**: current Next.js major (16 at the time of writing; its request
+  interception file is `proxy.ts`), Node LTS tag, and that `output: "standalone"` builds on
+  arm64 and amd64.
 
 ## Remaining items with defaults (from the spec's Open Questions)
 

@@ -23,6 +23,32 @@ paths:
                   status: { const: ok }
                   ffmpeg_version: { type: string }
                   running_job: { type: [string, "null"] }
+  /workdirs:
+    post:
+      summary: Create a working folder (and its parents) under /work
+      description: >
+        n8n's file node cannot create folders, so workflows that write into /work (Drive downloads,
+        mock Drive copies, stage outputs) ask the renderer, which owns the volume layout. Idempotent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path]
+              properties:
+                path: { type: string, description: "Absolute folder path under /work, segments [A-Za-z0-9._-]" }
+      responses:
+        "200":
+          description: Folder exists
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  path: { type: string }
+                  created: { type: boolean }
+        "422": { $ref: "#/components/responses/Error" }
   /probe:
     post:
       summary: Media facts and technical checks for one file
@@ -88,11 +114,15 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [path, duration_ms, scene_offsets_ms]
+                required: [path, duration_ms, scene_offsets_ms, scene_durations_ms]
                 properties:
                   path: { type: string }
                   duration_ms: { type: integer }
                   scene_offsets_ms: { type: array, items: { type: integer } }
+                  scene_durations_ms:
+                    type: array
+                    items: { type: integer }
+                    description: Decoded length of each input (Milestone 4); offsets are their running sum
         "422": { $ref: "#/components/responses/Error" }
   /captions:
     post:
@@ -113,6 +143,13 @@ paths:
                 max_cue_ms: { type: integer, default: 7000 }
                 font: { type: [string, "null"] }
                 colors: { type: [object, "null"] }
+                total_duration_ms:
+                  type: [integer, "null"]
+                  description: Voiceover length; cues are clamped to it (Milestone 4)
+                ass_path:
+                  type: [string, "null"]
+                  pattern: "^/work/"
+                  description: Where to write the burn-in ASS file for shorts_burn_in (default output_dir/captions.ass)
       responses:
         "200":
           description: Caption files
@@ -127,7 +164,10 @@ paths:
                   json: { type: string }
                   ass: { type: [string, "null"] }
                   cue_count: { type: integer }
-                  max_offset_error_ms: { type: integer }
+                  max_offset_error_ms:
+                    type: integer
+                    description: Largest overrun of a scene's last word past the next scene's offset (or the total)
+                  duration_ms: { type: integer }
         "422": { $ref: "#/components/responses/Error" }
   /thumbnail:
     post:
@@ -165,6 +205,10 @@ paths:
                   bytes: { type: integer, maximum: 2097152 }
                   width: { type: integer }
                   height: { type: integer }
+                  lines:
+                    type: array
+                    items: { type: string }
+                    description: The text as set, upper-cased and wrapped (Milestone 4)
   /jobs:
     post:
       summary: Submit a render job
@@ -222,7 +266,7 @@ components:
       required: [retryable, code, message]
       properties:
         retryable: { type: boolean }
-        code: { type: string, description: "missing_input, invalid_spec, ffmpeg_failed, out_of_resources, interrupted" }
+        code: { type: string, description: "missing_input, invalid_spec, invalid_path, ffmpeg_failed, out_of_resources, interrupted" }
         message: { type: string }
     ProbeResult:
       type: object

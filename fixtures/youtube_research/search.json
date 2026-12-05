@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "video_id": "mockVid0001",
+      "title": "Mock video one",
+      "channel_id": "UCmockchannel000000000001",
+      "channel_title": "Mock channel one",
+      "published_at": "2026-10-01T12:00:00Z",
+      "view_count": 250000,
+      "like_count": 9000,
+      "comment_count": 400
+    },
+    {
+      "video_id": "mockVid0002",
+      "title": "Mock video two",
+      "channel_id": "UCmockchannel000000000002",
+      "channel_title": "Mock channel two",
+      "published_at": "2026-09-15T12:00:00Z",
+      "view_count": 90000,
+      "like_count": 3100,
+      "comment_count": 150
+    },
+    {
+      "video_id": "mockVid0003",
+      "title": "Mock video three",
+      "channel_id": "UCmockchannel000000000003",
+      "channel_title": "Mock channel three",
+      "published_at": "2026-08-02T12:00:00Z",
+      "view_count": 31000,
+      "like_count": 800,
+      "comment_count": 40
+    }
+  ]
+}

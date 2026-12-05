@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "properties": {
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pillar_key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "search_query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pillar_key",
+          "title",
+          "summary",
+          "search_query"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "topics"
+  ],
+  "additionalProperties": false
+}

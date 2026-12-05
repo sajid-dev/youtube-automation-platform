@@ -1,0 +1,199 @@
+# Installation
+
+How to install the YouTube automation stack on the Operator's Mac. The stack is local only: the
+n8n editor is reachable at `http://localhost:5678` and the web application at
+`http://localhost:3000`, and nowhere else.
+
+> **Status of this guide (Milestone 2).** It covers the local foundation (Docker services,
+> databases, migrations, secrets, logging, health checks, tests) and the n8n credentials and
+> workflows for Drive, YouTube and notifications. Connecting Google accounts and channels is in
+> [channel-onboarding.md](channel-onboarding.md). AI provider credentials are added in later
+> milestones.
+
+## 1. Prerequisites
+
+| Item | Requirement |
+| ---- | ----------- |
+| macOS | Recent version with Docker Desktop installed |
+| Docker Desktop | Settings → Resources: at least **4 CPUs and 8 GB memory** (recommended 6 CPUs / 10 GB). Docker Compose v2.24 or newer |
+| Disk | At least 30 GB free for images, the database, and working files |
+| Command-line tools | `git`, `openssl`, `gitleaks` (`brew install gitleaks`), Python 3.12 or newer (only for running tests) |
+
+Pinned versions used by the stack: n8n `3.4.2`, PostgreSQL `17.12-alpine`, dbmate `2.38.2`,
+renderer built on `python:3.12.16-slim-bookworm` with Debian FFmpeg, web application built on
+`node:24.23.0-alpine3.24` (Next.js `16.5.0`).
+
+## 2. Get the code and enable the secret scanner
+
+```bash
+git clone <your repository URL> youtube-automation-platform
+```
+
+```bash
+cd youtube-automation-platform
+```
+
+```bash
+scripts/install-git-hooks.sh
+```
+
+The hook runs `gitleaks` on every commit and blocks commits that contain keys or tokens.
+
+## 3. Create `.env`
+
+```bash
+scripts/init-env.sh
+```
+
+This copies `.env.example` to `.env` (git-ignored, readable only by you), generates every password
+and the n8n encryption key, and sets `TZ` / `GENERIC_TIMEZONE` to this Mac's timezone. Use
+`scripts/init-env.sh --timezone Europe/London` to choose another timezone. On an existing `.env` it
+changes no value and only appends variables that a newer `.env.example` added (it prints their
+names).
+
+Then, **before going further**:
+
+1. Open `.env` and copy the `N8N_ENCRYPTION_KEY` value into your password manager. Without it,
+   every credential stored in n8n (YouTube, Drive, AI providers) is unrecoverable after a restore.
+2. Keep `.env` itself out of email, chat, and cloud notes. Back it up together with the key.
+
+Do **not** put AI provider keys or Google tokens in `.env`. They are entered later as n8n
+credentials, which n8n encrypts with the key above.
+
+## 4. Start the stack
+
+Build the images and set the web application's Operator password (asked twice, never shown; only
+its hash goes into `.env`):
+
+```bash
+docker compose build
+```
+
+```bash
+scripts/set-web-password.sh
+```
+
+```bash
+docker compose up -d --wait
+```
+
+The first start creates the databases and the web application's read-only database role.
+Expected result:
+
+```bash
+docker compose ps -a
+```
+
+| Service | Expected state |
+| ------- | -------------- |
+| `postgres` | `Up (healthy)` |
+| `migrate` | `Exited (0)` — applies database migrations, then stops |
+| `renderer` | `Up (healthy)` |
+| `n8n` | `Up (healthy)`, port `127.0.0.1:5678->5678/tcp` |
+| `web` | `Up (healthy)`, port `127.0.0.1:3000->3000/tcp` |
+
+Check n8n directly:
+
+```bash
+curl -s http://127.0.0.1:5678/healthz
+```
+
+Expected: `{"status":"ok"}`.
+
+## 5. Create the n8n owner account
+
+Open <http://localhost:5678> in a browser on this Mac and create the owner account (email and a
+strong password; store it in your password manager). n8n always requires this login.
+
+## 6. Create the n8n credentials and import the workflows
+
+```bash
+scripts/setup-credentials.sh
+```
+
+This creates the credentials the workflows reference by ID (nothing secret is printed):
+
+| Credential | What the script does | What you do |
+| ---------- | -------------------- | ----------- |
+| `ytauto-db` | Writes it from `.env` (every run) | nothing |
+| `web-api-auth` | Writes it from `WEB_N8N_API_KEY` in `.env` (every run) | nothing |
+| `drive-main` | Empty Google Drive placeholder | Sign in: [channel-onboarding.md](channel-onboarding.md) step 3 |
+| `notify-smtp` | Empty SMTP placeholder | n8n editor → Credentials → notify-smtp: your mail provider's SMTP host, port, user and app password |
+| `review-basic-auth` | User `operator` with a random password nobody knows | n8n editor → Credentials → review-basic-auth: set your own password (password manager) |
+| `anthropic-api` | Empty Anthropic placeholder (header `x-api-key`) | Paste the API key: [provider-keys.md](provider-keys.md) |
+| `youtube-api-key` | Empty YouTube Data API key placeholder (query `key`) | Paste the API key: [provider-keys.md](provider-keys.md) |
+| `fal-api` | Empty fal.ai placeholder (header `Authorization`) | Enter `Key ` followed by the key: [provider-keys.md](provider-keys.md) |
+| `elevenlabs-api` | Empty ElevenLabs placeholder (header `xi-api-key`) | Paste the API key: [provider-keys.md](provider-keys.md) |
+
+Existing placeholders are never overwritten, so running it again is safe.
+
+```bash
+scripts/import-workflows.sh
+```
+
+Imports every workflow in `workflows/` (not `workflows/templates/` or `workflows/test/`) with its
+fixed ID and publishes it. Expected last line: `import-workflows: N workflow(s) imported and
+published`. If it reports "could not publish", run `scripts/setup-credentials.sh` first.
+
+Then open <http://localhost:3000> and sign in with the password from step 4
+([web-app.md](web-app.md) describes the pages). Set the values the stack cannot guess (timezone, your name for approvals, notification
+address); see [channel-onboarding.md](channel-onboarding.md) "Settings the stack needs before
+planning".
+
+## 7. Run the automated checks
+
+```bash
+scripts/run-tests.sh
+```
+
+This runs the workflow lint, the secret scan, configuration tests, the renderer and web image
+tests, and the database, workflow and web tests against a separate **test stack** (project
+`ytauto-test`, n8n on port 5679, web on port 3001, its own volumes and
+throwaway passwords in `.env.test`). The test stack is removed when the run ends. Expected last
+line: `==> all checks passed`.
+
+## Upgrading an installation from before the web application
+
+Follow [web-app.md](web-app.md) "First setup": it adds the new `.env` variables, the read-only
+role on the existing volume, the `web-api-auth` credential and the Operator password.
+
+## 8. Keep the Mac available during the production window
+
+Daily production needs the Mac awake and online (spec FR-1508):
+
+- Docker Desktop → Settings → General: enable **Start Docker Desktop when you sign in**. All
+  services use `restart: unless-stopped`, so they come back when Docker starts.
+- System Settings → Energy (or Battery → Options on a laptop): enable **Prevent automatic sleeping
+  when the display is off** while on power adapter.
+- For a one-off long run you can also keep the Mac awake from a terminal: `caffeinate -dims`.
+
+If the Mac was asleep at the daily start time, production catches up when it wakes on the same day.
+
+## What is where
+
+| Thing | Location |
+| ----- | -------- |
+| Application database | PostgreSQL database `ytauto` (role `ytauto`), volume `ytauto_pgdata` |
+| n8n's own data | PostgreSQL database `n8n` (role `n8n`) and volume `ytauto_n8n_data` |
+| Working media files | volume `ytauto_work`, mounted at `/work` in n8n and the renderer |
+| Secrets | `.env` (git-ignored) and the n8n credential store |
+| Web application | service `web`, <http://localhost:3000>; reads the database as `ytauto_web` (read only), `/work` mounted read only |
+| Logs | `docker compose logs <service>`; each container keeps at most 5 × 10 MB |
+| Execution history | kept 14 days (`EXECUTIONS_DATA_MAX_AGE=336` hours) |
+
+## Security notes
+
+- Only n8n and the web application publish a port, both bound to `127.0.0.1`. PostgreSQL and the
+  renderer are on an internal network with no internet access.
+- The web application can read the database but not change it; every change goes through n8n's
+  `ui-` webhooks with the `web-api-auth` key. It never holds provider keys or OAuth tokens.
+- n8n runs with environment access blocked in nodes and the Execute Command, SSH, and local file
+  trigger nodes disabled, so shell commands and FFmpeg can only run in the renderer.
+- n8n logs a deprecation notice about the internal task-runner mode. It is the intended setting
+  here: external runners would add another container without benefit for a single-Operator system.
+
+## Manual check record
+
+| Date | Check | Result |
+| ---- | ----- | ------ |
+| 2026-12-02 | Fresh copy of the repository, steps 3–6 followed as written (separate project name and port) | All services healthy; `run-tests.sh` passed |

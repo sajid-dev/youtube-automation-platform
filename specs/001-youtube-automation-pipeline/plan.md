@@ -4,8 +4,9 @@
 **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/001-youtube-automation-pipeline/spec.md`, the
-clarifications recorded there (session 2026-12-02), `PROJECT_REQUIREMENTS.md`, and the constitution
-v1.0.0.
+clarifications recorded there (session 2026-12-02), `PROJECT_REQUIREMENTS.md` (including the
+"Next.js Web Application" architecture update), and the constitution v1.1.0 (amended 2026-12-02 for
+the web application, principle XII).
 
 **Companion documents**: [research.md](research.md) (decisions and alternatives),
 [data-model.md](data-model.md) (tables), [contracts/](contracts/) (interfaces),
@@ -28,15 +29,26 @@ image, video clip, voiceover) that also enforce the budget, so pipeline stages n
 provider directly. First providers: Claude (text and research), fal.ai (images and clips),
 ElevenLabs (voiceover).
 
+**Architecture update (2026-12-02)**: a Next.js + TypeScript web application (`web` service) is
+the Operator's interface. It **reads** state directly from PostgreSQL through a read-only role and
+**writes nothing itself**: every decision, action, and settings change is a server-side call to an
+n8n webhook protected by a shared header secret, so validation, approval rules, and event
+recording stay in n8n and the database. The planned n8n HTML review page is replaced by web pages;
+no completed workflow changes behavior. Details: section 14.
+
 ## Technical Context
 
 **Language/Version**: n8n workflows (JSON exports; n8n image tag pinned at setup to the then-current
 stable release); SQL for PostgreSQL 17; Python 3.12 for the rendering service and the test and lint
-scripts; POSIX shell for operations scripts.
+scripts; POSIX shell for operations scripts; TypeScript 5 on Node.js 24 LTS for the web
+application (Next.js 16 App Router, React 19; exact versions pinned in `web/package.json` and the
+`web/Dockerfile` base image at implementation time).
 
 **Primary Dependencies**: n8n; PostgreSQL 17 with `pg_trgm`; dbmate (migrations); FFmpeg (Debian
 package), FastAPI, uvicorn, Pillow (renderer); external services: Anthropic Messages API, fal.ai,
-ElevenLabs, YouTube Data API v3, Google Drive API v3, SMTP (outbound email).
+ElevenLabs, YouTube Data API v3, Google Drive API v3, SMTP (outbound email). Web application:
+Next.js, `pg` (node-postgres), `iron-session` (sealed session cookie), Node's built-in `crypto.scrypt`
+(password hash check), `zod` (input validation); Vitest for unit tests.
 
 **Storage**: PostgreSQL databases `ytauto` (application) and `n8n` (n8n internals) on one server;
 Google Drive (assets, system of record for files); Docker volume `work` (working copies, cache);
@@ -49,13 +61,14 @@ workflow tests driven through the n8n CLI against a separate test stack with moc
 **Target Platform**: macOS host (the Operator's computer) with Docker Desktop; Linux containers
 (arm64 or amd64).
 
-**Project Type**: Workflow automation project: n8n workflows plus one small media service.
+**Project Type**: Workflow automation project: n8n workflows plus one small media service and one
+local web application (UI and server-side application API only).
 
 **Performance Goals**: 3 videos per day; Short render ≤ 10 minutes and long-form render ≤ 60
 minutes on 3 CPUs; all three videos ready for review within 6 hours of the daily start (SC-001);
 at most 2 minutes idle between consecutive stages of a video.
 
-**Constraints**: Local only (n8n bound to `127.0.0.1`, no inbound internet); default caps $5 per
+**Constraints**: Local only (n8n and the web application bound to `127.0.0.1`, no inbound internet); default caps $5 per
 Short, $10 per long-form, $30 per day; YouTube API quotas; Docker Desktop with at least 4 CPUs and
 8 GB RAM (6 CPUs / 10 GB recommended); CPU-only FFmpeg.
 
@@ -68,20 +81,24 @@ adapter per channel; 20 application tables; Drive growth about 0.5–1 GB per da
 
 | Principle | How this plan complies | Status |
 | --------- | ---------------------- | ------ |
-| I. Modular n8n workflows | One workflow per stage; contracts in [contracts/stage-workflow.schema.json](contracts/stage-workflow.schema.json); orchestration split into tick, advance, daily plan; Code nodes only shape data; FFmpeg only in `renderer`; all workflows exported to `workflows/`; prefixes `main-`, `stage-`, `cap-`, `int-`, `ui-`, `ops-`, `test-`; lint enforces ≤ 40 nodes and ≤ 100-line Code nodes | Pass |
+| I. Modular n8n workflows | One workflow per stage; contracts in [contracts/stage-workflow.schema.json](contracts/stage-workflow.schema.json); orchestration split into tick, advance, daily plan; Code nodes only shape data; FFmpeg only in `renderer`; all workflows exported to `workflows/`; prefixes `main-`, `stage-`, `cap-`, `int-`, `ui-`, `ops-`, `test-`; lint enforces ≤ 40 nodes and ≤ 100-line Code nodes. The web application orchestrates nothing: it reads state and calls `ui-` webhooks, so n8n stays the single orchestration layer | Pass |
 | II. Reusable integrations | One shared workflow per external operation (`int-drive-*`, `int-youtube`, `int-renderer`, `int-notify`, `int-budget`); every HTTP call has a timeout and returns the normalized error object; quotas in `provider_quotas`; configuration in tables and `.env` | Pass |
-| III. Credentials (non-negotiable) | Secrets only in n8n credentials and `.env`; per-channel YouTube credential; `drive.file`, `youtube.upload`, `youtube.force-ssl` scopes; `N8N_ENCRYPTION_KEY` explicit and stored separately; editor and review page on `127.0.0.1` with login / Basic Auth; env access blocked in nodes; gitleaks + workflow lint | Pass |
+| III. Credentials (non-negotiable) | Secrets only in n8n credentials and `.env`; per-channel YouTube credential; `drive.file`, `youtube.upload`, `youtube.force-ssl` scopes; `N8N_ENCRYPTION_KEY` explicit and stored separately; editor on `127.0.0.1` with login; web application on `127.0.0.1` with Operator sign-in; `ui-` webhooks require the `web-api-auth` header secret held only in `.env` and the n8n credential store; no secret in browser code (`server-only` modules, no `NEXT_PUBLIC_` secrets, automated bundle scan); provider keys never entered in the web application; env access blocked in nodes; gitleaks + workflow lint | Pass |
 | IV. Channel isolation (non-negotiable) | `channel_id NOT NULL` on videos, assets, cost entries, approvals, publications; per-channel Drive tree; adapter verifies authenticated channel ID before every YouTube write; work files under `/work/<channel>/<date>/<video>/`. Records that precede any channel (niche discovery costs, niche approvals) belong to a reserved system channel row (`_global`) that can never be eligible or upload | Pass (see Complexity Tracking) |
-| V. Human approval (non-negotiable) | `approvals` with artifact hashes; `stage-publish` re-checks the approval and hashes immediately before any privacy change; uploads always private; no auto-approve path; only validated videos reach review | Pass |
+| V. Human approval (non-negotiable) | `approvals` with artifact hashes; `stage-publish` re-checks the approval and hashes immediately before any privacy change, and is the only step that sets public or `publishAt`; uploads always private; no auto-approve path; only validated videos reach review; web decisions go through the same `ui-review-decision` hash re-check, so the web application adds no approval path | Pass |
 | VI. AI provider abstraction | `cap-llm`, `cap-web-research`, `cap-image`, `cap-video-clip`, `cap-tts`; provider and model from `provider_configs`; every response returns provider, model, usage, cost; `mock` provider in every capability; prompts versioned in `prompts/`, version stored with each asset; fallbacks only from configured approved list | Pass |
 | VII. Budget (non-negotiable) | `provider_pricing` table; per-format caps and daily cap in `settings`; `budget_reserve()` / `budget_settle()` in one transaction per paid call, called inside `cap-*`; retries are separate ledger rows; `budget_blocked` status + notification; explicit timezone; allocation sum enforced by trigger; cost report reconciled at packaging | Pass |
 | VIII. Retries, idempotency, recovery | Unique production key; `stage_runs` per attempt; leases instead of long executions; retry only `retryable` errors with backoff (default 3); upload intent + adopt-existing guard; Error Workflow on every `main-`/`stage-`/`ops-` workflow; resume from last succeeded stage after restart | Pass |
 | IX. PostgreSQL integrity | Separate `ytauto` database; dbmate SQL migrations; PK/FK/NOT NULL/CHECK/enum types; uniqueness for production key, Drive file IDs, YouTube IDs; multi-row changes inside SQL functions; `timestamptz` UTC; `numeric` money; migrations tested on empty DB | Pass |
-| X. Docker reliability | Single Compose file; pinned tags; health checks, `restart: unless-stopped`, named volumes, resource limits; only n8n published on `127.0.0.1`; capped log rotation; execution pruning; daily `pg_dump` (14 kept) to host folder; restore test before go-live | Pass |
+| X. Docker reliability | Single Compose file; pinned tags; health checks, `restart: unless-stopped`, named volumes, resource limits; n8n **and the web application** published on `127.0.0.1` only; capped log rotation; execution pruning; daily `pg_dump` (14 kept) to host folder; restore test before go-live | Pass (v1.1.0: `web` is one of the named services; n8n and web ports may be published on `127.0.0.1`) |
+| Scope (fixed stack; out of scope: multiple accounts, RBAC, dashboards beyond XII, extra microservices) | The web application is part of the fixed stack (v1.1.0) and stays within XII: overview, review and approval, channel and provider management, content views, monitoring and history; one Operator sign-in; no other new service | Pass |
+| XII. Local web application (interface only) | Reads through `ytauto_web` (SELECT only); every change through Header-Auth `ui-` webhooks that re-validate and log events; server-side calls over the internal network; no long work in `web`; POST-only, same-origin changes behind the session; previews limited to recorded assets on the read-only `work` mount (section 14) | Pass |
 | XI. Testing, docs, observability | Mock-provider tests for budget, duplicates, approval gate, channel check, render validation, resume; success and failure test per integration; renderer contract tests; runbooks listed under Project Structure; `stage_runs` + `events` trace every stage; daily manifests and global summary | Pass |
 
-**Gate result**: PASS. Three items need justification under the constitution's simplicity rule
-(Complexity Tracking). No non-negotiable principle is waived.
+**Gate result**: PASS against constitution v1.1.0 (principles I–XII). The web application conflict
+with 1.0.0 (principle X, Scope) was resolved by the amendment of 2026-12-02 (task T111). Five items
+need justification under the simplicity rule (Complexity Tracking). No non-negotiable principle is
+waived; III and V were made stricter by the amendment.
 
 ## Architecture
 
@@ -91,7 +108,8 @@ adapter per channel; 20 application tables; Drive growth about 0.5–1 GB per da
 flowchart LR
   subgraph Host["Operator's Mac (Docker Desktop)"]
     subgraph Compose["docker compose project: ytauto"]
-      N8N["n8n<br/>orchestration, workflows,<br/>review page (127.0.0.1:5678)"]
+      WEB["web<br/>Next.js UI + server API<br/>(127.0.0.1:3000)"]
+      N8N["n8n<br/>orchestration, workflows,<br/>editor (127.0.0.1:5678)"]
       PG[("PostgreSQL 17<br/>db: ytauto (app)<br/>db: n8n (internal)")]
       R["renderer<br/>FFmpeg + Pillow<br/>(internal only)"]
       BK["backup<br/>daily pg_dump"]
@@ -109,7 +127,11 @@ flowchart LR
     GD["Google Drive<br/>asset storage"]
     SM["SMTP<br/>notifications"]
   end
-  OP -->|review / settings| N8N
+  OP -->|sign-in, review, settings| WEB
+  OP -.->|editor, credentials| N8N
+  WEB -->|read-only role| PG
+  WEB -->|ui- webhooks + header secret| N8N
+  WEB -.->|read-only previews| W
   N8N <--> PG
   N8N <-->|HTTP jobs| R
   N8N --- W
@@ -120,8 +142,10 @@ flowchart LR
   N8N --> CL & FAL & EL & YT & GD & SM
 ```
 
-- **Networks**: `backend` (internal, no internet) joins postgres, renderer, backup, migrate, n8n;
-  `egress` (default bridge) joins only n8n. The renderer and database cannot reach the internet.
+- **Networks**: `backend` (internal, no internet) joins postgres, renderer, backup, migrate, n8n,
+  web; `egress` (default bridge) joins n8n and web (Docker publishes ports only on a non-internal
+  network). The renderer and database cannot reach the internet; the web application makes no
+  outbound calls by design (telemetry disabled).
 - **Data placement**: PostgreSQL is the system of record for state, IDs, costs, approvals; Drive
   is the system of record for files; `/work` is a disposable working copy that can be rebuilt from
   Drive.
@@ -137,8 +161,9 @@ flowchart LR
    and settle budget; return normalized results; include a `mock` provider.
 4. **Integrations (`int-`)**: one per external system operation (Drive, YouTube, renderer, email,
    budget, events, prompts).
-5. **Operator interface (`ui-`)**: local review page, decision handler, onboarding and settings
-   forms.
+5. **Operator interface (`ui-`)**: authenticated JSON webhooks called by the web application
+   (decisions, actions, settings) and the existing onboarding form. Pages are in the web
+   application (section 14), not in n8n.
 6. **Operations (`ops-`)**: error handler, health checks, daily summary, housekeeping.
 
 **Production flow (per video)**
@@ -163,7 +188,8 @@ Operator can retry from the failed stage or abandon it.
 
 **Tick and lease mechanics**
 
-- `main-production-tick` (every 2 minutes) first runs the daily-plan catch-up, then claims up to
+- `main-production-tick` (every 2 minutes) first runs `main-daily-plan` if today's plan is due (date
+  and start time in `settings.timezone`), then claims up to
   `max_parallel_videos` (default 2) videos whose status is `planned`, `producing`, or `approved`/
   `publishing`, whose `next_attempt_at` has passed, and whose lease is free
   (`SELECT … FOR UPDATE SKIP LOCKED`). It sets a 20-minute lease and calls `main-advance-video` for
@@ -173,6 +199,12 @@ Operator can retry from the failed stage or abandon it.
   It stops on `waiting`, a terminal outcome, `ready_for_review`, or after 45 minutes.
 - A planned video starts only if the format's estimated cost fits both its cap and the remaining
   daily budget (spec BR-302).
+- On-demand videos (`produce_now`) take a slot of their date: refused once that format's count for
+  the date reaches the configured mix (skipped excluded); the daily plan allocates only what remains
+  (spec FR-307).
+- `settings.timezone` is the single timezone for planning and the budget day. `GENERIC_TIMEZONE` /
+  `TZ` in `.env` (used by n8n schedules and the backup loop) must hold the same value;
+  `main-daily-plan` refuses to plan and notifies when they differ.
 
 ### Workflow inventory
 
@@ -182,9 +214,9 @@ Operator can retry from the failed stage or abandon it.
 | 1 | `main-production-tick` | Schedule, 2 min | Daily-plan catch-up; claim ready videos with leases; launch `main-advance-video`; poll async stages | FR-404, FR-1604–1605 |
 | 2 | `main-advance-video` | Execute Workflow | Run stages in order for one video; apply outcomes, retries, backoff; renew lease | FR-404, FR-1601–1602 |
 | **Niche discovery and evaluation** |
-| 3 | `main-niche-discovery` | Review page button; optional schedule (off by default) | Generate candidate niches (`cap-web-research`), gather YouTube public stats (`int-youtube-research`), score five criteria, pillars, example topics, evidence; save as `recommended`; notify | FR-101–106, FR-110 |
+| 3 | `main-niche-discovery` | Web application action `run_niche_discovery` (via `ui-review-decision`); optional schedule (off by default) | Generate candidate niches (`cap-web-research`), gather YouTube public stats (`int-youtube-research`), score five criteria, pillars, example topics, evidence; save as `recommended`; notify | FR-101–106, FR-110 |
 | **Daily scheduling** |
-| 4 | `main-daily-plan` | Schedule at `daily_start_time`; tick catch-up | Check authorizations (`ops-auth-health`); pick eligible channels; allocate slots (mix, weights, long-form rotation); create `videos` in `planned` with production keys; record skips; update content calendar | FR-301–307, FR-207 |
+| 4 | `main-daily-plan` | Called by `main-production-tick` once `daily_start_time` has passed in `settings.timezone` | Check authorizations (`ops-auth-health`); pick eligible channels; allocate the slots still open for the date (configured total and mix minus videos already created, including on-demand ones) by weights and long-form rotation; create `videos` in `planned` with production keys; record skips; update content calendar | FR-301–307, FR-207 |
 | **Topic research** |
 | 5 | `stage-topic-select` | Stage | Candidate topics from pillars; YouTube stats for the top few; duplicate filter (`pg_trgm` + judge); choose topic or skip slot | FR-107, FR-109 |
 | 6 | `stage-research` | Stage | Web research with sources from search results; ≥ 2 independent sources; `research_sources.json` | FR-108, BR-104 |
@@ -192,7 +224,7 @@ Operator can retry from the failed stage or abandon it.
 | 7 | `stage-script-write` | Stage | Structured script (hook, sections, claims linked to sources) at the format's word target; `script.md` | FR-501 |
 | 8 | `stage-script-check` | Stage | Separate fact and quality check; on failure send feedback to `script_write` (max 2 retries) | FR-502–503 |
 | **Storyboard generation** |
-| 9 | `stage-storyboard` | Stage | Scenes, narration split, visual type, prompts, motion, on-screen text, shot plan; clip limit; `storyboard.json`; `scenes` rows | FR-504–506, BR-502 |
+| 9 | `stage-storyboard` | Stage | Covers both "storyboard" and "scene and shot plan" in spec FR-404: scenes, narration split, visual type, prompts, motion, on-screen text, shot plan; clip limit; `storyboard.json`; `scenes` rows | FR-504–506, BR-502 |
 | **Image generation** |
 | 10 | `stage-images` | Stage | One image per scene via `cap-image`; renderer image check; regenerate failures; resumes per scene | FR-601, FR-604 |
 | **Video clip generation** |
@@ -209,18 +241,18 @@ Operator can retry from the failed stage or abandon it.
 | **Quality validation** |
 | 17 | `stage-validate` | Stage | Probe; format, duration, audio, A/V length, caption timing, artifact presence, content checks; one auto re-render for technical failures; `quality_report.json` | FR-1001–1006 |
 | **Google Drive archival** |
-| 18 | `stage-package` | Stage | Upload remaining artifacts; `cost_report.json`; update channel/day `manifest.json`; status `ready_for_review` | FR-1102–1105, FR-1408 |
+| 18 | `stage-package` | Stage | Upload remaining artifacts; `cost_report.json`; update channel/day `manifest.json`; delete the renderer scratch (`intermediate/render/`) once everything is stored | FR-1102–1105, FR-1408 |
 | 19 | `int-drive-folder` | Execute Workflow | Ensure a folder path exists (cache in `drive_folders`, then search, then create) | FR-1101, FR-204 |
 | 20 | `int-drive-file` | Execute Workflow | Store or replace a file in place, download a file to `/work`, record IDs and hashes in `assets` | FR-1103, FR-1106 |
 | **Human approval** |
-| 21 | `stage-review-request` | Stage | Send the review notification with Drive links and the local review address | FR-1202 |
-| 22 | `ui-review-page` | Webhook GET (Basic Auth) | HTML list of pending videos, niches, channel links, and a "run niche discovery" button | FR-1203 |
-| 23 | `ui-review-decision` | Webhook POST (Basic Auth) | Validate current hashes; write `approvals`; set video `approved` / `rejected`; activate niche / link | FR-1201, FR-1203–1206 |
-| 24 | `ui-channel-onboarding` | n8n Form | Register a channel, upload brand assets, create Drive tree; status `onboarding` until verified | FR-203–206 |
-| 25 | `ui-settings` | n8n Form | Edit caps, mix, start time, allocations, thresholds with validation | FR-304, FR-1402, FR-1406 |
+| 21 | `stage-review-request` | Stage | Send the review notification with Drive links and the local review address; set status `ready_for_review` | FR-1202 |
+| 22 | ~~`ui-review-page`~~ | — | **Replaced by the web application** (section 14): pending videos, niches, channel links, needs attention, channels. Never built, so nothing is removed | FR-1203, FR-1702 |
+| 23 | `ui-review-decision` | Webhooks POST `/webhook/ui/decision` and `/webhook/ui/action` (Header Auth `web-api-auth`, JSON) | Validate current hashes; write `approvals`; set video `approved` / `rejected`; activate niche / link; Operator actions (retry, abandon, niche discovery, verify, pause, resume, produce now) | FR-1201, FR-1203–1206, FR-1606, FR-1703 |
+| 24 | `ui-channel-onboarding` | n8n Form (Basic Auth) — **unchanged**; the web application links to it | Register a channel, upload brand assets, create Drive tree; status `onboarding` until verified; `channel-verify` form kept as a fallback | FR-203–206 |
+| 25 | `ui-settings` | Webhook POST `/webhook/ui/settings` (Header Auth `web-api-auth`, JSON) | Edit caps, mix, start time, allocations, thresholds, provider configs, prices, quotas with validation; caps above the approved maximums ($10 per video, $30 per day) are rejected | FR-304, FR-1402, FR-1406, FR-1702 |
 | **YouTube upload** |
-| 26 | `stage-upload` | Stage | Verify channel; record intent; adopt-or-upload private; captions; thumbnail; store ID and URL | FR-1301–1302, FR-1304, FR-1306 |
-| 27 | `stage-publish` | Stage (async) | Poll processing; re-check approval; apply public / scheduled / keep private; notify | FR-1303, FR-1305, FR-1307 |
+| 26 | `stage-upload` | Stage | Verify channel; record intent; adopt-or-upload private (never with `publishAt`); captions; thumbnail; store ID and URL | FR-1301–1302, FR-1304, FR-1306 |
+| 27 | `stage-publish` | Stage (async) | Poll processing; re-check approval and hashes; then make public, set `publishAt`, or keep private; notify | FR-1303, FR-1305, FR-1307 |
 | 28 | `int-youtube` | Execute Workflow | Route YouTube calls to the channel's adapter; quota accounting; error normalization | FR-205, FR-1306 |
 | 29 | `int-youtube-adapter--<slug>` | Execute Workflow | Per-channel credential holder: `api_request`, `upload_video`; channel-ID check | R3 |
 | 30 | `int-youtube-research` | Execute Workflow | Public YouTube data with the API key (search, video and channel statistics) | FR-101, FR-110 |
@@ -241,7 +273,7 @@ Operator can retry from the failed stage or abandon it.
 | 41 | `int-renderer` | Execute Workflow | Call renderer endpoints; submit and poll jobs; normalize errors | FR-901 |
 | 42 | `int-prompt` | Execute Workflow | Load the active prompt version from `/data/prompts`, fill variables, return text and version | FR-506 |
 | 43 | `ops-auth-health` | Execute Workflow; called by daily plan; onboarding "verify" | Check every channel adapter and the Drive credential; set eligibility; notify with re-authorization steps | FR-207, FR-205 |
-| 44 | `ops-housekeeping` | Schedule hourly | Review reminders (> 24 h); expired leases; `/work` cleanup for published videos after 7 days; disk-space check | FR-1205, FR-906 |
+| 44 | `ops-housekeeping` | Schedule hourly | Review reminders (> 24 h); expired leases; delete working copies of videos in a final status (published, rejected, abandoned, skipped) after `work_retention_days`; disk-space check | FR-1205, FR-906 |
 
 The stage input and output contract is in
 [contracts/stage-workflow.schema.json](contracts/stage-workflow.schema.json); capability contracts
@@ -274,7 +306,13 @@ workflow passes the wrong pair.
   content in place; otherwise create. Records size, SHA-256, and Drive IDs in `assets`. A stage is
   complete only after this returns (spec FR-1105).
 - Working copies live under `/work/<channel-slug>/<YYYY-MM-DD>/video-NNN-<slug>/` with the same
-  relative paths; any missing working file is re-downloaded from Drive.
+  relative paths; any missing working file is re-downloaded from Drive. Renderer scratch (segments,
+  temporary files) lives in that folder's `intermediate/render/` and is deleted by `stage-package`
+  once every artifact is stored in Drive (FR-906, constitution IV); the remaining working copies are
+  deleted by `ops-housekeeping` when the video reaches a final status.
+- `int-drive-folder` and `int-drive-file` refuse any path outside the channel's own tree
+  (`Daily-Summaries/` only for `_global`); `int-drive-file` always stores into the video's own
+  folder and accepts only relative paths inside it.
 - `manifest.json` (per channel per date) and `Daily-Summaries/YYYY-MM-DD.json` are rewritten at
   packaging, publishing, and end of day. Schemas: [contracts/artifacts.md](contracts/artifacts.md).
 
@@ -288,14 +326,19 @@ workflow passes the wrong pair.
   return the stored channel ID before the channel becomes `active`.
 - **Upload** (`stage-upload`): check quota → adapter channel check → set `publications.status =
   uploading` and `upload_intent_at` → if an earlier intent exists without a video ID, look for a
-  matching recent private upload and adopt it → otherwise `upload_video` with title, description,
-  tags, category, language, `privacyStatus=private` (always explicit), optional `publishAt`,
+  private upload on this channel created after that intent, with the same title and a duration
+  within 1 second of the final video, and adopt it → otherwise `upload_video` with title,
+  description, tags, category, language, `privacyStatus=private` (always explicit; never with
+  `publishAt`),
   `selfDeclaredMadeForKids`, `containsSyntheticMedia` → store `youtube_video_id` and URL at once →
   `captions.insert` (SRT, channel language) → `thumbnails.set` (Shorts: failure ignored).
 - **Publish** (`stage-publish`, polled each tick): `videos.list` until processing succeeds or
   fails → re-validate approval (decision, not void, hashes match) → `now`: update privacy to
-  public; `scheduled`: confirm `publishAt` is set; `keep_private`: stop → set status, record
-  `published_at`, notify.
+  public; `scheduled`: set `publishAt` (privacy stays private; if the chosen time has already
+  passed, publish now); `keep_private`: stop → set status, record `published_at`, notify. Upload
+  never sets `publishAt`, so nothing can become public without this re-check. If the re-check
+  fails, no privacy change is made: the video stays private on YouTube, the publication becomes
+  `failed` with `approval_invalid`, and the Operator is notified.
 - Quota costs and daily limits per bucket are rows in `provider_quotas`; `int-youtube` increments
   `quota_usage` and defers calls that would exceed the limit until the Pacific-midnight reset.
 
@@ -318,7 +361,9 @@ flowchart LR
   shaping, timeouts, retryable/non-retryable mapping, cost calculation, budget calls, and the mock
   branch. Adding a provider = a new branch in one capability workflow plus configuration rows.
 - Approved fallbacks are listed in `provider_configs.fallback_for`; a capability uses one only when
-  the primary fails permanently or does not fit the budget.
+  the primary fails permanently or does not fit the budget. Claude's server-side refusal fallback
+  is off by default; a route may enable it only when its fallback model is configured as an
+  approved alternative with pricing, and costs are settled against the model the response reports.
 - Prompts: `prompts/<capability-or-stage>/<name>.v<N>.md`; the active version per prompt is a
   setting; `int-prompt` returns text and version, and the version is stored on each asset.
 
@@ -342,7 +387,8 @@ flowchart LR
   with format, fps 30, resolution, scenes (visual path, motion, duration from audio, on-screen
   text), voiceover, optional burned captions, branding (logo corner mark), and output path; it
   submits a job and returns `waiting`.
-- The renderer runs one job at a time: per-scene segments (cached by input hash) → concat → mux
+- The renderer runs one job at a time: per-scene segments (cached by input hash in the video's
+  `intermediate/render/` folder) → concat → mux
   voiceover → burn captions (Shorts) → H.264 (CRF 20, yuv420p) + AAC 192 kbps, `+faststart`.
   Progress and logs go to `/work/jobs/<job_id>.json`.
 - The tick polls `GET /jobs/{id}`; on success the stage stores `final_video.mp4` in Drive. A
@@ -353,7 +399,7 @@ flowchart LR
 - **Before** each paid request, the capability calls `budget_reserve(channel, video, stage_run,
   capability, provider, model, units_estimate)`, which in one transaction: finds the price (none →
   error, fail closed), computes the estimate, locks the `budget_days` row, checks
-  `video_spent + estimate ≤ format cap` and `day_spent + day_reserved + estimate ≤ daily cap` (and
+  `video_spent + video_reserved + estimate ≤ format cap` and `day_spent + day_reserved + estimate ≤ daily cap` (and
   the channel allocation if set), and inserts a `reserved` cost entry.
 - **After**, `budget_settle(entry, units_actual, usd_actual)` records the actual cost (or keeps
   the estimate marked `estimated`); `budget_release(entry)` zeroes a reservation for a request
@@ -372,15 +418,19 @@ sequenceDiagram
   participant DB as PostgreSQL
   participant N as int-notify (email)
   participant O as Operator (local browser)
-  participant UI as ui-review-page / decision
+  participant WEB as web application
+  participant UI as ui-review-decision (n8n)
   participant YT as stage-upload / publish
   T->>DB: video validated + packaged → ready_for_review
   T->>N: review notification (Drive links, local address)
   N-->>O: email
-  O->>UI: GET /webhook/review (Basic Auth, 127.0.0.1)
-  UI->>DB: pending videos, niches, channel links
-  O->>UI: POST decision (approve now / at time / keep private / reject + reason, synthetic flag)
-  UI->>DB: recompute hashes, insert approval, set status
+  O->>WEB: sign in; open /review (127.0.0.1)
+  WEB->>DB: read pending videos, niches, links (read-only role)
+  O->>WEB: POST decision + shown hashes (same origin, session)
+  WEB->>UI: POST /webhook/ui/decision (header secret, server side)
+  UI->>DB: recompute hashes, insert approval, set status (one transaction)
+  UI-->>WEB: 200 / 409 hash_mismatch / 409 not_pending
+  WEB-->>O: result, page reloads current state
   T->>YT: approved → upload private → wait processing
   YT->>DB: re-check approval + hashes
   YT->>YT: apply choice (public / publishAt / keep private)
@@ -390,6 +440,9 @@ sequenceDiagram
 - Niche approval sets `niches.status=approved`; linking a niche to a channel is a separate
   approval (`subject_type=channel_link`).
 - Reminders every 24 hours for pending items (`ops-housekeeping`); no expiry, no auto-approval.
+- **Recorded** only by `ui-review-decision` (reviewer = `settings.operator_name`); **enforced** by
+  the `approvals` CHECK constraints, the void-on-change trigger, and the `stage-publish` re-check.
+  The web application can neither write `approvals` (read-only role) nor skip the re-check.
 
 ### 11. Error handling and retries
 
@@ -406,8 +459,8 @@ sequenceDiagram
   redone, never trusted.
 - **Duplicates**: unique production key; one daily plan row per date; unique `(video_id, stage,
   attempt)`; unique `youtube_video_id`; upload intent + adopt guard.
-- **Operator actions**: retry from failed stage or abandon (buttons on the review page, recorded
-  as events).
+- **Operator actions**: retry from failed stage or abandon (buttons in the web application, carried
+  out by `ui-review-decision`, recorded as events).
 
 ### 12. Docker services, volumes, networking, and backups
 
@@ -417,10 +470,14 @@ sequenceDiagram
 | `migrate` | `dbmate` (pinned), one-shot | `./db/migrations:ro` | backend | none | exits 0 | — |
 | `n8n` | `n8nio/n8n:<pinned>` | `n8n_data`, `work`, `./prompts:ro`, `./fixtures:ro` | backend, egress | `127.0.0.1:5678` | `/healthz` | 2 GB |
 | `renderer` | built from `./renderer` | `work` | backend | none | `/health` | 3 CPUs, 4 GB |
+| `web` | built from `./web` (pinned `node:24.x-alpine` base, Next.js standalone output) | `work:/work:ro` | backend, egress | `127.0.0.1:3000` | `GET /api/health` (no auth, no data) | 512 MB |
 | `backup` | `postgres:17.x` (same tag) | `./backups` (host bind), `./scripts/backup-loop.sh:ro` | backend | none | last dump < 26 h | 256 MB |
 
 - All long-running services: `restart: unless-stopped`; `json-file` logging with 10 MB × 5 files.
-- `n8n` starts only after `postgres` is healthy and `migrate` completed.
+- `n8n` starts only after `postgres` is healthy and `migrate` completed; `web` starts after
+  `postgres` is healthy, `migrate` completed, and `n8n` is healthy.
+- n8n runs with the Execute Command and SSH nodes disabled (`NODES_EXCLUDE`), and the workflow lint
+  rejects them, so FFmpeg and shell commands can run only in the renderer.
 - `.env` (git-ignored) holds `N8N_ENCRYPTION_KEY`, database passwords, timezone, Basic Auth
   realm; `.env.example` lists every variable. Provider keys and OAuth tokens live only in n8n
   credentials.
@@ -428,7 +485,13 @@ sequenceDiagram
   `scripts/restore.sh` restores into an empty stack; the restore runbook includes the
   encryption-key step.
 - Test stack: `docker compose -p ytauto-test -f docker-compose.yml -f docker-compose.test.yml`
-  with its own volumes, port 5679, mock providers, and no SMTP (notifications captured as events).
+  with its own volumes, ports 5679 (n8n) and 3001 (web), mock providers, and no SMTP
+  (notifications captured as events).
+- Web secrets in `.env` (generated by `scripts/init-env.sh`): `WEB_DB_PASSWORD` (role
+  `ytauto_web`), `WEB_N8N_API_KEY` (header secret; also written into the n8n credential
+  `web-api-auth` by `scripts/setup-credentials.sh`), `WEB_SESSION_SECRET` (cookie sealing, ≥ 32
+  bytes), `WEB_OPERATOR_PASSWORD_HASH` (scrypt, format `scrypt:<log2N>:<r>:<p>:<salt>:<hash>` without `$` so Compose does not interpolate it; set by `scripts/set-web-password.sh`, never the
+  plain password).
 
 ### 13. Testing and validation strategy
 
@@ -440,10 +503,138 @@ sequenceDiagram
 | Renderer | pytest | Contract matches [renderer-api.yaml](contracts/renderer-api.yaml); render output dimensions, duration, audio; caption files and timing; thumbnail size |
 | Workflow end-to-end | pytest driver + `test-*` workflows in the test stack, mock providers | One Short and one long-form to `ready_for_review`; budget breach; duplicate plan and duplicate upload; approval gate (no publish without approval, void after change); wrong-channel adapter refused; resume after killing n8n mid-stage; quality failure path |
 | Integrations | `test-int-*` workflows | One success and one failure path per `int-*` and `cap-*` (mock and, opt-in, real provider with a tiny request) |
+| Web application | Vitest (unit: auth, validation, path checks) in the `web` image's test stage; pytest HTTP tests against the test stack's `web` service | Every page and API refuses unauthenticated and cross-origin requests; decisions reach `ui-review-decision` and produce the same rows as the n8n path; outdated hashes refused; preview path checks; no secret strings in `.next/static` |
 | Acceptance | [quickstart.md](quickstart.md) | Manual end-to-end with real providers on one test channel, kept private |
 
 A workflow change is imported into the production instance only after its lint and tests pass
 (constitution XI). Real-provider tests go through the same budget checks.
+
+### 14. Web application (Next.js)
+
+Architecture update 2026-12-02 (spec F17, US8). Contracts: [contracts/web-app.md](contracts/web-app.md)
+(pages and server API) and [contracts/review-webhooks.md](contracts/review-webhooks.md) (the n8n
+webhooks it calls).
+
+**Responsibilities and boundaries**
+
+| Concern | Where it lives | Why |
+| ------- | -------------- | --- |
+| Pages, sign-in, read models | `web` (Next.js server components and route handlers) | UI layer only |
+| Reading state | `web` → PostgreSQL `ytauto` as role `ytauto_web` (SELECT only) | No second copy of state (FR-1704); fast lists and history |
+| Any change (decision, action, settings, provider config) | `web` → n8n `ui-` webhook → SQL in n8n | One write path; same validation, events, approval rules (FR-1703) |
+| Long work (discovery, production, render, upload) | n8n + renderer, unchanged | FR-1705; constitution I |
+| Files for preview | `work` volume, read-only in `web`; Drive link fallback | FR-1711 |
+| Secrets | `.env` and n8n credentials only; server-only modules in `web` | FR-1706–1707; constitution III |
+
+**What the web application reuses without change**
+
+- Tables: every application table is read as is: `videos`, `stage_runs`, `events`, `cost_entries`,
+  `budget_days`, `publications`, `approvals`, `assets`, `scenes`, `topics`, `niches`,
+  `niche_evidence`, `channels`, `daily_plans`, `drive_folders`, `settings`, `provider_configs`,
+  `provider_pricing`, `provider_quotas`, `quota_usage`.
+- Functions: `budget_status()` (spend vs caps), `video_work_dir()` and `video_drive_path()`
+  (preview path and Drive location), `drive_path_access()`.
+- Workflows: `ui-channel-onboarding` (linked from the channel page; its form, Basic Auth and
+  behavior stay), `ops-auth-health` (called by the `verify_channel` action exactly as the
+  `channel-verify` form does), `main-niche-discovery` (started by an action), `ops-error-handler`,
+  `int-event-log`, `int-notify`.
+
+**Read models** (server-side SQL in `web/src/server/queries/`, never sent raw to the browser)
+
+| Page | Reads |
+| ---- | ----- |
+| Overview `/` | `daily_plans` (today), `videos` by status, `budget_status()`, counts of `ready_for_review` videos, pending niches and links, needs-attention videos, latest `events` |
+| Channels `/channels`, `/channels/[id]` | `channels`, `niches`, `drive_folders`, `last_auth_check_at` / `last_auth_ok`, videos and spend per channel |
+| Niches `/niches`, `/niches/[id]` | `niches`, `niche_evidence`, `approvals` |
+| Content `/topics`, `/videos/[id]/content` | `topics`, `scenes`, `assets` (script, research sources, storyboard, captions) |
+| Review `/review`, `/review/videos/[id]` | `videos` in `ready_for_review` with `assets` (final video, thumbnail, captions, metadata, quality and cost reports), current `video_sha256` / `metadata_sha256` |
+| History `/videos`, `/videos/[id]` | `videos`, `stage_runs` (attempts, status, error, times, `n8n_execution_id`), `events`, `cost_entries`, `publications`, `approvals` |
+| Settings `/settings`, `/settings/providers` | `settings`, `provider_configs`, `provider_pricing`, `provider_quotas`, `quota_usage` |
+
+Workflow status and history come from these tables only. The n8n execution link is built as
+`N8N_EDITOR_URL + /workflow/<id>/executions/<n8n_execution_id>`, with the workflow ID from
+`settings.stage_workflows` (or the stage's fixed ID); opening it still needs the n8n login. The
+n8n public REST API stays disabled: execution data is pruned after 14 days, while the
+application tables are the permanent record (FR-1607).
+
+**Write path (secure Next.js → n8n)**
+
+1. The browser posts to a same-origin route handler (`/api/...`). The handler requires a valid
+   session, rejects a missing or foreign `Origin`, and validates the body with `zod`.
+2. The handler calls `N8N_INTERNAL_URL` (`http://n8n:5678`, internal network) at
+   `/webhook/ui/<name>` with header `X-Ytauto-Key: <WEB_N8N_API_KEY>`, a 15-second timeout, and
+   JSON. The key is read from the server environment in a `server-only` module.
+3. The n8n Webhook node authenticates with the Header Auth credential `web-api-auth`; a wrong or
+   missing key gets 403 before any node runs.
+4. n8n validates again (it never trusts the caller), writes in one transaction, logs an event with
+   `data.source = "web"`, and answers JSON `{ok, ...}` or the normalized error object with 400 / 409 /
+   422 / 503.
+5. The route handler passes back only `{ok, code, message}`; n8n internals never reach the browser.
+
+Long-running requests (`run_niche_discovery`, `produce_now`, `retry_video`) are answered `202`
+once recorded; progress then shows through the tables above.
+
+**Authentication and authorization**
+
+- One Operator. `/login` checks the password against `WEB_OPERATOR_PASSWORD_HASH` (scrypt), then
+  sets a sealed, HttpOnly, `SameSite=Strict`, `Path=/` cookie (`WEB_SESSION_SECRET`), lifetime 12
+  hours, sliding. Secure flag off only because the site is plain `http://127.0.0.1`.
+- A request proxy (Next.js `proxy.ts`) redirects pages and answers 401 for `/api/*` without a
+  session, except `/login` and `/api/health`.
+- Failed sign-ins: 5 per 15 minutes per client address, then refused; each failure logged without
+  the password.
+- Logout clears the cookie. Rotating `WEB_SESSION_SECRET` signs everyone out.
+- No GET handler changes state; Content-Security-Policy `default-src 'self'` with a per-request
+  script nonce (contracts/web-app.md), `frame-ancestors 'none'`; `X-Content-Type-Options: nosniff`;
+  `Referrer-Policy: no-referrer`; `NEXT_TELEMETRY_DISABLED=1`.
+
+**Approvals**: recorded by `ui-review-decision` only, enforced by database constraints and
+`stage-publish` (section 10). The review page sends the hashes it displayed; a mismatch returns
+`409 hash_mismatch` and the page reloads the current version.
+
+**Previews**: `GET /api/assets/{asset_id}/file` looks up the asset, builds
+`video_work_dir(video_id) || '/' || relative_path`, resolves it, refuses anything outside `/work`
+or with a MIME type outside video/audio/image/text/JSON/subtitles, and streams it with HTTP Range
+support. If the file is missing it answers 404 and the page shows the Drive link
+(`https://drive.google.com/file/d/<drive_file_id>/view`).
+
+**Database access**: role `ytauto_web` (LOGIN, `WEB_DB_PASSWORD`), `CONNECT` on `ytauto` only,
+`USAGE` on schema `public`, `SELECT` on all tables, `EXECUTE` on the read functions above, default
+privileges so future tables are readable. Created by `db/init/02-create-web-role.sh` on new
+volumes and by `scripts/setup-web-role.sh` on existing ones (and after a restore, since roles are
+not in `pg_dump`). No schema change to existing tables; one small migration adds the
+`web_base_url` setting used in notification links (data-model.md).
+
+**Workflow changes** (all pending tasks; no completed workflow changes behavior)
+
+| Workflow | Change | Why |
+| -------- | ------ | --- |
+| `ui-review-page` (T046, T088) | Not built; replaced by web pages | The web application is the review UI |
+| `ui-review-decision` (T047, T055, T089, T098) | Webhooks `/webhook/ui/decision` and `/webhook/ui/action`, Header Auth `web-api-auth`, JSON in and out (no 303 redirect, no HTML); new action `verify_channel` calling `ops-auth-health` | Called by the web server, not a browser form |
+| `ui-settings` (T095) | Webhook `/webhook/ui/settings` with Header Auth and JSON instead of an n8n Form; adds provider config, pricing, and quota updates | Settings and provider pages live in the web application |
+| `stage-review-request` (T086), `ops-housekeeping` (T100) | Link to `<web_base_url>/review/videos/<id>` instead of the n8n review page | The review page moved |
+| `main-niche-discovery` (T045) | Trigger named `run_niche_discovery` action from the web application | Button moved |
+| `ui-channel-onboarding`, `ops-auth-health`, all `int-` and `ops-` workflows built in M2 | **None** | Reused as they are |
+
+**Delivery milestones** (tasks.md; web milestones are named W1–W4 so they do not collide with the
+pipeline milestones M1–M7)
+
+| Web milestone | Content | Tasks | Placed in tasks.md |
+| ------------- | ------- | ----- | ------------------ |
+| W1 Foundation | constitution amendment, Next.js scaffold and image, database role, `web_base_url`, secrets and n8n credential, Compose service and health checks, base layout and navigation | T111–T116, T127 | Phase 2W (after M2) |
+| W2 Application integration | sign-in and protected APIs, PostgreSQL data layer, n8n client and write routes, workflow status read models, runbook | T117, T118, T128, T125 | Phase 2W |
+| W3 UI functionality | overview with budget; history and monitoring; previews; topics, scripts and storyboards; niches (T046); channels (T121); video, caption and thumbnail review with the decision form (T088); settings and providers (T126) | T119, T120, T122, T123 in Phase 2W; T046, T121 in M3; T088 in M6; T126 in M7 | next to the n8n back end each page needs |
+| W4 Integration testing | review flow and approval enforcement; database connectivity, n8n integration, channel isolation, status freshness, and regression of existing workflows | T124, T129 | M6 |
+
+W1 and W2 can run in parallel with M3. A W3 page that needs a webhook not built yet ships with its
+button calling the route, which answers `503 orchestrator_unavailable` until the webhook exists;
+its acceptance test runs in the milestone where the webhook lands.
+
+**Private upload and public publishing approval** (responsibility 9) is the decision form of FR-1203:
+"approve and keep private" approves only the private upload; "publish now" and "publish at a time"
+approve public visibility. Making a video public **later**, after it was approved as private, is
+not in the spec; it would be a new approval on a published-private video and a `stage-publish`
+change. It is listed as an open question, not a task.
 
 ## Project Structure
 
@@ -459,7 +650,8 @@ specs/001-youtube-automation-pipeline/
 │   ├── stage-workflow.schema.json
 │   ├── capabilities.md
 │   ├── renderer-api.yaml
-│   ├── review-webhooks.md
+│   ├── review-webhooks.md   # n8n ui- webhooks called by the web application
+│   ├── web-app.md           # web application routes and server API
 │   └── artifacts.md
 ├── checklists/requirements.md
 └── tasks.md             # Phase 2 (/speckit-tasks, not created here)
@@ -491,17 +683,25 @@ scripts/
 ├── check_workflows.py
 ├── backup-loop.sh  restore.sh
 └── run-tests.sh
+web/                             # Next.js + TypeScript (section 14)
+├── Dockerfile  package.json  package-lock.json  next.config.ts  tsconfig.json
+├── src/app/                     # pages and route handlers (/api/*)
+├── src/server/                  # server-only: db.ts, n8n.ts, auth.ts, queries/
+└── tests/                       # Vitest unit tests
 tests/
 ├── db/                          # migration and constraint tests
-└── e2e/                         # pytest driver for test-* workflows
+├── e2e/                         # pytest driver for test-* workflows
+└── web/                         # pytest HTTP tests against the web service
 docs/runbooks/
 ├── installation.md  startup-shutdown.md  channel-onboarding.md
 ├── credential-rotation.md  backup-restore.md  failure-recovery.md
-└── provider-pricing.md
+├── provider-pricing.md
+└── web-app.md
 ```
 
 **Structure Decision**: a single repository with workflow JSON as the main source, one small
-Python service for media work, SQL migrations, and runbooks. No frontend, no additional services.
+Python service for media work, SQL migrations, runbooks, and (architecture update 2026-12-02) one
+Next.js application in `web/` that holds pages and a thin server API only. No other services.
 
 ## Key Technical Decisions
 
@@ -517,6 +717,10 @@ Python service for media work, SQL migrations, and runbooks. No frontend, no add
 | D8 | Renderer = the single custom service (render, probe, captions, audio, thumbnail) | Keeps media work out of Code nodes without more services | R9 |
 | D9 | Budget enforced by SQL functions called inside capabilities | Atomic, race-free, impossible to bypass from stages | R13 |
 | D10 | Mock provider branch in every capability + separate test stack | Zero-cost tests and dry runs | R14 |
+| D11 | Web application reads PostgreSQL through a read-only role; writes only via n8n `ui-` webhooks | One write path keeps validation, events, and approval rules in n8n and SQL; no duplicated state | R17 |
+| D12 | Next.js-to-n8n auth: Header Auth credential `web-api-auth` with a 256-bit secret from `.env`, called server-side over the internal network | Simple, revocable, never in the browser; n8n public API stays disabled | R17 |
+| D13 | Single Operator sign-in: scrypt hash in `.env`, sealed HttpOnly `SameSite=Strict` cookie, no users table | Matches one Operator (spec Assumptions); nothing new to migrate or back up | R17 |
+| D14 | Previews streamed from the `work` volume mounted read-only, Drive link as fallback | Fast local playback without Drive tokens in the web application | R17 |
 
 ## Risks
 
@@ -532,6 +736,10 @@ Python service for media work, SQL migrations, and runbooks. No frontend, no add
 | Drive storage fills | Production stops | Disk and Drive checks in housekeeping; intermediate-file retention setting |
 | Mac sleeps or is off at daily start | Missed production | Catch-up on next start within the same day; runbook recommends preventing sleep during the window |
 | Per-channel adapter workflow mis-wired | Upload to wrong channel | Channel-ID check on every adapter call aborts on mismatch |
+| Web application exposes a secret or a write path | Credentials leaked or approval bypassed | Read-only DB role; webhook secret server-side only; bundle secret scan in tests; Origin check + `SameSite=Strict`; approval still re-checked in `stage-publish` |
+| Web work drifts beyond principle XII (dashboards, direct writes, extra services) | Constitution breach; second write path | Read-only role makes direct writes impossible; review of every web task against XII; Constitution Check re-run when web scope changes |
+| Web pages drift from the schema as migrations change | Broken pages | Typed queries in one module; pytest HTTP tests run in `scripts/run-tests.sh` after migrations |
+| Extra memory use on the Mac | Less headroom for rendering | `web` limited to 512 MB; standalone build |
 
 ## Complexity Tracking
 
@@ -540,6 +748,7 @@ Python service for media work, SQL migrations, and runbooks. No frontend, no add
 | One copied adapter workflow per channel (`int-youtube-adapter--<slug>`) | n8n nodes cannot select a credential at run time; each channel needs its own OAuth credential (III, IV) | A Switch inside `int-youtube` edits a shared workflow per channel; storing tokens in the database breaks III |
 | `migrate` (one-shot) and `backup` containers beyond the three named services | Versioned migrations (IX) and daily off-volume backups (X) without host cron | Host cron/launchd puts operations outside the repository; manual dumps get forgotten |
 | Renderer also does probing, captions, audio joining, and thumbnails | These are media operations that must not run in Code nodes (I); a second service would add more | Code nodes (forbidden); separate microservices (constitution scope rule) |
+| `web` service (Next.js) and its `127.0.0.1:3000` port | Approved architecture update: one signed-in place for overview, review with preview, channel and provider management, and history; n8n HTML pages cannot do this maintainably | Extending the planned n8n HTML review page (no sessions, no components, hard to test, would grow past the 40-node rule); n8n Forms (cannot list dynamic items well) |
 | Reserved `_global` channel row for records that precede any channel | Keeps `channel_id NOT NULL` everywhere (IV) for niche discovery costs and niche approvals | Nullable `channel_id` would weaken a non-negotiable rule; a constitution amendment can replace this later if preferred |
 
 ## Post-Design Constitution Re-check
@@ -548,4 +757,4 @@ Re-run after writing [data-model.md](data-model.md) and [contracts/](contracts/)
 scope of IV has `channel_id NOT NULL`; uniqueness rules from VIII and IX are database constraints;
 budget functions match VII; contracts include the normalized error object (II) and the provider,
 model, usage, cost fields (VI); test coverage in section 13 covers every item listed in XI.
-**Result: PASS**, with the four Complexity Tracking items above.
+**Result: PASS** against v1.1.0, with the five Complexity Tracking items above.

@@ -1,0 +1,108 @@
+import "server-only";
+
+import { query, queryOne } from "@/server/db";
+
+// Niche and channel-link review read model (T046, contracts/web-app.md /niches, /review). Reads existing
+// records only; decisions go through POST /api/decisions -> n8n ui-review-decision, which applies the
+// same "pending" rules as below (a niche is pending while recommended; a link while the channel has a
+// niche and no standing approval for that niche).
+
+export const NICHE_STATUSES = ["recommended", "approved", "rejected", "retired"] as const;
+export const SCORE_KEYS = ["demand", "competition", "opportunity", "feasibility", "monetization"] as const;
+
+export type Score = { score: number; rationale: string };
+export type Pillar = { key: string; name: string; description?: string };
+
+export type NicheRow = {
+  id: number; name: string; status: string; overall_score: number; scores: Record<string, Score>;
+  risk_flags: string[]; discovery_run_key: string; evidence_count: number; channel_count: number;
+  created_at: Date; updated_at: Date;
+};
+
+export type NicheDetail = NicheRow & {
+  content_pillars: Pillar[]; example_topics: string[]; approved_at: Date | null;
+  decision: { decision: string; reviewer: string; reason: string | null; decided_at: Date } | null;
+};
+
+export type Evidence = {
+  id: number; url: string; title: string | null; source_type: string; metrics: Record<string, unknown>; retrieved_at: Date;
+};
+
+export type PendingLink = {
+  channel_id: number; channel_name: string; channel_status: string; niche_id: number; niche_name: string;
+  niche_status: string; created_at: Date;
+};
+
+export type ReviewVideo = {
+  id: number; channel_name: string; production_date: string; format: string; title: string | null; updated_at: Date;
+};
+
+const NICHE_COLUMNS = `
+  n.id, n.name, n.status::text AS status, n.overall_score, n.scores, n.risk_flags, n.discovery_run_key,
+  (SELECT count(*) FROM niche_evidence e WHERE e.niche_id = n.id) AS evidence_count,
+  (SELECT count(*) FROM channels c WHERE c.niche_id = n.id AND c.status <> 'system') AS channel_count,
+  n.created_at, n.updated_at`;
+
+export async function listNiches(status?: string): Promise<NicheRow[]> {
+  return query<NicheRow>(
+    `SELECT ${NICHE_COLUMNS} FROM niches n
+      WHERE ($1::text IS NULL OR n.status::text = $1)
+      ORDER BY (n.status = 'recommended') DESC, n.overall_score DESC, n.id DESC
+      LIMIT 200`, [status ?? null]);
+}
+
+export async function nicheDetail(id: number) {
+  const niche = await queryOne<NicheDetail>(
+    `SELECT ${NICHE_COLUMNS}, n.content_pillars, n.example_topics, n.approved_at,
+            (SELECT jsonb_build_object('decision', a.decision, 'reviewer', a.reviewer, 'reason', a.reason,
+                                       'decided_at', a.decided_at)
+               FROM approvals a WHERE a.subject_type = 'niche' AND a.niche_id = n.id AND NOT a.is_void
+              ORDER BY a.decided_at DESC, a.id DESC LIMIT 1) AS decision
+       FROM niches n WHERE n.id = $1::bigint`, [id]);
+  if (!niche) return null;
+  const [evidence, links] = await Promise.all([
+    query<Evidence>(
+      `SELECT id, url, title, source_type, metrics, retrieved_at FROM niche_evidence
+        WHERE niche_id = $1::bigint ORDER BY source_type, id`, [id]),
+    pendingLinks(id),
+  ]);
+  return { niche, evidence, links };
+}
+
+// Links waiting for a decision; nicheId narrows them to one niche.
+export async function pendingLinks(nicheId?: number): Promise<PendingLink[]> {
+  return query<PendingLink>(
+    `SELECT c.id AS channel_id, c.display_name AS channel_name, c.status::text AS channel_status,
+            n.id AS niche_id, n.name AS niche_name, n.status::text AS niche_status, c.created_at
+       FROM channels c JOIN niches n ON n.id = c.niche_id
+      WHERE c.status <> 'system' AND ($1::bigint IS NULL OR n.id = $1::bigint)
+        AND NOT EXISTS (SELECT 1 FROM approvals a WHERE a.subject_type = 'channel_link' AND a.niche_id = c.niche_id
+                          AND a.channel_id = c.id AND NOT a.is_void)
+      ORDER BY c.created_at, c.id`, [nicheId ?? null]);
+}
+
+export async function reviewQueue() {
+  const [niches, links, videos] = await Promise.all([
+    listNiches("recommended"),
+    pendingLinks(),
+    query<ReviewVideo>(
+      `SELECT v.id, c.display_name AS channel_name, to_char(v.production_date, 'YYYY-MM-DD') AS production_date,
+              v.format::text AS format, t.title, v.updated_at
+         FROM videos v JOIN channels c ON c.id = v.channel_id LEFT JOIN topics t ON t.id = v.topic_id
+        WHERE v.status = 'ready_for_review'
+        ORDER BY v.updated_at, v.id LIMIT 100`),
+  ]);
+  return { niches, links, videos };
+}
+
+// Evidence links: only http(s) URLs become links (the column is checked, this is a second gate).
+export function safeUrl(url: string): string | null {
+  return /^https?:\/\/[^\s"<>]+$/i.test(url) ? url : null;
+}
+
+export function scoreList(scores: Record<string, Score> | null | undefined): { key: string; score: number | null; rationale: string }[] {
+  return SCORE_KEYS.map((key) => {
+    const s = scores?.[key];
+    return { key, score: typeof s?.score === "number" ? s.score : null, rationale: typeof s?.rationale === "string" ? s.rationale : "" };
+  });
+}

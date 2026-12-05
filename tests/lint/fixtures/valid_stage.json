@@ -1,0 +1,35 @@
+{
+  "id": "LintFixtureStage01",
+  "name": "stage-lint-fixture",
+  "description": "Lint fixture. Purpose: exercise check_workflows.py. Inputs: video_id, channel_id. Outputs: outcome. Credentials: none. Failure: returns a normalized error.",
+  "nodes": [
+    {
+      "id": "a1",
+      "name": "When called",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [0, 0],
+      "parameters": {"inputSource": "passthrough"}
+    },
+    {
+      "id": "a2",
+      "name": "Shape output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 0],
+      "parameters": {"jsCode": "return items.map(i => ({ json: { outcome: 'succeeded', video_id: i.json.video_id } }));"}
+    },
+    {
+      "id": "a3",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [0, -200],
+      "parameters": {"content": "Sticky notes do not count toward the node limit."}
+    }
+  ],
+  "connections": {
+    "When called": {"main": [[{"node": "Shape output", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1", "errorWorkflow": "OpsErrorHandler01"}
+}

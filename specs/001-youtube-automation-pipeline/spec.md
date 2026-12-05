@@ -44,6 +44,22 @@ file disagree, that file wins; contradictions found while writing this spec are 
   Operator accepts the "unverified app" warning once per authorization, and authorizations do not
   expire weekly.
 
+### Architecture update 2026-12-02 (PROJECT_REQUIREMENTS.md "Next.js Web Application")
+
+- Approved decision (not a clarification question): a Next.js + TypeScript web application becomes
+  the Operator's interface and authenticated application API. n8n stays the only automation
+  engine, PostgreSQL the only source of truth, the renderer the only place FFmpeg runs, and Drive
+  the asset store. The web application runs as one more service in the same Docker Compose
+  deployment.
+- Effect on Q1 above: the "form page served only on the local computer" is now the web
+  application on `127.0.0.1`. Everything else in Q1 stands: outbound notifications only, no inbound
+  internet access, decisions recorded only after a login.
+- Script and storyboard review (responsibility 5) is a read-only view of the generated files in
+  this version. It is not a new approval gate; the only approval gates remain those in F12.
+- Provider configuration (responsibility 11) covers provider and model choice, parameters, prices,
+  and quotas. Provider API keys and OAuth tokens are still entered only in n8n credentials, never
+  in the web application.
+
 ## User Scenarios & Testing *(mandatory)*
 
 **Actor**: the **Operator** — the single person who installs and runs the system, approves niches
@@ -225,6 +241,41 @@ production.
 3. **Given** an approved niche needs a new channel, **When** the Operator follows the onboarding
    procedure, **Then** the channel is registered with its YouTube channel ID, its own credential
    reference, and its own Drive folder tree, and becomes eligible after authorization is verified.
+
+---
+
+### User Story 8 - Operate the system from a local web application (Priority: P2)
+
+The Operator opens one local web application, signs in, and from there sees today's production,
+reviews niches, channel links and videos (with the rendered video, captions, thumbnail, script,
+storyboard, quality and cost reports), approves or rejects them, manages channels, starts niche
+discovery, retries or abandons failed videos, follows every video's stage history, and changes
+budget, schedule, and provider settings. All work still happens in the automation engine; the web
+application only shows state and sends the Operator's requests.
+
+**Why this priority**: approval and recovery work without it (they are specified in F12 and F16),
+but daily operation is much faster and safer from one place than from email links, forms, and
+the automation editor.
+
+**Independent Test**: on the test stack, sign in, approve a mock video from its review page, and
+confirm the approval row, the status change, and the publication follow exactly as when the
+decision is made through the automation engine directly; confirm that without a login every page
+and API is refused.
+
+**Acceptance Scenarios**:
+
+1. **Given** the Operator is not signed in, **When** any page or application API is requested,
+   **Then** it is refused (pages redirect to sign-in, APIs answer 401) and nothing is changed.
+2. **Given** a video awaiting review, **When** the Operator opens it in the web application,
+   **Then** the full review package (FR-1203) is shown, including a playable preview, and the
+   decision records an approval with the reviewed version (FR-1204).
+3. **Given** a video changed after the Operator opened its review page, **When** the Operator
+   submits a decision, **Then** the decision is refused as outdated and nothing is recorded.
+4. **Given** any video, **When** the Operator opens its history, **Then** every stage attempt,
+   status change, error, cost, and publication event is listed with time and a link to the
+   automation engine's execution record.
+5. **Given** the Operator changes a cap above the approved maximum in the settings page, **When**
+   they save, **Then** the change is refused with the reason and the old value stays.
 
 ---
 
@@ -424,8 +475,10 @@ channel; recorded skips with reasons.
 - **FR-305**: System MUST record each planned slot in the channel's content calendar.
 - **FR-306**: System MUST skip a slot, with a recorded reason, when no suitable topic exists or the
   budget cannot cover the video's estimated total cost.
-- **FR-307**: The Operator MUST be able to trigger an extra production run for a channel and format
-  on demand, subject to the same budget and approval rules.
+- **FR-307**: The Operator MUST be able to trigger a production run for a channel and format on
+  demand, subject to the same budget and approval rules. An on-demand video uses one of that date's
+  slots: it is refused when the date already has the configured number of videos of that format
+  (skipped slots excluded), and the daily plan allocates only the slots that remain.
 
 **Business rules**
 
@@ -736,7 +789,7 @@ full (stop production, notify); file deleted by hand (detected at validation; st
   containing the video's channel, title, Drive links to the review package, and the address of
   the local review form.
 - **FR-1203**: The Operator MUST record decisions on a review form available only on the local
-  computer, choosing: approve and publish now, approve and publish at a chosen time, approve but
+  computer (the web application, F17), choosing: approve and publish now, approve and publish at a chosen time, approve but
   keep private, or reject with a reason. The same form MUST list all items awaiting review
   (videos, niches, channel links).
 - **FR-1204**: Each approval MUST record the reviewed version of the final video and metadata; any
@@ -844,8 +897,8 @@ estimated); actual cost exceeds estimate (recorded; next checks use actual spend
 **Purpose**: run everything reliably on one local computer.
 
 **Inputs**: installation guide; environment configuration; credentials.
-**Outputs**: running services (orchestrator, database, renderer, and Redis only if queue mode is
-adopted); backups; logs.
+**Outputs**: running services (orchestrator, database, renderer, web application, and Redis only
+if queue mode is adopted); backups; logs.
 
 **Functional requirements**
 
@@ -857,7 +910,8 @@ adopted); backups; logs.
 - **FR-1504**: Credentials MUST be stored securely and never appear in files committed to the
   repository, logs, or Drive.
 - **FR-1505**: The database and renderer MUST be reachable only from inside the system; the
-  orchestration interface MUST be reachable only from the local computer and require login.
+  orchestration interface and the web application MUST be reachable only from the local computer
+  and require login.
 - **FR-1506**: System MUST take a daily database backup, keep at least 7, and document how to
   restore.
 - **FR-1507**: Logs MUST be size-limited and rotated; resource limits MUST be set (at least for the
@@ -914,6 +968,72 @@ summary); database unavailable (production pauses; nothing marked complete).
 - **AC-1601**: After an interruption at any stage, the video resumes and completes without repeating
   completed stages.
 - **AC-1602**: Permanent failures are reported to the Operator within 5 minutes.
+
+#### F17. Local web application
+
+**Purpose**: give the Operator one signed-in place to watch, review, decide, and configure, without
+moving any automation out of the orchestrator (architecture update 2026-12-02).
+
+**Inputs**: Operator sign-in; stored production state; Operator decisions, actions, and settings.
+**Outputs**: pages and application APIs on the local computer; decision, action, and settings
+requests passed to the orchestrator.
+
+**Functional requirements**
+
+- **FR-1701**: The web application MUST require the Operator to sign in before showing any page or
+  answering any application API; requests without a valid session MUST be refused without side
+  effects.
+- **FR-1702**: The web application MUST provide: a production overview (today's plan, videos by
+  status, spend against caps, items awaiting review, items needing attention); channel management
+  (status, authorization check, allocation, pause, resume, produce now, verify, and a link to
+  channel registration); niche and channel-link review; topic and content views (topics, scripts,
+  research sources, storyboards); video review (playable preview, captions, thumbnail, metadata,
+  quality and cost reports); decisions per FR-1203; recovery actions per FR-1606; workflow
+  monitoring and production history per FR-1607; and settings for schedule, budget, thresholds,
+  provider and model choice, prices, and quotas.
+- **FR-1703**: Every change requested in the web application (decisions, actions, settings,
+  provider configuration) MUST be carried out by the orchestrator, which applies the same
+  validation, approval rules, and event recording as for any other trigger. The web application
+  MUST NOT write production state itself.
+- **FR-1704**: The web application MUST read state from the existing database and MUST NOT keep a
+  second copy of production, approval, cost, or workflow state.
+- **FR-1705**: Long-running work (research, generation, rendering, upload) MUST NOT run in the web
+  application; it only starts such work through the orchestrator and shows its progress.
+- **FR-1706**: Orchestrator credentials, provider keys, OAuth tokens, and the shared secret used to
+  call the orchestrator MUST stay on the server side; none may reach browser code, page source,
+  URLs, or logs.
+- **FR-1707**: The web application MUST NOT accept or store provider API keys or OAuth tokens;
+  provider configuration covers only provider, model, parameters, prices, and quotas.
+- **FR-1708**: A video decision MUST carry the hashes of the version shown to the Operator; the
+  orchestrator refuses it when the video or metadata changed since (FR-1204).
+- **FR-1709**: The production history MUST show, per video, every stage attempt with status,
+  times, error, cost, and a link to the orchestrator's execution record, plus status changes and
+  publication events (FR-1607, FR-1305).
+- **FR-1710**: State-changing requests MUST be accepted only from the web application's own pages
+  (same origin) and never through a plain link (GET).
+- **FR-1711**: Previews MUST be served only to a signed-in Operator and only for files recorded as
+  assets of a video; when the working copy is gone the page MUST link to the Drive copy instead.
+
+**Business rules**
+
+- **BR-1701**: The web application adds no approval path of its own: there is still no automatic
+  approval (BR-1201), and publishing still re-checks the approval immediately before any privacy
+  change (FR-1303).
+- **BR-1702**: One Operator, one sign-in; no user accounts, roles, or tenants (Out of Scope).
+
+**Failure scenarios**: orchestrator unavailable (pages still show stored state; requested changes
+are refused with a clear message and nothing is recorded); database unavailable (pages show an
+error; nothing is changed); outdated review page (decision refused, page reloads the current
+version); repeated failed sign-ins (slowed down and logged).
+
+**Acceptance criteria**
+
+- **AC-1701**: Every page and application API refuses unauthenticated and cross-origin requests.
+- **AC-1702**: A decision made in the web application produces the same approval and status
+  records as the orchestrator's own decision path, and a changed video is refused.
+- **AC-1703**: No secret value appears in browser-delivered code or responses (automated check).
+- **AC-1704**: Production history for any video matches its stage-run, event, cost, and publication
+  records.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -996,8 +1116,10 @@ summary); database unavailable (production pauses; nothing marked complete).
 
 ### Out of Scope
 
-- Commercial SaaS features, multiple tenants, user accounts, roles, and permission systems.
-- Analytics dashboards and business intelligence beyond the daily summary.
+- Commercial SaaS features, multiple tenants, user accounts, roles, and permission systems (the
+  web application has a single Operator sign-in).
+- Analytics dashboards and business intelligence beyond the daily summary and the web
+  application's production overview and history (F17).
 - Automatic YouTube channel creation.
 - Comment moderation, community posts, and audience engagement.
 - Additional services or cloud infrastructure beyond the local Docker setup.
@@ -1014,6 +1136,9 @@ summary); database unavailable (production pauses; nothing marked complete).
    custom Shorts thumbnails. Resolved: always generate and store; apply where allowed.
 4. **Research costs vs. per-video budget**: niche and topic research is not always tied to a video.
    Resolved: recorded separately and counted toward the global daily cap.
+5. **On-demand runs vs. the daily total**: an on-demand video could have pushed a day past 3 videos.
+   Resolved: on-demand videos take one of the date's slots within the configured total and mix
+   (FR-307); they never add to it.
 
 ### Open Questions
 
@@ -1031,6 +1156,9 @@ These have working defaults in this spec; confirm or change them with `/speckit-
 7. **Intermediate file retention**: keep indefinitely (default) or delete after publishing plus a
    set number of days?
 8. **Content languages**: English only at first, or other languages from day one?
+9. **Publishing a private video later**: should the Operator be able to approve public visibility
+   for a video already uploaded as "approved, keep private" (default: no; it stays private unless
+   changed in YouTube Studio, outside the system)?
 
 ## Requirements Traceability
 
@@ -1049,3 +1177,4 @@ These have working defaults in this spec; confirm or change them with `/speckit-
 | 3H. Reliability, security, quality | F10, F15, F16, FR-205, FR-207, FR-1204, BR-1301 |
 | 4. Workflow principles | Approved Configuration; FR-901, FR-1105, BR-1101, F12 |
 | 5. Scope boundaries | Out of Scope; Assumptions |
+| Next.js Web Application — Approved Architecture Update | Architecture update 2026-12-02; US8; F17 (FR-1701–1711); FR-1203; FR-1505 |

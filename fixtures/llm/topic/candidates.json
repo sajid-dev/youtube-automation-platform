@@ -1,0 +1,61 @@
+{
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 1800,
+    "output_tokens": 900,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0
+  },
+  "json": {
+    "topics": [
+      {
+        "pillar_key": "cooking-chemistry",
+        "title": "Why bread browns: the Maillard reaction explained",
+        "summary": "Explains the reaction between sugars and amino acids that browns bread. Shows why temperature matters.",
+        "search_query": "maillard reaction explained"
+      },
+      {
+        "pillar_key": "kitchen-myths",
+        "title": "Does salt really make water boil faster?",
+        "summary": "Tests the common kitchen claim against the physics of boiling points. Shows how much salt it would take.",
+        "search_query": "does salt make water boil faster"
+      },
+      {
+        "pillar_key": "cooking-chemistry",
+        "title": "Why onions make you cry and how to stop it",
+        "summary": "Covers the enzyme reaction that releases an irritating gas when onions are cut. Compares common tricks.",
+        "search_query": "why do onions make you cry"
+      },
+      {
+        "pillar_key": "ingredient-origins",
+        "title": "How vanilla became the world's favourite flavour",
+        "summary": "Follows vanilla from Mexican orchids to global kitchens. Explains why real vanilla is so expensive.",
+        "search_query": "history of vanilla"
+      },
+      {
+        "pillar_key": "kitchen-myths",
+        "title": "Is searing meat really sealing in the juices?",
+        "summary": "Looks at the evidence on searing and moisture loss. Explains what searing actually does.",
+        "search_query": "does searing seal in juices"
+      },
+      {
+        "pillar_key": "cooking-chemistry",
+        "title": "Why does pasta water foam over?",
+        "summary": "Explains starch, bubbles and surface tension in a boiling pot. Shows simple ways to prevent boil-overs.",
+        "search_query": "why does pasta water boil over"
+      },
+      {
+        "pillar_key": "ingredient-origins",
+        "title": "The strange journey of the chilli pepper",
+        "summary": "Traces chillies from the Americas around the world. Explains capsaicin and why birds do not feel the heat.",
+        "search_query": "history of chilli peppers"
+      },
+      {
+        "pillar_key": "kitchen-myths",
+        "title": "Should you rinse raw chicken before cooking?",
+        "summary": "Explains how rinsing spreads bacteria around the sink. Shows what food safety agencies recommend.",
+        "search_query": "should you wash raw chicken"
+      }
+    ]
+  }
+}

@@ -1,0 +1,432 @@
+{
+  "connections": {
+    "Any channel?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check channel",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "No channels",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Apply results": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Summary",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Channels to check": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "One item per channel",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check Drive": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Channels to check",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check channel": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Apply results",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Drive check request": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check Drive",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "No channels": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "One item per channel": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Any channel?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Drive check request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Summary": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify?",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Authorization health check (FR-207, FR-205). Verifies the Drive credential, then each non-system channel's YouTube adapter (authenticated channel must equal the stored YouTube channel ID). Records last_auth_check_at / last_auth_ok; an active channel that fails becomes auth_failed; an onboarding or auth_failed channel that passes becomes active when its niche and channel link are approved. Notifies with re-authorization steps on failure. Input: {channel_id?} (all channels when omitted).",
+  "id": "OpsAuthHealth001",
+  "name": "ops-auth-health",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "ab36acd1-d040-51d6-baae-935afb54d2d8",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "7cf4f104-0a23-5c8a-a192-3d0e1159735e",
+      "name": "Check Drive",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntDriveFolder01"
+        }
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "2a557764-32da-500f-bd7e-92419aaefdda",
+      "name": "Drive check request",
+      "parameters": {
+        "jsonOutput": "={{ ({ operation: 'check' }) }}",
+        "mode": "raw",
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "b2ba4a79-7d14-5cd2-8780-b84b48d176db",
+      "name": "Channels to check",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($('Start').first().json) ] }}"
+        },
+        "query": "SELECT coalesce(json_agg(json_build_object('channel_id', id, 'slug', slug) ORDER BY id), '[]') AS channels\n  FROM channels\n WHERE status <> 'system'\n   AND ($1::jsonb ->> 'channel_id' IS NULL OR id = ($1::jsonb ->> 'channel_id')::bigint);"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "39f21fd0-4337-51c3-b871-a87e3cc06873",
+      "name": "One item per channel",
+      "parameters": {
+        "jsCode": "const list = $input.first().json.channels || [];\nif (!list.length) return [{ json: { none: true } }];\nreturn list.map(c => ({ json: { channel_id: c.channel_id, operation: 'channel_check', method_name: 'channels.list' } }));"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "63b71965-952f-5339-ace5-4fd86199de13",
+      "name": "Any channel?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "3f8ec43c-4611-5cca-8538-a2e02708bf99",
+              "leftValue": "={{ !$json.none }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "4bee0de3-1bf1-5263-9b46-2628d098d9e7",
+      "name": "Check channel",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntYoutube000001"
+        }
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "executeOnce": true,
+      "id": "c3fb4d91-3ce7-5c13-81f2-3fb868959647",
+      "name": "Apply results",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($input.all().map(i => ({ channel_id: i.json.channel_id, ok: i.json.ok === true, code: i.json.error?.code ?? null, message: i.json.error?.message ?? null }))), String($('Check Drive').first().json.ok === true), String($('Check Drive').first().json.error?.message ?? ''), String($execution.id) ] }}"
+        },
+        "query": "WITH r AS (\n  SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(channel_id bigint, ok boolean, code text, message text)),\nd AS (SELECT $2::boolean AS drive_ok, $3::text AS drive_message),\nbefore AS (SELECT id, status FROM channels WHERE id IN (SELECT channel_id FROM r)),\nupd AS (\n  UPDATE channels c SET\n    last_auth_check_at = now(),\n    last_auth_ok = r.ok AND d.drive_ok,\n    status = CASE\n      WHEN c.status = 'paused' THEN c.status\n      WHEN NOT r.ok AND c.status = 'active' THEN 'auth_failed'::channel_status\n      WHEN r.ok AND d.drive_ok AND c.status IN ('onboarding', 'auth_failed') AND c.drive_root_folder_id IS NOT NULL\n           AND EXISTS (SELECT 1 FROM niches n WHERE n.id = c.niche_id AND n.status = 'approved')\n           AND EXISTS (SELECT 1 FROM approvals a WHERE a.subject_type = 'channel_link' AND a.niche_id = c.niche_id\n                         AND a.channel_id = c.id AND a.decision = 'approve' AND NOT a.is_void)\n        THEN 'active'::channel_status\n      WHEN r.ok AND c.status = 'auth_failed' THEN 'onboarding'::channel_status\n      ELSE c.status END\n  FROM r, d WHERE c.id = r.channel_id\n  RETURNING c.id, c.slug, c.display_name, c.status, c.last_auth_ok),\nev AS (\n  INSERT INTO events (level, type, channel_id, message, data, n8n_execution_id)\n  SELECT CASE WHEN r.ok THEN 'info' ELSE 'error' END::event_level,\n         CASE WHEN NOT r.ok THEN 'auth_failed'\n              WHEN u.status = 'active' AND b.status <> 'active' THEN 'channel_activated'\n              ELSE 'auth_ok' END,\n         u.id, coalesce(r.message, 'authorization verified'),\n         jsonb_build_object('code', r.code, 'status_before', b.status, 'status_after', u.status, 'drive_ok', d.drive_ok),\n         $4\n    FROM upd u JOIN r ON r.channel_id = u.id JOIN before b ON b.id = u.id, d\n  RETURNING id, channel_id, type)\nSELECT u.id AS channel_id, u.slug, u.display_name, u.status, u.last_auth_ok, r.ok AS youtube_ok, r.code, r.message,\n       (SELECT id FROM ev WHERE ev.channel_id = u.id) AS event_id\n  FROM upd u JOIN r ON r.channel_id = u.id ORDER BY u.id;"
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "e5a0f1c2-b854-5c91-8a29-950e73710ba4",
+      "name": "Summary",
+      "parameters": {
+        "jsCode": "const drive = $('Check Drive').first().json;\nconst rows = $input.all().map(i => i.json).filter(r => r.channel_id);\nconst failed = rows.filter(r => !r.youtube_ok);\nconst lines = failed.map(r => `- ${r.display_name} (${r.slug}): ${r.code}: ${r.message}`);\nif (drive.ok !== true) lines.unshift(`- Google Drive: ${drive.error?.code}: ${drive.error?.message}`);\nreturn [{ json: {\n  ok: drive.ok === true && failed.length === 0, drive_ok: drive.ok === true, checked: rows.length,\n  channels: rows.map(r => ({ channel_id: Number(r.channel_id), slug: r.slug, status: r.status, auth_ok: r.last_auth_ok, code: r.code })),\n  failed: failed.map(r => r.slug),\n  notify: lines.length > 0,\n  subject: 'Authorization check failed',\n  body_text: 'These authorizations need attention:\\n' + lines.join('\\n') +\n    '\\n\\nRe-authorize by following docs/runbooks/channel-onboarding.md, section \"Re-authorization\", then run \"Verify channel\".',\n  kind: 'auth_failed',\n} }];"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "3992e81d-3858-54fc-8efd-67b2ade5fd95",
+      "name": "Notify?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "46c9111a-44c6-513e-b59c-5e4be584d69e",
+              "leftValue": "={{ $json.notify === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "3d1d400a-2f4c-5298-b525-5c96ad7e2bae",
+      "name": "Notify",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntNotify0000001"
+        }
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "de48b6d4-399e-5bbc-9f91-90b757763e94",
+      "name": "Result",
+      "parameters": {
+        "jsCode": "const src = $('No channels').isExecuted ? $('No channels').first().json : $('Summary').first().json;\nconst { notify, subject, body_text, kind, ...rest } = src;\nreturn [{ json: rest }];"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "7ae9d9f7-6e19-5120-b63f-446090359750",
+      "name": "No channels",
+      "parameters": {
+        "jsonOutput": "={{ ({ notify: ($('Check Drive').first().json.ok !== true), subject: 'Authorization check failed', kind: 'auth_failed', body_text: 'Google Drive authorization failed: ' + ($('Check Drive').first().json.error?.message ?? '') + '\\n\\nSee docs/runbooks/channel-onboarding.md, section \"Re-authorization\".', ok: $('Check Drive').first().json.ok === true, drive_ok: $('Check Drive').first().json.ok === true, checked: 0, channels: [], failed: [] }) }}",
+        "mode": "raw",
+        "options": {}
+      },
+      "position": [
+        2880,
+        0
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

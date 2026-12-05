@@ -1,0 +1,14 @@
+{
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 600,
+    "output_tokens": 80,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0
+  },
+  "json": {
+    "duplicate": false,
+    "duplicate_of": null,
+    "reason": "Mock: the proposed topic covers a different question."
+  }
+}
