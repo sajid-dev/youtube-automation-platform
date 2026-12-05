@@ -2,8 +2,8 @@
 US3, quickstart Milestone 4 checkpoint).
 
 Checkpoint: one Short and one long-form video complete every stage up to and including metadata, with
-every intermediate artifact stored in (mock) Drive. The runner stops at render, which has no workflow
-until Milestone 5. Failure paths run either through the stage runner (send-backs and attempt limits) or by
+every intermediate artifact stored in (mock) Drive. The runner stops at render: this module removes the
+Milestone 5 stage workflows from settings.stage_workflows while it runs. Failure paths run either through the stage runner (send-backs and attempt limits) or by
 calling one stage workflow directly on an already produced video (resume, fallbacks, length control).
 Mock failure variants are chosen with settings.mock_llm (per prompt) and settings.mock_media (per media
 capability).
@@ -53,6 +53,13 @@ def assets(h, video: int) -> dict[str, int]:
 def outputs(h, video: int, stage: str) -> dict:
     return h.q(f"SELECT outputs FROM stage_runs WHERE video_id = {video} AND stage = '{stage}' AND status = 'succeeded' "
                f"ORDER BY attempt DESC LIMIT 1")[0]["outputs"]
+
+
+@pytest.fixture(scope="module", autouse=True)
+def m4_stages_only(h):
+    """Milestone 4 scope: the runner stops at render (Milestone 5 stages are tested in test_production_m5.py)."""
+    with h.stages(until="metadata"):
+        yield
 
 
 @pytest.fixture(scope="module")

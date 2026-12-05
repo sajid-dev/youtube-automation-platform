@@ -34,6 +34,7 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
       </dl>
       <div className="actions">
         <Link href={`/videos/${video.id}/content`}>Content (script, scenes, sources)</Link>
+        {video.status === "ready_for_review" ? <Link href={`/review/videos/${video.id}`}>Review and decide</Link> : null}
         {RECOVERABLE_STATUSES.has(video.status) ? (
           <>
             <ActionButton body={{ action: "retry_video", subject_id: video.id }} label="Retry" />

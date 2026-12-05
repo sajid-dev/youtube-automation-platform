@@ -89,3 +89,23 @@ Image versions are pinned in `docker-compose.yml`. To upgrade (for example n8n):
 | `migrate` exited non-zero | `docker compose logs migrate`; fix the migration, then `docker compose up -d --wait` |
 | `n8n` unhealthy | `docker compose logs --tail 200 n8n`; database credentials in `.env` must match the ones used at first start |
 | Port 5678 in use | Set `N8N_HOST_PORT` in `.env` to a free port, then `docker compose up -d --wait` |
+| A video stays at stage `render` | The render stage polls the renderer job every `render_poll_seconds`. The renderer runs one job at a time, so a long-form render (several minutes) delays the next one. Job state and log: `docker compose exec renderer sh -c 'ls -t /work/jobs \| head'`, then `docker compose exec renderer tail /work/jobs/<job id>.log`. A job running when the renderer restarted is failed as `interrupted` and the stage retries it; unchanged scenes are reused from the segment cache |
+| A video ends in `quality_failed` | Open its `quality_report.json` (Drive folder or web review page): the failed checks name the reason. A technical failure (size, duration, audio, A/V sync) was already re-rendered once. Fix the cause (for example the script length), then produce the video again |
+| `stage-package` fails with `cost_mismatch` | The cost entries of the video do not add up to `videos.spent_usd`. Nothing was stored. Look at the video's `cost_entries` and the `budget_settle` events before retrying |
+
+## Rendering speed (reference)
+
+Measured on the development Mac with Docker Desktop at 3 CPUs, mock media, preset `medium`: a 48-second
+Short renders in under a minute and the whole Short pipeline takes about 1 minute 45 seconds; a
+345-second long-form video takes about 4–5 minutes to render (about 40–55 frames per second at 1080p,
+limited by encoding). The `render_quality` setting (`crf`, `preset`) trades size and quality against time.
+
+## Publishing
+
+| Symptom | Check |
+| ------- | ----- |
+| An approved video does not upload | The tick picks it up within 2 minutes. On the video page, look at the `upload` stage run. `channel_mismatch`: the adapter's sign-in is for another channel; nothing was uploaded. `approval_invalid`: the video or metadata changed after approval |
+| Upload waits for `youtube_quota` | The day's YouTube quota is used up; the stage continues after the reset at midnight Pacific time |
+| `publish` keeps waiting | YouTube is still processing the upload; it is asked again every `publish_poll_seconds` |
+| `upload_unverified` | An earlier upload with the same title has no duration yet, so the file is not sent again. It resolves once YouTube reports the duration; check YouTube Studio if the video ends `failed` |
+| Publication `failed` with `approval_invalid` | The re-check before changing privacy refused; the video is still private on YouTube |

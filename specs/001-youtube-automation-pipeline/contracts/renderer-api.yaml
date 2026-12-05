@@ -5,7 +5,11 @@ info:
   description: >
     Internal media service reachable only on the Compose backend network. Works only on files under
     /work (shared volume). No credentials, no internet access. Synchronous endpoints finish within
-    120 seconds; rendering is an asynchronous job, one at a time.
+    120 seconds; rendering is an asynchronous job, one at a time. Jobs are kept as files under
+    /work/jobs, so they survive a restart: a queued job is queued again, a running job becomes
+    failed with code interrupted (retryable). Each scene is rendered to a cached segment under
+    <output folder>/intermediate/render/segments, keyed by the scene's inputs and the template
+    version, so a re-render reuses unchanged scenes.
 servers:
   - url: http://renderer:8080
 paths:
@@ -229,8 +233,18 @@ paths:
                   job_id: { type: string }
                   status: { enum: [queued, running] }
         "409":
-          description: A job with the same idempotency_key exists; returns that job
-        "422": { $ref: "#/components/responses/Error" }
+          description: >
+            A job with the same idempotency_key exists; the body is that job, in the same shape as
+            GET /jobs/{job_id}. Job ID = "job-" + first 24 hex characters of sha256(idempotency_key).
+        "422":
+          description: >
+            invalid_spec (size not the format's template size, fps other than 30, duplicate scene
+            numbers, captions burned into long-form) or invalid_path (output_path not an .mp4 under
+            /work). Missing input files are reported by the job itself (status failed, code
+            missing_input), not here.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
   /jobs/{job_id}:
     get:
       summary: Job status
@@ -252,7 +266,50 @@ paths:
                   probe: { oneOf: [{ $ref: "#/components/schemas/ProbeResult" }, { type: "null" }] }
                   error: { oneOf: [{ $ref: "#/components/schemas/Error" }, { type: "null" }] }
                   log_path: { type: string }
-        "404": { $ref: "#/components/responses/Error" }
+                  stats:
+                    type: [object, "null"]
+                    description: Set when succeeded
+                    properties:
+                      segments: { type: integer }
+                      segments_reused: { type: integer, description: "Scene segments taken from the cache (FR-905)" }
+                      frames: { type: integer }
+                  idempotency_key: { type: string }
+                  created_at: { type: string, format: date-time }
+                  started_at: { type: [string, "null"], format: date-time }
+                  finished_at: { type: [string, "null"], format: date-time }
+        "404":
+          description: not_found (job ID unknown; e.g. the renderer's work volume was replaced)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /scratch/remove:
+    post:
+      summary: Delete a video's render scratch folder after packaging (FR-906)
+      description: >
+        Only a path ending in /intermediate/render under /work is accepted. Removing a folder that
+        no longer exists succeeds with removed false.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path]
+              properties:
+                path: { type: string, pattern: "^/work/.*/intermediate/render/?$" }
+      responses:
+        "200":
+          description: Removed (or already gone)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [path, removed, files]
+                properties:
+                  path: { type: string }
+                  removed: { type: boolean }
+                  files: { type: integer }
+        "422": { $ref: "#/components/responses/Error" }
 components:
   responses:
     Error:
@@ -266,7 +323,7 @@ components:
       required: [retryable, code, message]
       properties:
         retryable: { type: boolean }
-        code: { type: string, description: "missing_input, invalid_spec, invalid_path, ffmpeg_failed, out_of_resources, interrupted" }
+        code: { type: string, description: "missing_input, invalid_spec, invalid_path, not_found, ffmpeg_failed, out_of_resources, interrupted (job was running when the service restarted; retryable)" }
         message: { type: string }
     ProbeResult:
       type: object
@@ -306,7 +363,7 @@ components:
               duration_ms: { type: integer, minimum: 500 }
               motion: { enum: [zoom_in, zoom_out, pan_left, pan_right, none] }
               onscreen_text: { type: [string, "null"] }
-              fade_ms: { type: integer, default: 250 }
+              fade_ms: { type: integer, default: 250, minimum: 0, maximum: 2000 }
         voiceover_path: { type: string, pattern: "^/work/" }
         burn_captions_path: { type: [string, "null"], description: "ASS file for Shorts" }
         branding:
@@ -318,6 +375,6 @@ components:
         quality:
           type: object
           properties:
-            crf: { type: integer, default: 20 }
+            crf: { type: integer, default: 20, minimum: 14, maximum: 32 }
             preset: { enum: [veryfast, faster, fast, medium], default: medium }
-            audio_bitrate_kbps: { type: integer, default: 192 }
+            audio_bitrate_kbps: { type: integer, default: 192, minimum: 96, maximum: 320 }

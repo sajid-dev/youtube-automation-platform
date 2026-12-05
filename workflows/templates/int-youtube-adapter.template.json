@@ -18,6 +18,24 @@
         ]
       ]
     },
+    "Captions init": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read captions",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize YouTube error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
     "Channel check": {
       "main": [
         [
@@ -62,7 +80,57 @@
         [
           {
             "index": 0,
+            "node": "Captions init",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Read thumbnail",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
             "node": "Unknown operation",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read captions": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Upload captions",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "File missing",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read thumbnail": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Upload thumbnail",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "File missing",
             "type": "main"
           }
         ]
@@ -97,12 +165,48 @@
         ]
       ]
     },
+    "Upload captions": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return response",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize YouTube error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
     "Upload init": {
       "main": [
         [
           {
             "index": 0,
             "node": "Read video",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize YouTube error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Upload thumbnail": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return response",
             "type": "main"
           }
         ],
@@ -163,7 +267,7 @@
       ]
     }
   },
-  "description": "Channel YouTube adapter (research R3): holds ONE channel's YouTube OAuth credential and nothing else. Every call first runs channels.list?mine=true and aborts with channel_mismatch unless the authenticated channel equals expected_channel_id. Operations: channel_check, api_request {method, path, query, body}, upload_video {file_path, metadata} (resumable upload). Called only by int-youtube. TEMPLATE: copied per channel by scripts/new-channel-adapter.sh.",
+  "description": "Channel YouTube adapter (research R3): holds ONE channel's YouTube OAuth credential and nothing else. Every call first runs channels.list?mine=true and aborts with channel_mismatch unless the authenticated channel equals expected_channel_id. Operations: channel_check, api_request {method, path, query, body}, upload_video {file_path, metadata} (resumable upload), upload_captions {file_path, request {videoId, language, name}} (resumable), set_thumbnail {file_path, request {videoId}}. Called only by int-youtube. TEMPLATE: copied per channel by scripts/new-channel-adapter.sh.",
   "id": "TplYtAdapter0001",
   "name": "int-youtube-adapter--template",
   "nodes": [
@@ -275,8 +379,8 @@
       "name": "Operation",
       "parameters": {
         "mode": "expression",
-        "numberOutputs": 4,
-        "output": "={{ ({ channel_check: 0, api_request: 1, upload_video: 2 })[$json.operation] ?? 3 }}"
+        "numberOutputs": 6,
+        "output": "={{ ({ channel_check: 0, api_request: 1, upload_video: 2, upload_captions: 3, set_thumbnail: 4 })[$json.operation] ?? 5 }}"
       },
       "position": [
         1200,
@@ -465,6 +569,137 @@
       ],
       "type": "n8n-nodes-base.code",
       "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "__CREDENTIAL_ID__",
+          "name": "__CREDENTIAL_NAME__"
+        }
+      },
+      "id": "558bb1ce-f31f-567a-8c4c-a5ef7e8f2e5d",
+      "name": "Captions init",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify({ snippet: { videoId: $('Start').first().json.request.videoId, language: $('Start').first().json.request.language, name: $('Start').first().json.request.name || '', isDraft: false } }) }}",
+        "jsonQuery": "={{ JSON.stringify({ uploadType: 'resumable', part: 'snippet' }) }}",
+        "method": "POST",
+        "nodeCredentialType": "youTubeOAuth2Api",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          },
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "sendQuery": true,
+        "specifyBody": "json",
+        "specifyQuery": "json",
+        "url": "https://www.googleapis.com/upload/youtube/v3/captions"
+      },
+      "position": [
+        2160,
+        240
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "d54547f5-f348-5b01-8135-9434247a409a",
+      "name": "Read captions",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "fileSelector": "={{ $('Start').first().json.file_path }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        2400,
+        240
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "__CREDENTIAL_ID__",
+          "name": "__CREDENTIAL_NAME__"
+        }
+      },
+      "id": "d83ea1e0-58d3-5047-8f04-461267902c7a",
+      "name": "Upload captions",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "method": "PUT",
+        "nodeCredentialType": "youTubeOAuth2Api",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "url": "={{ $('Captions init').first().json.headers.location }}"
+      },
+      "position": [
+        2640,
+        240
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "c2fe62a4-7c0b-5b5b-b3fb-2ab15aa943fb",
+      "name": "Read thumbnail",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "fileSelector": "={{ $('Start').first().json.file_path }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        2400,
+        480
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "__CREDENTIAL_ID__",
+          "name": "__CREDENTIAL_NAME__"
+        }
+      },
+      "id": "96cd896c-48f1-583a-b571-f29e68db0b51",
+      "name": "Upload thumbnail",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "jsonQuery": "={{ JSON.stringify({ videoId: $('Start').first().json.request.videoId, uploadType: 'media' }) }}",
+        "method": "POST",
+        "nodeCredentialType": "youTubeOAuth2Api",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "url": "https://www.googleapis.com/upload/youtube/v3/thumbnails/set"
+      },
+      "position": [
+        2640,
+        480
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
     }
   ],
   "settings": {

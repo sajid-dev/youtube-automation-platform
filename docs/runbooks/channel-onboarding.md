@@ -97,6 +97,9 @@ Use the slug you will give the channel (lowercase letters, digits, dashes). The 
   and publishes it;
 - prints `adapter_workflow_id=...`. Keep that value for the form.
 
+An adapter created before Milestone 6 lacks the captions and thumbnail uploads: create it again
+from the current template (delete the old file and workflow first) and keep the same credential.
+
 (The plan describes duplicating the template by hand in the editor; the script does the same thing
 reproducibly and binds the copy to exactly one credential.)
 
@@ -179,6 +182,14 @@ Do this once after the one-time setup with a test channel, then fill in the reco
 
 Until this record has a passing row, treat live Drive and YouTube access as **unverified**.
 
+4. Publishing (Milestone 6): approve one finished test video with **keep private**. Expected: a
+   private video on the test channel with title, description, tags, captions, thumbnail and the
+   synthetic-content setting; its URL on the video page; no second upload on later ticks. Then check
+   one **publish at a time** approval and confirm the scheduled time in YouTube Studio.
+5. In Google Cloud Console, confirm the quota costs of `videos.insert`, `captions.insert`,
+   `thumbnails.set` and `videos.update` and set them with `confirmed` in `provider_quotas`.
+
 | Date | Check | Result |
 | ---- | ----- | ------ |
 | — | Live Drive folders, live channel check, mismatch refusal | not run yet |
+| — | Live private upload, captions, thumbnail, processing status, privacy change, scheduling | not run yet |

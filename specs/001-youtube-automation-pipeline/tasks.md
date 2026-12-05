@@ -715,13 +715,14 @@ to and including metadata, with all intermediate artifacts stored in Drive.
   - Done: matches the contract.
   - Implemented (Milestone 4) with a deviation: the default font is DejaVu Sans Bold from the image's Debian `fonts-dejavu-core` package (DejaVu licence, noted in `renderer/fonts/README.md`) instead of font files in `renderer/fonts/`; a channel font and logo are accepted as `branding.font_path` / `logo_path`. Also returns `lines`. `renderer/tests/test_thumbnail.py` asserts size, dimensions, the 2 MB limit and long-text handling. Evidence: `scripts/run-tests.sh` on a fresh test stack, all six steps passed (2026-12-05: lint 43 workflow files, static 57, renderer and web image tests, stack 393).
 
-- [ ] T062 [US2] Build the renderer integration (sync endpoints, job submit and poll, error mapping) in workflows/int/int-renderer.json
+- [X] T062 [US2] Build the renderer integration (sync endpoints, job submit and poll, error mapping) in workflows/int/int-renderer.json
   - Depends: T058, T059, T060, T061, T027
   - Files: `workflows/int/int-renderer.json`, `workflows/test/test-int-renderer.json`
   - Do: operations `probe`, `image_check`, `audio_concat`, `captions`, `thumbnail`, `submit_job`, `get_job`; timeouts (120 s sync); renderer errors mapped to the normalized error object (`out_of_resources`, `interrupted` retryable).
   - Verify: test-stack test for one success and one failure per operation group.
   - Done: stages can use the renderer.
-  - Partly implemented (Milestone 4), left open: `workflows/int/int-renderer.json` has every operation, with a 120 s timeout for sync calls and renderer errors mapped to the normalized error object (no response → retryable `renderer_unavailable`). Tested in `tests/e2e/test_caps_media.py` and through every Milestone 4 stage. Not done: the renderer has no `/jobs` endpoints until Milestone 5 (T078–T080), so `submit_job` / `get_job` are untested and need a success and a failure test then. No separate `workflows/test/test-int-renderer.json` (tests go through `test-harness`).
+  - Milestone 4 state (since completed): `workflows/int/int-renderer.json` has every operation, with a 120 s timeout for sync calls and renderer errors mapped to the normalized error object (no response → retryable `renderer_unavailable`). Tested in `tests/e2e/test_caps_media.py` and through every Milestone 4 stage. Not done: the renderer has no `/jobs` endpoints until Milestone 5 (T078–T080), so `submit_job` / `get_job` are untested and need a success and a failure test then. No separate `workflows/test/test-int-renderer.json` (tests go through `test-harness`).
+  - Completed (Milestone 5): `submit_job`, `get_job` and `remove_scratch` have success and failure cases in `tests/e2e/test_caps_media.py` (through `test-harness`, no separate `test-int-renderer.json`). Evidence (2026-12-05): `tests/e2e/test_caps_media.py` + `tests/e2e/test_production_m5.py` 23 passed on the test stack; workflow lint 49 files, 0 violations. The last full `scripts/run-tests.sh` was stopped at the user's request during the stack tests (lint, secret scan, 57 static, renderer and web image tests had passed; no failure shown up to about 72% of the stack tests), so full regression is still pending.
 
 - [X] T063 [US2] Build the image capability (fal.ai synchronous endpoint, aspect ratios, budget, mock) in workflows/cap/cap-image.json
   - Depends: T039, T057
@@ -854,33 +855,37 @@ marks a video ready for review.
 **Checkpoint**: With mock providers, both formats reach `ready_for_review` with a passing quality
 report, complete Drive folder, reconciled cost report, and updated manifest.
 
-- [ ] T078 [US2] Implement the renderer job engine (single worker, file-backed job state, idempotency key, restart handling) in renderer/app/jobs.py and renderer/tests/test_jobs.py
+- [X] T078 [US2] Implement the renderer job engine (single worker, file-backed job state, idempotency key, restart handling) in renderer/app/jobs.py and renderer/tests/test_jobs.py
   - Depends: T058
   - Files: `renderer/app/jobs.py`, `renderer/app/main.py`, `renderer/tests/test_jobs.py`
   - Do: `POST /jobs` (202, 409 for an existing `idempotency_key`), `GET /jobs/{id}`; state in `/work/jobs/<id>.json`; on startup mark `running` jobs `failed` with `interrupted` (retryable); logs to `/work/jobs/<id>.log`.
   - Verify: tests for queueing, duplicate key, and restart behavior.
   - Done: async jobs match the contract.
+  - Implemented (Milestone 5): `renderer/tests/test_jobs.py`. Renderer image tests passed in step 4 of `scripts/run-tests.sh` (2026-12-05).
 
-- [ ] T079 [US2] Implement per-scene segment rendering templates for both formats (image motion, clip trim/loop, scale/pad, fades, on-screen text, logo) in renderer/app/segments.py and renderer/app/templates.py
+- [X] T079 [US2] Implement per-scene segment rendering templates for both formats (image motion, clip trim/loop, scale/pad, fades, on-screen text, logo) in renderer/app/segments.py and renderer/app/templates.py
   - Depends: T078
   - Files: `renderer/app/segments.py`, `renderer/app/templates.py`, `renderer/tests/test_segments.py`
   - Do: templates `short` (1080×1920) and `long` (1920×1080) at 30 fps; motions `zoom_in`, `zoom_out`, `pan_left`, `pan_right`, `none`; segments cached by input hash so retries re-render only changed scenes (FR-903, FR-905).
   - Verify: each motion renders a segment of the exact requested duration (± 1 frame) and size.
   - Done: segments reusable across retries.
+  - Implemented (Milestone 5): `renderer/tests/test_segments.py` (every motion, both formats, exact frame count). Renderer image tests passed in step 4 of `scripts/run-tests.sh` (2026-12-05).
 
-- [ ] T080 [US2] Implement final assembly (concat, voiceover mux, Shorts caption burn-in, encoding, fast start) in renderer/app/render.py
+- [X] T080 [US2] Implement final assembly (concat, voiceover mux, Shorts caption burn-in, encoding, fast start) in renderer/app/render.py
   - Depends: T079, T060
   - Files: `renderer/app/render.py`, `renderer/app/main.py`
   - Do: concat demuxer; mux `voiceover.mp3`; burn `captions.ass` for Shorts only (FR-904); H.264 CRF 20 yuv420p + AAC 192 kbps; `+faststart`; job result includes a probe; segments and temporary files kept under the video's `/work/.../intermediate/render/` and deleted at packaging (FR-906).
   - Verify: covered by T081.
   - Done: full render job works.
+  - Implemented (Milestone 5): covered by `renderer/tests/test_render.py`. Renderer image tests passed in step 4 of `scripts/run-tests.sh` (2026-12-05).
 
-- [ ] T081 [US2] Add render tests for both formats, A/V sync, and repeatability in renderer/tests/test_render.py
+- [X] T081 [US2] Add render tests for both formats, A/V sync, and repeatability in renderer/tests/test_render.py
   - Depends: T080
   - Files: `renderer/tests/test_render.py`
   - Do: Short and long fixtures render with correct dimensions; video length equals voiceover within 0.5 s (AC-901); audio present; captions burned only for Shorts (frame sample check); second render of the same spec reuses segments and yields equal duration and dimensions (FR-905).
   - Verify: passes in CI-local run (`scripts/run-tests.sh`).
   - Done: renderer meets the contract.
+  - Implemented (Milestone 5): `renderer/tests/test_render.py` passed in step 4 of `scripts/run-tests.sh` (2026-12-05).
 
 - [ ] T082 [US2] Build the asynchronous render stage (render spec from scenes and assets, submit, poll, store final video) in workflows/stage/stage-render.json
   - Depends: T080, T062, T077
@@ -888,27 +893,31 @@ report, complete Drive folder, reconciled cost report, and updated manifest.
   - Do: build `RenderSpec` from `scenes`, `assets`, channel branding, and format; `idempotency_key` = video + attempt + input hash; return `waiting`; on poll success store `final_video.mp4` and `intermediate/render_spec.json` via `int-drive-file`; failure mapped to the normalized error (FR-901–902).
   - Verify: covered by T087.
   - Done: final video stored and recorded.
+  - Partly implemented (Milestone 5), left open: `stage-render` works for both formats and is tested in `tests/e2e/test_production_m5.py`. Not done: the channel logo from `Brand/` is not fetched and passed as `branding.logo_path` (see T075).
 
-- [ ] T083 [US2] Build quality validation with one automatic fix and the quality report in workflows/stage/stage-validate.json
+- [X] T083 [US2] Build quality validation with one automatic fix and the quality report in workflows/stage/stage-validate.json
   - Depends: T082, T058
   - Files: `workflows/stage/stage-validate.json`
   - Do: checks from [contracts/artifacts.md](contracts/artifacts.md) `quality_report.json`: dimensions and orientation, duration range, audio present and not silent, A/V length within 0.5 s, caption timing within tolerance, artifacts complete in Drive, script check passed, ≥ 2 source domains, metadata limits, duplicate topic, clip limit; first technical failure → `send_back` to `render` (FR-1005); otherwise `quality_failed` with reasons and notification; thresholds from `settings` (FR-1001–1006).
   - Verify: covered by T087.
   - Done: only passing videos continue (BR-1001).
+  - Implemented (Milestone 5): `stage-validate`, 13 checks; failure paths in `tests/e2e/test_production_m5.py`. Evidence (2026-12-05): `tests/e2e/test_caps_media.py` + `tests/e2e/test_production_m5.py` 23 passed on the test stack; workflow lint 49 files, 0 violations. The last full `scripts/run-tests.sh` was stopped at the user's request during the stack tests (lint, secret scan, 57 static, renderer and web image tests had passed; no failure shown up to about 72% of the stack tests), so full regression is still pending.
 
-- [ ] T084 [US2] Build packaging: remaining uploads, reconciled cost report, manifest update, and scratch cleanup in workflows/stage/stage-package.json
+- [X] T084 [US2] Build packaging: remaining uploads, reconciled cost report, manifest update, and scratch cleanup in workflows/stage/stage-package.json
   - Depends: T083, T030, T021
   - Files: `workflows/stage/stage-package.json`
   - Do: ensure every FR-1101 file is stored; build `cost_report.json` from `cost_entries` and fail if totals differ by ≥ $0.01 (AC-1402); rewrite the channel `manifest.json` for the date; delete the video's renderer scratch (`intermediate/render/`) once everything is stored (FR-906, constitution IV); FR-1102–1105, FR-1408. Status stays `producing`; `stage-review-request` sets `ready_for_review`.
   - Verify: covered by T087.
   - Done: complete Drive folder per video.
+  - Implemented (Milestone 5): `stage-package` with `int-manifest`. Evidence (2026-12-05): `tests/e2e/test_caps_media.py` + `tests/e2e/test_production_m5.py` 23 passed on the test stack; workflow lint 49 files, 0 violations. The last full `scripts/run-tests.sh` was stopped at the user's request during the stack tests (lint, secret scan, 57 static, renderer and web image tests had passed; no failure shown up to about 72% of the stack tests), so full regression is still pending.
 
-- [ ] T085 [US2] Build the daily summary and manifest finalization with 7-day cost warning and approval rate in workflows/ops/ops-daily-summary.json
+- [X] T085 [US2] Build the daily summary and manifest finalization with 7-day cost warning and approval rate in workflows/ops/ops-daily-summary.json
   - Depends: T084
   - Files: `workflows/ops/ops-daily-summary.json`
   - Do: schedule 23:55 local; write `Daily-Summaries/YYYY-MM-DD.json` per contract (planned, produced, skipped with reasons, failed, awaiting review, published, spend by provider/model/channel/video vs caps); warn when the 7-day average cost per video exceeds the format target (FR-1409); include approval rate (SC-012); finalize manifests (FR-1104).
   - Verify: covered by T087.
   - Done: AC-1102 satisfied.
+  - Implemented (Milestone 5): `ops-daily-summary`. Evidence (2026-12-05): `tests/e2e/test_caps_media.py` + `tests/e2e/test_production_m5.py` 23 passed on the test stack; workflow lint 49 files, 0 violations. The last full `scripts/run-tests.sh` was stopped at the user's request during the stack tests (lint, secret scan, 57 static, renderer and web image tests had passed; no failure shown up to about 72% of the stack tests), so full regression is still pending.
 
 - [ ] T086 [US3] Build the review request notification with Drive links and the local review address in workflows/stage/stage-review-request.json
   - Depends: T084, T025, T114
@@ -916,13 +925,15 @@ report, complete Drive folder, reconciled cost report, and updated manifest.
   - Do: email with channel, title, format, cost, quality summary, Drive links, and the review address `<settings.web_base_url>/review/videos/<video_id>` (T114) (FR-1202); stage succeeds once recorded even if email fails (event + retry by housekeeping); on success it sets the video to `ready_for_review`.
   - Verify: covered by T087 and T093.
   - Done: Operator is told when a video is ready.
+  - Partly implemented (Milestone 5), left open: `stage-review-request` sends the notification, records a failed email as an event and sets `ready_for_review` (tested in `tests/e2e/test_production_m5.py`). Not done: the housekeeping retry of failed notifications (Milestone 7) and the T093 checks (Milestone 6).
 
-- [ ] T087 [US2] Add end-to-end tests from planning to `ready_for_review` and quality-failure paths in workflows/test/test-production-m5.json and tests/e2e/test_production_m5.py
+- [X] T087 [US2] Add end-to-end tests from planning to `ready_for_review` and quality-failure paths in workflows/test/test-production-m5.json and tests/e2e/test_production_m5.py
   - Depends: T082, T083, T084, T085, T086, T013
   - Files: as named
   - Do: Short and long-form complete to `ready_for_review` with a passing quality report, all files, and a recorded review notification (AC-1001, AC-1101); a 70-second Short fixture → one re-render then `quality_failed` (quickstart V7b); cost report matches the ledger; manifest and daily summary written.
   - Verify: passes in the test stack.
   - Done: US2 independently testable end to end (Milestone 5 checkpoint).
+  - Implemented (Milestone 5): `tests/e2e/test_production_m5.py` through `test-harness` (no separate `test-production-m5.json`). Evidence (2026-12-05): `tests/e2e/test_caps_media.py` + `tests/e2e/test_production_m5.py` 23 passed on the test stack; workflow lint 49 files, 0 violations. The last full `scripts/run-tests.sh` was stopped at the user's request during the stack tests (lint, secret scan, 57 static, renderer and web image tests had passed; no failure shown up to about 72% of the stack tests), so full regression is still pending.
 
 ---
 
@@ -941,6 +952,7 @@ video is never published.
   - Do: per [contracts/web-app.md](contracts/web-app.md) `/review/videos/[id]` (replaces section 1 of the former n8n review page): preview player with captions track (T122), thumbnail, title, description, tags, duration, Drive links, cost vs cap, quality summary, synthetic-content toggle (default on); decision form posting the displayed `video_sha256` and `metadata_sha256` to `POST /api/decisions`; a `409 hash_mismatch` reloads the current version (FR-1708).
   - Verify: covered by T093 and T124.
   - Done: review package complete on one page (SC-007).
+  - Implemented, unverified (Milestone 6): `web/src/app/review/videos/[id]/page.tsx`, `web/src/server/queries/review.ts`, `web/src/components/video-decision.tsx`; tests in `tests/web/test_review_flow.py`. Not run: the user asked on 2026-12-05 that tests, lint and pipeline checks not be run until the end, so this task stays open.
 
 - [ ] T089 [US3] Add video decisions (publish now, at a time, keep private, reject with reason) with hash re-check to workflows/ui/ui-review-decision.json
   - Depends: T088, T047
@@ -948,6 +960,7 @@ video is never published.
   - Do: per [contracts/review-webhooks.md](contracts/review-webhooks.md) `POST /webhook/ui/decision` (Header Auth, JSON): recompute hashes and refuse on mismatch with `409 hash_mismatch`; future `publish_at` converted from local time; write `approvals` (video) and set `approved` or `rejected` in one transaction; store the rejection reason on the topic (FR-1206); no default or automatic approval path (BR-1201).
   - Verify: covered by T093.
   - Done: FR-1201, FR-1203–1204 for videos.
+  - Implemented, unverified (Milestone 6): video branch in `ui-review-decision` calling `record_video_decision()` (migration `20261205000014_publishing.sql`); tests in `tests/db/test_publishing.py`, `tests/e2e/test_publishing.py`. Not run: the user asked on 2026-12-05 that tests, lint and pipeline checks not be run until the end, so this task stays open.
 
 - [ ] T090 [US3] Build the private upload stage with channel verification, upload intent, adopt-existing guard, captions, and thumbnail in workflows/stage/stage-upload.json
   - Depends: T089, T033
@@ -955,6 +968,7 @@ video is never published.
   - Do: per plan.md section 5 and research R5: quota check; adapter channel check (FR-1302); create `publications` with `upload_intent_at`; if a prior intent has no video ID, list the channel's uploads since that intent and adopt a private video with the same title and a duration within 1 second of the final video; else `upload_video` (re-downloading `final_video.mp4` from Drive if the working copy is gone) with `privacyStatus=private` always explicit and never `publishAt`, `selfDeclaredMadeForKids`, `containsSyntheticMedia` from the approval; store `youtube_video_id` and URL immediately (FR-1304); `captions.insert`; `thumbnails.set` (Shorts failure tolerated); status `publishing` (FR-1301).
   - Verify: covered by T093 and T102.
   - Done: one private upload per approved video.
+  - Implemented, unverified (Milestone 6): `stage-upload` with `int-local-asset`, `int-youtube-find-upload`, `int-youtube-extras`; adapter template extended with captions and thumbnail uploads; live YouTube calls never made. Not run: the user asked on 2026-12-05 that tests, lint and pipeline checks not be run until the end, so this task stays open.
 
 - [ ] T091 [US3] Build the publish stage (poll processing, re-check approval and hashes, apply the choice, notify) in workflows/stage/stage-publish.json
   - Depends: T090
@@ -962,6 +976,7 @@ video is never published.
   - Do: `waiting` until processing succeeds or fails; re-validate the approval and hashes immediately before any privacy change (BR-1302); on mismatch make no change, keep the video private, set the publication `failed` with `approval_invalid`, and notify; `approve_publish_now` → public; `approve_publish_at` → set `publishAt` (privacy stays private; publish now if the time has passed), status `scheduled`; `approve_keep_private` → status `private`; set `published_at`, video `published`; notify (FR-1303, FR-1307); processing failure → `failed` + notification.
   - Verify: covered by T093.
   - Done: AC-1201 enforced at publish time.
+  - Implemented, unverified (Milestone 6): `stage-publish`; live YouTube calls never made. Not run: the user asked on 2026-12-05 that tests, lint and pipeline checks not be run until the end, so this task stays open.
 
 - [ ] T092 [US3] Add publication status tracking to manifests, the daily summary, the web history, and the status history in workflows/stage/stage-publish.json, workflows/ops/ops-daily-summary.json, web/src/app/videos/[id]/page.tsx
   - Depends: T091, T085, T120
@@ -969,6 +984,7 @@ video is never published.
   - Do: every `publications.status` change logs an event with timestamp (FR-1305); manifests show YouTube URL and status; daily summary counts published, scheduled, private; the web video page (T120) shows publication status, scheduled time, and the YouTube link, and the overview lists recent publications.
   - Verify: covered by T093.
   - Done: AC-1302 visible to the Operator.
+  - Implemented, unverified (Milestone 6): `publication_status` events, `publications` counts in the daily summary, manifest rewrite, recent publications on the overview. Not run: the user asked on 2026-12-05 that tests, lint and pipeline checks not be run until the end, so this task stays open.
 
 - [ ] T093 [US3] Add approval-gate and publishing tests (mock adapter) in workflows/test/test-publishing.json and tests/e2e/test_publishing.py
   - Depends: T086, T088, T089, T090, T091, T092, T013
@@ -976,6 +992,7 @@ video is never published.
   - Do: approve now → mock upload called with explicit private, then public; scheduled path (the mock upload request carries no `publishAt`; `stage-publish` sets it) and keep-private path; reject → never uploaded, reason stored; changed metadata after approval → approval void, publish refused, back to review (quickstart V5); stale hash on submit → refused; adapter returning another channel ID → `channel_mismatch`, nothing uploaded (quickstart V6, AC-202); no publish without approval (SC-002).
   - Verify: passes in the test stack.
   - Done: US3 acceptance scenarios 1–4 automated (Milestone 6 checkpoint).
+  - Written, unverified (Milestone 6): `tests/e2e/test_publishing.py` through `test-harness` (no separate `test-publishing.json`). Not run: the user asked on 2026-12-05 that tests, lint and pipeline checks not be run until the end, so this task stays open.
 
 - [ ] T124 [US8] Add web review-flow tests in tests/web/test_review_flow.py
   - Depends: T088, T089, T093, T046
@@ -983,6 +1000,7 @@ video is never published.
   - Do: against the test stack and the mock adapter: sign in; approve a niche and a channel link through the web; approve a video through `/api/decisions` → same `approvals` row and status as the n8n path, private upload, then the chosen visibility; stale hashes → 409 and nothing recorded; reject with reason → stored on the topic; unauthenticated and cross-origin decisions refused (US8 scenarios 1–3, AC-1702).
   - Verify: passes in `scripts/run-tests.sh`.
   - Done: US8 review path automated.
+  - Written, unverified (Milestone 6): `tests/web/test_review_flow.py`. Not run: the user asked on 2026-12-05 that tests, lint and pipeline checks not be run until the end, so this task stays open.
 
 - [ ] T129 [US8] Add web integration tests for database connectivity, n8n integration, channel isolation, approval enforcement, status updates, and regression of existing workflows in tests/web/test_integration.py
   - Depends: T124, T121, T123, T128, T122
@@ -990,6 +1008,7 @@ video is never published.
   - Do: in the test stack with two mock channels and fixture videos (W4): (1) **PostgreSQL**: the web process is connected as `ytauto_web` (`pg_stat_activity.usename`); with `postgres` stopped, pages answer a generic error and `web` stays up; after restart pages recover without a web restart; (2) **n8n**: every `/api/decisions`, `/api/actions`, `/api/settings` call reaches its real `ui-` webhook and leaves an event with `data.source = "web"`; with n8n stopped → `503 orchestrator_unavailable` and no database change; (3) **channel isolation**: channel A's page shows none of channel B's videos, costs, or events; `produce_now` for A creates a video only on A; an action or decision pairing a video of B with channel A is refused (`channel_mismatch`) and records nothing; each preview and Drive link of a video points into its own channel's folder; (4) **approval enforcement**: `ytauto_web` cannot insert or update `approvals` or `videos`; a decision for a video not `ready_for_review` → `409 not_pending`; with a voided approval `stage-publish` still refuses (constitution V); (5) **status updates**: a stage outcome applied by n8n through the harness appears on the video and monitor pages on the next request, with its execution link; (6) **regression**: the existing smoke, db, and e2e suites run with `web` in the stack (T116) and stay green, and `scripts/export-workflows.sh --test` shows no diff for workflows the web work does not list in plan section 14.
   - Verify: passes in `scripts/run-tests.sh`.
   - Done: AC-1701–AC-1704 and the US8 independent test automated; existing automation proven unaffected.
+  - Partly written, unverified (Milestone 6): `tests/web/test_integration.py`. Missing: the settings route (`ui-settings` arrives with T126), a channel/video mismatch case (the decision body carries no channel) and the workflow export comparison. Not run: the user asked on 2026-12-05 that tests, lint and pipeline checks not be run until the end, so this task stays open.
 
 ---
 

@@ -18,6 +18,11 @@ export type EventSummary = {
   stage: string | null; message: string | null;
 };
 
+export type RecentPublication = {
+  video_id: number; channel_slug: string; title: string | null; status: string; youtube_url: string | null;
+  publish_at: Date | null; published_at: Date | null;
+};
+
 export class TimezoneMissing extends Error {}
 
 export async function productionDay(): Promise<string> {
@@ -32,7 +37,7 @@ export async function productionDay(): Promise<string> {
 
 export async function overview() {
   const day = await productionDay();
-  const [summary, budget, channels, counts, events] = await Promise.all([
+  const [summary, budget, channels, counts, events, publications] = await Promise.all([
     statusSummary(day),
     queryOne<{ s: DayBudget }>(`SELECT budget_status(NULL, NULL) AS s`),
     query<ChannelSpend>(
@@ -57,6 +62,12 @@ export async function overview() {
               e.stage::text AS stage, e.message
          FROM events e LEFT JOIN channels c ON c.id = e.channel_id
         ORDER BY e.occurred_at DESC, e.id DESC LIMIT 15`),
+    query<RecentPublication>(
+      `SELECT p.video_id, c.slug AS channel_slug, coalesce(v.title, t.title) AS title, p.status::text AS status,
+              p.youtube_url, p.publish_at, p.published_at
+         FROM publications p JOIN videos v ON v.id = p.video_id JOIN channels c ON c.id = p.channel_id
+         LEFT JOIN topics t ON t.id = v.topic_id
+        ORDER BY p.updated_at DESC, p.video_id DESC LIMIT 10`),
   ]);
-  return { day, summary, budget: budget!.s, channels, counts: counts!, events };
+  return { day, summary, budget: budget!.s, channels, counts: counts!, events, publications };
 }

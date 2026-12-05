@@ -26,7 +26,7 @@ No variable starts with `NEXT_PUBLIC_`.
 | Path | Shows | Actions (route) |
 | ---- | ----- | --------------- |
 | `/login` | password field | `POST /api/login` |
-| `/` | today's plan, videos by status, spend vs caps (`budget_status`), awaiting review, needs attention, recent events | run niche discovery |
+| `/` | today's plan, videos by status, spend vs caps (`budget_status`), awaiting review, needs attention, recent publications, recent events | run niche discovery |
 | `/channels` | channels with status, last auth check, allocation, today's videos, spend | link "Register channel" → n8n onboarding form |
 | `/channels/[id]` | channel detail, niche, Drive folder, recent videos | verify, pause, resume, produce now (format) |
 | `/niches`, `/niches/[id]` | recommended / approved / rejected niches with five scores, rationale, pillars, example topics, evidence links, risk flags; pending channel links | approve / reject niche or link |

@@ -341,6 +341,8 @@ workflow passes the wrong pair.
   `failed` with `approval_invalid`, and the Operator is notified.
 - Quota costs and daily limits per bucket are rows in `provider_quotas`; `int-youtube` increments
   `quota_usage` and defers calls that would exceed the limit until the Pacific-midnight reset.
+- Status (Milestone 6): implemented against the mock adapter; neither the tests nor any live
+  YouTube call has been run. A used-up quota puts the stage into `waiting` until the reset.
 
 ### 6. AI provider integration boundaries
 
@@ -393,6 +395,9 @@ flowchart LR
   Progress and logs go to `/work/jobs/<job_id>.json`.
 - The tick polls `GET /jobs/{id}`; on success the stage stores `final_video.mp4` in Drive. A
   renderer restart marks running jobs failed (retryable); the retry reuses cached segments.
+- Status (Milestone 5): implemented as above, except that `stage-render` does not yet pass the
+  channel logo from `Brand/` (the renderer accepts `branding.logo_path`; fetching it from Drive is
+  open with T075 and T082).
 
 ### 9. Budget and cost tracking
 

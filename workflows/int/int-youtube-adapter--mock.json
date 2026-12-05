@@ -11,6 +11,46 @@
         ]
       ]
     },
+    "Patch?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Save state",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Respond": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Patch?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Save state": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return",
+            "type": "main"
+          }
+        ]
+      ]
+    },
     "Start": {
       "main": [
         [
@@ -23,7 +63,7 @@
       ]
     }
   },
-  "description": "Mock channel adapter used when settings.integration_modes.youtube = mock (test stack, dry runs). Same contract as a real adapter, no credential. The authenticated channel is expected_channel_id unless settings.mock_youtube.authenticated_channel_ids maps it to another ID (used to test channel_mismatch).",
+  "description": "Mock channel adapter used when settings.integration_modes.youtube = mock (test stack, dry runs). Same contract as a real adapter, no credential. It keeps what was uploaded in settings.mock_youtube_state, so listing uploads, processing status, captions, thumbnail and privacy changes behave like YouTube. The authenticated channel is expected_channel_id unless settings.mock_youtube.authenticated_channel_ids maps it to another ID; other settings.mock_youtube keys select failures.",
   "id": "IntYtAdapterMock",
   "name": "int-youtube-adapter--mock",
   "nodeGroups": [],
@@ -56,7 +96,7 @@
         "options": {
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
         },
-        "query": "SELECT $1::jsonb AS input,\n       coalesce(setting('mock_youtube') -> 'authenticated_channel_ids' ->> ($1::jsonb ->> 'expected_channel_id'),\n                $1::jsonb ->> 'expected_channel_id') AS authenticated;"
+        "query": "SELECT $1::jsonb AS input,\n       coalesce(setting('mock_youtube') -> 'authenticated_channel_ids' ->> ($1::jsonb ->> 'expected_channel_id'),\n                $1::jsonb ->> 'expected_channel_id') AS authenticated,\n       coalesce(setting('mock_youtube'), '{}'::jsonb) AS variants,\n       coalesce(setting('mock_youtube_state') -> 'videos', '{}'::jsonb) AS videos;"
       },
       "position": [
         240,
@@ -69,10 +109,81 @@
       "id": "46e26873-1e72-5510-a3ea-0851adfcf13b",
       "name": "Respond",
       "parameters": {
-        "jsCode": "return $input.all().map(i => {\n  const j = i.json.input || {}, got = i.json.authenticated;\n  if (!j.expected_channel_id || got !== j.expected_channel_id) {\n    return { json: { ok: false, error: { retryable: false, code: 'channel_mismatch', provider: 'youtube', http_status: null,\n      message: `authenticated channel ${got || 'none'} is not the expected ${j.expected_channel_id}` } } };\n  }\n  if (j.operation === 'channel_check') return { json: { ok: true, channel_id: got, error: null } };\n  if (j.operation === 'api_request') return { json: { ok: true, response: { kind: 'mock', items: [] }, error: null } };\n  if (j.operation === 'upload_video') {\n    const id = 'mock' + Math.abs([...String(j.file_path) + Date.now()].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)).toString(36);\n    return { json: { ok: true, response: { kind: 'youtube#video', id, status: { privacyStatus: j.metadata?.status?.privacyStatus ?? null } }, error: null } };\n  }\n  return { json: { ok: false, error: { retryable: false, code: 'invalid_input', message: 'unknown operation', provider: 'youtube', http_status: null } } };\n});"
+        "jsCode": "// Mock of the YouTube calls the system makes. Failure variants (settings.mock_youtube): upload 'fail' |\n// 'crash_after_create', processing 'pending' | 'failed', captions 'fail', thumbnail 'fail', privacy 'fail'.\nconst r = $input.first().json, j = r.input || {}, got = r.authenticated, v = r.variants || {}, videos = r.videos || {};\nconst err = (code, message, retryable = false) => [{ json: { out: { ok: false, error: { retryable, code, message, provider: 'youtube', http_status: null } }, patch: null } }];\nconst ok = (response, patch = null) => [{ json: { out: { ok: true, response, error: null }, patch } }];\nconst me = j.expected_channel_id;\nif (!me || got !== me) return err('channel_mismatch', `authenticated channel ${got || 'none'} is not the expected ${me}`);\nif (j.operation === 'channel_check') return [{ json: { out: { ok: true, channel_id: got, error: null }, patch: null } }];\nconst q = j.request || {}, mine = Object.values(videos).filter(x => x.channel === me);\nconst find = (id) => mine.find(x => x.id === id);\nif (j.operation === 'upload_video') {\n  if (v.upload === 'fail') return err('provider_unavailable', 'upload failed (mock)', true);\n  const id = 'mock' + Date.now().toString(36) + Math.floor(Math.random() * 1679616).toString(36);\n  const s = (j.metadata || {}).status || {};\n  const video = { id, channel: me, title: ((j.metadata || {}).snippet || {}).title || '', duration_ms: q.duration_ms || 0,\n    published_at: new Date().toISOString(), privacy: s.privacyStatus || 'public', publish_at: null, sent_status: s, updates: [],\n    captions: false, thumbnail: false };\n  if (v.upload === 'crash_after_create') return [{ json: { out: { ok: false, error: { retryable: true, code: 'provider_unavailable', message: 'connection lost after the upload (mock)', provider: 'youtube', http_status: null } }, patch: video } }];\n  return ok({ kind: 'youtube#video', id, status: { privacyStatus: video.privacy } }, video);\n}\nif (j.operation === 'upload_captions' || j.operation === 'set_thumbnail') {\n  const key = j.operation === 'upload_captions' ? 'captions' : 'thumbnail';\n  const video = find(q.videoId);\n  if (!video) return err('not_found', 'no such video (mock)');\n  if (v[key] === 'fail') return err('provider_error', `${key} refused (mock)`);\n  return ok({ kind: 'mock', videoId: video.id }, { ...video, [key]: true });\n}\nif (j.operation !== 'api_request') return err('invalid_input', 'unknown operation');\nconst method = q.method || 'GET', query = q.query || {};\nif (method === 'GET' && q.path === 'channels') return ok({ items: [{ id: me, contentDetails: { relatedPlaylists: { uploads: 'UU' + me } } }] });\nif (method === 'GET' && q.path === 'playlistItems') {\n  return ok({ items: [...mine].sort((a, b) => b.published_at.localeCompare(a.published_at)).slice(0, query.maxResults || 25).map(x => ({ contentDetails: { videoId: x.id } })) });\n}\nif (method === 'GET' && q.path === 'videos') {\n  const proc = v.processing === 'pending' ? 'processing' : v.processing === 'failed' ? 'failed' : 'succeeded';\n  const items = String(query.id || '').split(',').map(find).filter(Boolean).map(x => ({ id: x.id,\n    snippet: { title: x.title, publishedAt: x.published_at, channelId: me }, contentDetails: { duration: `PT${Math.round(x.duration_ms / 1000)}S` },\n    status: { privacyStatus: x.privacy, publishAt: x.publish_at, uploadStatus: proc === 'succeeded' ? 'processed' : proc === 'failed' ? 'failed' : 'uploaded' },\n    processingDetails: { processingStatus: proc } }));\n  return ok({ items });\n}\nif (method === 'PUT' && q.path === 'videos') {\n  const video = find((q.body || {}).id), s = (q.body || {}).status || {};\n  if (!video) return err('not_found', 'no such video (mock)');\n  if (v.privacy === 'fail') return err('provider_unavailable', 'update failed (mock)', true);\n  return ok({ id: video.id, status: s }, { ...video, privacy: s.privacyStatus || video.privacy, publish_at: s.publishAt || null, updates: [...video.updates, s] });\n}\nreturn ok({ kind: 'mock', items: [] });"
       },
       "position": [
         480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "7adc3538-b2ef-52b0-8e1b-4bc7aff36623",
+      "name": "Patch?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1f91fc3c-c2f5-5607-8269-9480a1a1560a",
+              "leftValue": "={{ !!$json.patch }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "3ff4dc82-522e-5902-a70d-e2a8094d2baf",
+      "name": "Save state",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json.patch) ] }}"
+        },
+        "query": "INSERT INTO settings (key, value)\nVALUES ('mock_youtube_state', jsonb_build_object('videos', jsonb_build_object($1::jsonb ->> 'id', $1::jsonb)))\nON CONFLICT (key) DO UPDATE SET value = jsonb_set(settings.value, ARRAY['videos', $1::jsonb ->> 'id'], $1::jsonb, true)\nRETURNING key;"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "74f3b202-0c65-52ef-9857-6a407865bf81",
+      "name": "Return",
+      "parameters": {
+        "jsCode": "return [{ json: $('Respond').first().json.out }];"
+      },
+      "position": [
+        1200,
         0
       ],
       "type": "n8n-nodes-base.code",

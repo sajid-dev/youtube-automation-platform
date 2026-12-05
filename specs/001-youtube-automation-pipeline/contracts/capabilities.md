@@ -162,9 +162,38 @@ the renderer probe. **The live ElevenLabs call is unverified.**
 ## `int-renderer` (Milestone 4)
 
 `workflows/int/int-renderer.json`, input `{operation, ...request}`: `workdir`, `probe`, `image_check`,
-`audio_concat`, `captions`, `thumbnail` (synchronous, 120 s) and `submit_job` / `get_job` (the render job
-endpoints arrive with Milestone 5). Returns `{ok, result, error}`; renderer errors keep their `code` and
+`audio_concat`, `captions`, `thumbnail` (synchronous, 120 s), `submit_job` / `get_job` (render jobs,
+Milestone 5; a repeated `idempotency_key` returns the existing job as a success) and `remove_scratch`
+(Milestone 5, `POST /scratch/remove`). Returns `{ok, result, error}`; renderer errors keep their `code` and
 `retryable` flag ([renderer-api.yaml](renderer-api.yaml)); no answer → `renderer_unavailable` (retryable).
+A failed job is a successful `get_job` call whose `result.status` is `failed` and `result.error` holds the
+job's error; `stage-render` turns that into the stage error, and an unknown job ID (`not_found`) into
+`render_job_lost` (retryable: the job is submitted again).
+
+## `int-manifest` (Milestone 5)
+
+`workflows/int/int-manifest.json`, input `{channel_id, date}`: writes `channel_manifest(channel_id, date)`
+to `/work/<slug>/<date>/manifest.json` and stores it with `int-drive-file` `store_channel_file` into
+`Daily-Production/<date>`, replacing the earlier Drive file. Returns `{ok, drive_file_id, videos (count),
+error}`. Called by `stage-package` and `ops-daily-summary`.
+
+## `int-youtube` operations and publishing helpers (Milestone 6)
+
+`int-youtube` accepts `channel_check`, `api_request`, `upload_video`, `upload_captions`
+(`file_path`, `request {videoId, language, name}`) and `set_thumbnail` (`file_path`,
+`request {videoId}`), each charged to its `method_name` quota. The channel adapter template
+implements captions as a resumable upload and the thumbnail as a media upload.
+
+| Workflow | Input → output |
+| -------- | -------------- |
+| `int-local-asset` | `{channel_id, video_id, relative_path, sha256}` → `{ok, local_path, sha256, downloaded, error}`; restores the file from Drive when missing or different; `file_changed` if the Drive copy differs too |
+| `int-youtube-find-upload` | `{channel_id, title, since, duration_ms}` → `{ok, found, youtube_video_id, error}`; private, same title, after the upload intent, duration within 1 s; `upload_unverified` (retryable) while a candidate has no duration |
+| `int-youtube-extras` | captions and thumbnail of an uploaded video → `{ok, captions_uploaded, thumbnail_applied, thumbnail_error, error, retry_after}`; a thumbnail refusal is tolerated for Shorts |
+
+The mock adapter keeps uploaded videos in `settings.mock_youtube_state` and answers `channels.list`,
+`playlistItems.list`, `videos.list` and `videos.update` from it. Failure variants in
+`settings.mock_youtube`: `upload` (`fail`, `crash_after_create`), `processing` (`pending`,
+`failed`), `captions`, `thumbnail`, `privacy` (`fail`). **No live YouTube call has been made.**
 
 ## Mock provider (all capabilities)
 

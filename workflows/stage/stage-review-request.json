@@ -1,0 +1,467 @@
+{
+  "connections": {
+    "Compose": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Composed?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Composed?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Db failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Failure event": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Log failure",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Compose",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Log failure": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Succeeded",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Db failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notified?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Succeeded",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Failure event",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notified?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Validate input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Succeeded": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Validate input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Valid?",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Stage review_request (FR-1202; T086). Stage contract in/out. Sends the review notification through int-notify (kind review_request): channel, title, format, cost against the cap, the quality summary, Drive links to the video folder, final video, thumbnail and reports, and the review address <settings.web_base_url>/review/videos/<video_id>. The stage succeeds once the request is recorded even if the email fails (a notification_failed event records it for a later retry); stage_finish then sets the video to ready_for_review. Outputs: notified, review_url.",
+  "id": "StageReviewReq01",
+  "name": "stage-review-request",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "fe7899ef-e784-5e66-a165-7046dbb1f5dc",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "383251a3-956c-511a-821c-1ee65157ce82",
+      "name": "Validate input",
+      "parameters": {
+        "jsCode": "// Stage contract input (contracts/stage-workflow.schema.json).\nconst j = $json, STAGE = 'review_request';\nconst bad = (message) => [{ json: { invalid: true, out: { outcome: 'failed', error: { retryable: false, code: 'invalid_input', message, provider: null, http_status: null } } } }];\nfor (const k of ['video_id', 'channel_id', 'stage_run_id', 'attempt']) if (!Number.isSafeInteger(j[k])) return bad(`${k} must be an integer`);\nif (j.stage !== STAGE) return bad(`stage must be ${STAGE}`);\nif (!['short', 'long'].includes(j.format)) return bad('format must be short or long');\nif (typeof j.work_dir !== 'string' || !j.work_dir.startsWith('/work/')) return bad('work_dir must be under /work/');\nreturn [{ json: { ...j, dry_run: !!j.dry_run } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "d2b90c75-c327-5a19-aaba-1239133aa83a",
+      "name": "Valid?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "5530eac7-1fd1-542a-95c8-59c97780ea08",
+              "leftValue": "={{ !$json.invalid }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "c6f2e41d-af50-5a94-a618-d35e252e32b5",
+      "name": "Load",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT j AS input, c.display_name, coalesce(v.title, t.title) AS title, v.spent_usd, v.drive_folder_id,\n       (setting('cap_per_video_usd') ->> v.format::text)::numeric AS cap_usd, setting('web_base_url') #>> '{}' AS web_base_url,\n       (SELECT s.outputs FROM stage_runs s WHERE s.video_id = v.id AND s.stage = 'validate' AND s.status = 'succeeded' AND NOT s.outputs ? 'send_back_to' ORDER BY s.attempt DESC LIMIT 1) AS quality,\n       (SELECT coalesce(jsonb_object_agg(relative_path, drive_file_id), '{}') FROM assets\n         WHERE video_id = v.id AND stored_at IS NOT NULL\n           AND relative_path IN ('final_video.mp4', 'thumbnail.png', 'quality_report.json', 'cost_report.json', 'metadata.json')) AS files\n  FROM i JOIN videos v ON v.id = (j ->> 'video_id')::bigint AND v.channel_id = (j ->> 'channel_id')::bigint\n  JOIN channels c ON c.id = v.channel_id LEFT JOIN topics t ON t.id = v.topic_id;"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "e05845b3-9083-5a5c-8941-9afe97cf0653",
+      "name": "Compose",
+      "parameters": {
+        "jsCode": "const r = $json;\nif (!r.input) return [{ json: { out: { outcome: 'failed', error: { retryable: false, code: 'invalid_input', message: 'the video does not exist on this channel', provider: null, http_status: null } } } }];\nconst j = r.input, q = r.quality || {};\nif (q.passed !== true) return [{ json: { out: { outcome: 'failed', error: { retryable: false, code: 'quality_not_passed', message: 'the video has no passing quality report (BR-1001)', provider: null, http_status: null } } } }];\nconst url = `${String(r.web_base_url).replace(/\\/$/, '')}/review/videos/${j.video_id}`;\nconst file = (id) => id ? `https://drive.google.com/file/d/${id}/view` : '(not stored)';\nconst f = r.files || {};\nconst body = [\n  `A video is ready for your review.`, ``,\n  `Channel: ${r.display_name}`, `Title: ${r.title}`, `Format: ${j.format === 'short' ? 'Short' : 'Long-form'}`,\n  `Cost: ${Number(r.spent_usd).toFixed(2)} USD of the ${Number(r.cap_usd).toFixed(2)} USD cap`,\n  `Quality: all checks passed${q.auto_fix_attempted ? ' (after one automatic re-render)' : ''}`, ``,\n  `Review and decide: ${url}`, ``,\n  `Drive folder: ${r.drive_folder_id ? `https://drive.google.com/drive/folders/${r.drive_folder_id}` : '(unknown)'}`,\n  `Final video: ${file(f['final_video.mp4'])}`, `Thumbnail: ${file(f['thumbnail.png'])}`, `Metadata: ${file(f['metadata.json'])}`,\n  `Quality report: ${file(f['quality_report.json'])}`, `Cost report: ${file(f['cost_report.json'])}`, ``,\n  `Nothing is published until you approve it.`,\n].join('\\n');\nreturn [{ json: { subject: `Ready for review: ${r.title} (${r.display_name})`, body_text: body, channel_id: j.channel_id, video_id: j.video_id,\n  kind: 'review_request', review_url: url } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "4ea6f9ad-3c77-512e-bfe1-6d4510d8af4d",
+      "name": "Composed?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "5a964743-f4b9-5fb3-8821-6f294026186d",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "5cf57932-c8d1-5718-b877-c2b299f5dd05",
+      "name": "Notify",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntNotify0000001"
+        }
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "43462075-27ae-54fc-bed6-eb2c8bda120b",
+      "name": "Notified?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b2ef7e13-096e-5ecb-b683-abc87c0c7e1f",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "04c297ab-977d-52c8-a3ae-8fd7b2f251d3",
+      "name": "Failure event",
+      "parameters": {
+        "jsCode": "const c = $('Compose').first().json, e = $json.error || {};\nreturn [{ json: { level: 'warning', type: 'notification_failed', video_id: c.video_id, channel_id: c.channel_id, stage: 'review_request',\n  message: `The review notification could not be sent: ${e.code || 'error'} ${String(e.message || '').slice(0, 300)}`,\n  data: { kind: 'review_request', subject: c.subject, review_url: c.review_url, code: e.code || null } } }];"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "a93df8c4-97a9-5af9-b386-db0d399beeaf",
+      "name": "Log failure",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntEventLog00001"
+        }
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "cdb1a244-5435-5202-8f15-40b6184b020a",
+      "name": "Succeeded",
+      "parameters": {
+        "jsCode": "const c = $('Compose').first().json, n = $('Notify').first().json;\nreturn [{ json: { out: { outcome: 'succeeded', error: null, assets: [], outputs: { notified: n.ok === true, review_url: c.review_url,\n  notification_error: n.ok === true ? null : ((n.error || {}).code || 'notify_failed') } } } }];"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "c27dd702-d1c7-593a-963a-13996ee99a01",
+      "name": "Db failed",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nreturn [{ json: { out: { outcome: 'failed', error: { retryable: e.code === 'db_error' || !e.code, code: e.code || 'db_error', message: String(e.message || 'database error').slice(0, 500), provider: null, http_status: null } } } }];"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "b9cef66b-95df-5b9a-a082-5b59654f14f4",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "6094cf17-a70e-5577-af5f-948d07ab240f",
+      "name": "Output",
+      "parameters": {
+        "jsCode": "return [{ json: $json.out }];"
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

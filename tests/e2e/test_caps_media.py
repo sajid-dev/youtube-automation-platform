@@ -9,6 +9,7 @@ used only to check the checks that run before any request.
 from __future__ import annotations
 
 import json
+import time
 import uuid
 
 import pytest
@@ -56,6 +57,43 @@ def test_renderer_creates_folders_and_reports_its_errors(h):
     assert_error(h.one(RENDERER, {"operation": "probe", "path": "/etc/passwd"}), "invalid_path", retryable=False)
     assert_error(h.one(RENDERER, {"operation": "transcode", "path": folder}), "invalid_input", retryable=False)
     assert_error(h.one(RENDERER, {"operation": "get_job", "job_id": "../x"}), "invalid_input", retryable=False)
+
+
+def test_renderer_job_operations_render_and_report_errors(h):
+    """submit_job / get_job against the renderer's job engine (Milestone 5): one small render and the error paths."""
+    from pathlib import Path
+    folder = work("job")
+    fixtures = Path(__file__).resolve().parents[2] / "fixtures"
+    h.work_file(f"{folder}/images/scene-01.png", (fixtures / "image/9x16.png").read_bytes())
+    h.work_file(f"{folder}/voiceover.mp3", (fixtures / "tts/tone-03s.mp3").read_bytes())
+    spec = {"operation": "submit_job", "idempotency_key": f"e2e/{uuid.uuid4().hex}", "format": "short", "width": 1080,
+            "height": 1920, "fps": 30, "voiceover_path": f"{folder}/voiceover.mp3", "output_path": f"{folder}/final_video.mp4",
+            "scenes": [{"scene_no": 1, "visual_type": "image_motion", "visual_path": f"{folder}/images/scene-01.png",
+                        "duration_ms": 3000, "motion": "zoom_in"}], "quality": {"crf": 28, "preset": "veryfast"}}
+    sub = h.one(RENDERER, spec)
+    assert sub["ok"] is True and sub["result"]["status"] in ("queued", "running"), sub
+    assert h.one(RENDERER, spec)["result"]["job_id"] == sub["result"]["job_id"]  # same key: the existing job (409)
+    job = {}
+    for _ in range(600):  # one worker: a production render already queued runs first
+        job = h.one(RENDERER, {"operation": "get_job", "job_id": sub["result"]["job_id"]})["result"]
+        if job["status"] in ("succeeded", "failed"):
+            break
+        time.sleep(1)
+    assert job["status"] == "succeeded" and (job["probe"]["width"], job["probe"]["height"]) == (1080, 1920), job
+    assert abs(job["probe"]["duration_ms"] - 3000) <= 200 and job["probe"]["has_audio"]
+    assert_error(h.one(RENDERER, {**spec, "width": 1920, "height": 1080, "idempotency_key": "x", "scenes": []}),
+                 "invalid_spec", retryable=False)
+    assert_error(h.one(RENDERER, {"operation": "get_job", "job_id": "job-" + "0" * 24}), "not_found", retryable=False)
+    missing = h.one(RENDERER, {**spec, "idempotency_key": f"e2e/{uuid.uuid4().hex}", "voiceover_path": f"{folder}/none.mp3"})
+    for _ in range(600):
+        failed = h.one(RENDERER, {"operation": "get_job", "job_id": missing["result"]["job_id"]})["result"]
+        if failed["status"] == "failed":
+            break
+        time.sleep(1)
+    assert failed["error"]["code"] == "missing_input" and failed["error"]["retryable"] is False, failed
+    removed = h.one(RENDERER, {"operation": "remove_scratch", "path": f"{folder}/intermediate/render"})
+    assert removed["ok"] is True and removed["result"]["removed"] is True
+    assert_error(h.one(RENDERER, {"operation": "remove_scratch", "path": folder}), "invalid_path", retryable=False)
 
 
 # ---- cap-image ---------------------------------------------------------------------------------

@@ -86,7 +86,7 @@ container so the new hash applies at once.
 
 | Page | Shows |
 | ---- | ----- |
-| Overview `/` | today's plan and videos by status, spend against the daily cap and per channel (`budget_status()`), videos awaiting review or needing attention, pending niche and link decisions, recent events, **Run niche discovery** |
+| Overview `/` | today's plan and videos by status, spend against the daily cap and per channel (`budget_status()`), videos awaiting review or needing attention, pending niche and link decisions, recent publications, recent events, **Run niche discovery** |
 | Videos `/videos` | every video, filtered by channel, production date, status and format (newest 200) |
 | Video `/videos/<id>` | status, failure, lease; stage timeline (each attempt with times, error, cost, n8n execution); costs; approvals (void ones struck through); publication; events. **Retry** and **Abandon** for failed, quality-failed and budget-blocked videos |
 | Content `/videos/<id>/content` | research sources, script, storyboard scenes, captions, metadata, all files with local preview or Drive link. Read only; generated text is shown as plain text |
@@ -96,7 +96,8 @@ container so the new hash applies at once.
 | Channel `/channels/<id>` | status, YouTube channel, authorization, niche and link decision, allocation and today's spend, formats, Drive folder, recent videos and events. **Verify** (runs `ops-auth-health` for the channel), **Pause** (active or authorization-failed channels), **Resume** (paused channels; only when the authorization is verified and the niche and link are approved, otherwise the button says why), **Produce now** per format (adds a video to today's plan while today's mix for that format has room; it starts on the next tick) |
 | Niches `/niches` | niches by status (filter), overall and five scores, risk flags, evidence and channel counts; **Run niche discovery** (refused while a run is in progress) |
 | Niche `/niches/<id>` | status and the latest decision, scores with rationale, content pillars, example topics, evidence links, channels waiting for a link decision; **Approve** / **Reject…** (a reason of 3–500 characters) while the niche is recommended |
-| Review `/review` | what waits for the Operator: videos ready for review (decisions in Milestone 6), recommended niches and niche-to-channel links, each with **Approve** / **Reject…** |
+| Review `/review` | what waits for the Operator: videos ready for review (each opens its review page), recommended niches and niche-to-channel links, each with **Approve** / **Reject…** |
+| Review a video `/review/videos/<id>` | preview with captions, thumbnails, title, description, tags, quality report, cost against the cap, Drive links, and the decision: publish now, publish at a time (in the `timezone` setting), keep private, or reject with a reason; the synthetic-content box is on by default. If the video or metadata changed since the page was opened, the decision is refused and the page reloads |
 
 Every page reads the database on each request; reload to refresh. The n8n execution links open
 the n8n editor (`N8N_EDITOR_URL`) and need the n8n login. They appear for stages whose workflow is

@@ -1,0 +1,708 @@
+{
+  "connections": {
+    "Any channels?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Manifest",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Summary file",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Channels": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Any channels?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Enabled?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Schedule input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Every day 23:55": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Scheduler on?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Channels",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Manifest": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Summary file",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Schedule input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Scheduler on?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Enabled?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Stored?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store request": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Stored?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Warnings?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Summary file": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Write",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Warning notice": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Warnings?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Warning notice",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Write": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Written?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Written?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store request",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Failed",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Daily summary (FR-1104, FR-1408, FR-1409, SC-012; T085). Schedule 23:55 in the n8n timezone (only while settings.scheduler_enabled is true; the test stack calls it through Execute Workflow with {date?}). For the date (default: today in settings.timezone) it rewrites the manifest of every channel with videos on that date (int-manifest, finalizing them) and stores Daily-Summaries/<date>.json (daily_summary: planned, produced, skipped with reasons, failed, awaiting review, published, spend by provider, model, channel and video against the daily cap, 7-day average cost per video per format, 7-day approval rate, warnings) through int-drive-file for the _global channel. When the 7-day average cost of a format is above its target (estimated_cost_usd) the Operator is notified (kind cost_warning). Returns {ok, date, manifests, summary_file_id, warnings, error}.",
+  "id": "OpsDailySummary1",
+  "name": "ops-daily-summary",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "0d269324-bcd4-5ed1-ac1e-7609cde9aa33",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "84b65214-7160-54ea-ac4c-b7f4eaecc6e2",
+      "name": "Every day 23:55",
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "expression": "55 23 * * *",
+              "field": "cronExpression"
+            }
+          ]
+        }
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "020cebb0-57a0-5fda-9aa5-000209d3262a",
+      "name": "Scheduler on?",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": ""
+        },
+        "query": "SELECT coalesce((setting('scheduler_enabled') #>> '{}')::boolean, false) AS enabled;"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "61340901-5455-5f66-8359-1d87efff164c",
+      "name": "Enabled?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8a5bc54f-2e04-587b-91c8-196c634d3f76",
+              "leftValue": "={{ $json.enabled === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "43b3a2aa-a1c8-5b3e-83bf-c046ecfd46aa",
+      "name": "Schedule input",
+      "parameters": {
+        "jsCode": "return [{ json: { date: null } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "45690954-f1c7-5740-8440-766b07a2a6e0",
+      "name": "Load",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j),\nd AS (SELECT coalesce(nullif(j ->> 'date', '')::date, budget_today()) AS day FROM i)\nSELECT to_char(d.day, 'YYYY-MM-DD') AS date, daily_summary(d.day) AS summary,\n       (SELECT id FROM channels WHERE slug = '_global') AS global_id,\n       (SELECT coalesce(jsonb_agg(DISTINCT v.channel_id), '[]') FROM videos v WHERE v.production_date = d.day) AS channels\n  FROM d;"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "00928704-571b-505c-a099-4be30b03b79c",
+      "name": "Channels",
+      "parameters": {
+        "jsCode": "const r = $json;\nif (!r.channels.length) return [{ json: { none: true } }];\nreturn r.channels.map(c => ({ json: { channel_id: Number(c), date: r.date } }));"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "7b402c32-6d07-5a16-8006-4e8036c32956",
+      "name": "Any channels?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "7ed230d6-435a-5135-b923-4edc110f21ce",
+              "leftValue": "={{ !$json.none }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "00ecb427-6787-5c10-ae96-42d0dc688263",
+      "name": "Manifest",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntManifest00001"
+        }
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "db4132af-d6b1-5151-bbf1-b29b64485380",
+      "name": "Summary file",
+      "parameters": {
+        "jsCode": "const r = $('Load').first().json;\nlet manifests = [];\ntry { manifests = $('Manifest').all().map((i, k) => ({ channel_id: r.channels[k], ok: i.json.ok === true, error: i.json.ok === true ? null : (i.json.error || {}).code })); } catch (e) { manifests = []; }\nreturn [{ json: { path: `/work/_summaries/${r.date}.json`, json: r.summary, manifests } }];"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "d38967ca-e4c0-5b5e-b304-c76a79f06143",
+      "name": "Write",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntWorkFile00001"
+        }
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "406a9b71-c5c5-5f65-9bcf-81033d844715",
+      "name": "Written?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ce97d437-4f02-5c59-876e-e1b52e325a7b",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "9e974554-7cbc-5958-9522-67ff1c7fe575",
+      "name": "Store request",
+      "parameters": {
+        "jsCode": "const r = $('Load').first().json;\nreturn [{ json: { operation: 'store_channel_file', channel_id: Number(r.global_id), folder: '', file_name: `${r.date}.json`, local_path: $('Summary file').first().json.path } }];"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "18256eaa-5154-5b04-9a76-54928e5b83ec",
+      "name": "Store",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntDriveFile0001"
+        }
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "54bfcefd-7595-576b-befc-c049f946f39a",
+      "name": "Stored?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "5c38b6d4-ad08-50de-9d60-072641728050",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "4503a952-a949-5336-8500-ca44bdf5aa63",
+      "name": "Warnings?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "5a6bfab3-86be-504c-b907-26f2b611a655",
+              "leftValue": "={{ ($('Load').first().json.summary.warnings || []).length > 0 }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "8beb2816-c1fb-57cb-a606-b8f81aaffc2b",
+      "name": "Warning notice",
+      "parameters": {
+        "jsCode": "const r = $('Load').first().json;\nreturn [{ json: { kind: 'cost_warning', subject: `Cost warning for ${r.date}`, body_text: ['The daily summary found:', '', ...r.summary.warnings.map(x => `- ${x}`)].join('\\n') } }];"
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "5b578111-7c18-5562-ac78-2e32f4439fec",
+      "name": "Notify",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntNotify0000001"
+        }
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "6fcdf5c3-5044-57c1-ac5e-07bc260bd3d3",
+      "name": "Result",
+      "parameters": {
+        "jsCode": "const r = $('Load').first().json, f = $('Summary file').first().json;\nreturn [{ json: { ok: true, date: r.date, manifests: f.manifests, summary_file_id: $('Store').first().json.drive_file_id,\n  warnings: r.summary.warnings || [], error: null } }];"
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "475a5305-3b34-5804-a5b9-53c9d6cfa8a9",
+      "name": "Failed",
+      "parameters": {
+        "jsCode": "return [{ json: { ok: false, date: $('Load').first().json.date, error: $json.error || { retryable: true, code: 'summary_failed', message: 'the daily summary was not stored', provider: null, http_status: null } } }];"
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "af0ba1c8-499b-508b-9779-8fdb63f37ea2",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

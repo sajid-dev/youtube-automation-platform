@@ -106,6 +106,19 @@ video fails, FR-503), `image_regenerate_limit` 2 (0-5; extra generations for an 
 Optional, mock providers only: `mock_media` `{"image": "blank"|"refuse", "video_clip": "refuse"|"fail"|
 "pending"|"fail_scene_NN", "tts": "slow"|"very_slow"}` (failure-path tests; see fixtures/README.md).
 
+Added in Milestone 5 (migration `20261205000013_render_archival.sql`, validated by
+`settings_render_value_valid`): `render_quality` `{"crf":20,"preset":"medium"}` (crf 14-32; preset
+`veryfast`, `faster`, `fast` or `medium`; passed to the renderer job), `render_poll_seconds` 20 (5-3600;
+how often `stage-render` polls the job), `quality_thresholds` `{"av_tolerance_ms":500,
+"min_loudness_lufs":-40,"max_silence_ms":4000}` (used by `stage-validate`). `stage_workflows` gains
+`render` → `StageRender00001`, `validate` → `StageValidate001`, `package` → `StagePackage0001` and
+`review_request` → `StageReviewReq01` (keys already set are kept).
+
+Added in Milestone 6 (migration `20261205000014_publishing.sql`): `publish_poll_seconds` 120
+(10-3600; how often `stage-publish` asks about processing). `stage_workflows` gains `upload` →
+`StageUpload00001` and `publish` → `StagePublish0001`. Mock mode only: `mock_youtube_state` (the mock
+adapter's uploaded videos).
+
 Added for the web application (pending migration `20261202000010_web_settings.sql`, task T114):
 `web_base_url` (string, `http://` or `https://` URL without a trailing slash, default
 `"http://localhost:3000"`): the browser address of the web application, used to build review links
@@ -233,6 +246,16 @@ Path functions (migration `20261202000009_drive_paths.sql`), used by `int-drive-
 
 `channels` also gets a unique index on `lower(drive_name(display_name))` (two channels never share a
 Drive tree) and CHECK `drive_name(display_name) <> ''`.
+
+### `channel_files` (Milestone 5)
+
+Drive files that belong to a channel and a date rather than to one video, such as the channel's
+daily `manifest.json` and the global daily summaries (`_global`). `id`, `channel_id` FK not null,
+`path` text not null unique (Drive path without the `YouTube-Automation/` prefix), `drive_file_id`
+text not null unique, `sha256` text, `bytes` bigint, `stored_at` timestamptz. `int-drive-file`
+writes it when called without a video and with a `Daily-Production/<date>` (or, for `_global`, no)
+subfolder, and updates the same Drive file in place on the next write, so a manifest is replaced,
+never duplicated.
 
 ## Production
 
@@ -473,7 +496,39 @@ workflows stay thin and two executions never interleave halfway (constitution VI
 | `stage_begin(video_id, owner, execution_id) → jsonb` | Checks the lease; re-enters a `waiting` run once `poll_after` passed (same run, `external_job_id` passed on); fails an open run left by a dead execution (`interrupted`, retryable); otherwise opens a `pending` run for `current_stage` (first stage `topic_select`) with the stage workflow from `settings.stage_workflows`, the next attempt number and feedback sent back by a later stage. Refuses with a reason: `lease_lost`, `not_runnable`, `waiting`, `awaiting_review` (upload/publish before approval), `stage_not_available` (no workflow yet; retried in an hour), `attempts_exhausted` (video `failed`) |
 | `stage_finish(run_id, owner, outcome jsonb) → jsonb` | Applies the stage contract outcome: `succeeded` (next stage), `waiting` (needs `external_job_id`), `send_back` (an earlier stage only, with feedback), `skipped`, `budget_blocked`, `failed` (retryable → `next_attempt_at = now + retry_base_seconds × 2^(attempt−1)` until `max_attempts`, else video `failed`); anything else is `failed` with `invalid_output`. Renews the lease and returns `{continue, notify, message, video_status}` |
 | `video_release(video_id, owner) → boolean` | Frees the lease if `owner` holds it |
+
+Milestone 5 (migration `20261205000013_render_archival.sql`) replaces `stage_finish` with two
+additions: a successful `review_request` sets the video `ready_for_review` and stops the pipeline
+(`continue` false, event `video_ready_for_review`) until a decision arrives; a final failure with code
+`quality_failed` sets the video `quality_failed` instead of `failed` (event `video_quality_failed`).
+It also adds these read functions, tested in `tests/db/test_render_archival.py` and used by the
+Milestone 5 stages:
+
+| Function | Result |
+| -------- | ------ |
+| `video_required_files(video_id) → text[]` | Work-folder paths a finished video must have (spec FR-1101): deliverables, per-scene images, audio and alignment, clips, `intermediate/render_spec.json`, plus `captions.ass` and `thumbnail-9x16.png` for Shorts |
+| `video_missing_files(video_id, except text[]) → text[]` | Required files with no stored asset (Drive ID), minus `except` (files the calling stage is about to store) |
+| `video_cost_report(video_id) → jsonb` | The `cost_report.json` content from settled cost entries, plus `ledger_usd` (`videos.spent_usd`) for the reconciliation check |
+| `channel_manifest(channel_id, date) → jsonb` | The channel's `manifest.json` for the date |
+| `daily_summary(date) → jsonb` | The global daily summary, including a warning per format whose 7-day average cost is above `estimated_cost_usd` |
 | `quota_charge(provider, methods) → jsonb` | See `provider_quotas` above |
+
+## Publishing functions (Milestone 6)
+
+Migration `20261205000014_publishing.sql`; tests in `tests/db/test_publishing.py`.
+
+| Function | Behavior |
+| -------- | -------- |
+| `video_review_hashes(video_id)` | Stored SHA-256 of `final_video.mp4` and `metadata.json` |
+| `record_video_decision(jsonb) → jsonb` | Records a video decision in one transaction: reviewer required, video `ready_for_review`, shown hashes equal the stored ones, `publish_at` local and in the future, reject reason 3–500 characters (also stored on the topic); sets the video `approved` or `rejected` and logs `operator_action` |
+| `publication_check(video_id) → jsonb` | The approval re-check: a non-void approval whose hashes still match, video `approved` or `publishing` |
+| `publication_begin_upload(video_id) → jsonb` | Re-checks, records the upload intent (keeping the earliest, returned as `prior_intent_at`), counts the attempt, sets the video `publishing` |
+| `publication_uploaded(video_id, youtube_id, adopted)` | Stores ID and URL, status `processing`; a different second ID raises `duplicate_upload` |
+| `publication_complete(video_id, status, publish_at)` | `public`, `scheduled` or `private`; video `published` |
+
+Triggers: every publication status change logs a `publication_status` event (FR-1305); a video that
+becomes `failed` marks an unfinished publication `failed` with the reason. The video state machine
+additionally allows `approved` → `failed`.
 
 ## Validation rules from the spec (where enforced)
 

@@ -187,10 +187,10 @@ def test_webhook_validates_decisions_itself(stack, body):
     assert status == 400 and answer["code"] == "invalid_input", (status, answer)
 
 
-def test_video_decisions_wait_for_milestone_6(stack):
+def test_video_decisions_need_the_shown_hashes(stack):
     status, answer = n8n_decision(stack, {"subject_type": "video", "subject_id": 1,
                                           "decision": "approve_keep_private", "contains_synthetic_media": True})
-    assert status == 501 and answer["code"] == "action_not_available", (status, answer)
+    assert status == 400 and answer["code"] == "invalid_input", (status, answer)
 
 
 def test_channel_without_niche_has_no_link_to_decide(h, client):

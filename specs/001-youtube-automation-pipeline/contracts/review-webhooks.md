@@ -75,8 +75,10 @@ Behavior:
 - Extra fields, a reject reason outside 3–500 characters, or an unknown decision → `400 invalid_input`.
 
 Implementation state (2026-12-03, T047): `niche` and `channel_link` decisions are implemented and
-tested (`tests/web/test_niches.py`, `tests/e2e/test_niche_discovery.py`); `video` decisions answer
-`501 action_not_available` until Milestone 6 (T088).
+tested (`tests/web/test_niches.py`, `tests/e2e/test_niche_discovery.py`). `video` decisions
+(Milestone 6, 2026-12-05) are recorded by `record_video_decision()`; they are implemented and have
+tests written (`tests/db/test_publishing.py`, `tests/e2e/test_publishing.py`,
+`tests/web/test_review_flow.py`) that have **not been run**.
 
 ## `POST /webhook/ui/action` (`ui-review-decision`)
 

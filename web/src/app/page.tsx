@@ -23,7 +23,7 @@ export default async function OverviewPage() {
     }
     throw err;
   }
-  const { day, summary, budget, channels, counts, events } = data;
+  const { day, summary, budget, channels, counts, events, publications } = data;
 
   return (
     <>
@@ -90,6 +90,25 @@ export default async function OverviewPage() {
                   <td>{c.display_name}</td><td><StatusBadge value={c.status} /></td><td>{c.videos_today}</td>
                   <td>{formatUsd(c.channel_charged_usd)}</td><td>{formatUsd(c.channel_allocation_usd)}</td>
                   <td>{formatUsd(c.channel_remaining_usd)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <h2>Recent publications</h2>
+      {publications.length === 0 ? <p className="muted">Nothing has been uploaded yet.</p> : (
+        <div className="table-wrap">
+          <table data-testid="publications">
+            <thead><tr><th>Video</th><th>Channel</th><th>Status</th><th>Scheduled for</th><th>Published</th><th>YouTube</th></tr></thead>
+            <tbody>
+              {publications.map((p) => (
+                <tr key={p.video_id} data-video-id={p.video_id}>
+                  <td><Link href={`/videos/${p.video_id}`}>{p.title ?? `Video ${p.video_id}`}</Link></td>
+                  <td>{p.channel_slug}</td><td><StatusBadge value={p.status} /></td>
+                  <td className="nowrap">{formatDateTime(p.publish_at)}</td><td className="nowrap">{formatDateTime(p.published_at)}</td>
+                  <td>{p.youtube_url ? <a href={p.youtube_url} target="_blank" rel="noreferrer noopener">open</a> : "—"}</td>
                 </tr>
               ))}
             </tbody>

@@ -81,7 +81,7 @@
         [
           {
             "index": 0,
-            "node": "Record?",
+            "node": "Video?",
             "type": "main"
           }
         ]
@@ -261,6 +261,24 @@
         ]
       ]
     },
+    "Record video decision": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Decision answer",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Error answer",
+            "type": "main"
+          }
+        ]
+      ]
+    },
     "Record?": {
       "main": [
         [
@@ -387,9 +405,27 @@
           }
         ]
       ]
+    },
+    "Video?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Record video decision",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Record?",
+            "type": "main"
+          }
+        ]
+      ]
     }
   },
-  "description": "Operator decisions and actions from the web application (FR-105, FR-208, FR-307, FR-1201, FR-1703; contracts/review-webhooks.md). Webhooks POST /webhook/ui/decision and POST /webhook/ui/action with Header Auth credential web-api-auth (X-Ytauto-Key; a wrong or missing key gets n8n's 403 before any node runs); JSON in, JSON out. Decisions: niche approve/reject (only a recommended niche; approval on channel _global) and channel_link approve/reject (the link between a channel and its niche; approve needs an approved niche, 422 niche_not_approved); a decided subject answers 409 not_pending; the reviewer is settings.operator_name (422 operator_name_missing); video decisions answer 501 until Milestone 6. Actions: run_niche_discovery starts main-niche-discovery without waiting (202 {run_key}; 409 discovery_running while a run is in progress); produce_now (channel, format) runs produce_now() for today (202 {video_id}, 409 slot_unavailable, 422 channel_not_eligible); verify_channel runs ops-auth-health for one channel; pause_channel / resume_channel (resume only when eligible, else 422 channel_not_eligible). retry_video and abandon_video answer 501 until T098. Every accepted request logs an event with data.source = web.",
+  "description": "Operator decisions and actions from the web application (FR-105, FR-208, FR-307, FR-1201, FR-1703; contracts/review-webhooks.md). Webhooks POST /webhook/ui/decision and POST /webhook/ui/action with Header Auth credential web-api-auth (X-Ytauto-Key; a wrong or missing key gets n8n's 403 before any node runs); JSON in, JSON out. Decisions: niche approve/reject (only a recommended niche; approval on channel _global) and channel_link approve/reject (the link between a channel and its niche; approve needs an approved niche, 422 niche_not_approved); a decided subject answers 409 not_pending; the reviewer is settings.operator_name (422 operator_name_missing); Video decisions (approve_publish_now, approve_publish_at, approve_keep_private, reject with a reason) are recorded by record_video_decision, which refuses a changed video (409 hash_mismatch) or one not waiting for review (409 not_pending). Actions: run_niche_discovery starts main-niche-discovery without waiting (202 {run_key}; 409 discovery_running while a run is in progress); produce_now (channel, format) runs produce_now() for today (202 {video_id}, 409 slot_unavailable, 422 channel_not_eligible); verify_channel runs ops-auth-health for one channel; pause_channel / resume_channel (resume only when eligible, else 422 channel_not_eligible). retry_video and abandon_video answer 501 until T098. Every accepted request logs an event with data.source = web.",
   "id": "UiReviewDecision",
   "name": "ui-review-decision",
   "nodeGroups": [],
@@ -927,7 +963,7 @@
       "id": "a5972e66-0564-5938-ba40-2a7faee28e0d",
       "name": "Check decision",
       "parameters": {
-        "jsCode": "// Validates POST /webhook/ui/decision for niches and niche-to-channel links (contracts/review-webhooks.md).\n// Video decisions arrive with Milestone 6 (T086) and answer 501 until then.\nconst b = $json.body;\nconst answer = (http_status, code, message) =>\n  [{ json: { route: 'answer', http_status, body: { ok: false, retryable: false, code, message } } }];\nif (b === null || typeof b !== 'object' || Array.isArray(b)) return answer(400, 'invalid_input', 'The body must be a JSON object.');\nif (b.subject_type === 'video') return answer(501, 'action_not_available', 'Video decisions are not available yet; they arrive with a later milestone.');\nif (!['niche', 'channel_link'].includes(b.subject_type)) return answer(400, 'invalid_input', 'subject_type must be video, niche or channel_link.');\nconst extra = Object.keys(b).filter(k => !['subject_type', 'subject_id', 'decision', 'reason'].includes(k));\nif (extra.length) return answer(400, 'invalid_input', `Unexpected field: ${extra[0]}.`);\nif (!Number.isSafeInteger(b.subject_id) || b.subject_id < 1) return answer(400, 'invalid_input', 'subject_id must be a positive integer.');\nif (!['approve', 'reject'].includes(b.decision)) return answer(400, 'invalid_input', 'decision must be approve or reject.');\nconst reason = b.reason === undefined || b.reason === null ? null : b.reason;\nif (reason !== null && typeof reason !== 'string') return answer(400, 'invalid_input', 'reason must be text.');\nconst r = reason === null ? null : reason.trim();\nif (b.decision === 'reject' && (!r || r.length < 3 || r.length > 500)) return answer(400, 'invalid_input', 'A rejection needs a reason of 3 to 500 characters.');\nif (r !== null && r.length > 500) return answer(400, 'invalid_input', 'reason must be at most 500 characters.');\nreturn [{ json: { route: 'record', subject_type: b.subject_type, subject_id: b.subject_id, decision: b.decision, reason: r || null } }];"
+        "jsCode": "// Validates POST /webhook/ui/decision (contracts/review-webhooks.md). Videos are checked again in the\n// database (record_video_decision), including the shown hashes.\nconst b = $json.body;\nconst answer = (http_status, code, message) =>\n  [{ json: { route: 'answer', http_status, body: { ok: false, retryable: false, code, message } } }];\nif (b === null || typeof b !== 'object' || Array.isArray(b)) return answer(400, 'invalid_input', 'The body must be a JSON object.');\nif (b.subject_type === 'video') {\n  const allowed = ['subject_type', 'subject_id', 'decision', 'publish_at', 'contains_synthetic_media', 'reason', 'video_sha256', 'metadata_sha256'];\n  const other = Object.keys(b).filter(k => !allowed.includes(k));\n  if (other.length) return answer(400, 'invalid_input', `Unexpected field: ${other[0]}.`);\n  if (!Number.isSafeInteger(b.subject_id) || b.subject_id < 1) return answer(400, 'invalid_input', 'subject_id must be a positive integer.');\n  if (!['approve_publish_now', 'approve_publish_at', 'approve_keep_private', 'reject'].includes(b.decision)) return answer(400, 'invalid_input', 'decision must be approve_publish_now, approve_publish_at, approve_keep_private or reject.');\n  const at = b.publish_at ?? null;\n  if (b.decision === 'approve_publish_at' && !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(at || '')) return answer(400, 'invalid_input', 'publish_at must be a local date and time, YYYY-MM-DDTHH:MM.');\n  if (b.decision !== 'approve_publish_at' && at !== null) return answer(400, 'invalid_input', 'publish_at belongs to approve_publish_at only.');\n  if (b.decision !== 'reject' && typeof b.contains_synthetic_media !== 'boolean') return answer(400, 'invalid_input', 'contains_synthetic_media must be true or false.');\n  if (b.contains_synthetic_media !== undefined && typeof b.contains_synthetic_media !== 'boolean') return answer(400, 'invalid_input', 'contains_synthetic_media must be true or false.');\n  const why = typeof b.reason === 'string' ? b.reason.trim() : (b.reason ?? null);\n  if (why !== null && (typeof why !== 'string' || why.length > 500)) return answer(400, 'invalid_input', 'reason must be text of at most 500 characters.');\n  if (b.decision === 'reject' && (!why || why.length < 3)) return answer(400, 'invalid_input', 'A rejection needs a reason of 3 to 500 characters.');\n  for (const k of ['video_sha256', 'metadata_sha256']) if (!/^[0-9a-f]{64}$/.test(b[k] || '')) return answer(400, 'invalid_input', `${k} must be the shown 64-character hash.`);\n  return [{ json: { route: 'video', subject_id: b.subject_id, decision: b.decision, publish_at: at, contains_synthetic_media: b.contains_synthetic_media ?? null, reason: why || null, video_sha256: b.video_sha256, metadata_sha256: b.metadata_sha256 } }];\n}\nif (!['niche', 'channel_link'].includes(b.subject_type)) return answer(400, 'invalid_input', 'subject_type must be video, niche or channel_link.');\nconst extra = Object.keys(b).filter(k => !['subject_type', 'subject_id', 'decision', 'reason'].includes(k));\nif (extra.length) return answer(400, 'invalid_input', `Unexpected field: ${extra[0]}.`);\nif (!Number.isSafeInteger(b.subject_id) || b.subject_id < 1) return answer(400, 'invalid_input', 'subject_id must be a positive integer.');\nif (!['approve', 'reject'].includes(b.decision)) return answer(400, 'invalid_input', 'decision must be approve or reject.');\nconst reason = b.reason === undefined || b.reason === null ? null : b.reason;\nif (reason !== null && typeof reason !== 'string') return answer(400, 'invalid_input', 'reason must be text.');\nconst r = reason === null ? null : reason.trim();\nif (b.decision === 'reject' && (!r || r.length < 3 || r.length > 500)) return answer(400, 'invalid_input', 'A rejection needs a reason of 3 to 500 characters.');\nif (r !== null && r.length > 500) return answer(400, 'invalid_input', 'reason must be at most 500 characters.');\nreturn [{ json: { route: 'record', subject_type: b.subject_type, subject_id: b.subject_id, decision: b.decision, reason: r || null } }];"
       },
       "position": [
         240,
@@ -1024,6 +1060,65 @@
       ],
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1
+    },
+    {
+      "id": "6475e02d-9170-5cb6-b4f3-d61e55b969e7",
+      "name": "Video?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "2e087a76-09df-506f-a5e8-8e90f886368f",
+              "leftValue": "={{ $json.route === 'video' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        800
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "73005886-ed4b-5f79-b9ec-82dd6e1f43f5",
+      "name": "Record video decision",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json), String($execution.id) ] }}"
+        },
+        "query": "-- Approval, video status, topic reason and event in one transaction; the shown hashes must still be current.\nSELECT x.r -> 'refuse' AS refuse, x.r ->> 'approval_id' AS approval_id, x.r ->> 'status' AS status, x.r ->> 'event_id' AS event_id\n  FROM (SELECT record_video_decision($1::jsonb || jsonb_build_object('execution_id', $2::text)) AS r) x;"
+      },
+      "position": [
+        720,
+        800
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
     }
   ],
   "settings": {

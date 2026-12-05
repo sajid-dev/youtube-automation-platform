@@ -25,7 +25,7 @@ export default async function ReviewPage() {
               {videos.map((v) => (
                 <tr key={v.id} data-video-id={v.id}>
                   <td>{v.channel_name}</td><td className="nowrap">{v.production_date}</td><td>{v.format}</td>
-                  <td><Link href={`/videos/${v.id}`}>{v.title ?? `Video ${v.id}`}</Link></td>
+                  <td><Link href={`/review/videos/${v.id}`}>{v.title ?? `Video ${v.id}`}</Link></td>
                   <td className="nowrap">{formatDateTime(v.updated_at)}</td>
                 </tr>
               ))}
