@@ -38,9 +38,11 @@ w.if_("Valid?", "={{ !$json.invalid }}")
 w.pg("Lookup", """
 SELECT $1::jsonb AS input,
        (SELECT video_work_dir(v.id) || '/' || ($1::jsonb ->> 'relative_path') FROM videos v
-         WHERE v.id = ($1::jsonb ->> 'video_id')::bigint AND v.channel_id = ($1::jsonb ->> 'channel_id')::bigint) AS local_path;""")
+         WHERE v.id = ($1::jsonb ->> 'video_id')::bigint AND v.channel_id = ($1::jsonb ->> 'channel_id')::bigint) AS local_path,
+       (SELECT a.asset_type FROM assets a WHERE a.video_id = ($1::jsonb ->> 'video_id')::bigint
+           AND a.relative_path = $1::jsonb ->> 'relative_path' AND a.stored_at IS NOT NULL ORDER BY a.id LIMIT 1) AS asset_type;""")
 w.read_file("Read", "={{ $json.local_path }}", onError="continueRegularOutput", alwaysOutputData=True)
-w.add("Hash", "n8n-nodes-base.crypto", 1, {"action": "hash", "type": "SHA256", "binaryData": True, "binaryPropertyName": "data",
+w.add("Hash", "n8n-nodes-base.crypto", 2, {"action": "hash", "type": "SHA256", "binaryData": True, "binaryPropertyName": "data",
       "dataPropertyName": "sha256", "encoding": "hex"}, onError="continueRegularOutput", alwaysOutputData=True)
 w.code("Compare", r"""
 const want = $('Lookup').first().json.input.sha256;
@@ -48,13 +50,13 @@ return [{ json: { match: $input.first().json.sha256 === want } }];
 """)
 w.if_("Match?", "={{ $json.match }}")
 w.code("Download input", r"""
-const j = $('Lookup').first().json.input;
-return [{ json: { operation: 'download', channel_id: j.channel_id, video_id: j.video_id, relative_path: j.relative_path } }];
+const l = $('Lookup').first().json, j = l.input;
+return [{ json: { operation: 'download', channel_id: j.channel_id, video_id: j.video_id, asset_type: l.asset_type, relative_path: j.relative_path } }];
 """)
 w.call("Download", DRIVEFILE, onError="continueRegularOutput", alwaysOutputData=True)
 w.if_("Downloaded?", "={{ $json.ok === true }}")
 w.read_file("Read copy", "={{ $('Lookup').first().json.local_path }}", onError="continueRegularOutput", alwaysOutputData=True)
-w.add("Hash copy", "n8n-nodes-base.crypto", 1, {"action": "hash", "type": "SHA256", "binaryData": True, "binaryPropertyName": "data",
+w.add("Hash copy", "n8n-nodes-base.crypto", 2, {"action": "hash", "type": "SHA256", "binaryData": True, "binaryPropertyName": "data",
       "dataPropertyName": "sha256", "encoding": "hex"}, onError="continueRegularOutput", alwaysOutputData=True)
 w.code("Compare copy", r"""
 const l = $('Lookup').first().json, got = $input.first().json.sha256;
@@ -231,7 +233,7 @@ DESC = ("Stage upload (FR-1301, FR-1302, FR-1304, FR-1306, FR-1604; T090). Stage
         "copies of the video, metadata, captions and thumbnail have the approved and stored hashes (int-local-asset), "
         "adopts an earlier upload when an intent exists without a video ID (int-youtube-find-upload), otherwise uploads "
         "with privacyStatus private and never publishAt, stores the YouTube ID at once, then captions and thumbnail "
-        "(int-youtube-extras). A used-up quota waits for its reset. Outputs: youtube_video_id, youtube_url, adopted, "
+        "(int-youtube-extras). A used-up quota waits for its reset and notifies. Outputs: youtube_video_id, youtube_url, adopted, "
         "captions_uploaded, thumbnail_applied, thumbnail_error.")
 w = Wf("StageUpload00001", "stage-upload", DESC)
 head(w, "upload")
@@ -313,6 +315,14 @@ return [{ json: { out: { outcome: 'succeeded', error: null, outputs: { youtube_v
   captions_uploaded: r.captions_uploaded, thumbnail_applied: r.thumbnail_applied, thumbnail_error: r.thumbnail_error } } } }];
 """)
 w.code("YT failed", YT_FAIL)
+w.if_("Deferred?", "={{ $json.out.outcome === 'waiting' }}")
+w.code("Deferred notice", r"""
+const v = $('Validate input').first().json, o = $json.out;
+return [{ json: { kind: 'upload_deferred', channel_id: v.channel_id, video_id: v.video_id, subject: `Video ${v.video_id}: upload waits for the YouTube quota`,
+  body_text: `The day's YouTube quota is used up. The upload continues after ${o.outputs.retry_after || 'the next reset'}.` } }];
+""")
+w.call("Notify deferred", NOTIFY, onError="continueRegularOutput", alwaysOutputData=True)
+w.code("Deferred out", "return [{ json: $('YT failed').first().json }];")
 tail(w, cap=False)
 w.link("Valid?", "Check input", "Output")
 w.link("Check input", "Channel check")
@@ -342,7 +352,11 @@ w.link("Record upload", "Extras input", "Normalize db error")
 w.link("Extras input", "Extras")
 w.link("Extras", "Extras ok?")
 w.link("Extras ok?", "Succeeded", "YT failed")
-w.link("YT failed", "Output")
+w.link("YT failed", "Deferred?")
+w.link("Deferred?", "Deferred notice", "Output")
+w.link("Deferred notice", "Notify deferred")
+w.link("Notify deferred", "Deferred out")
+w.link("Deferred out", "Output")
 w.link("Succeeded", "Output")
 w.write("workflows/stage/stage-upload.json")
 

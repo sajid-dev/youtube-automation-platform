@@ -1,0 +1,483 @@
+{
+  "connections": {
+    "Check input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Valid?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Compare": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Present?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Download": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Downloaded",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Download input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Download",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Fetch?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Answer",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Hash": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Compare",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Lookup": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Fetch?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Present?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Local",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Download input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Hash",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Lookup",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Answer",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "A channel's brand logo or font as a local file (FR-203, FR-802, FR-902; T075, T082). Input {channel_id, kind: logo | font}: reads channels.branding.<kind> (written at onboarding), uses /work/<slug>/brand/<file> when its hash matches, otherwise downloads it from the channel's Drive Brand folder (int-drive-file download_channel_file). A channel without that file, or an SVG logo (the renderer cannot draw it), gives path null. Returns {ok, kind, path, sha256, note, error}.",
+  "id": "IntBrandFile0001",
+  "name": "int-brand-file",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "e730c6ad-57c1-5e6c-aa45-1807c96303f6",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "479d8182-bb9d-52d7-aa34-d461763e9307",
+      "name": "Check input",
+      "parameters": {
+        "jsCode": "const j = $json;\nif (!Number.isSafeInteger(j.channel_id) || !['logo', 'font'].includes(j.kind)) return [{ json: { invalid: true, ok: false, kind: j.kind || null, path: null, sha256: null, note: null,\n  error: { retryable: false, code: 'invalid_input', message: 'channel_id and kind (logo or font) are required', provider: null, http_status: null } } }];\nreturn [{ json: { channel_id: j.channel_id, kind: j.kind } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "39ee5b20-7cbc-599e-8492-8abf315576c1",
+      "name": "Valid?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "62560f51-1092-5288-a7f7-192c90b51017",
+              "leftValue": "={{ !$json.invalid }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "3bf7d43a-9694-54e6-8430-0d99e9f3f066",
+      "name": "Lookup",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "SELECT c.slug, c.branding -> ($1::jsonb ->> 'kind') AS file\n  FROM channels c WHERE c.id = ($1::jsonb ->> 'channel_id')::bigint;"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "57ff5c0e-6301-5217-831b-583d71f5e01d",
+      "name": "Plan",
+      "parameters": {
+        "jsCode": "const r = $json, s = $('Check input').first().json, f = r.file;\nconst none = (note) => [{ json: { fetch: false, ok: true, kind: s.kind, path: null, sha256: null, note, error: null } }];\nif (!f || typeof f !== 'object' || !f.file_name || !f.drive_file_id) return none('no file');\nif (!/^[A-Za-z0-9._-]+$/.test(f.file_name) || f.file_name.startsWith('.')) return none('unusable file name');\nif (s.kind === 'logo' && !/\\.(png|jpe?g)$/i.test(f.file_name)) return none('only PNG and JPEG logos can be drawn');\nif (s.kind === 'font' && !/\\.(ttf|otf)$/i.test(f.file_name)) return none('only TTF and OTF fonts can be used');\nreturn [{ json: { fetch: true, channel_id: s.channel_id, kind: s.kind, file_name: f.file_name, sha256: f.sha256 || null,\n  local_path: `/work/${r.slug}/brand/${f.file_name}` } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "ab1c0ce2-a04a-5852-a2e5-89ff4160df7a",
+      "name": "Fetch?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a36d4ee7-a5be-5eeb-8ecb-a0f76c095dbf",
+              "leftValue": "={{ $json.fetch === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "901bfbea-d08b-5930-a5e1-60061f9136a6",
+      "name": "Read",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "fileSelector": "={{ $json.local_path }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "3b7ec852-7086-51b1-b45e-7c5b87985778",
+      "name": "Hash",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "action": "hash",
+        "binaryData": true,
+        "binaryPropertyName": "data",
+        "dataPropertyName": "sha256",
+        "encoding": "hex",
+        "type": "SHA256"
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2
+    },
+    {
+      "id": "e4f0a95e-1667-5076-a1ba-f3f85c7df2b5",
+      "name": "Compare",
+      "parameters": {
+        "jsCode": "const p = $('Plan').first().json, got = $input.first().json.sha256;\nreturn [{ json: { present: !!got && (!p.sha256 || got === p.sha256) } }];"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "bb57410b-d858-5be6-b180-63be75a7730b",
+      "name": "Present?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c42694bd-4405-5c87-8ec5-9999e7c3756f",
+              "leftValue": "={{ $json.present }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "e810c91d-53df-5c26-ac6d-f3766be2572a",
+      "name": "Download input",
+      "parameters": {
+        "jsCode": "const p = $('Plan').first().json;\nreturn [{ json: { operation: 'download_channel_file', channel_id: p.channel_id, file_name: p.file_name, local_path: p.local_path } }];"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "d1bd01c0-92ee-53ed-b551-ec2d53da2b54",
+      "name": "Download",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntDriveFile0001"
+        }
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "9edb7e91-bfe9-5f8a-bc07-deccdfb60261",
+      "name": "Downloaded",
+      "parameters": {
+        "jsCode": "const p = $('Plan').first().json, r = $json;\nif (r.ok !== true) return [{ json: { ok: false, kind: p.kind, path: null, sha256: null, note: null,\n  error: r.error || { retryable: true, code: 'drive_error', message: 'the brand file could not be downloaded', provider: 'google_drive', http_status: null } } }];\nreturn [{ json: { ok: true, kind: p.kind, path: p.local_path, sha256: p.sha256, note: 'downloaded', error: null } }];"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "aa0707e2-6241-548a-a0e3-f6d4bb50120b",
+      "name": "Local",
+      "parameters": {
+        "jsCode": "const p = $('Plan').first().json;\nreturn [{ json: { ok: true, kind: p.kind, path: p.local_path, sha256: p.sha256, note: null, error: null } }];"
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "a8a8bf73-7014-5c25-bc35-8b8188ac0ce4",
+      "name": "Answer",
+      "parameters": {
+        "jsCode": "const { fetch, invalid, ...r } = $json;\nreturn [{ json: r }];"
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "0d82e011-27dc-545a-9443-bd73456b734b",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

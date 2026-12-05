@@ -70,7 +70,7 @@ def render(spec: dict, log, progress) -> dict:
     listing = os.path.join(render_dir, f"{job_tag}.concat.txt")
     with open(listing, "w", encoding="utf-8") as f:
         f.writelines(f"file '{p}'\n" for p in parts)
-    if ass:
+    if ass and not templates.stub_mode():
         video = ["-vf", f"ass={ass}", "-c:v", "libx264", "-preset", quality["preset"], "-crf", str(quality["crf"]),
                  "-pix_fmt", "yuv420p"]
     else:

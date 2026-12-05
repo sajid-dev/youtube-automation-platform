@@ -52,6 +52,11 @@ describe("settings body", () => {
     expect(SettingsBody.safeParse({ kind: "provider_pricing", changes: { provider: "fal", model: "m", unit: "image", usd_per_unit: 0.04, effective_from: "2026-12-01" } }).success).toBe(true);
     expect(SettingsBody.safeParse({ kind: "provider_quota", changes: { provider: "youtube", bucket: "youtube_default", method: "videos.insert", unit_cost: 1600, daily_limit: 10000, confirmed: true } }).success).toBe(true);
   });
+  it("accepts channel allocations and model token limits", () => {
+    expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, daily_budget_usd: 12 } }).success).toBe(true);
+    expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, daily_budget_usd: null } }).success).toBe(true);
+    expect(SettingsBody.safeParse({ kind: "provider_config", changes: { capability: "llm", route: "default", provider: "anthropic", model: "m", params: { max_tokens: 4000 }, is_active: true } }).success).toBe(true);
+  });
   it("refuses any secret-looking field (FR-1707)", () => {
     expect(SettingsBody.safeParse({ kind: "settings", changes: { anthropic_api_key: "sk-x" } }).success).toBe(false);
     expect(SettingsBody.safeParse({ kind: "provider_config", changes: { capability: "llm", route: "default", provider: "anthropic", model: "m", params: { auth: { token: "x" } }, is_active: true } }).success).toBe(false);

@@ -126,16 +126,15 @@ Used by `cap-tts`: `POST https://api.elevenlabs.io/v1/text-to-speech/<voice_id>/
    stage may use to bring a slightly long or short voiceover into the format's range; check the
    chosen model accepts `voice_settings.speed` in that range.
 
-Brand logo and font (`thumbnail`): not used yet. They are stored in the channel's Drive `Brand/`
-folder but not copied to `/work`, so thumbnails use the default font and the channel's
-`branding.primary_color` / `accent_color` (hex `#RRGGBB`) only.
+Brand logo and font: the files uploaded at onboarding (Drive `Brand/`) are used in thumbnails (logo
+and font) and renders (logo, top right). Logos must be PNG or JPEG, fonts TTF or OTF. Colours come
+from `branding.primary_color` / `accent_color` (hex `#RRGGBB`).
 
 ## 6. Schedules
 
 - **Production tick** (`main-production-tick`, every 2 minutes): runs while
   `settings.scheduler_enabled` is `true` (the default; the test stack sets it `false`). It creates
-  the day's plan after `daily_start_time` and advances videos. Stages without a workflow yet (render
-  onward until Milestone 5) stop the video with `stage_not_available` and retry hourly. A video whose
+  the day's plan after `daily_start_time` and advances videos. A video whose
   clip jobs are still running waits `settings.clip_poll_seconds` (default 30) between polls.
 - **Niche discovery** runs when the Operator presses "Run niche discovery" on the Niches page. The
   weekly schedule in `main-niche-discovery` is disabled by default (FR-106); to use it, open the
@@ -151,7 +150,7 @@ With the keys and prices in place, and `settings.timezone` / `operator_name` / `
    and at least three evidence links; the run's cost on the Overview page is below the discovery cap.
 2. Approve one niche, link and verify a channel (channel-onboarding.md), then on the channel page
    press "Produce a Short now". Within a few ticks the video shows every stage from `topic_select` to
-   `metadata` succeeded and stops at `render` (not available until Milestone 5).
+   `review_request` succeeded and waits for your review.
 3. Check the video's Drive folder: `research_sources.json` with at least two different domains,
    `script.md` (check_status passed), `storyboard.json`, `images/`, `video_clips/`, `audio/`,
    `voiceover.mp3`, the captions, `thumbnail.png` (and `thumbnail-9x16.png` for a Short) and

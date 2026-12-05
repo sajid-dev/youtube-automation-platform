@@ -7,6 +7,7 @@ the same way (FR-905).
 
 from __future__ import annotations
 
+import os
 import textwrap
 
 FPS = 30
@@ -21,6 +22,13 @@ TEXT_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 LOGO_WIDTH = 0.12    # of the frame width
 MARGIN = 0.03        # of the frame width
 TEMPLATE_VERSION = 1  # part of every segment's cache key: change it when the look changes
+
+
+def stub_mode() -> bool:
+    """Test stack only (RENDER_STUB=1 in docker-compose.test.yml): every scene is a flat colour and nothing is
+    drawn or burned in, so end-to-end tests do not pay for real pictures. Frame size, frame count, duration,
+    audio, jobs and the segment cache behave as in a real render."""
+    return os.environ.get("RENDER_STUB") == "1"
 
 
 def template(fmt: str) -> dict:

@@ -116,6 +116,46 @@
         ]
       ]
     },
+    "Deferred notice": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify deferred",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Deferred out": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Deferred?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Deferred notice",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
     "Ensure files": {
       "main": [
         [
@@ -224,6 +264,17 @@
           {
             "index": 0,
             "node": "Db failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify deferred": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Deferred out",
             "type": "main"
           }
         ]
@@ -477,14 +528,14 @@
         [
           {
             "index": 0,
-            "node": "Output",
+            "node": "Deferred?",
             "type": "main"
           }
         ]
       ]
     }
   },
-  "description": "Stage upload (FR-1301, FR-1302, FR-1304, FR-1306, FR-1604; T090). Stage contract in/out; runs only for an approved video. Checks the channel adapter (channel_mismatch uploads nothing), records the upload intent (publication_begin_upload, which re-checks the approval and sets the video publishing), makes sure the work copies of the video, metadata, captions and thumbnail have the approved and stored hashes (int-local-asset), adopts an earlier upload when an intent exists without a video ID (int-youtube-find-upload), otherwise uploads with privacyStatus private and never publishAt, stores the YouTube ID at once, then captions and thumbnail (int-youtube-extras). A used-up quota waits for its reset. Outputs: youtube_video_id, youtube_url, adopted, captions_uploaded, thumbnail_applied, thumbnail_error.",
+  "description": "Stage upload (FR-1301, FR-1302, FR-1304, FR-1306, FR-1604; T090). Stage contract in/out; runs only for an approved video. Checks the channel adapter (channel_mismatch uploads nothing), records the upload intent (publication_begin_upload, which re-checks the approval and sets the video publishing), makes sure the work copies of the video, metadata, captions and thumbnail have the approved and stored hashes (int-local-asset), adopts an earlier upload when an intent exists without a video ID (int-youtube-find-upload), otherwise uploads with privacyStatus private and never publishAt, stores the YouTube ID at once, then captions and thumbnail (int-youtube-extras). A used-up quota waits for its reset and notifies. Outputs: youtube_video_id, youtube_url, adopted, captions_uploaded, thumbnail_applied, thumbnail_error.",
   "id": "StageUpload00001",
   "name": "stage-upload",
   "nodeGroups": [],
@@ -1203,14 +1254,99 @@
       "typeVersion": 2
     },
     {
+      "id": "68d35c69-2050-59f9-b4be-a927949b5a5c",
+      "name": "Deferred?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "3a93a46c-9f65-5a3d-8f00-70fd3dbf906c",
+              "leftValue": "={{ $json.out.outcome === 'waiting' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1920,
+        400
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "0becd0df-8bd9-5a8c-987b-feed82a863cf",
+      "name": "Deferred notice",
+      "parameters": {
+        "jsCode": "const v = $('Validate input').first().json, o = $json.out;\nreturn [{ json: { kind: 'upload_deferred', channel_id: v.channel_id, video_id: v.video_id, subject: `Video ${v.video_id}: upload waits for the YouTube quota`,\n  body_text: `The day's YouTube quota is used up. The upload continues after ${o.outputs.retry_after || 'the next reset'}.` } }];"
+      },
+      "position": [
+        2160,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "3b84e85a-c696-5ac6-80f1-ea4b74252386",
+      "name": "Notify deferred",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntNotify0000001"
+        }
+      },
+      "position": [
+        2400,
+        400
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "6f760b17-60ad-5b28-8ef2-6ca1b39f0ee7",
+      "name": "Deferred out",
+      "parameters": {
+        "jsCode": "return [{ json: $('YT failed').first().json }];"
+      },
+      "position": [
+        2640,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
       "id": "b65c6c5a-c816-562c-bc34-abb7bee3bf71",
       "name": "Step failed",
       "parameters": {
         "jsCode": "const e = $json.error || { retryable: true, code: 'stage_failed', message: 'the step returned no result' };\nreturn [{ json: { out: { outcome: 'failed', error: { retryable: e.retryable !== false, code: e.code || 'stage_failed', message: String(e.message || '').slice(0, 500), provider: e.provider ?? null, http_status: e.http_status ?? null } } } }];"
       },
       "position": [
-        1920,
-        400
+        0,
+        600
       ],
       "type": "n8n-nodes-base.code",
       "typeVersion": 2
@@ -1222,8 +1358,8 @@
         "jsCode": "const e = $json.error || {};\nreturn [{ json: { out: { outcome: 'failed', error: { retryable: e.code === 'db_error' || !e.code, code: e.code || 'db_error', message: String(e.message || 'database error').slice(0, 500), provider: null, http_status: null } } } }];"
       },
       "position": [
-        2160,
-        400
+        240,
+        600
       ],
       "type": "n8n-nodes-base.code",
       "typeVersion": 2
@@ -1235,8 +1371,8 @@
         "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
       },
       "position": [
-        2400,
-        400
+        480,
+        600
       ],
       "type": "n8n-nodes-base.code",
       "typeVersion": 2
@@ -1248,8 +1384,8 @@
         "jsCode": "return [{ json: $json.out }];"
       },
       "position": [
-        2640,
-        400
+        720,
+        600
       ],
       "type": "n8n-nodes-base.code",
       "typeVersion": 2

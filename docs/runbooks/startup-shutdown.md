@@ -21,7 +21,8 @@ docker compose ps -a
 curl -s http://127.0.0.1:5678/healthz
 ```
 
-`postgres`, `renderer`, and `n8n` should be `healthy`; `migrate` should show `Exited (0)`.
+`postgres`, `renderer`, `n8n`, `web` and `backup` should be `healthy`; `migrate` should show `Exited (0)`.
+An unhealthy `backup` means the last backup failed or is too old ([backup-restore.md](backup-restore.md)).
 
 ## Logs
 
@@ -109,3 +110,8 @@ limited by encoding). The `render_quality` setting (`crf`, `preset`) trades size
 | `publish` keeps waiting | YouTube is still processing the upload; it is asked again every `publish_poll_seconds` |
 | `upload_unverified` | An earlier upload with the same title has no duration yet, so the file is not sent again. It resolves once YouTube reports the duration; check YouTube Studio if the video ends `failed` |
 | Publication `failed` with `approval_invalid` | The re-check before changing privacy refused; the video is still private on YouTube |
+
+## More runbooks
+
+[failure-recovery.md](failure-recovery.md) · [backup-restore.md](backup-restore.md) ·
+[credential-rotation.md](credential-rotation.md) · [provider-pricing.md](provider-pricing.md)

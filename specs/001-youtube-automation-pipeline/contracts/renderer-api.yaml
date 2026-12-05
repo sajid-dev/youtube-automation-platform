@@ -213,6 +213,45 @@ paths:
                     type: array
                     items: { type: string }
                     description: The text as set, upper-cased and wrapped (Milestone 4)
+  /disk:
+    get:
+      summary: Free and total bytes of the work volume (Milestone 7)
+      responses:
+        "200":
+          description: Space
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [free_bytes, total_bytes]
+                properties:
+                  free_bytes: { type: integer }
+                  total_bytes: { type: integer }
+  /workdirs/remove:
+    post:
+      summary: Delete one video's working folder (Milestone 7, housekeeping)
+      description: Only <work root>/<channel slug>/<YYYY-MM-DD>/video-... is accepted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path]
+              properties:
+                path: { type: string, pattern: "^/work/" }
+      responses:
+        "200":
+          description: Removed, or already gone
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [path, removed]
+                properties:
+                  path: { type: string }
+                  removed: { type: boolean }
+        "422": { $ref: "#/components/responses/Error" }
   /jobs:
     post:
       summary: Submit a render job

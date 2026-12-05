@@ -31,6 +31,8 @@ def cache_key(scene: dict, frames: int, fmt: str, width: int, height: int, visua
         "logo": logo and {"sha": logo["sha"], "corner": logo["corner"]},
         "crf": quality["crf"], "preset": quality["preset"],
     }
+    if templates.stub_mode():
+        parts["stub"] = True  # a stub segment is never reused by a real render
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:32]
 
 
@@ -67,6 +69,12 @@ def render_segment(scene: dict, frames: int, fmt: str, width: int, height: int, 
         log(f"scene {scene['scene_no']}: reusing segment {key}")
         return out, True
 
+    if templates.stub_mode():
+        log(f"scene {scene['scene_no']}: stub segment {key} ({frames} frames)")
+        _encode(["-f", "lavfi", "-i", f"color=c=0x{key[:6]}:s={width}x{height}:r={templates.FPS}"], "[0:v]format=yuv420p[out]",
+                frames, "ultrafast", quality["crf"], out, scene, log)
+        return out, False
+
     textfile = None
     if scene.get("onscreen_text"):
         textfile = os.path.join(folder, f"{key}.txt")
@@ -80,13 +88,18 @@ def render_segment(scene: dict, frames: int, fmt: str, width: int, height: int, 
                  f"[base][logo]overlay={templates.logo_position(logo['corner'], width)}:format=auto,format=yuv420p[out]")
     else:
         graph = f"[0:v]{chain}[out]"
+    log(f"scene {scene['scene_no']}: rendering segment {key} ({frames} frames, {scene['visual_type']}, "
+        f"{scene.get('motion') or 'none'})")
+    _encode(inputs, graph, frames, quality["preset"], quality["crf"], out, scene, log)
+    return out, False
+
+
+def _encode(inputs: list[str], graph: str, frames: int, preset: str, crf: int, out: str, scene: dict, log) -> None:
     tmp = out + ".part.mp4"
     cmd = ["ffmpeg", "-hide_banner", "-nostdin", "-v", "error", "-y", *inputs, "-filter_complex", graph,
            "-map", "[out]", "-frames:v", str(frames), "-r", str(templates.FPS), "-an",
-           "-c:v", "libx264", "-preset", quality["preset"], "-crf", str(quality["crf"]), "-pix_fmt", "yuv420p",
+           "-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-pix_fmt", "yuv420p",
            "-video_track_timescale", "15360", tmp]
-    log(f"scene {scene['scene_no']}: rendering segment {key} ({frames} frames, {scene['visual_type']}, "
-        f"{scene.get('motion') or 'none'})")
     proc = run(cmd, timeout=SEGMENT_TIMEOUT_S)
     if proc.returncode != 0:
         if os.path.exists(tmp):
@@ -94,7 +107,6 @@ def render_segment(scene: dict, frames: int, fmt: str, width: int, height: int, 
         log(proc.stderr[-2000:])
         raise ffmpeg_failed(proc, f"scene {scene['scene_no']} segment")
     os.replace(tmp, out)
-    return out, False
 
 
 def frame_counts(durations_ms: list[int], fps: int = templates.FPS) -> list[int]:

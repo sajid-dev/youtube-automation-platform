@@ -55,7 +55,8 @@ export const ActionBody = z.union([
 ]);
 
 // FR-1707: no field accepts an API key, token, password or secret.
-const SECRET_KEY = /(api[_-]?key|token|secret|password|credential)/i;
+// "max_tokens" is a model parameter, not a secret: a token name matches only as a whole word at the end.
+const SECRET_KEY = /(api[_-]?key|secret|password|credential|(^|[_-])token$)/i;
 function hasSecretKey(value: unknown): boolean {
   if (Array.isArray(value)) return value.some(hasSecretKey);
   if (value && typeof value === "object") {
@@ -75,6 +76,10 @@ export const SettingsBody = z
       changes: z
         .record(z.string().regex(/^[a-z][a-z0-9_]{0,63}$/), z.json())
         .refine((c) => Object.keys(c).length >= 1 && Object.keys(c).length <= 30, "1 to 30 settings per request"),
+    }).strict(),
+    z.object({
+      kind: z.literal("channel_allocation"),
+      changes: z.object({ channel_id: id, daily_budget_usd: z.number().positive().max(30).nullable() }).strict(),
     }).strict(),
     z.object({
       kind: z.literal("provider_config"),

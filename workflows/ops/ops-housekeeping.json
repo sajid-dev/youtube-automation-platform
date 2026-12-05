@@ -1,0 +1,600 @@
+{
+  "connections": {
+    "Any folders?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Remove",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Any notices?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Folders",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Disk": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Housekeeping",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Disk input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Disk",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Enabled?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Disk input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Every hour": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Scheduler on?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Folders": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Any folders?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Housekeeping": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notices",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mark cleaned": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notices": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Any notices?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notified": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Folders",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notified",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Remove": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Removed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Removed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mark cleaned",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Scheduler on?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Enabled?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Disk input",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Hourly housekeeping (FR-1205, FR-1603; T100), scheduled only while settings.scheduler_enabled is true; also callable through Execute Workflow. Reads the free disk space from the renderer, then housekeeping(): frees expired leases, stops production while less than min_free_disk_gb is free (one disk_space notice), returns review reminders after review_reminder_hours, undelivered notifications to send again, and work folders of finished videos older than work_retention_days whose files are all in Drive, which the renderer removes. Returns {ok, expired_leases, disk_low, reminders, resent, cleaned, error}.",
+  "id": "OpsHousekeeping1",
+  "name": "ops-housekeeping",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "8b8faeaf-73d4-5c0e-bb84-ba6f1eabc377",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "b0275ff5-6b96-55d1-90ed-115d0766d0f1",
+      "name": "Every hour",
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "27212ef6-9564-5655-924a-89900fb48d93",
+      "name": "Scheduler on?",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ ['schedule'] }}"
+        },
+        "query": "SELECT coalesce((setting('scheduler_enabled') #>> '{}')::boolean, false) AS enabled, $1::text AS source;"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "42e6dd12-e287-53bc-b400-86ce2faff3cc",
+      "name": "Enabled?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b2321916-8b08-5014-8f27-38d77abe2026",
+              "leftValue": "={{ $json.enabled === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "52fdd3a9-2c96-552d-9e6e-73c8cccc0fb7",
+      "name": "Disk input",
+      "parameters": {
+        "jsCode": "return [{ json: { operation: 'disk' } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "8412b1f9-b54e-59e3-91c5-b0f987010c2d",
+      "name": "Disk",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntRenderer00001"
+        }
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "0157f858-77be-5456-bb2c-c8bde4b56bad",
+      "name": "Housekeeping",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ free_bytes: $json.ok === true ? $json.result.free_bytes : null }) ] }}"
+        },
+        "query": "SELECT housekeeping(($1::jsonb ->> 'free_bytes')::bigint) AS h;"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "794eab1c-a6a9-5547-ac08-ade5a2497195",
+      "name": "Notices",
+      "parameters": {
+        "jsCode": "const h = $json.h;\nconst out = [...(h.reminders || []), ...(h.resend || [])];\nif (h.disk_alert) out.push({ kind: 'disk_space', subject: 'Production stopped: the disk is nearly full',\n  body_text: 'Less free space is left than min_free_disk_gb. Nothing new is produced until space is freed.' });\nif (!out.length) return [{ json: { none: true } }];\nreturn out.map(json => ({ json }));"
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "d2f784c0-fcb4-504b-b74c-084f96376c59",
+      "name": "Any notices?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "76bf512b-00a3-5f15-b211-87778e52ed19",
+              "leftValue": "={{ !$json.none }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "4c7b29ea-0c10-55fb-b0d9-4ba5d3eca6db",
+      "name": "Notify",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntNotify0000001"
+        }
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "922ceffa-e060-5a48-a068-cf841b6fcd3e",
+      "name": "Notified",
+      "parameters": {
+        "jsCode": "return [{ json: { sent: $input.all().filter(i => i.json.ok === true).length } }];"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "1c225d6a-ad28-5af7-a80d-278d2ea461dc",
+      "name": "Folders",
+      "parameters": {
+        "jsCode": "const list = $('Housekeeping').first().json.h.cleanup || [];\nif (!list.length) return [{ json: { none: true } }];\nreturn list.map(c => ({ json: { operation: 'remove_workdir', path: c.path } }));"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "c80ea8b8-574a-57a3-a448-431034a0c4d6",
+      "name": "Any folders?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "436ea0aa-3e69-57a2-be00-081ebec16311",
+              "leftValue": "={{ !$json.none }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "f04d5817-9785-5246-8c15-b0edc48d8cfb",
+      "name": "Remove",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntRenderer00001"
+        }
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "fcbd69e3-f9e1-5933-a9b6-7518c65a2a28",
+      "name": "Removed",
+      "parameters": {
+        "jsCode": "const list = $('Housekeeping').first().json.h.cleanup || [];\nconst answers = $input.all().map(i => i.json);\nreturn [{ json: { ids: list.filter((c, i) => answers[i] && answers[i].ok === true).map(c => c.video_id) } }];"
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "ab0b0464-485a-5e9b-aed4-5b2c54b08611",
+      "name": "Mark cleaned",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH u AS (UPDATE videos SET work_cleaned_at = now()\n            WHERE id IN (SELECT x::bigint FROM jsonb_array_elements_text($1::jsonb -> 'ids') x) RETURNING id)\nSELECT count(*)::int AS cleaned FROM u;"
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "06ee1302-bcab-5695-969c-7714a7dd672b",
+      "name": "Result",
+      "parameters": {
+        "jsCode": "const h = $('Housekeeping').first().json.h;\nlet sent = 0, cleaned = 0;\ntry { sent = $('Notified').first().json.sent; } catch (e) { sent = 0; }\ntry { cleaned = $('Mark cleaned').first().json.cleaned; } catch (e) { cleaned = 0; }\nreturn [{ json: { ok: true, expired_leases: h.expired_leases, disk_low: h.disk_low, reminders: (h.reminders || []).length,\n  resent: (h.resend || []).length, notified: sent, cleaned, error: null } }];"
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "f6356110-4120-57fc-9407-b6ae37a50c27",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

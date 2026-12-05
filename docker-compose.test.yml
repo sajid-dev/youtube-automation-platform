@@ -22,6 +22,21 @@ services:
       ytauto.stack: test
 
   renderer:
+    environment:
+      # Flat-colour stand-in pictures so end-to-end tests run fast (renderer/app/templates.py stub_mode).
+      # TEST_RENDER_STUB=0 scripts/run-tests.sh renders for real. The production file never sets this.
+      RENDER_STUB: "${TEST_RENDER_STUB:-1}"
+    labels:
+      ytauto.stack: test
+
+  backup:
+    environment:
+      BACKUP_INTERVAL_SECONDS: "3600"
+      BACKUP_KEEP: "3"
+    # A throwaway volume instead of ./backups on the host.
+    volumes: !override
+      - testbackups:/backups
+      - ./scripts/backup-loop.sh:/usr/local/bin/backup-loop.sh:ro
     labels:
       ytauto.stack: test
 
@@ -35,3 +50,6 @@ services:
       WEB_ENABLE_TEST_ROUTES: "1"
     labels:
       ytauto.stack: test
+
+volumes:
+  testbackups: {}

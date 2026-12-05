@@ -126,7 +126,7 @@ Open <http://localhost:5678/form/channel-onboarding> (user `operator` and the pa
 | Language, voice | Channel language (e.g. `en`) and the TTS voice ID (Milestone 4) |
 | Made for kids, allowed formats, allocation weight, daily budget | Channel production settings |
 | Adapter workflow ID | Printed in step 1 |
-| Brand logo, brand font | Optional; stored in Drive `Brand/` |
+| Brand logo, brand font | Optional; PNG or JPEG logo, TTF or OTF font; stored in Drive `Brand/` and used in thumbnails and renders |
 
 The second page lists only approved niches that have no channel yet. Submitting creates the channel
 in status **onboarding**, creates `Channels/<Name>/{Brand,Content-Calendar,Daily-Production}` in

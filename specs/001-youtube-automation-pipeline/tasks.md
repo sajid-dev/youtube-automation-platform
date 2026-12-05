@@ -820,13 +820,15 @@ to and including metadata, with all intermediate artifacts stored in Drive.
   - Done: AC-701 files present.
   - Implemented (Milestone 4): tested in `tests/e2e/test_production_m4.py` (Short: `intermediate/captions.ass` plus SRT/VTT/JSON, timing error 0 ms with the mock). Evidence: `scripts/run-tests.sh` on a fresh test stack, all six steps passed (2026-12-05: lint 43 workflow files, static 57, renderer and web image tests, stack 393).
 
-- [ ] T075 [US2] Build thumbnail generation (text + background image + brand composition) in workflows/stage/stage-thumbnail.json
+- [X] T075 [US2] Build thumbnail generation (text + background image + brand composition) in workflows/stage/stage-thumbnail.json
   - Depends: T070, T063, T062
   - Files: `workflows/stage/stage-thumbnail.json`
   - Do: `cap-llm` short text (≤ 5 words); `cap-image` background 16:9 (Shorts also generate 9:16 copy for storage); renderer `thumbnail` with channel branding from `Brand/`; store `thumbnail.png` (FR-801, BR-802).
   - Verify: covered by T077.
   - Done: thumbnail ≤ 2 MB, 1280×720.
-  - Partly implemented (Milestone 4), left open: text, 16:9 background, `thumbnail.png` 1280x720 under 2 MB, plus `thumbnail-9x16.png` for Shorts; channel colours from `branding` are used when they are hex values. Tested in `tests/e2e/test_production_m4.py`. Not done: the logo and font from the channel's `Brand/` folder are not fetched from Drive and passed to the renderer (the renderer already accepts `logo_path` / `font_path`).
+  - Milestone 4 state (since completed): text, 16:9 background, `thumbnail.png` 1280x720 under 2 MB, plus `thumbnail-9x16.png` for Shorts; channel colours from `branding` are used when they are hex values. Tested in `tests/e2e/test_production_m4.py`. Not done: the logo and font from the channel's `Brand/` folder are not fetched from Drive and passed to the renderer (the renderer already accepts `logo_path` / `font_path`).
+  - Completed after Milestone 7: `int-brand-file` fetches the channel logo and font (restoring them from Drive `Brand/`) and `stage-thumbnail` passes them to the renderer; SVG logos are no longer accepted at onboarding. Tests: `tests/e2e/test_branding.py`.
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending.
 
 - [X] T076 [US2] Build metadata generation with limit checks, audience setting, synthetic-content default, and `#Shorts` in workflows/stage/stage-metadata.json
   - Depends: T069, T040
@@ -887,13 +889,15 @@ report, complete Drive folder, reconciled cost report, and updated manifest.
   - Done: renderer meets the contract.
   - Implemented (Milestone 5): `renderer/tests/test_render.py` passed in step 4 of `scripts/run-tests.sh` (2026-12-05).
 
-- [ ] T082 [US2] Build the asynchronous render stage (render spec from scenes and assets, submit, poll, store final video) in workflows/stage/stage-render.json
+- [X] T082 [US2] Build the asynchronous render stage (render spec from scenes and assets, submit, poll, store final video) in workflows/stage/stage-render.json
   - Depends: T080, T062, T077
   - Files: `workflows/stage/stage-render.json`
   - Do: build `RenderSpec` from `scenes`, `assets`, channel branding, and format; `idempotency_key` = video + attempt + input hash; return `waiting`; on poll success store `final_video.mp4` and `intermediate/render_spec.json` via `int-drive-file`; failure mapped to the normalized error (FR-901–902).
   - Verify: covered by T087.
   - Done: final video stored and recorded.
-  - Partly implemented (Milestone 5), left open: `stage-render` works for both formats and is tested in `tests/e2e/test_production_m5.py`. Not done: the channel logo from `Brand/` is not fetched and passed as `branding.logo_path` (see T075).
+  - Milestone 5 state (since completed): `stage-render` works for both formats and is tested in `tests/e2e/test_production_m5.py`. Not done: the channel logo from `Brand/` is not fetched and passed as `branding.logo_path` (see T075).
+  - Completed after Milestone 7: `stage-render` passes the channel logo as `branding.logo_path` and includes its hash in the job key. Test: `tests/e2e/test_branding.py`.
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending.
 
 - [X] T083 [US2] Build quality validation with one automatic fix and the quality report in workflows/stage/stage-validate.json
   - Depends: T082, T058
@@ -919,13 +923,14 @@ report, complete Drive folder, reconciled cost report, and updated manifest.
   - Done: AC-1102 satisfied.
   - Implemented (Milestone 5): `ops-daily-summary`. Evidence (2026-12-05): `tests/e2e/test_caps_media.py` + `tests/e2e/test_production_m5.py` 23 passed on the test stack; workflow lint 49 files, 0 violations. The last full `scripts/run-tests.sh` was stopped at the user's request during the stack tests (lint, secret scan, 57 static, renderer and web image tests had passed; no failure shown up to about 72% of the stack tests), so full regression is still pending.
 
-- [ ] T086 [US3] Build the review request notification with Drive links and the local review address in workflows/stage/stage-review-request.json
+- [X] T086 [US3] Build the review request notification with Drive links and the local review address in workflows/stage/stage-review-request.json
   - Depends: T084, T025, T114
   - Files: `workflows/stage/stage-review-request.json`
   - Do: email with channel, title, format, cost, quality summary, Drive links, and the review address `<settings.web_base_url>/review/videos/<video_id>` (T114) (FR-1202); stage succeeds once recorded even if email fails (event + retry by housekeeping); on success it sets the video to `ready_for_review`.
   - Verify: covered by T087 and T093.
   - Done: Operator is told when a video is ready.
-  - Partly implemented (Milestone 5), left open: `stage-review-request` sends the notification, records a failed email as an event and sets `ready_for_review` (tested in `tests/e2e/test_production_m5.py`). Not done: the housekeeping retry of failed notifications (Milestone 7) and the T093 checks (Milestone 6).
+  - Milestone 5 state (since completed): `stage-review-request` sends the notification, records a failed email as an event and sets `ready_for_review` (tested in `tests/e2e/test_production_m5.py`). Since then: housekeeping resends undelivered notifications (T100) and the Milestone 6 tests are written.
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending.
 
 - [X] T087 [US2] Add end-to-end tests from planning to `ready_for_review` and quality-failure paths in workflows/test/test-production-m5.json and tests/e2e/test_production_m5.py
   - Depends: T082, T083, T084, T085, T086, T013
@@ -946,53 +951,59 @@ channel, processing verification, applying the publish choice, and status tracki
 channel, processed, and made public, scheduled, or kept private as chosen; a rejected or changed
 video is never published.
 
-- [ ] T088 [US3] Build the video review page with preview, captions, thumbnail, reports, hashes, and synthetic-content toggle in web/src/app/review/videos/[id]/page.tsx
+- [X] T088 [US3] Build the video review page with preview, captions, thumbnail, reports, hashes, and synthetic-content toggle in web/src/app/review/videos/[id]/page.tsx
   - Depends: T046, T084, T122, T127
   - Files: as named, `web/src/server/queries/review.ts`
   - Do: per [contracts/web-app.md](contracts/web-app.md) `/review/videos/[id]` (replaces section 1 of the former n8n review page): preview player with captions track (T122), thumbnail, title, description, tags, duration, Drive links, cost vs cap, quality summary, synthetic-content toggle (default on); decision form posting the displayed `video_sha256` and `metadata_sha256` to `POST /api/decisions`; a `409 hash_mismatch` reloads the current version (FR-1708).
   - Verify: covered by T093 and T124.
   - Done: review package complete on one page (SC-007).
-  - Implemented, unverified (Milestone 6): `web/src/app/review/videos/[id]/page.tsx`, `web/src/server/queries/review.ts`, `web/src/components/video-decision.tsx`; tests in `tests/web/test_review_flow.py`. Not run: the user asked on 2026-12-05 that tests, lint and pipeline checks not be run until the end, so this task stays open.
+  - Implemented (Milestone 6): `web/src/app/review/videos/[id]/page.tsx`, `web/src/server/queries/review.ts`, `web/src/components/video-decision.tsx`; tests in `tests/web/test_review_flow.py`.
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending.
 
-- [ ] T089 [US3] Add video decisions (publish now, at a time, keep private, reject with reason) with hash re-check to workflows/ui/ui-review-decision.json
+- [X] T089 [US3] Add video decisions (publish now, at a time, keep private, reject with reason) with hash re-check to workflows/ui/ui-review-decision.json
   - Depends: T088, T047
   - Files: `workflows/ui/ui-review-decision.json`
   - Do: per [contracts/review-webhooks.md](contracts/review-webhooks.md) `POST /webhook/ui/decision` (Header Auth, JSON): recompute hashes and refuse on mismatch with `409 hash_mismatch`; future `publish_at` converted from local time; write `approvals` (video) and set `approved` or `rejected` in one transaction; store the rejection reason on the topic (FR-1206); no default or automatic approval path (BR-1201).
   - Verify: covered by T093.
   - Done: FR-1201, FR-1203–1204 for videos.
-  - Implemented, unverified (Milestone 6): video branch in `ui-review-decision` calling `record_video_decision()` (migration `20261205000014_publishing.sql`); tests in `tests/db/test_publishing.py`, `tests/e2e/test_publishing.py`. Not run: the user asked on 2026-12-05 that tests, lint and pipeline checks not be run until the end, so this task stays open.
+  - Implemented (Milestone 6): video branch in `ui-review-decision` calling `record_video_decision()` (migration `20261205000014_publishing.sql`); tests in `tests/db/test_publishing.py`, `tests/e2e/test_publishing.py`.
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending.
 
-- [ ] T090 [US3] Build the private upload stage with channel verification, upload intent, adopt-existing guard, captions, and thumbnail in workflows/stage/stage-upload.json
+- [X] T090 [US3] Build the private upload stage with channel verification, upload intent, adopt-existing guard, captions, and thumbnail in workflows/stage/stage-upload.json
   - Depends: T089, T033
   - Files: `workflows/stage/stage-upload.json`
   - Do: per plan.md section 5 and research R5: quota check; adapter channel check (FR-1302); create `publications` with `upload_intent_at`; if a prior intent has no video ID, list the channel's uploads since that intent and adopt a private video with the same title and a duration within 1 second of the final video; else `upload_video` (re-downloading `final_video.mp4` from Drive if the working copy is gone) with `privacyStatus=private` always explicit and never `publishAt`, `selfDeclaredMadeForKids`, `containsSyntheticMedia` from the approval; store `youtube_video_id` and URL immediately (FR-1304); `captions.insert`; `thumbnails.set` (Shorts failure tolerated); status `publishing` (FR-1301).
   - Verify: covered by T093 and T102.
   - Done: one private upload per approved video.
-  - Implemented, unverified (Milestone 6): `stage-upload` with `int-local-asset`, `int-youtube-find-upload`, `int-youtube-extras`; adapter template extended with captions and thumbnail uploads; live YouTube calls never made. Not run: the user asked on 2026-12-05 that tests, lint and pipeline checks not be run until the end, so this task stays open.
+  - Implemented (Milestone 6): `stage-upload` with `int-local-asset`, `int-youtube-find-upload`, `int-youtube-extras`; adapter template extended with captions and thumbnail uploads; live YouTube calls never made.
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending.
 
-- [ ] T091 [US3] Build the publish stage (poll processing, re-check approval and hashes, apply the choice, notify) in workflows/stage/stage-publish.json
+- [X] T091 [US3] Build the publish stage (poll processing, re-check approval and hashes, apply the choice, notify) in workflows/stage/stage-publish.json
   - Depends: T090
   - Files: `workflows/stage/stage-publish.json`
   - Do: `waiting` until processing succeeds or fails; re-validate the approval and hashes immediately before any privacy change (BR-1302); on mismatch make no change, keep the video private, set the publication `failed` with `approval_invalid`, and notify; `approve_publish_now` → public; `approve_publish_at` → set `publishAt` (privacy stays private; publish now if the time has passed), status `scheduled`; `approve_keep_private` → status `private`; set `published_at`, video `published`; notify (FR-1303, FR-1307); processing failure → `failed` + notification.
   - Verify: covered by T093.
   - Done: AC-1201 enforced at publish time.
-  - Implemented, unverified (Milestone 6): `stage-publish`; live YouTube calls never made. Not run: the user asked on 2026-12-05 that tests, lint and pipeline checks not be run until the end, so this task stays open.
+  - Implemented (Milestone 6): `stage-publish`; live YouTube calls never made.
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending.
 
-- [ ] T092 [US3] Add publication status tracking to manifests, the daily summary, the web history, and the status history in workflows/stage/stage-publish.json, workflows/ops/ops-daily-summary.json, web/src/app/videos/[id]/page.tsx
+- [X] T092 [US3] Add publication status tracking to manifests, the daily summary, the web history, and the status history in workflows/stage/stage-publish.json, workflows/ops/ops-daily-summary.json, web/src/app/videos/[id]/page.tsx
   - Depends: T091, T085, T120
   - Files: as named
   - Do: every `publications.status` change logs an event with timestamp (FR-1305); manifests show YouTube URL and status; daily summary counts published, scheduled, private; the web video page (T120) shows publication status, scheduled time, and the YouTube link, and the overview lists recent publications.
   - Verify: covered by T093.
   - Done: AC-1302 visible to the Operator.
-  - Implemented, unverified (Milestone 6): `publication_status` events, `publications` counts in the daily summary, manifest rewrite, recent publications on the overview. Not run: the user asked on 2026-12-05 that tests, lint and pipeline checks not be run until the end, so this task stays open.
+  - Implemented (Milestone 6): `publication_status` events, `publications` counts in the daily summary, manifest rewrite, recent publications on the overview.
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending.
 
-- [ ] T093 [US3] Add approval-gate and publishing tests (mock adapter) in workflows/test/test-publishing.json and tests/e2e/test_publishing.py
+- [X] T093 [US3] Add approval-gate and publishing tests (mock adapter) in workflows/test/test-publishing.json and tests/e2e/test_publishing.py
   - Depends: T086, T088, T089, T090, T091, T092, T013
   - Files: as named
   - Do: approve now → mock upload called with explicit private, then public; scheduled path (the mock upload request carries no `publishAt`; `stage-publish` sets it) and keep-private path; reject → never uploaded, reason stored; changed metadata after approval → approval void, publish refused, back to review (quickstart V5); stale hash on submit → refused; adapter returning another channel ID → `channel_mismatch`, nothing uploaded (quickstart V6, AC-202); no publish without approval (SC-002).
   - Verify: passes in the test stack.
   - Done: US3 acceptance scenarios 1–4 automated (Milestone 6 checkpoint).
-  - Written, unverified (Milestone 6): `tests/e2e/test_publishing.py` through `test-harness` (no separate `test-publishing.json`). Not run: the user asked on 2026-12-05 that tests, lint and pipeline checks not be run until the end, so this task stays open.
+  - Written (Milestone 6): `tests/e2e/test_publishing.py` through `test-harness` (no separate `test-publishing.json`).
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending. No separate `test-publishing.json` (tests go through `test-harness`).
 
 - [ ] T124 [US8] Add web review-flow tests in tests/web/test_review_flow.py
   - Depends: T088, T089, T093, T046
@@ -1000,7 +1011,8 @@ video is never published.
   - Do: against the test stack and the mock adapter: sign in; approve a niche and a channel link through the web; approve a video through `/api/decisions` → same `approvals` row and status as the n8n path, private upload, then the chosen visibility; stale hashes → 409 and nothing recorded; reject with reason → stored on the topic; unauthenticated and cross-origin decisions refused (US8 scenarios 1–3, AC-1702).
   - Verify: passes in `scripts/run-tests.sh`.
   - Done: US8 review path automated.
-  - Written, unverified (Milestone 6): `tests/web/test_review_flow.py`. Not run: the user asked on 2026-12-05 that tests, lint and pipeline checks not be run until the end, so this task stays open.
+  - Written (Milestone 6): `tests/web/test_review_flow.py`.
+  - `tests/web/test_review_flow.py` passed on the test stack on 2026-12-05; open until it passes within a clean `scripts/run-tests.sh` run, as its check requires.
 
 - [ ] T129 [US8] Add web integration tests for database connectivity, n8n integration, channel isolation, approval enforcement, status updates, and regression of existing workflows in tests/web/test_integration.py
   - Depends: T124, T121, T123, T128, T122
@@ -1008,7 +1020,9 @@ video is never published.
   - Do: in the test stack with two mock channels and fixture videos (W4): (1) **PostgreSQL**: the web process is connected as `ytauto_web` (`pg_stat_activity.usename`); with `postgres` stopped, pages answer a generic error and `web` stays up; after restart pages recover without a web restart; (2) **n8n**: every `/api/decisions`, `/api/actions`, `/api/settings` call reaches its real `ui-` webhook and leaves an event with `data.source = "web"`; with n8n stopped → `503 orchestrator_unavailable` and no database change; (3) **channel isolation**: channel A's page shows none of channel B's videos, costs, or events; `produce_now` for A creates a video only on A; an action or decision pairing a video of B with channel A is refused (`channel_mismatch`) and records nothing; each preview and Drive link of a video points into its own channel's folder; (4) **approval enforcement**: `ytauto_web` cannot insert or update `approvals` or `videos`; a decision for a video not `ready_for_review` → `409 not_pending`; with a voided approval `stage-publish` still refuses (constitution V); (5) **status updates**: a stage outcome applied by n8n through the harness appears on the video and monitor pages on the next request, with its execution link; (6) **regression**: the existing smoke, db, and e2e suites run with `web` in the stack (T116) and stay green, and `scripts/export-workflows.sh --test` shows no diff for workflows the web work does not list in plan section 14.
   - Verify: passes in `scripts/run-tests.sh`.
   - Done: AC-1701–AC-1704 and the US8 independent test automated; existing automation proven unaffected.
-  - Partly written, unverified (Milestone 6): `tests/web/test_integration.py`. Missing: the settings route (`ui-settings` arrives with T126), a channel/video mismatch case (the decision body carries no channel) and the workflow export comparison. Not run: the user asked on 2026-12-05 that tests, lint and pipeline checks not be run until the end, so this task stays open.
+  - Written (Milestone 6): `tests/web/test_integration.py`. Missing: the settings route (`ui-settings` arrives with T126), a channel/video mismatch case (the decision body carries no channel) and the workflow export comparison.
+  - Added later: every write route (decision, action, settings) and a comparison of the imported workflows' nodes and wiring with the repository. A channel/video mismatch case is still not written because the decision body carries no channel.
+  - `tests/web/test_integration.py` passed on the test stack on 2026-12-05; open for the missing channel/video mismatch case and a clean `scripts/run-tests.sh` run.
 
 ---
 
@@ -1020,33 +1034,42 @@ duplicate upload prevention, backup and recovery, full end-to-end tests, and doc
 **Checkpoint**: All quickstart scenarios V1–V13 pass; runbooks complete; system ready for daily
 use.
 
-- [ ] T094 [US4] Complete budget-blocked handling: video status, reasons, notification, and optional resume on the next budget day in workflows/main/main-advance-video.json and workflows/main/main-production-tick.json
+- [X] T094 [US4] Complete budget-blocked handling: video status, reasons, notification, and optional resume on the next budget day in workflows/main/main-advance-video.json and workflows/main/main-production-tick.json
   - Depends: T050, T051, T039, T025
   - Files: as named
   - Do: `budget_blocked` outcome sets video status and `failure_reason`, logs `budget_blocked`, notifies once per video (FR-1407); blocked videos reconsidered on a new budget day only when `resume_budget_blocked` is true; pre-approved fallbacks from `provider_configs.fallback_for` tried before blocking (BR-1403).
   - Verify: covered by T096.
   - Done: budget limits stop production cleanly.
+  - Implemented (Milestone 7): migration `20261205000015_reliability.sql` (`provider_config_for`, fallback branch in `stage_finish`, `production_claim` with resume), once-per-video budget notice in `notification_gate`. Tests: `tests/db/test_reliability.py`, `tests/e2e/test_budget.py`.
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending.
 
-- [ ] T095 [US4] Build the settings webhook for caps, mix, start time, timezone, allocations, thresholds, provider configurations, prices, and quotas with validation in workflows/ui/ui-settings.json
+- [X] T095 [US4] Build the settings webhook for caps, mix, start time, timezone, allocations, thresholds, provider configurations, prices, and quotas with validation in workflows/ui/ui-settings.json
   - Depends: T115, T022
   - Files: `workflows/ui/ui-settings.json`
   - Do: per [contracts/review-webhooks.md](contracts/review-webhooks.md) `POST /webhook/ui/settings` (Header Auth, JSON; replaces the planned n8n Form): rejects non-positive caps, caps above $10 per video or $30 per day, and allocations over the daily cap (FR-1406); warns when a cap is below $5 per video or $15 per day (allowed for test runs); provider configs, new price rows, and quotas validated by the existing constraints; no field accepts a key or token (FR-1707); changes apply to steps not yet started (FR-304, FR-1402); logs `settings_changed` with old and new values. Pages are T126.
   - Verify: covered by T096.
   - Done: Operator changes configuration without SQL.
+  - Implemented (Milestone 7): `workflows/ui/ui-settings.json` with `apply_settings()`; adds kind `channel_allocation`; fixes the web secret filter that refused `max_tokens`.
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending.
 
-- [ ] T096 [US4] Add the full budget test matrix (database and end to end) in tests/db/test_budget_functions.py, workflows/test/test-budget.json, tests/e2e/test_budget.py
+- [X] T096 [US4] Add the full budget test matrix (database and end to end) in tests/db/test_budget_functions.py, workflows/test/test-budget.json, tests/e2e/test_budget.py
   - Depends: T094, T095, T021, T013
   - Files: as named
   - Do: per-format caps; daily cap with reservations from two parallel videos (no overspend under concurrency); channel allocation; retries create separate entries counted toward caps (FR-1405); missing price fails closed; mid-day cap change affects only later steps; quickstart V3 end to end; daily summary shows spend vs caps (US4 scenarios 1–3, AC-1401).
   - Verify: passes.
   - Done: constitution VII verified.
+  - Written (Milestone 7): `tests/e2e/test_budget.py` (through `test-harness`, no separate `test-budget.json`) and the existing `tests/db/test_budget_functions.py`. Differences: V3 uses the per-video cap and parallel reservations use a channel allocation; a mid-day cap change has no dedicated case.
+  - Added later: a mid-day cap change case in `tests/db/test_reliability.py`.
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending. V3 uses the per-video cap and the parallel case a channel allocation.
 
-- [ ] T126 [US8] Build the settings and provider configuration pages in web/src/app/settings/page.tsx and web/src/app/settings/providers/page.tsx
+- [X] T126 [US8] Build the settings and provider configuration pages in web/src/app/settings/page.tsx and web/src/app/settings/providers/page.tsx
   - Depends: T095, T118, T127
   - Files: as named, `web/src/server/queries/settings.ts`, `tests/web/test_settings.py`
   - Do: per [contracts/web-app.md](contracts/web-app.md): schedule, mix, caps, thresholds, timezone, operator name, notify email; provider configs per capability and route, prices (new rows only), quotas with `confirmed`; saves through `POST /api/settings`; shows refusals and warnings returned by n8n; no input for API keys or tokens, with a note that keys are entered in n8n credentials (FR-1707).
   - Verify: a cap above the approved maximum is refused with its reason and the old value stays (US8 scenario 5); a new price row appears and is used by the next `budget_reserve`; the page HTML contains no secret.
   - Done: responsibility 11 covered.
+  - Implemented (Milestone 7): `web/src/app/settings/`, `components/settings-form.tsx`, `server/queries/settings.ts`; tests `tests/web/test_settings.py`.
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending.
 
 - [ ] T097 [P] [US4] Write the provider pricing runbook (where to read current prices, units per provider, how to enter and update rows, YouTube quota confirmation) in docs/runbooks/provider-pricing.md
   - Depends: T022
@@ -1055,50 +1078,64 @@ use.
   - Verify: used during T109.
   - Done: Operator can price every configured model.
   - Update (web application, 2026-12-02): entering prices and confirming quotas is done on the web Providers page (T126); SQL stays documented as the fallback.
+  - Written (Milestone 7): `docs/runbooks/provider-pricing.md`; used during T109, which has not run.
+  - Open: used during T109.
 
-- [ ] T098 [US5] Complete retry policy and Operator recovery actions (retry from failed stage, abandon) with needs-attention views in workflows/main/main-advance-video.json, workflows/ui/ui-review-decision.json, web/src/app/page.tsx, web/src/app/videos/[id]/page.tsx
+- [X] T098 [US5] Complete retry policy and Operator recovery actions (retry from failed stage, abandon) with needs-attention views in workflows/main/main-advance-video.json, workflows/ui/ui-review-decision.json, web/src/app/page.tsx, web/src/app/videos/[id]/page.tsx
   - Depends: T050, T089, T119, T120
   - Files: as named
   - Do: classify errors per research R6 and the contract codes (FR-1601); exhausted retries → `failed` with reason; actions `retry_video` (resets attempts for the failed stage; returns the video to `producing`, or to `publishing` for a failed upload or publish stage) and `abandon_video`; needs-attention list of failed, quality-failed, budget-blocked videos (FR-1606).
   - Verify: covered by T101.
   - Done: every failure is either retried or visible to the Operator.
   - Update (web application, 2026-12-02): the needs-attention list is on the web overview (T119) and the retry/abandon buttons on the web video page (T120); `ui-review-decision` serves them as JSON actions on `/webhook/ui/action` instead of an n8n HTML section.
+  - Implemented (Milestone 7): `operator_recover()` and the `retry_video` / `abandon_video` actions in `ui-review-decision`.
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending.
 
-- [ ] T099 [US5] Add failure notifications with one-hour de-duplication and a 5-minute delivery target in workflows/ops/ops-error-handler.json and workflows/int/int-notify.json
+- [X] T099 [US5] Add failure notifications with one-hour de-duplication and a 5-minute delivery target in workflows/ops/ops-error-handler.json and workflows/int/int-notify.json
   - Depends: T026, T025
   - Files: as named
   - Do: permanent failures and exhausted retries notify immediately; same `type` + `video_id` suppressed for 1 hour; failures still recorded when email is down and listed in the daily summary (FR-1603, AC-1602).
   - Verify: covered by T101.
   - Done: SC-011 measurable from event timestamps.
+  - Implemented (Milestone 7): `int-notify` de-duplication and `notification_undelivered`, listed in the daily summary. `ops-error-handler` needed no change.
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending.
 
-- [ ] T100 [US5] Build housekeeping: review reminders, expired leases, `/work` cleanup, disk-space check, and retrying failed notifications in workflows/ops/ops-housekeeping.json
+- [X] T100 [US5] Build housekeeping: review reminders, expired leases, `/work` cleanup, disk-space check, and retrying failed notifications in workflows/ops/ops-housekeeping.json
   - Depends: T051, T025
   - Files: `workflows/ops/ops-housekeeping.json`
   - Do: hourly; reminder when review pending > `review_reminder_hours` (FR-1205); clear expired leases; delete working copies of videos in a final status (published, rejected, abandoned, skipped) after `work_retention_days`; stop production and notify when free disk < 10 GB (edge case); resend unsent review notifications.
   - Verify: covered by T101.
   - Done: system stays tidy unattended.
   - Update (web application, 2026-12-02): reminder emails link to `<settings.web_base_url>/review/videos/<video_id>` (T114).
+  - Implemented (Milestone 7): `workflows/ops/ops-housekeeping.json`, renderer `/disk` and `/workdirs/remove`; `ops-auth-health` now also runs daily.
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending.
 
-- [ ] T101 [US5] Add resilience tests: kill n8n mid-stage, renderer restart mid-job, Drive unavailable, duplicate triggers in tests/e2e/test_resilience.py and workflows/test/test-resilience.json
+- [X] T101 [US5] Add resilience tests: kill n8n mid-stage, renderer restart mid-job, Drive unavailable, duplicate triggers in tests/e2e/test_resilience.py and workflows/test/test-resilience.json
   - Depends: T098, T099, T100, T087
   - Files: as named
   - Do: stop n8n during `images` and restart → resumes at `images`, no duplicate cost entries for completed stages (quickstart V4, AC-1601, US5 scenario 2); restart renderer during a job → retry reuses segments; mock Drive failure → stage not completed, retried; two plan triggers and two ticks → no duplicates (US5 scenario 3); temporary provider error retried with backoff (US5 scenario 1); permanent failure notified within 5 minutes.
   - Verify: passes in the test stack.
   - Done: SC-006 checked on this hardware.
+  - Written (Milestone 7): `tests/e2e/test_resilience.py` (through `test-harness`, no separate `test-resilience.json`).
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending. No separate `test-resilience.json`.
 
-- [ ] T102 [US5] Add duplicate-upload prevention tests (crash between upload and ID storage, adopt existing, quota deferral, re-run of a published video) in tests/e2e/test_upload_idempotency.py and workflows/test/test-upload-idempotency.json
+- [X] T102 [US5] Add duplicate-upload prevention tests (crash between upload and ID storage, adopt existing, quota deferral, re-run of a published video) in tests/e2e/test_upload_idempotency.py and workflows/test/test-upload-idempotency.json
   - Depends: T090, T093
   - Files: as named
   - Do: simulate failure after the mock adapter creates a video but before the ID is stored → retry adopts it, one publication (quickstart V7, US5 scenario 4); a video with `youtube_video_id` is never uploaded again (BR-1301); quota exhausted → deferred, notified; unique constraint rejects a second publication.
   - Verify: passes in the test stack.
   - Done: AC-1301 covered.
+  - Written (Milestone 7): `tests/e2e/test_upload_idempotency.py` with `tests/e2e/test_publishing.py`; `stage-upload` now notifies when the quota defers an upload.
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending. No separate `test-upload-idempotency.json`.
 
-- [ ] T103 [P] [US1] Add the backup service with a daily dump loop for both databases and 14-day retention in docker-compose.yml and scripts/backup-loop.sh
+- [X] T103 [P] [US1] Add the backup service with a daily dump loop for both databases and 14-day retention in docker-compose.yml and scripts/backup-loop.sh
   - Depends: T004
   - Files: `docker-compose.yml`, `scripts/backup-loop.sh`
   - Do: same pinned postgres image; `pg_dump -Fc` of `ytauto` and `n8n` at the configured time into `./backups` (host bind mount); keep 14; health check fails when the newest dump is older than 26 hours; failure logged and visible (FR-1506).
   - Verify: shortened interval in the test stack produces dumps and prunes old ones.
   - Done: daily backups outside Docker volumes.
+  - Implemented (Milestone 7): `backup` service and `scripts/backup-loop.sh`; .
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending. The production backup service is healthy and wrote a dump.
 
 - [ ] T104 [US1] Write the restore script, backup/restore runbook, and an automated restore test in scripts/restore.sh, docs/runbooks/backup-restore.md, tests/smoke/test_restore.py
   - Depends: T103
@@ -1107,6 +1144,8 @@ use.
   - Verify: test passes; runbook has a "last restore test" line.
   - Done: restore proven before first production use.
   - Update (web application, 2026-12-02): `scripts/restore.sh` runs `scripts/setup-web-role.sh` after restoring (roles are not in `pg_dump`); the restore test also signs in to the web application and loads the overview.
+  - Implemented (Milestone 7): `scripts/restore.sh` (`--verify` into scratch databases, `--yes` to replace), `docs/runbooks/backup-restore.md`, `tests/smoke/test_restore.py`. The test covers the verify mode only, not a full restore with web sign-in; the runbook has no passing restore record yet.
+  - Tests passed on 2026-12-05 for the verify mode; still open: a full restore with web sign-in and a restore record in the runbook.
 
 - [ ] T105 [P] [US5] Write failure recovery and credential rotation runbooks in docs/runbooks/failure-recovery.md and docs/runbooks/credential-rotation.md
   - Depends: T098
@@ -1115,21 +1154,27 @@ use.
   - Verify: peer read-through; commands referenced exist.
   - Done: all runbooks in plan.md present.
   - Update (web application, 2026-12-02): credential rotation covers `WEB_N8N_API_KEY` (rotate in `.env`, re-run `scripts/setup-credentials.sh`, restart `web`), `WEB_SESSION_SECRET`, `WEB_DB_PASSWORD` (re-run `scripts/setup-web-role.sh`), and the Operator password (`scripts/set-web-password.sh`).
+  - Written (Milestone 7): `docs/runbooks/failure-recovery.md`, `credential-rotation.md`; no read-through yet.
+  - Open: no read-through yet.
 
-- [ ] T106 Add the full-day end-to-end test across two channels with timing measurement in tests/e2e/test_full_day.py and workflows/test/test-full-day.json
+- [X] T106 Add the full-day end-to-end test across two channels with timing measurement in tests/e2e/test_full_day.py and workflows/test/test-full-day.json
   - Depends: T092, T101
   - Files: as named
   - Do: mock providers; daily plan → three videos to `ready_for_review` → approve all (one now, one scheduled, one keep private) → published states; record elapsed time from start to the third review-ready video (SC-001 target 6 h at real speeds; mock run must finish within 30 minutes); every record attributable to exactly one channel (AC-201).
   - Verify: passes; timing written to the test report.
   - Done: whole pipeline proven end to end.
+  - Written (Milestone 7): `tests/e2e/test_full_day.py` (through `test-harness`, no separate `test-full-day.json`).
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending. Plan to third review-ready video: 326 s with stub rendering. No separate `test-full-day.json`.
 
-- [ ] T107 Write the requirements traceability document mapping every FR and acceptance criterion to tasks and tests in docs/traceability.md
+- [X] T107 Write the requirements traceability document mapping every FR and acceptance criterion to tasks and tests in docs/traceability.md
   - Depends: T106
   - Files: `docs/traceability.md`
   - Do: table FR/AC/SC → implementing workflow or file → test; flag anything without a test.
   - Verify: no FR-101–FR-1607 or AC entry left unmapped.
   - Done: coverage visible for future changes.
   - Update (web application, 2026-12-02): includes F17 (FR-1701–1711), AC-1701–1704, and US8.
+  - Written (Milestone 7): `docs/traceability.md`, generated by `scripts/make-traceability.py`. Every requirement is mapped to its feature's tasks and tests; many are not named individually by any test file (listed there).
+  - Evidence (2026-12-05): passed on the test stack with mock providers, run in groups by file (database and smoke 212 on a fresh stack; end-to-end 164; web 129; renderer image tests; lint and 58 static). End-to-end groups run after the change to stub rendering used flat-colour pictures; no live service was used. One single clean `scripts/run-tests.sh` run is still pending. All 148 FR and AC rows have feature tasks and feature tests.
 
 - [ ] T108 [P] Write the project README and finalize installation and startup runbooks in README.md, docs/runbooks/installation.md, docs/runbooks/startup-shutdown.md
   - Depends: T104
@@ -1138,6 +1183,8 @@ use.
   - Verify: a fresh clone following README → installation reaches a healthy stack.
   - Done: FR-1508 documentation complete.
   - Update (web application, 2026-12-02): README and installation include the web application (address, sign-in, `scripts/set-web-password.sh`).
+  - Written (Milestone 7): README, installation, startup and web runbooks updated; a fresh clone has not been followed through.
+  - Open: a fresh clone has not been followed through.
 
 - [ ] T109 Run real-provider validation on one private test channel (quickstart V8–V13) and record results in docs/validation/2026-real-provider-run.md
   - Depends: T097, T104, T106, T036
@@ -1145,6 +1192,7 @@ use.
   - Do: Operator supplies accounts and credentials (none created or invented by the implementation); low test caps; niche discovery, onboarding, one Short produced, approved "keep private", verified on YouTube, backup and restore; record costs vs caps and timings; adjust `provider_quotas` and pricing rows from what was observed; confirm every item marked **verify at setup** in research.md (YouTube quota costs, `publishAt` and private-upload behavior, Shorts thumbnails, fal.ai endpoints and billing units, ElevenLabs timestamps and request stitching, Claude web search tool version and pricing, server-side fallback) and record each result.
   - Verify: each V-step marked pass or fail with notes.
   - Done: SC-010 measured; system ready for daily use.
+  - Blocked: needs the Operator's own accounts, keys and a private test channel. `docs/validation/2026-real-provider-run.md` is prepared and marked not run.
 
 - [ ] T110 Run the final quality gate (lint, gitleaks, full test suite, workflow export with no diff, spec checklist) and record the result in docs/validation/final-gate.md
   - Depends: T107, T108, T109, T129
@@ -1153,6 +1201,7 @@ use.
   - Verify: gate record lists versions (n8n, PostgreSQL, renderer image) and results.
   - Done: implementation complete.
   - Update (web application, 2026-12-02): the gate also runs the web image `test` target, `npm audit --omit=dev` (no high or critical findings), the bundle secret scan from T118, and `tests/web/`.
+  - Blocked: needs a full test run and T109. Not started.
 
 ---
 

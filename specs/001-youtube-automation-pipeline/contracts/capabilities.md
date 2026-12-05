@@ -195,6 +195,24 @@ The mock adapter keeps uploaded videos in `settings.mock_youtube_state` and answ
 `settings.mock_youtube`: `upload` (`fail`, `crash_after_create`), `processing` (`pending`,
 `failed`), `captions`, `thumbnail`, `privacy` (`fail`). **No live YouTube call has been made.**
 
+## Reliability additions (Milestone 7)
+
+- Every capability picks its configuration with `provider_config_for(capability, input)`: the active
+  row, or its `fallback_for` row when the video was switched to fallbacks after a budget refusal
+  (tried once per video, then `budget_blocked`; BR-1403).
+- `int-notify` accepts `resend`; failure kinds are de-duplicated (`notification_suppressed`), a
+  budget block is notified once per video, and mail the server refuses is kept as
+  `notification_undelivered` with its content for `ops-housekeeping`.
+- `int-renderer` adds `disk` and `remove_workdir`.
+
+## `int-brand-file` (T075, T082)
+
+Input `{channel_id, kind: logo | font}` → `{ok, kind, path, sha256, note, error}`. Reads
+`channels.branding.<kind>`, uses `/work/<slug>/brand/<file>` when its hash matches, otherwise
+downloads it with `int-drive-file` `download_channel_file` (only files named in that channel's
+branding, only into a `brand/` folder). `path` is null without a usable file (SVG logos cannot be
+drawn). Used by `stage-thumbnail` (logo, font) and `stage-render` (logo).
+
 ## Mock provider (all capabilities)
 
 Returns fixture files from `/data/fixtures/<capability>/` (copied to the requested path), fixed

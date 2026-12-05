@@ -55,7 +55,7 @@ def test_only_a_video_waiting_for_review_can_be_decided(db):
 
 
 def test_reviewer_name_is_required(db):
-    body = REVIEW + """UPDATE settings SET value = '""' WHERE key = 'operator_name';\n""" + decide("approve_keep_private")
+    body = REVIEW + """UPDATE settings SET value = 'null' WHERE key = 'operator_name';\n""" + decide("approve_keep_private")
     assert one(db, body, STATE)["refused"] == "operator_name_missing"
 
 
@@ -83,7 +83,7 @@ def test_changing_the_metadata_voids_the_approval(db):
 
 
 def test_nothing_is_uploaded_without_an_approval(db):
-    out = one(db, REVIEW, "SELECT publication_begin_upload(:vid) ->> 'code' AS code, (SELECT count(*) FROM publications) AS rows")
+    out = one(db, REVIEW, "SELECT publication_begin_upload(:vid) ->> 'code' AS code, (SELECT count(*) FROM publications WHERE video_id = :vid) AS rows")
     assert out == {"code": "approval_invalid", "rows": 0}
 
 

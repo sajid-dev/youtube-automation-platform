@@ -78,7 +78,7 @@ Implementation state (2026-12-03, T047): `niche` and `channel_link` decisions ar
 tested (`tests/web/test_niches.py`, `tests/e2e/test_niche_discovery.py`). `video` decisions
 (Milestone 6, 2026-12-05) are recorded by `record_video_decision()`; they are implemented and have
 tests written (`tests/db/test_publishing.py`, `tests/e2e/test_publishing.py`,
-`tests/web/test_review_flow.py`) that have **not been run**.
+`tests/web/test_review_flow.py`) that pass against the mock adapter.
 
 ## `POST /webhook/ui/action` (`ui-review-decision`)
 
@@ -98,7 +98,10 @@ tests written (`tests/db/test_publishing.py`, `tests/e2e/test_publishing.py`,
 Unknown or system channel → `400 invalid_input`. The webhook validates the body itself as well (it is
 reachable on n8n's port). Implementation state (2026-12-03, Milestone 3): `verify_channel`,
 `pause_channel`, `resume_channel`, `run_niche_discovery` and `produce_now` are implemented and
-tested; `retry_video` and `abandon_video` answer `501 action_not_available` until T098 adds them.
+tested. Milestone 7 (2026-12-05): `retry_video` and `abandon_video` are recorded by
+`operator_recover()`; a video that is not failed, quality-failed or budget-blocked answers
+`409 invalid_video_transition`, and retrying an upload whose approved files changed answers
+`409 approval_invalid`.
 
 ## `POST /webhook/ui/settings` (`ui-settings`)
 
@@ -112,11 +115,17 @@ tested; `retry_video` and `abandon_video` answer `501 action_not_available` unti
 | `provider_config` | `{id?, capability, route, channel_id?, provider, model, params, is_active, fallback_for?}` for one `provider_configs` row (one active row per capability, route and channel stays enforced by the existing unique index) |
 | `provider_pricing` | a new `provider_pricing` row `{provider, model, unit, usd_per_unit, effective_from}` (prices are added, never edited, so past cost entries keep their price) |
 | `provider_quota` | `{provider, bucket, method, unit_cost, daily_limit, confirmed}` for one `provider_quotas` row |
+| `channel_allocation` | `{channel_id, daily_budget_usd}` (null removes the allocation); refused when the allocations would exceed the daily cap |
 
 Behavior: all changes of one request in one transaction; applies to steps not started yet (FR-304,
 FR-1402); logs `settings_changed` with old and new values (never secret values; none exist in these
 tables). Success: `200 {"ok": true, "warnings": []}`. No field accepts an API key or token
 (FR-1707).
+
+Refusals are `422 settings_invalid` with the reason; nothing of the request is saved. Editable
+`settings` keys are the list in `apply_settings()` (data-model.md); `integration_modes`,
+`stage_workflows`, `prompt_versions` and mock settings cannot be changed here. Implemented in
+Milestone 7 (`ui-settings`).
 
 ## Forms kept in n8n
 

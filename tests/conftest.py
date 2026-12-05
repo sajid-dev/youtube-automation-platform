@@ -20,7 +20,7 @@ TEST_COMPOSE = [
     "docker", "compose", "-p", "ytauto-test", "--env-file", str(TEST_ENV_FILE),
     "-f", str(ROOT / "docker-compose.yml"), "-f", str(ROOT / "docker-compose.test.yml"),
 ]
-LONG_RUNNING = ("postgres", "renderer", "n8n", "web")
+LONG_RUNNING = ("postgres", "renderer", "n8n", "web", "backup")
 
 
 def read_env(path: Path) -> dict[str, str]:

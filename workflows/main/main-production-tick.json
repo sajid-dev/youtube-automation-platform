@@ -208,7 +208,7 @@
       ]
     }
   },
-  "description": "Production tick (FR-301, FR-1604, BR-302; T051). Schedule every 2 minutes (only while settings.scheduler_enabled is true; the test stack keeps it off and calls the tick through Execute Workflow). Runs main-daily-plan when today's plan (settings.timezone) is missing or only 'open' and daily_start_time has passed (the plan's only trigger). Then claim_videos() leases up to max_parallel_videos videos in planned / producing / approved / publishing with a free lease and a due next_attempt_at (FOR UPDATE SKIP LOCKED, so two ticks never claim one video); a planned video starts only when its estimated cost fits the budget, otherwise it is skipped with the reason. Each claimed video runs main-advance-video without waiting. Input (Execute Workflow) {skip_plan?, wait?}; wait = true runs the claimed videos to their stop before returning (tests).",
+  "description": "Production tick (FR-301, FR-1604, BR-302; T051). Schedule every 2 minutes (only while settings.scheduler_enabled is true; the test stack keeps it off and calls the tick through Execute Workflow). Runs main-daily-plan when today's plan (settings.timezone) is missing or only 'open' and daily_start_time has passed (the plan's only trigger). Then production_claim() (nothing while the disk is nearly full; budget-blocked videos resume on a new budget day when settings.resume_budget_blocked is true) leases up to max_parallel_videos videos in planned / producing / approved / publishing with a free lease and a due next_attempt_at (FOR UPDATE SKIP LOCKED, so two ticks never claim one video); a planned video starts only when its estimated cost fits the budget, otherwise it is skipped with the reason. Each claimed video runs main-advance-video without waiting. Input (Execute Workflow) {skip_plan?, wait?}; wait = true runs the claimed videos to their stop before returning (tests).",
   "id": "MainProdTick0001",
   "name": "main-production-tick",
   "nodeGroups": [],
@@ -428,7 +428,7 @@
         "options": {
           "queryReplacement": "={{ [ String($execution.id) ] }}"
         },
-        "query": "SELECT claim_videos('tick-' || $1) AS c;"
+        "query": "SELECT production_claim('tick-' || $1) AS c;"
       },
       "position": [
         2160,

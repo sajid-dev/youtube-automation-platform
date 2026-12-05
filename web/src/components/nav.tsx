@@ -15,7 +15,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/topics", label: "Topics", built: true },
   { href: "/videos", label: "Videos", built: true },
   { href: "/monitor", label: "Monitor", built: true },
-  { href: "/settings", label: "Settings", built: false },
+  { href: "/settings", label: "Settings", built: true },
 ];
 
 export function visibleNavItems(items: readonly NavItem[] = NAV_ITEMS): NavItem[] {

@@ -261,12 +261,12 @@ def test_produce_now_needs_a_format(client, stack, body):
 
 
 @pytest.mark.parametrize("body", [
-    {"action": "retry_video", "subject_id": 1},
-    {"action": "abandon_video", "subject_id": 1},
+    {"action": "retry_video", "subject_id": 999999999},
+    {"action": "abandon_video", "subject_id": 999999999},
 ])
-def test_later_actions_answer_not_available(client, body):
+def test_recovery_actions_name_an_unknown_video(client, body):
     status, answer = web_action(client, body)
-    assert status == 501 and answer["code"] == "action_not_available", answer
+    assert status == 400 and answer["code"] == "invalid_input", (status, answer)
 
 
 def test_buttons_follow_the_channel_status(h, client):

@@ -48,11 +48,10 @@ def test_non_json_body_is_refused(client):
     assert r.status == 400
 
 
-def test_valid_request_without_its_workflow_maps_to_workflow_not_active(client):
-    """The settings webhook (ui-settings) arrives with T126; until then the path ends at n8n's 404.
-    (This used the decision webhook until T047 built it in Milestone 3.)"""
+def test_valid_settings_request_reaches_ui_settings(client):
+    """Every webhook has its workflow now; the n8n-404 mapping stays covered by web/tests/n8n.test.ts."""
     r = client.post("/api/settings", {"kind": "settings", "changes": {"daily_total": 3}})
-    assert r.status == 503 and r.json()["code"] == "workflow_not_active"
+    assert r.status == 200 and r.json()["ok"] is True, r.text
 
 
 def _set_web_api_key(value: str) -> None:

@@ -253,7 +253,7 @@
         "options": {
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
         },
-        "query": "SELECT $1::jsonb AS input,\n       (SELECT video_work_dir(v.id) || '/' || ($1::jsonb ->> 'relative_path') FROM videos v\n         WHERE v.id = ($1::jsonb ->> 'video_id')::bigint AND v.channel_id = ($1::jsonb ->> 'channel_id')::bigint) AS local_path;"
+        "query": "SELECT $1::jsonb AS input,\n       (SELECT video_work_dir(v.id) || '/' || ($1::jsonb ->> 'relative_path') FROM videos v\n         WHERE v.id = ($1::jsonb ->> 'video_id')::bigint AND v.channel_id = ($1::jsonb ->> 'channel_id')::bigint) AS local_path,\n       (SELECT a.asset_type FROM assets a WHERE a.video_id = ($1::jsonb ->> 'video_id')::bigint\n           AND a.relative_path = $1::jsonb ->> 'relative_path' AND a.stored_at IS NOT NULL ORDER BY a.id LIMIT 1) AS asset_type;"
       },
       "position": [
         720,
@@ -297,7 +297,7 @@
         0
       ],
       "type": "n8n-nodes-base.crypto",
-      "typeVersion": 1
+      "typeVersion": 2
     },
     {
       "id": "fd626079-7f59-50be-9252-d7c2ac6aeffe",
@@ -351,7 +351,7 @@
       "id": "4f6c8ade-294f-5455-996f-0243a77247f2",
       "name": "Download input",
       "parameters": {
-        "jsCode": "const j = $('Lookup').first().json.input;\nreturn [{ json: { operation: 'download', channel_id: j.channel_id, video_id: j.video_id, relative_path: j.relative_path } }];"
+        "jsCode": "const l = $('Lookup').first().json, j = l.input;\nreturn [{ json: { operation: 'download', channel_id: j.channel_id, video_id: j.video_id, asset_type: l.asset_type, relative_path: j.relative_path } }];"
       },
       "position": [
         1920,
@@ -454,7 +454,7 @@
         200
       ],
       "type": "n8n-nodes-base.crypto",
-      "typeVersion": 1
+      "typeVersion": 2
     },
     {
       "id": "23337002-fdc4-5e54-8125-fd6df4fd2457",

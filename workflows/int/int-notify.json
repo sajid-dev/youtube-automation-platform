@@ -12,7 +12,7 @@
         [
           {
             "index": 0,
-            "node": "Send email?",
+            "node": "Suppressed?",
             "type": "main"
           }
         ]
@@ -49,6 +49,46 @@
           {
             "index": 0,
             "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Log suppressed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Suppressed result",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Log undelivered": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Undelivered",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize send error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Log undelivered",
             "type": "main"
           }
         ]
@@ -123,6 +163,24 @@
         ]
       ]
     },
+    "Suppressed?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Log suppressed",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Send email?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
     "Validate": {
       "main": [
         [
@@ -135,7 +193,7 @@
       ]
     }
   },
-  "description": "Sends one notification email to settings.notify_email through the SMTP credential notify-smtp, or only records it when settings.integration_modes.notify = record_only (test stack). Always logs a notification_sent event and, when event_id is given, sets that event's notified_at. Input: {subject, body_text, body_html?, channel_id?, video_id?, kind, event_id?}. FR-1202, FR-1307.",
+  "description": "Sends one notification email to settings.notify_email through the SMTP credential notify-smtp, or only records it when settings.integration_modes.notify = record_only (test stack). Always logs a notification_sent event and, when event_id is given, sets that event's notified_at. Input: {subject, body_text, body_html?, channel_id?, video_id?, kind, event_id?, resend?}. Failure notices are de-duplicated (one per kind and video per hour, a budget block once per video; notification_suppressed). A mail the server does not accept is kept as notification_undelivered for ops-housekeeping to send again. FR-1202, FR-1307.",
   "id": "IntNotify0000001",
   "name": "int-notify",
   "nodeGroups": [],
@@ -168,7 +226,7 @@
         "options": {
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
         },
-        "query": "SELECT j || jsonb_build_object(\n         'mode', coalesce(setting('integration_modes')->>'notify', 'email'),\n         'to', setting('notify_email') #>> '{}') AS item\n  FROM (SELECT $1::jsonb AS j) i;"
+        "query": "SELECT j || jsonb_build_object(\n         'mode', coalesce(setting('integration_modes')->>'notify', 'email'),\n         'to', setting('notify_email') #>> '{}',\n         'suppressed', notification_gate(j)) AS item\n  FROM (SELECT $1::jsonb AS j) i;"
       },
       "position": [
         240,
@@ -390,6 +448,115 @@
       "position": [
         2880,
         0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "8edb6296-5d88-562d-9551-19c8412e9704",
+      "name": "Suppressed?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "4a249582-a4c8-5909-87b5-3826303cb1e7",
+              "leftValue": "={{ !!$json.suppressed }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        -220
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "b3b8f0f1-b64b-5c3c-b317-1368f07aba9a",
+      "name": "Log suppressed",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "SELECT log_event('info', 'notification_suppressed', (SELECT channel_id FROM videos WHERE id = (j ->> 'video_id')::bigint),\n                 (j ->> 'video_id')::bigint, NULL, j ->> 'subject', jsonb_build_object('kind', j ->> 'kind', 'reason', j ->> 'suppressed')) AS id\n  FROM (SELECT $1::jsonb AS j) i;"
+      },
+      "position": [
+        1440,
+        -220
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "69e59d79-a74d-57c9-bcf7-3f3ceb3aacfd",
+      "name": "Suppressed result",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ok: true, delivered: false, suppressed: true, notification_event_id: Number(i.json.id), error: null } }));"
+      },
+      "position": [
+        1680,
+        -220
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "317602e9-5b25-50cb-acfd-31225acb96c8",
+      "name": "Log undelivered",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ ...$('Validate').first().json, error: $json.error }) ] }}"
+        },
+        "query": "-- Kept with its content so housekeeping can send it again (FR-1603); a failed resend adds nothing.\nWITH i AS (SELECT $1::jsonb AS j),\nins AS (\n  INSERT INTO events (level, type, channel_id, video_id, message, data)\n  SELECT 'error', 'notification_undelivered',\n         coalesce((j ->> 'channel_id')::bigint, (SELECT channel_id FROM videos WHERE id = (j ->> 'video_id')::bigint),\n                  (SELECT id FROM channels WHERE slug = '_global')),\n         (j ->> 'video_id')::bigint, j ->> 'subject',\n         jsonb_build_object('kind', j ->> 'kind', 'error', j -> 'error' ->> 'code', 'payload', jsonb_build_object(\n           'subject', j ->> 'subject', 'body_text', j ->> 'body_text', 'body_html', j ->> 'body_html', 'kind', j ->> 'kind',\n           'channel_id', (j ->> 'channel_id')::bigint, 'video_id', (j ->> 'video_id')::bigint))\n    FROM i WHERE NOT coalesce((j ->> 'resend')::boolean, false)\n  RETURNING id)\nSELECT (SELECT j -> 'error' FROM i) AS error, (SELECT id FROM ins) AS event_id;"
+      },
+      "position": [
+        2880,
+        200
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "5db312b0-4cab-54db-a0d2-080a44eef011",
+      "name": "Undelivered",
+      "parameters": {
+        "jsCode": "return [{ json: { ok: false, error: $('Normalize send error').first().json.error } }];"
+      },
+      "position": [
+        3120,
+        200
       ],
       "type": "n8n-nodes-base.code",
       "typeVersion": 2

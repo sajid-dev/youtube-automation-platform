@@ -394,7 +394,7 @@
         "options": {
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
         },
-        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT j AS input,\n       (SELECT to_jsonb(p) FROM provider_configs p\n         WHERE p.capability = 'web_research' AND p.route IN (coalesce(j ->> 'route', 'default'), 'default')\n           AND (p.channel_id IS NULL OR p.channel_id = (j ->> 'channel_id')::bigint)\n           AND CASE WHEN coalesce((j ->> 'dry_run')::boolean, false) THEN p.provider = 'mock' ELSE p.is_active END\n         ORDER BY (p.channel_id IS NOT NULL) DESC, (p.route = coalesce(j ->> 'route', 'default')) DESC, p.id\n         LIMIT 1) AS config,\n       setting('mock_web_research') -> (j ->> 'prompt_name') AS mock_setting\n  FROM i;"
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT j AS input,\n       provider_config_for('web_research', j) AS config,\n       setting('mock_web_research') -> (j ->> 'prompt_name') AS mock_setting\n  FROM i;"
       },
       "position": [
         240,

@@ -15,7 +15,7 @@ DESC = ("Stage render (FR-901-FR-906; T082). Stage contract in/out, asynchronous
         "running keeps waiting; failed fails the stage with the renderer's error (out_of_resources and interrupted are "
         "retryable); succeeded stores final_video.mp4 (asset final_video with its length and size) and "
         "intermediate/render_spec.json. Outputs: job_id, duration_ms, audio_duration_ms, width, height, bytes, sha256, "
-        "segments, segments_reused. Channel logos from Brand/ are not passed yet (tasks.md T075).")
+        "segments, segments_reused. The channel's brand logo (int-brand-file) is drawn in the top right corner when it has one.")
 w = Wf("StageRender00001", "stage-render", DESC)
 head(w, "render")
 w.pg("Load", load_sql(f"""video_work_dir(v.id) AS work_dir, setting('render_quality') AS quality,
@@ -32,8 +32,12 @@ w.pg("Load", load_sql(f"""video_work_dir(v.id) AS work_dir, setting('render_qual
          WHERE video_id = v.id AND asset_type = 'voiceover' AND stored_at IS NOT NULL) AS voiceover,
        (SELECT jsonb_build_object('path', relative_path, 'sha', sha256) FROM assets
          WHERE video_id = v.id AND asset_type = 'captions_ass' AND stored_at IS NOT NULL) AS ass"""), alwaysOutputData=True)
+w.code("Brand input", r"""
+return [{ json: { channel_id: $json.input ? $json.input.channel_id : null, kind: 'logo' } }];
+""")
+w.call("Brand logo", "IntBrandFile0001", onError="continueRegularOutput", alwaysOutputData=True)
 w.code("Plan", r"""
-const r = $json;
+const r = $('Load').first().json, brand = $json;
 const fail = (code, message, retryable = false) => [{ json: { out: { outcome: 'failed', error: { retryable, code, message, provider: 'renderer', http_status: null } } } }];
 if (!r.input) return fail('invalid_input', 'the video does not exist on this channel');
 const j = r.input;
@@ -53,6 +57,7 @@ const out = scenes.map(s => {
     fade_ms: s.transition === 'cut' ? 0 : 250, _sha: clip ? s.clip_sha : s.image_sha };
 });
 if (missing.length) return fail('missing_input', `not ready to render: ${missing.join(', ')}`);
+if (brand.ok !== true) return fail(brand.error?.code || 'brand_file_failed', String(brand.error?.message || 'the brand logo could not be fetched'), brand.error?.retryable !== false);
 const q = r.quality || {};
 const quality = { crf: q.crf ?? 20, preset: q.preset || 'medium', audio_bitrate_kbps: 192 };
 // Input hash (cyrb53) over everything that changes the picture or the sound.
@@ -61,11 +66,12 @@ const hash = (str) => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
   h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
   h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, '0'); };
-const key = hash(JSON.stringify([out, r.voiceover.sha, r.ass && r.ass.sha, quality, j.format]));
+const key = hash(JSON.stringify([out, r.voiceover.sha, r.ass && r.ass.sha, quality, j.format, brand.path ? brand.sha256 : null]));
 const [width, height] = j.format === 'short' ? [1080, 1920] : [1920, 1080];
 const spec = { idempotency_key: `video-${j.video_id}/render-${j.attempt}/${key}`, format: j.format, width, height, fps: 30,
   scenes: out.map(({ _sha, ...s }) => s), voiceover_path: `${r.work_dir}/${r.voiceover.path}`,
-  burn_captions_path: j.format === 'short' ? `${r.work_dir}/${r.ass.path}` : null, output_path: `${r.work_dir}/final_video.mp4`, quality };
+  burn_captions_path: j.format === 'short' ? `${r.work_dir}/${r.ass.path}` : null, output_path: `${r.work_dir}/final_video.mp4`, quality,
+  branding: brand.path ? { logo_path: brand.path, logo_corner: 'top_right' } : null };
 return [{ json: { phase: 'submit', path: `${r.work_dir}/intermediate/render_spec.json`, json: spec } }];
 """)
 w.if_("Planned?", "={{ !$json.out }}")
@@ -114,7 +120,9 @@ return [{ json: { out: { outcome: 'succeeded', error: null, assets: $json.assets
 """)
 tail(w, cap=False)
 w.link("Valid?", "Load", "Output")
-w.link("Load", "Plan", "Normalize db error")
+w.link("Load", "Brand input", "Normalize db error")
+w.link("Brand input", "Brand logo")
+w.link("Brand logo", "Plan")
 w.link("Plan", "Planned?")
 w.link("Planned?", "Submit?", "Output")
 w.link("Submit?", "Write spec", "Get job")

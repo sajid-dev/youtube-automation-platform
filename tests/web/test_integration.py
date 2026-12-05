@@ -1,16 +1,17 @@
-"""T129: web integration - database role, orchestrator outage, channel isolation, approval enforcement and
-status updates (AC-1701-AC-1704). The settings route is not covered: ui-settings arrives with T126."""
+"""T129: web integration - database role, orchestrator write path and outage, channel isolation, approval
+enforcement, status updates and unchanged workflows (AC-1701-AC-1704)."""
 
 from __future__ import annotations
 
 import contextlib
+import json
 import subprocess
 import time
 import uuid
 
 import pytest
 
-from tests.conftest import TEST_COMPOSE
+from tests.conftest import ROOT, TEST_COMPOSE
 from tests.db.conftest import DbError
 from tests.e2e.conftest import Harness
 from tests.e2e.test_publishing import hashes, reviewable, status
@@ -87,6 +88,38 @@ def test_voided_approval_is_still_refused_by_publishing(h, client):
     advance(h, v)
     assert status(h, v) == "failed"
     assert h.val(f"SELECT privacy FROM publications WHERE video_id = {v}") == "private"
+
+
+def test_every_write_route_reaches_n8n_and_leaves_an_event(h, client):
+    """Decisions, actions and settings each go through their ui- webhook and record data.source = web."""
+    v = reviewable(h)
+    ch = h.active_channel()
+    before = int(h.val("SELECT coalesce(max(id), 0) FROM events"))
+    calls = [("/api/decisions", {"subject_type": "video", "subject_id": v, "decision": "approve_keep_private",
+                                 "contains_synthetic_media": True, **hashes(h, v)}),
+             ("/api/actions", {"action": "pause_channel", "subject_id": ch["id"]}),
+             ("/api/settings", {"kind": "settings", "changes": {"daily_total": 3}})]
+    for path, body in calls:
+        r = client.post(path, body)
+        assert r.status == 200, (path, r.text)
+    kinds = h.q(f"SELECT type FROM events WHERE id > {before} AND data ->> 'source' = 'web' ORDER BY id")
+    assert [k["type"] for k in kinds] == ["operator_action", "operator_action", "settings_changed"]
+
+
+def test_imported_workflows_match_the_repository(stack, tmp_path):
+    """Regression: what runs in n8n has the repository's nodes and wiring (templates and test helpers aside)."""
+    subprocess.run(["sh", str(ROOT / "scripts" / "export-workflows.sh"), "--test", "--dest", str(tmp_path)],
+                   check=True, capture_output=True, timeout=600)
+
+    def shape(path):
+        w = json.loads(path.read_text())
+        return sorted((n["name"], n["type"]) for n in w["nodes"]), w["connections"]
+
+    for layer in ("main", "stage", "cap", "int", "ops", "ui"):
+        for source in sorted((ROOT / "workflows" / layer).glob("*.json")):
+            exported = tmp_path / layer / source.name
+            assert exported.is_file(), f"{layer}/{source.name} is not in n8n"
+            assert shape(exported) == shape(source), f"{layer}/{source.name} differs"
 
 
 def test_stage_outcomes_show_on_the_next_request(h, client):

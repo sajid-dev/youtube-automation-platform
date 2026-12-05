@@ -2,7 +2,8 @@
 
 Milestone 1: /health. Milestone 2: /workdirs (folder creation under WORK_ROOT, which n8n's file node
 cannot do). Milestone 4: /probe, /image-check, /audio/concat, /captions, /thumbnail. Milestone 5: render
-jobs (/jobs, one at a time, see jobs.py and render.py) and /scratch/remove. The service works only on
+jobs (/jobs, one at a time, see jobs.py and render.py) and /scratch/remove. Milestone 7: /disk and
+/workdirs/remove. The service works only on
 files under WORK_ROOT, holds no credentials, and has no internet access. Errors use the contract's
 {retryable, code, message}.
 """
@@ -11,6 +12,8 @@ from __future__ import annotations
 
 import functools
 import os
+import re
+import shutil
 import subprocess
 from contextlib import asynccontextmanager
 from typing import Literal
@@ -20,7 +23,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from . import audio, captions, common, jobs, probe, render, thumbnail
+from . import audio, captions, common, jobs, probe, render, templates, thumbnail
 from .common import RendererError
 
 engine = jobs.JobEngine(render.render)
@@ -32,7 +35,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="renderer", version="0.3.0", lifespan=lifespan)
+app = FastAPI(title="renderer", version="0.4.0", lifespan=lifespan)
 
 
 @functools.lru_cache(maxsize=1)
@@ -72,6 +75,7 @@ def health() -> dict:
         "ffmpeg_version": ffmpeg_version(),
         "work_writable": os.access(common.WORK_ROOT, os.W_OK),
         "running_job": engine.running,
+        "render_mode": "stub" if templates.stub_mode() else "real",
     }
 
 
@@ -92,6 +96,30 @@ def create_workdir(req: WorkdirRequest):
         return error("out_of_resources" if exc.errno == 28 else "invalid_path", str(exc), status=500,
                      retryable=exc.errno == 28)
     return {"path": req.path.rstrip("/"), "created": not existed}
+
+
+@app.get("/disk")
+def disk() -> dict:
+    """Free and total bytes of the work volume (housekeeping stops production when it is nearly full)."""
+    usage = shutil.disk_usage(common.WORK_ROOT)
+    return {"free_bytes": usage.free, "total_bytes": usage.total}
+
+
+# <WORK_ROOT>/<channel slug>/<YYYY-MM-DD>/video-...: the only folders housekeeping may delete.
+VIDEO_FOLDER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*/\d{4}-\d{2}-\d{2}/video-[A-Za-z0-9._-]+$")
+
+
+@app.post("/workdirs/remove")
+def remove_workdir(req: WorkdirRequest):
+    """Delete one video's working folder; its files are in Drive. Removing a missing folder succeeds."""
+    full = common.resolve_work_path(req.path)
+    prefix = common.WORK_ROOT.rstrip("/") + "/"
+    if full is None or not VIDEO_FOLDER.match(req.path.rstrip("/").removeprefix(prefix)):
+        return error("invalid_path", "only a video's working folder can be removed")
+    if os.path.islink(full) or not os.path.isdir(full):
+        return {"path": req.path.rstrip("/"), "removed": False}
+    shutil.rmtree(full)
+    return {"path": req.path.rstrip("/"), "removed": True}
 
 
 class ProbeRequest(BaseModel):

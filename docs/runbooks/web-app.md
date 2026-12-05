@@ -4,11 +4,8 @@ The Operator interface at <http://localhost:3000> (Compose service `web`, Next.j
 production state from PostgreSQL and sends every change to n8n. It never changes the database
 itself and holds no provider keys or OAuth tokens (constitution XII; contracts/web-app.md).
 
-> **Status (Milestone 3).** Built: sign-in, Overview, Videos and video history, Monitor, Topics,
-> video content (script, storyboard, sources, captions, metadata) and local file preview, Channels,
-> Niches and the Review queue for niche and channel-link decisions. Not built yet: video review and
-> approval (Milestone 6, T124/T129) and Settings (Milestone 7, T126). Retry and Abandon answer "not
-> available yet" until T098.
+> Review, publishing, settings, retry and abandon (Milestones 6 and 7) are tested with mock
+> providers; not yet with a real channel.
 
 ## How it fits together
 
@@ -97,6 +94,7 @@ container so the new hash applies at once.
 | Niches `/niches` | niches by status (filter), overall and five scores, risk flags, evidence and channel counts; **Run niche discovery** (refused while a run is in progress) |
 | Niche `/niches/<id>` | status and the latest decision, scores with rationale, content pillars, example topics, evidence links, channels waiting for a link decision; **Approve** / **Reject…** (a reason of 3–500 characters) while the niche is recommended |
 | Review `/review` | what waits for the Operator: videos ready for review (each opens its review page), recommended niches and niche-to-channel links, each with **Approve** / **Reject…** |
+| Settings `/settings` and `/settings/providers` | schedule, caps, thresholds, timezone, operator name, notification address, channel allocations; provider configurations and fallbacks, prices (new rows only), quotas. Refusals and warnings are shown beside the row. No field takes a key or token |
 | Review a video `/review/videos/<id>` | preview with captions, thumbnails, title, description, tags, quality report, cost against the cap, Drive links, and the decision: publish now, publish at a time (in the `timezone` setting), keep private, or reject with a reason; the synthetic-content box is on by default. If the video or metadata changed since the page was opened, the decision is refused and the page reloads |
 
 Every page reads the database on each request; reload to refresh. The n8n execution links open
@@ -116,8 +114,7 @@ web application.
 | Pages show "Something went wrong"; logs mention `password authentication failed for user "ytauto_web"` or `role … does not exist` | Role missing (e.g. after restoring a backup into a new volume) or its password changed | `scripts/setup-web-role.sh` |
 | A button answers "n8n is not reachable" (503) | n8n stopped or restarting | `docker compose ps n8n`; wait for healthy; nothing was changed |
 | A button answers "n8n refused the web application's key" | `web-api-auth` differs from `.env` | `scripts/setup-credentials.sh`, then `docker compose up -d web` |
-| A button answers "The n8n workflow for this action is not active" | Its `ui-` workflow is not imported yet | Expected until the milestone that adds it |
-| A button answers "The action … is not available yet" (501) | `ui-review-decision` is imported, but that action arrives with a later milestone (retry, abandon, video decisions) | Expected until then |
+| A button answers "The n8n workflow for this action is not active" | Its `ui-` workflow is not imported or published | `scripts/import-workflows.sh` |
 | **Resume** answers "Its authorization is not verified" | The channel's last authorization check failed or never ran | **Verify** first, then **Resume** |
 | Overview says the timezone is not set | `settings.timezone` is null | Set it ([channel-onboarding.md](channel-onboarding.md) "Settings the stack needs before planning") |
 | Preview says the local copy is gone | `/work` was cleaned (`work_retention_days`) | Use the Drive link shown next to it |

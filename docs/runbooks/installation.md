@@ -4,11 +4,9 @@ How to install the YouTube automation stack on the Operator's Mac. The stack is 
 n8n editor is reachable at `http://localhost:5678` and the web application at
 `http://localhost:3000`, and nowhere else.
 
-> **Status of this guide (Milestone 2).** It covers the local foundation (Docker services,
-> databases, migrations, secrets, logging, health checks, tests) and the n8n credentials and
-> workflows for Drive, YouTube and notifications. Connecting Google accounts and channels is in
-> [channel-onboarding.md](channel-onboarding.md). AI provider credentials are added in later
-> milestones.
+> **Status of this guide (Milestone 7).** Steps 1–8 were followed on a fresh copy at Milestone 2
+> (record at the end). Everything added since, and in particular Milestones 6 and 7 (publishing,
+> settings, backups), is covered by the automated tests but has **not been followed from this guide**.
 
 ## 1. Prerequisites
 
@@ -91,6 +89,7 @@ docker compose ps -a
 | `renderer` | `Up (healthy)` |
 | `n8n` | `Up (healthy)`, port `127.0.0.1:5678->5678/tcp` |
 | `web` | `Up (healthy)`, port `127.0.0.1:3000->3000/tcp` |
+| `backup` | `Up (healthy)` after its first dump in `./backups` |
 
 Check n8n directly:
 
@@ -135,7 +134,12 @@ Imports every workflow in `workflows/` (not `workflows/templates/` or `workflows
 fixed ID and publishes it. Expected last line: `import-workflows: N workflow(s) imported and
 published`. If it reports "could not publish", run `scripts/setup-credentials.sh` first.
 
-Then open <http://localhost:3000> and sign in with the password from step 4
+Then enter the settings the stack cannot guess on the web **Settings** page (`timezone`,
+`operator_name`, `notify_email`, caps), and prices and models under **Providers**
+([provider-pricing.md](provider-pricing.md)). Check once that a backup restores
+([backup-restore.md](backup-restore.md)).
+
+Open <http://localhost:3000> and sign in with the password from step 4
 ([web-app.md](web-app.md) describes the pages). Set the values the stack cannot guess (timezone, your name for approvals, notification
 address); see [channel-onboarding.md](channel-onboarding.md) "Settings the stack needs before
 planning".

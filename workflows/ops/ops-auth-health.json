@@ -62,12 +62,34 @@
         ]
       ]
     },
+    "Daily": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Scheduler on?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
     "Drive check request": {
       "main": [
         [
           {
             "index": 0,
             "node": "Check Drive",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Enabled?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Drive check request",
             "type": "main"
           }
         ]
@@ -124,6 +146,17 @@
         ]
       ]
     },
+    "Scheduler on?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Enabled?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
     "Start": {
       "main": [
         [
@@ -147,7 +180,7 @@
       ]
     }
   },
-  "description": "Authorization health check (FR-207, FR-205). Verifies the Drive credential, then each non-system channel's YouTube adapter (authenticated channel must equal the stored YouTube channel ID). Records last_auth_check_at / last_auth_ok; an active channel that fails becomes auth_failed; an onboarding or auth_failed channel that passes becomes active when its niche and channel link are approved. Notifies with re-authorization steps on failure. Input: {channel_id?} (all channels when omitted).",
+  "description": "Authorization health check (FR-207, FR-205). Verifies the Drive credential, then each non-system channel's YouTube adapter (authenticated channel must equal the stored YouTube channel ID). Records last_auth_check_at / last_auth_ok; an active channel that fails becomes auth_failed; an onboarding or auth_failed channel that passes becomes active when its niche and channel link are approved. Notifies with re-authorization steps on failure. Input: {channel_id?} (all channels when omitted). Also runs daily at 05:00 while settings.scheduler_enabled is true (Milestone 7).",
   "id": "OpsAuthHealth001",
   "name": "ops-auth-health",
   "nodeGroups": [],
@@ -216,7 +249,7 @@
       "parameters": {
         "operation": "executeQuery",
         "options": {
-          "queryReplacement": "={{ [ JSON.stringify($('Start').first().json) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify($('Start').isExecuted ? $('Start').first().json : {}) ] }}"
         },
         "query": "SELECT coalesce(json_agg(json_build_object('channel_id', id, 'slug', slug) ORDER BY id), '[]') AS channels\n  FROM channels\n WHERE status <> 'system'\n   AND ($1::jsonb ->> 'channel_id' IS NULL OR id = ($1::jsonb ->> 'channel_id')::bigint);"
       },
@@ -421,6 +454,82 @@
       ],
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4
+    },
+    {
+      "id": "9a6b86de-ba8b-5209-824f-3794e6af8310",
+      "name": "Daily",
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "expression": "0 5 * * *",
+              "field": "cronExpression"
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        400
+      ],
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "341d1e11-1dc1-5dc4-a6ad-443a3a672632",
+      "name": "Scheduler on?",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {},
+        "query": "SELECT coalesce((setting('scheduler_enabled') #>> '{}')::boolean, false) AS enabled;"
+      },
+      "position": [
+        240,
+        400
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "7b4e559c-6a0a-5769-8b0a-7720ba179c48",
+      "name": "Enabled?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "d3aac998-142f-59a8-b7b0-eb0320e9d9a1",
+              "leftValue": "={{ $json.enabled === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        400
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
     }
   ],
   "settings": {

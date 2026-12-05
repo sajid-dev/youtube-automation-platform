@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-LONG_RUNNING = ("postgres", "renderer", "n8n", "web")
+LONG_RUNNING = ("postgres", "renderer", "n8n", "web", "backup")
 
 
 def config(*files: str, project: str = "ytauto") -> dict:
@@ -69,7 +69,7 @@ def test_only_n8n_and_web_are_published_and_only_on_localhost(prod, test_stack):
 
 def test_internal_services_have_no_internet_network(prod):
     assert prod["networks"]["backend"].get("internal") is True
-    for name in ("postgres", "renderer", "migrate"):
+    for name in ("postgres", "renderer", "migrate", "backup"):
         assert list(prod["services"][name]["networks"]) == ["backend"], name
     assert set(prod["services"]["n8n"]["networks"]) == {"backend", "egress"}
     assert set(prod["services"]["web"]["networks"]) == {"backend", "egress"}
@@ -121,6 +121,11 @@ def test_init_env_adds_missing_variables_without_touching_existing_ones(tmp_path
     assert "keepme" not in out.stdout + out.stderr  # names only, never values
     again = subprocess.run(["sh", "scripts/init-env.sh", "--test"], cwd=tmp_path, check=True, capture_output=True, text=True)
     assert (tmp_path / ".env.test").read_text() == text and "nothing changed" in again.stderr
+
+
+def test_only_the_test_stack_may_use_stub_rendering(prod, test_stack):
+    assert "RENDER_STUB" not in prod["services"]["renderer"]["environment"]
+    assert test_stack["services"]["renderer"]["environment"]["RENDER_STUB"] in ("0", "1")
 
 
 def test_state_lives_in_named_volumes(prod):

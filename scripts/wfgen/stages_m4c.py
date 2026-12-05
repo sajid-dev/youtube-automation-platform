@@ -185,8 +185,7 @@ DESC = ("Stage thumbnail (FR-901, FR-902; T074, T075). Stage contract in/out. ca
         "background (intermediate/thumbnail-background.png) in the storyboard's look; the renderer (POST /thumbnail) sets "
         "the text in the channel's branding colours (channels.branding.primary_color, accent_color) on a darkened band: "
         "thumbnail.png 1280x720 for every video, plus thumbnail-9x16.png 1080x1920 for Shorts. Both are stored (asset "
-        "thumbnail). Brand logo and font files are not used yet: they live in Drive Brand/ and are not downloaded to "
-        "/work (known gap).")
+        "thumbnail). The channel's brand logo and font (Drive Brand/, int-brand-file) are used when it has them.")
 w = Wf("StageThumbnail01", "stage-thumbnail", DESC)
 head(w, "thumbnail")
 w.pg("Load", load_sql(f"""t.title, t.summary, c.language, c.branding, video_work_dir(v.id) AS work_dir,
@@ -219,12 +218,28 @@ w.code("Compose list", r"""
 const b = $('Background input').first().json, load = $('Load').first().json, br = load.branding || {};
 const branding = {};
 for (const k of ['primary_color', 'accent_color']) if (typeof br[k] === 'string' && /^#[0-9A-Fa-f]{6}$/.test(br[k])) branding[k] = br[k];
+const brand = $('Brand ready').first().json;
+for (const k of ['logo_path', 'font_path']) if (brand[k]) branding[k] = brand[k];
 const sizes = [{ file: 'thumbnail.png', width: 1280, height: 720 }];
 if (load.input.format === 'short') sizes.push({ file: 'thumbnail-9x16.png', width: 1080, height: 1920 });
 return sizes.map(s => ({ json: { operation: 'thumbnail', background_path: b.output_path, text: b.text, output_path: `${load.work_dir}/${s.file}`,
   width: s.width, height: s.height, branding, relative_path: s.file } }));
 """)
 w.call("Compose", RENDERER, mode="each", onError="continueRegularOutput")
+w.code("Brand input", r"""
+const channel_id = $('Validate input').first().json.channel_id;
+return ['logo', 'font'].map(kind => ({ json: { channel_id, kind } }));
+""")
+w.call("Brand files", "IntBrandFile0001", mode="each", onError="continueRegularOutput")
+w.code("Brand ready", r"""
+const outs = $input.all().map(i => i.json);
+const bad = outs.find(o => o.ok !== true);
+if (bad) { const e = bad.error || {};
+  return [{ json: { out: { outcome: 'failed', error: { retryable: e.retryable !== false, code: e.code || 'brand_file_failed', message: String(e.message || 'a brand file could not be fetched').slice(0, 500), provider: e.provider ?? null, http_status: null } } } }]; }
+const path = (kind) => (outs.find(o => o.kind === kind) || {}).path || null;
+return [{ json: { logo_path: path('logo'), font_path: path('font') } }];
+""")
+w.if_("Brand ok?", "={{ !$json.out }}")
 w.code("Composed", ALL_OK)
 w.if_("Composed?", "={{ !$json.out }}")
 w.code("Store list", r"""
@@ -236,7 +251,8 @@ return $('Compose list').all().map((c, k) => ({ json: { operation: 'store', chan
 w.code("Succeeded", r"""
 const b = $('Background input').first().json;
 return [{ json: { out: { outcome: 'succeeded', error: null, assets: $json.assets, outputs: { text: b.text, files: $('Compose list').all().map(c => c.json.relative_path),
-  prompt_version: b.text_prompt_version, branding_colors: Object.keys($('Compose list').first().json.branding), logo: false } } } }];
+  prompt_version: b.text_prompt_version, branding_colors: Object.keys($('Compose list').first().json.branding).filter(k => k.endsWith('_color')),
+  logo: !!$('Brand ready').first().json.logo_path, font: !!$('Brand ready').first().json.font_path } } } }];
 """)
 store_each(w, "Store list", "Succeeded")
 tail(w)
@@ -249,7 +265,11 @@ w.link("Text ok?", "Background input", "Cap failed")
 w.link("Background input", "Text valid?")
 w.link("Text valid?", "Background", "Output")
 w.link("Background", "Background ok?")
-w.link("Background ok?", "Compose list", "Cap failed")
+w.link("Background ok?", "Brand input", "Cap failed")
+w.link("Brand input", "Brand files")
+w.link("Brand files", "Brand ready")
+w.link("Brand ready", "Brand ok?")
+w.link("Brand ok?", "Compose list", "Output")
 w.link("Compose list", "Compose")
 w.link("Compose", "Composed")
 w.link("Composed", "Composed?")

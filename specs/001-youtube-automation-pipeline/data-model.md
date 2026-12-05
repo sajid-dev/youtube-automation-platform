@@ -530,6 +530,23 @@ Triggers: every publication status change logs a `publication_status` event (FR-
 becomes `failed` marks an unfinished publication `failed` with the reason. The video state machine
 additionally allows `approved` → `failed`.
 
+## Reliability (Milestone 7)
+
+Migration `20261205000015_reliability.sql`; tests in `tests/db/test_reliability.py`.
+
+`videos` gains `attempt_floor` (per stage, attempts before the last reset; `stage_begin` and
+`stage_finish` count from it), `use_fallback` and `work_cleaned_at`. New settings: `min_free_disk_gb`
+10, `disk_space_low` false.
+
+| Function | Behavior |
+| -------- | -------- |
+| `provider_config_for(capability, input)` | The configuration a capability uses, or its fallback for a switched video |
+| `operator_recover(jsonb)` | Retry (fresh attempts for the stopped stage; `publishing` for upload and publish with the approved files) or abandon |
+| `resume_budget_blocked_videos()` / `production_claim(owner)` | Resume on a new budget day when enabled; claim nothing while the disk is low |
+| `notification_gate(jsonb)` | Reason a failure notice must not be sent (same kind and video within an hour; budget block already notified) |
+| `housekeeping(free_bytes)` | Frees expired leases, records the disk state, returns reminders, undelivered mail and old work folders |
+| `apply_settings(jsonb)` | All changes of one `ui-settings` request or none; caps, allocations and secret-free fields enforced |
+
 ## Validation rules from the spec (where enforced)
 
 | Rule | Enforced by |

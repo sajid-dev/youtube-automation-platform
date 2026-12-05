@@ -443,7 +443,7 @@
               "requiredField": true
             },
             {
-              "acceptFileTypes": ".png,.jpg,.jpeg,.svg",
+              "acceptFileTypes": ".png,.jpg,.jpeg",
               "fieldLabel": "Brand logo",
               "fieldType": "file",
               "multipleFiles": false,

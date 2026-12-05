@@ -28,12 +28,12 @@ The full specification is in [specs/001-youtube-automation-pipeline/](specs/001-
 | 2 | Channels, YouTube OAuth, Google Drive, folder structure | Done |
 | 3 | Niche discovery, topic research, daily scheduler, duplicate prevention | Done |
 | 4 | Script, storyboard, images, clips, voiceover, captions, thumbnail, metadata | Done |
-| 5 | FFmpeg rendering, validation, Drive archival, manifests and cost reports | Implemented; channel logo, notification retry and a full regression run still open |
-| 6 | Approval, YouTube upload and publishing | Implemented, **not yet tested** |
-| 7 | Reliability, backups, final end-to-end tests, documentation | Not started |
-| Web | Next.js Operator interface | Done; settings pages open, video review page not yet tested |
+| 5 | FFmpeg rendering, validation, Drive archival, manifests and cost reports | Done |
+| 6 | Approval, YouTube upload and publishing | Done with the mock channel adapter |
+| 7 | Reliability, backups, final end-to-end tests, documentation | Mostly done; live-provider run, full restore check and final quality gate open |
+| Web | Next.js Operator interface | Done |
 
-Milestones 1–5 were tested against **mock providers**; Milestone 6 has tests written but not run. Live connections to Anthropic, fal.ai,
+Everything marked done was tested against **mock providers**. Live connections to Anthropic, fal.ai,
 ElevenLabs, Google Drive, YouTube and SMTP are implemented but **not yet verified with real
 accounts**; the runbooks list exactly what to set up. The per-task evidence is recorded in
 [tasks.md](specs/001-youtube-automation-pipeline/tasks.md).
@@ -49,6 +49,7 @@ flowchart LR
     PG[("PostgreSQL 17<br/>ytauto + n8n databases")]
     R["renderer<br/>FastAPI + FFmpeg<br/>internal only"]
     MG["migrate<br/>dbmate, one-shot"]
+    BK["backup<br/>daily pg_dump → ./backups"]
     W[("volume: work<br/>/work/&lt;channel&gt;/&lt;date&gt;/&lt;video&gt;")]
   end
   subgraph Cloud["External services (outbound only)"]
@@ -65,6 +66,7 @@ flowchart LR
   N8N --- W
   R --- W
   MG --> PG
+  BK --> PG
   N8N --> AI & G & SM
 ```
 
@@ -174,8 +176,8 @@ docker compose up -d --wait
 docker compose ps -a
 ```
 
-`postgres`, `renderer`, `n8n` and `web` should be healthy; `migrate` exits with code 0 after
-applying the migrations.
+`postgres`, `renderer`, `n8n`, `web` and `backup` should be healthy; `migrate` exits with code 0
+after applying the migrations.
 
 ### 4. Set up n8n
 
@@ -205,6 +207,20 @@ niche discovery, approve niches, onboard channels, watch production and review f
 Only n8n and the web application publish ports, both on `127.0.0.1`. PostgreSQL and the renderer
 sit on an internal network with no internet access.
 
+### Running it day to day
+
+| Task | Where |
+| ---- | ----- |
+| Caps, schedule, notification address, providers and prices | web **Settings** ([provider-pricing.md](docs/runbooks/provider-pricing.md)) |
+| A failed or blocked video | video page, **Retry** or **Abandon** ([failure-recovery.md](docs/runbooks/failure-recovery.md)) |
+| Backups and restore | daily dumps in `./backups` ([backup-restore.md](docs/runbooks/backup-restore.md)) |
+| New or leaked keys | [credential-rotation.md](docs/runbooks/credential-rotation.md) |
+| What covers which requirement | [docs/traceability.md](docs/traceability.md) |
+| First run with real providers | [docs/validation/2026-real-provider-run.md](docs/validation/2026-real-provider-run.md) (not run yet) |
+
+Housekeeping runs hourly (review reminders, resending failed mail, removing old working copies,
+stopping production when the disk is nearly full) and channel authorizations are checked daily.
+
 ## Tests
 
 ```bash
@@ -216,6 +232,14 @@ starts a separate **test stack** (project `ytauto-test`, n8n on port 5679, web o
 passwords in `.env.test`, mock providers) and runs the database, end-to-end workflow and web tests
 against it. The test stack is removed afterwards; set `KEEP_TEST_STACK=1` to keep it. The test
 stack never touches the production stack or its `.env`.
+
+The test stack renders flat-colour stand-ins instead of real pictures, so end-to-end tests run
+several times faster (the renderer's own tests always render for real). Before relying on a change
+to rendering, run the whole suite with real rendering:
+
+```bash
+TEST_RENDER_STUB=0 scripts/run-tests.sh
+```
 
 Useful subsets:
 
@@ -259,3 +283,4 @@ Conventions (naming, node limits, error handling, credentials by reference only)
 - The web application is protected by a password login, reads the database read-only, and changes
   data only through n8n webhooks that check a shared key server-side.
 - Publishing requires an explicit human approval recorded in the database.
+- Keep `.env` (above all `N8N_ENCRYPTION_KEY`) somewhere safe: backups are useless without it.

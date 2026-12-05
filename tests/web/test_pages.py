@@ -31,7 +31,7 @@ def test_overview_counts_equal_direct_sql(client, db, fixture):
 def test_layout_navigation_and_headers(client):
     r = client.get("/")
     assert '<nav aria-label="Main"' in r.text and 'href="/videos"' in r.text and 'href="/monitor"' in r.text
-    assert 'href="/settings"' not in r.text  # not built yet: hidden, never a 404 link
+    assert 'href="/settings"' in r.text and client.get("/settings").status == 200  # linked only once the page exists
     csp = r.headers["content-security-policy"]
     assert "default-src 'self'" in csp and "'nonce-" in csp and "unsafe-inline" not in csp
     nonce = re.search(r"'nonce-([^']+)'", csp).group(1)
