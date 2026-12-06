@@ -21,6 +21,18 @@ Pinned versions used by the stack: n8n `3.4.2`, PostgreSQL `17.12-alpine`, dbmat
 renderer built on `python:3.12.16-slim-bookworm` with Debian FFmpeg, web application built on
 `node:24.23.0-alpine3.24` (Next.js `16.5.0`).
 
+**Short way.** After step 2, one command does steps 3, 4 and 6 (and is the same command you run after
+every update, see "Updating to a new version" below):
+
+```bash
+scripts/stack.sh setup
+```
+
+It creates `.env`, builds the images, asks for the web application's Operator username and password,
+starts the stack, creates the n8n credentials and imports the workflows. What it cannot do for you:
+saving `N8N_ENCRYPTION_KEY` (step 3), the n8n owner account (step 5) and filling in the credential
+placeholders (step 6 table). The steps below are the same procedure one command at a time.
+
 ## 2. Get the code and enable the secret scanner
 
 ```bash
@@ -67,6 +79,8 @@ its hash goes into `.env`):
 ```bash
 docker compose build
 ```
+
+The first build compiles pgvector into the PostgreSQL image (`db/postgres/`) and takes a few minutes.
 
 ```bash
 scripts/set-web-password.sh
@@ -124,6 +138,8 @@ This creates the credentials the workflows reference by ID (nothing secret is pr
 | `youtube-api-key` | Empty YouTube Data API key placeholder (query `key`) | Paste the API key: [provider-keys.md](provider-keys.md) |
 | `fal-api` | Empty fal.ai placeholder (header `Authorization`) | Enter `Key ` followed by the key: [provider-keys.md](provider-keys.md) |
 | `elevenlabs-api` | Empty ElevenLabs placeholder (header `xi-api-key`) | Paste the API key: [provider-keys.md](provider-keys.md) |
+| `voyage-api` | Empty Voyage AI placeholder (header `Authorization`) | Optional, embeddings: `Bearer ` and the key ([provider-keys.md](provider-keys.md) 5b) |
+| `openai-api` | Empty OpenAI placeholder (header `Authorization`) | Optional, embeddings instead of Voyage AI: `Bearer ` and the key ([provider-keys.md](provider-keys.md) 5b) |
 
 Existing placeholders are never overwritten, so running it again is safe.
 
@@ -135,15 +151,12 @@ Imports every workflow in `workflows/` (not `workflows/templates/` or `workflows
 fixed ID and publishes it. Expected last line: `import-workflows: N workflow(s) imported and
 published`. If it reports "could not publish", run `scripts/setup-credentials.sh` first.
 
-Then enter the settings the stack cannot guess on the web **Settings** page (`timezone`,
-`operator_name`, `notify_email`, caps), and prices and models under **Providers**
-([provider-pricing.md](provider-pricing.md)). Check once that a backup restores
-([backup-restore.md](backup-restore.md)).
-
-Open <http://localhost:3000> and sign in with the password from step 4
-([web-app.md](web-app.md) describes the pages). Set the values the stack cannot guess (timezone, your name for approvals, notification
-address); see [channel-onboarding.md](channel-onboarding.md) "Settings the stack needs before
-planning".
+Open <http://localhost:3000> and sign in with the username and password from step 4
+([web-app.md](web-app.md) describes the pages). On the **Settings** page enter the values the stack
+cannot guess (`timezone`, `operator_name` for approvals, `notify_email`, caps; see
+[channel-onboarding.md](channel-onboarding.md) "Settings the stack needs before planning"), and
+models and prices under **Providers** ([provider-pricing.md](provider-pricing.md)). Check once that a
+backup restores ([backup-restore.md](backup-restore.md)).
 
 ## 7. Run the automated checks
 
@@ -155,12 +168,36 @@ This runs the workflow lint, the secret scan, configuration tests, the renderer 
 tests, and the database, workflow and web tests against a separate **test stack** (project
 `ytauto-test`, n8n on port 5679, web on port 3001, its own volumes and
 throwaway passwords in `.env.test`). The test stack is removed when the run ends. Expected last
-line: `==> all checks passed`.
+line: `==> all checks passed`. The first run creates `.venv` with the test dependencies
+(`tests/requirements.txt`). A full run takes a long time; `scripts/run-tests.sh --no-stack` runs only
+the checks that need no test stack.
 
-## Upgrading an installation from before the web application
+## Updating to a new version
 
-Follow [web-app.md](web-app.md) "First setup": it adds the new `.env` variables, the read-only
-role on the existing volume, the `web-api-auth` credential and the Operator password.
+After `git pull` (or any change to `workflows/`, `db/migrations/`, `.env.example` or the images):
+
+```bash
+scripts/stack.sh setup
+```
+
+In order, it: adds new `.env` variables (existing values are kept), builds the images, **backs up
+both databases and saves the workflows as n8n has them** (`./backups`, `./backups/workflows-<stamp>/`),
+creates the pgvector extension if missing, starts the stack (the `migrate` service applies new
+migrations before n8n starts), repairs the web application's database role, adds new credential
+placeholders and imports and publishes every workflow.
+
+Two things to know:
+
+- **Workflows are replaced by the files in `workflows/`.** A change made only in the n8n editor is
+  lost unless it was exported first (`scripts/export-workflows.sh`, then commit). A copy of what n8n
+  had is in `./backups/workflows-<stamp>/`. Nodes you enabled by hand, such as the weekly niche
+  discovery schedule, are disabled again.
+- A new credential placeholder (the setup lists any it created) is empty until you fill it in.
+
+This also covers older installations: one from before the web application (new variables, the
+read-only role, `web-api-auth`, the Operator password) and one from before pgvector. The
+one-command-at-a-time equivalents are in [web-app.md](web-app.md) "First setup" and
+[startup-shutdown.md](startup-shutdown.md).
 
 ## 8. Keep the Mac available during the production window
 

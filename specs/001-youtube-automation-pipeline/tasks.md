@@ -1283,6 +1283,12 @@ when its wording differs, and topic selection still works without an embedding p
   - Verify: tests/e2e/test_embeddings.py, tests/e2e/test_scheduling.py.
   - Evidence (2026-12-06): on a fresh test stack with pgvector 0.8.7, database and smoke tests passed (220, including migrations up/down/up and backup/restore), `tests/e2e/test_embeddings.py` and `tests/e2e/test_scheduling.py` passed (18), web checks passed (88). Voyage AI not verified live; full-suite regression not run.
 
+- [X] T141 Add OpenAI as a second live embedding provider in scripts/wfgen/stages_m8.py (workflows/cap/cap-embed.json), db/migrations/20261206000018_openai_embeddings.sql and the `openai-api` placeholder in scripts/setup-credentials.sh; compare vectors only within one model in workflows/stage/stage-topic-select.json
+  - Do: contracts/capabilities.md `cap-embed` (route mock / voyage / openai; Voyage host allowlist with the Atlas default; `text-embedding-3` models with `dimensions` 1024; settings checked before the budget reservation); research R10 update; provider-keys runbook 5b.
+  - Verify: tests/db/test_embeddings.py, tests/db/test_migrations.py, tests/e2e/test_embeddings.py, tests/e2e/test_scheduling.py, workflow lint.
+  - Not verified live: no OpenAI or Voyage AI call is made by the tests.
+  - Evidence (2026-12-06): on a fresh test stack (credential placeholder created, all workflows imported and published), `tests/db/test_embeddings.py`, `tests/db/test_migrations.py` (up/down/up), `tests/e2e/test_embeddings.py` and `tests/e2e/test_scheduling.py` passed (27); static tests passed (58); workflow lint clean (59 files). Full-suite regression not run.
+
 ---
 
 ## Dependencies & Execution Order

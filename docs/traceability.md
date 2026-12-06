@@ -7,7 +7,7 @@ passes. Tasks that are still unchecked in
 
 - Requirements and criteria: 168
 - Not named by any test file: 120
-- Not named by any implementation file: 57
+- Not named by any implementation file: 58
 
 A requirement that no file names may still be covered by the tasks of its feature (third column).
 
@@ -17,7 +17,7 @@ FR-101, FR-102, FR-103, FR-104, FR-105, FR-106, FR-107, FR-108, FR-110, AC-101, 
 
 ## Without an implementation file that names it
 
-FR-201, FR-202, AC-201, AC-202, AC-301, AC-302, FR-401, FR-402, FR-403, FR-404, AC-401, AC-501, AC-502, AC-601, AC-701, FR-805, AC-801, AC-901, AC-1001, AC-1102, FR-1207, AC-1202, AC-1301, AC-1302, FR-1401, AC-1401, FR-1501, FR-1502, FR-1503, FR-1504, FR-1505, FR-1507, FR-1508, AC-1501, AC-1502, FR-1601, FR-1602, FR-1605, FR-1606, AC-1601, FR-1701, FR-1706, AC-1701, AC-1702, AC-1703, AC-1705, AC-1706, SC-001, SC-002, SC-003, SC-004, SC-005, SC-006, SC-008, SC-009, SC-010, SC-011
+FR-201, FR-202, AC-201, AC-202, AC-301, AC-302, FR-401, FR-402, FR-403, FR-404, AC-401, AC-501, AC-502, AC-601, AC-701, FR-805, AC-801, AC-901, AC-1001, AC-1102, FR-1207, AC-1202, AC-1301, AC-1302, FR-1401, AC-1401, FR-1501, FR-1502, FR-1503, FR-1504, FR-1505, FR-1507, FR-1508, AC-1501, AC-1502, FR-1601, FR-1602, FR-1605, FR-1606, AC-1601, FR-1701, FR-1706, FR-1710, AC-1701, AC-1702, AC-1703, AC-1705, AC-1706, SC-001, SC-002, SC-003, SC-004, SC-005, SC-006, SC-008, SC-009, SC-010, SC-011
 
 ## All requirements
 
@@ -165,7 +165,7 @@ FR-201, FR-202, AC-201, AC-202, AC-301, AC-302, FR-401, FR-402, FR-403, FR-404, 
 | FR-1707 | The web application MUST NOT accept or store provider API keys or OAut… | T111–T137, T046, T047, T088, T089, T092, T095 | 0 | `ui/ui-settings`, `db/migrations/20261205000015_reliability.sql`, `web/src/server/schemas.ts` +1 | `tests/web/test_settings.py`, `web/tests/schemas.test.ts` | `web/test_auth`, `web/test_pages`, `web/test_integration`, `web/test_settings` |
 | FR-1708 | A video decision MUST carry the hashes of the version shown to the Ope… | T111–T137, T046, T047, T088, T089, T092, T095 | 0 | `web/src/server/queries/review.ts` | — | `web/test_auth`, `web/test_pages`, `web/test_integration`, `web/test_settings` |
 | FR-1709 | The production history MUST show, per video, every stage attempt with … | T111–T137, T046, T047, T088, T089, T092, T095 | 0 | `web/src/server/queries/status.ts` | `tests/web/test_history.py` | `web/test_auth`, `web/test_pages`, `web/test_integration`, `web/test_settings` |
-| FR-1710 | State-changing requests MUST be accepted only from the web application… | T111–T137, T046, T047, T088, T089, T092, T095 | 0 | `web/src/app/api/login/route.ts` | `tests/web/test_auth.py` | `web/test_auth`, `web/test_pages`, `web/test_integration`, `web/test_settings` |
+| FR-1710 | State-changing requests MUST be accepted only from the web application… | T111–T137, T046, T047, T088, T089, T092, T095 | 0 | — | `tests/web/test_auth.py` | `web/test_auth`, `web/test_pages`, `web/test_integration`, `web/test_settings` |
 | FR-1711 | Previews MUST be served only to a signed-in Operator and only for file… | T111–T137, T046, T047, T088, T089, T092, T095 | 0 | `web/src/app/api/assets/[id]/file/route.ts`, `web/src/server/files.ts` | `tests/web/test_assets.py` | `web/test_auth`, `web/test_pages`, `web/test_integration`, `web/test_settings` |
 | FR-1712 | An operations page MUST let the Operator pause and resume all schedule… | T111–T137, T046, T047, T088, T089, T092, T095 | 0 | `ui/ui-operations`, `db/migrations/20261206000016_admin_dashboard.sql`, `web/src/components/operations-controls.tsx` +2 | `tests/db/test_admin_dashboard.py`, `tests/web/test_admin.py` | `web/test_auth`, `web/test_pages`, `web/test_integration`, `web/test_settings` |
 | FR-1713 | The operations page MUST show the health of the database, the orchestr… | T111–T137, T046, T047, T088, T089, T092, T095 | 0 | `web/src/server/queries/admin.ts` | `tests/web/test_admin.py` | `web/test_auth`, `web/test_pages`, `web/test_integration`, `web/test_settings` |

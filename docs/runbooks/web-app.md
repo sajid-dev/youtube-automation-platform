@@ -18,6 +18,9 @@ itself and holds no provider keys or OAuth tokens (constitution XII; contracts/w
 
 ## First setup (new or existing installation)
 
+`scripts/stack.sh setup` runs all of the steps below (and backs up first on an existing
+installation). One at a time:
+
 1. Add the web variables to `.env` (keeps every existing value; prints names only):
 
    ```bash
@@ -25,7 +28,8 @@ itself and holds no provider keys or OAuth tokens (constitution XII; contracts/w
    ```
 
    It adds `WEB_DB_USER`, `WEB_DB_PASSWORD`, `WEB_N8N_API_KEY`, `WEB_SESSION_SECRET`,
-   `WEB_OPERATOR_PASSWORD_HASH` (empty) and `WEB_HOST_PORT` with generated secrets.
+   `WEB_OPERATOR_USERNAME` (`operator`), `WEB_OPERATOR_PASSWORD_HASH` (empty) and `WEB_HOST_PORT`,
+   with generated secrets.
 
 2. Recreate `postgres` so it receives the web role variables, and create the read-only role on the
    existing volume (a new volume gets it automatically from `db/init/02-create-web-role.sh`):
@@ -63,7 +67,7 @@ itself and holds no provider keys or OAuth tokens (constitution XII; contracts/w
 
    `docker compose ps` shows `web` as `Up (healthy)` with `127.0.0.1:3000->3000/tcp`.
 
-6. Open <http://localhost:3000>, sign in with the password from step 4.
+6. Open <http://localhost:3000>, sign in with the username and password from step 4.
 
 To change the username or password later, run `scripts/set-web-password.sh` again; it recreates the `web`
 container so the new hash applies at once.

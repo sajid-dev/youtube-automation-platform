@@ -33,7 +33,10 @@ def test_nearest_topic_by_meaning(db):
 
 def test_embedding_capability_unit_and_setting(db):
     out = one(db, "", """SELECT setting('semantic_similarity_threshold') AS threshold,
-        (SELECT count(*) FROM provider_configs WHERE capability = 'embedding' AND provider IN ('mock', 'voyage')) AS configs,
+        (SELECT count(*) FROM provider_configs WHERE capability = 'embedding' AND provider IN ('mock', 'voyage', 'openai')) AS configs,
+        (SELECT jsonb_build_object('model', model, 'params', params, 'active', is_active) FROM provider_configs
+          WHERE capability = 'embedding' AND provider = 'openai' AND channel_id IS NULL) AS openai,
         budget_price('mock', 'mock', '{"embed_mtok": 2}', current_date) AS mock_price""")
-    assert out == {"threshold": 0.88, "configs": 2, "mock_price": 0}
+    assert out == {"threshold": 0.88, "configs": 3, "mock_price": 0,
+                   "openai": {"model": "set-at-setup", "params": {"output_dimension": 1024}, "active": False}}
     db.expect_error("UPDATE settings SET value = '1.5' WHERE key = 'semantic_similarity_threshold';", "settings_embedding_values")

@@ -561,7 +561,7 @@ Migration `20261206000017_topic_embeddings.sql`; tests in `tests/db/test_embeddi
 `vector` (pgvector 0.8.7, created by the database superuser: `db/init` on a new volume,
 `scripts/setup-extensions.sh` on an existing one; the migration stops with `pgvector_missing`
 otherwise). `topics` gains `embedding vector(1024)` and `embedding_model`, with an HNSW cosine index.
-`provider_configs.capability` gains `embedding` (mock and `voyage` rows, inactive);
+`provider_configs.capability` gains `embedding` (mock, `voyage` and — migration `20261206000018` — `openai` rows, inactive);
 `provider_pricing.unit` gains `embed_mtok` (USD per million tokens). Setting
 `semantic_similarity_threshold` 0.88 (0.5–0.99).
 

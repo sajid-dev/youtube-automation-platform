@@ -18,8 +18,12 @@ another disk); it protects against losing Docker's volumes, not against losing t
 Take a backup now:
 
 ```bash
-docker compose exec -T backup sh /usr/local/bin/backup-loop.sh --once
+scripts/stack.sh backup
 ```
+
+(the same as `docker compose exec -T backup sh /usr/local/bin/backup-loop.sh --once`; the web
+**Operations** page has a **Back up now** button that the backup service picks up within a minute).
+`scripts/stack.sh setup` also takes one before every update.
 
 ## Check that a backup restores (safe)
 
@@ -34,8 +38,9 @@ tables.
 
 ## Restore
 
-1. On a new Mac: clone the repository, put the saved `.env` back (same `N8N_ENCRYPTION_KEY`), and
-   build the images (`docker compose build`).
+1. On a new Mac: clone the repository at the commit you were running (or newer), put the saved
+   `.env` back (same `N8N_ENCRYPTION_KEY`; it also holds the web sign-in hash), and build the images
+   (`docker compose build`).
 2. Start once so the databases and roles exist: `docker compose up -d --wait`.
 3. Restore. This **replaces** both databases; add `--force` if the application database already
    holds videos:
@@ -44,9 +49,16 @@ tables.
    scripts/restore.sh backups/ytauto-<stamp>.dump backups/n8n-<stamp>.dump --yes
    ```
 
-   The script stops web, n8n and backup, restores, re-creates the web application's read-only role,
-   starts everything and applies newer migrations.
-4. Sign in to n8n and open one credential; sign in to the web application; compare channels and
+   The script stops web, n8n and backup, restores, creates the pgvector extension (a dump from before
+   2026-12-06 has none), re-creates the web application's read-only role, starts everything and
+   applies newer migrations.
+4. The workflows and credentials are the ones in the n8n dump. If the repository is newer than the
+   dump, bring them up to date (this re-imports `workflows/` and adds missing credential placeholders):
+
+   ```bash
+   scripts/stack.sh setup --no-backup
+   ```
+5. Sign in to n8n and open one credential; sign in to the web application; compare channels and
    videos with what you expect. Videos whose working copy is gone are downloaded from Drive when
    needed.
 

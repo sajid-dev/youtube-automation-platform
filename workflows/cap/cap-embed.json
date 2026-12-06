@@ -1,5 +1,23 @@
 {
   "connections": {
+    "Call OpenAI": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Parse",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "HTTP error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
     "Call Voyage": {
       "main": [
         [
@@ -82,24 +100,6 @@
           {
             "index": 0,
             "node": "Settle input",
-            "type": "main"
-          }
-        ]
-      ]
-    },
-    "Mock?": {
-      "main": [
-        [
-          {
-            "index": 0,
-            "node": "Mock vectors",
-            "type": "main"
-          }
-        ],
-        [
-          {
-            "index": 0,
-            "node": "Call Voyage",
             "type": "main"
           }
         ]
@@ -194,7 +194,7 @@
         [
           {
             "index": 0,
-            "node": "Mock?",
+            "node": "Route",
             "type": "main"
           }
         ],
@@ -202,6 +202,31 @@
           {
             "index": 0,
             "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Route": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mock vectors",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Call Voyage",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Call OpenAI",
             "type": "main"
           }
         ]
@@ -241,7 +266,7 @@
       ]
     }
   },
-  "description": "Embedding capability (constitution VI; research R10 update). Input {channel_id, video_id?, stage_run_id?, texts: 1-64 strings of at most 8,000 characters, input_type?: document | query, route?, dry_run?}. The provider comes from provider_configs (capability embedding) through provider_config_for(); mock providers return deterministic hashed-word vectors, voyage calls POST https://api.voyageai.com/v1/embeddings with credential voyage-api. Every call is reserved and settled through int-budget (unit embed_mtok). Returns {ok, result {embeddings, dimensions: 1024, tokens}, provider, model, usage, cost, error}; provider_not_configured when no embedding provider is active. The live Voyage AI call is unverified.",
+  "description": "Embedding capability (constitution VI; research R10 update). Input {channel_id, video_id?, stage_run_id?, texts: 1-64 strings of at most 8,000 characters, input_type?: document | query, route?, dry_run?}. The provider comes from provider_configs (capability embedding) through provider_config_for(); mock providers return deterministic hashed-word vectors; voyage calls POST <params.endpoint>/embeddings (default https://ai.mongodb.com/v1, the Atlas Embedding API; https://api.voyageai.com/v1 for older Voyage platform keys) with credential voyage-api; openai calls POST https://api.openai.com/v1/embeddings (text-embedding-3 models, dimensions 1024) with credential openai-api. Anthropic offers no embedding model, so Claude cannot fill this capability. Every call is reserved and settled through int-budget (unit embed_mtok). Returns {ok, result {embeddings, dimensions: 1024, tokens}, provider, model, usage, cost, error}; provider_not_configured when no embedding provider is active. The live Voyage AI and OpenAI calls are unverified.",
   "id": "CapEmbed00000001",
   "name": "cap-embed",
   "nodeGroups": [],
@@ -287,7 +312,7 @@
       "id": "dc8d9f1a-7ae1-517a-bc5f-aa093ac986a7",
       "name": "Check input",
       "parameters": {
-        "jsCode": "const { input: j, config: cfg } = $json;\nconst fail = (code, message) => [{ json: { error: { retryable: false, code, message, provider: cfg ? cfg.provider : null, http_status: null } } }];\nif (!Number.isSafeInteger(j.channel_id)) return fail('invalid_input', 'channel_id must be an integer');\nconst texts = j.texts;\nif (!Array.isArray(texts) || texts.length < 1 || texts.length > 64 || !texts.every(t => typeof t === 'string' && t.trim() && t.length <= 8000))\n  return fail('invalid_input', 'texts must be 1 to 64 non-empty strings of at most 8,000 characters');\nconst input_type = j.input_type === 'query' ? 'query' : 'document';\nif (!cfg) return fail('provider_not_configured', 'no active embedding provider');\nconst mock = /^mock/.test(cfg.provider);\nif (!mock && cfg.provider !== 'voyage') return fail('provider_not_supported', `no embedding client for provider ${cfg.provider}`);\nconst dims = Number(cfg.params.output_dimension || 1024);\nif (dims !== 1024) return fail('invalid_config', `output_dimension must be 1024 (the topics.embedding column)`);\n// Estimate: about one token per 3 characters, plus a little per text.\nconst tokens = texts.reduce((s, t) => s + Math.ceil(t.length / 3) + 8, 0);\nconst plan = { provider: cfg.provider, model: cfg.model, mock, tokens, count: texts.length,\n  request: { input: texts, model: cfg.model, input_type, output_dimension: 1024, truncation: true } };\nreturn [{ json: { operation: 'reserve', channel_id: j.channel_id, video_id: j.video_id ?? null, stage_run_id: j.stage_run_id ?? null,\n  capability: 'embedding', provider: cfg.provider, model: cfg.model, units: { embed_mtok: tokens / 1e6 }, plan } }];"
+        "jsCode": "const { input: j, config: cfg } = $json;\nconst fail = (code, message) => [{ json: { error: { retryable: false, code, message, provider: cfg ? cfg.provider : null, http_status: null } } }];\nif (!Number.isSafeInteger(j.channel_id)) return fail('invalid_input', 'channel_id must be an integer');\nconst texts = j.texts;\nif (!Array.isArray(texts) || texts.length < 1 || texts.length > 64 || !texts.every(t => typeof t === 'string' && t.trim() && t.length <= 8000))\n  return fail('invalid_input', 'texts must be 1 to 64 non-empty strings of at most 8,000 characters');\nconst input_type = j.input_type === 'query' ? 'query' : 'document';\nif (!cfg) return fail('provider_not_configured', 'no active embedding provider');\nconst mock = /^mock/.test(cfg.provider);\nconst route = mock ? 'mock' : cfg.provider;\nif (!['mock', 'voyage', 'openai'].includes(route)) return fail('provider_not_supported', `no embedding client for provider ${cfg.provider}`);\nconst params = cfg.params || {};\nconst dims = Number(params.output_dimension || 1024);\nif (dims !== 1024) return fail('invalid_config', `output_dimension must be 1024 (the topics.embedding column)`);\nif (!mock && (!cfg.model || cfg.model === 'set-at-setup')) return fail('invalid_config', `set the ${cfg.provider} embedding model in Settings > Providers`);\n// Estimate: about one token per 3 characters, plus a little per text.\nconst tokens = texts.reduce((s, t) => s + Math.ceil(t.length / 3) + 8, 0);\nlet url = null, request = null;\nif (route === 'voyage') {\n  // Only the two documented Voyage AI hosts; the model API key decides which one (provider-keys runbook).\n  const hosts = ['https://ai.mongodb.com/v1', 'https://api.voyageai.com/v1'];\n  const base = String(params.endpoint || hosts[0]).replace(/\\/+$/, '');\n  if (!hosts.includes(base)) return fail('invalid_config', `voyage endpoint must be one of ${hosts.join(', ')}`);\n  url = `${base}/embeddings`;\n  request = { input: texts, model: cfg.model, input_type, output_dimension: 1024, truncation: true };\n} else if (route === 'openai') {\n  // Only text-embedding-3 and later take \"dimensions\"; OpenAI has no query/document input type.\n  if (!/^text-embedding-3/.test(cfg.model)) return fail('invalid_config', 'openai embedding model must be a text-embedding-3 model (it must accept dimensions 1024)');\n  url = 'https://api.openai.com/v1/embeddings';\n  request = { input: texts, model: cfg.model, dimensions: 1024, encoding_format: 'float' };\n} else {\n  request = { input: texts, model: cfg.model };\n}\nconst plan = { provider: cfg.provider, model: cfg.model, mock, route, url, tokens, count: texts.length, request };\nreturn [{ json: { operation: 'reserve', channel_id: j.channel_id, video_id: j.video_id ?? null, stage_run_id: j.stage_run_id ?? null,\n  capability: 'embedding', provider: cfg.provider, model: cfg.model, units: { embed_mtok: tokens / 1e6 }, plan } }];"
       },
       "position": [
         480,
@@ -390,39 +415,19 @@
       "typeVersion": 2.2
     },
     {
-      "id": "db1a6e9b-13f1-5f9a-8c1d-cca2926b7914",
-      "name": "Mock?",
+      "id": "d6eca2e2-3b32-566b-a87f-f979b97295d1",
+      "name": "Route",
       "parameters": {
-        "conditions": {
-          "combinator": "and",
-          "conditions": [
-            {
-              "id": "2f6fc651-5a05-547f-be7e-94fc75b3f815",
-              "leftValue": "={{ $('Check input').first().json.plan.mock }}",
-              "operator": {
-                "operation": "true",
-                "singleValue": true,
-                "type": "boolean"
-              },
-              "rightValue": ""
-            }
-          ],
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          }
-        },
-        "looseTypeValidation": true,
-        "options": {}
+        "mode": "expression",
+        "numberOutputs": 3,
+        "output": "={{ ({ mock: 0, voyage: 1, openai: 2 })[$('Check input').first().json.plan.route] }}"
       },
       "position": [
         1440,
         0
       ],
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2
     },
     {
       "id": "c07c78b4-c310-5ecd-8cf1-12f7ecda9b04",
@@ -458,10 +463,40 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "url": "https://api.voyageai.com/v1/embeddings"
+        "url": "={{ $('Check input').first().json.plan.url }}"
       },
       "position": [
         1920,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "OpenAiApiCred001",
+          "name": "openai-api"
+        }
+      },
+      "id": "5f65870c-d69c-5fdd-a99e-2c322597def9",
+      "name": "Call OpenAI",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "contentType": "json",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonBody": "={{ JSON.stringify($('Check input').first().json.plan.request) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "https://api.openai.com/v1/embeddings"
+      },
+      "position": [
+        2160,
         0
       ],
       "type": "n8n-nodes-base.httpRequest",
@@ -474,7 +509,7 @@
         "jsCode": "const r = $json, plan = $('Check input').first().json.plan;\nconst data = Array.isArray(r.data) ? [...r.data].sort((a, b) => a.index - b.index) : [];\nconst ok = data.length === plan.count && data.every(d => Array.isArray(d.embedding) && d.embedding.length === 1024);\nif (!ok) return [{ json: { http_error: { retryable: true, code: 'invalid_output', message: 'the provider returned no or wrongly sized embeddings', provider: plan.provider, http_status: null } } }];\nreturn [{ json: { embeddings: data.map(d => d.embedding), tokens: Number(r.usage && r.usage.total_tokens) || plan.tokens, model: r.model || plan.model } }];"
       },
       "position": [
-        2160,
+        2400,
         0
       ],
       "type": "n8n-nodes-base.code",
@@ -509,7 +544,7 @@
         "options": {}
       },
       "position": [
-        2400,
+        2640,
         0
       ],
       "type": "n8n-nodes-base.if",
@@ -519,11 +554,11 @@
       "id": "0d6e8185-bc91-500d-b695-4ddb305caba8",
       "name": "HTTP error",
       "parameters": {
-        "jsCode": "const e = $json.error || {};\nconst text = String(e.message || e.description || JSON.stringify(e));\nconst status = Number(e.httpCode || e.status || (text.match(/\\b(4\\d\\d|5\\d\\d)\\b/) || [])[1]) || null;\nconst code = status === null ? 'provider_timeout' : status === 429 ? 'provider_rate_limited' : status === 401 || status === 403 ? 'auth_failed' : status >= 500 ? 'provider_unavailable' : 'provider_error';\nreturn [{ json: { http_error: { retryable: status === null || status === 429 || status >= 500, code, message: text.slice(0, 500), provider: 'voyage', http_status: status } } }];"
+        "jsCode": "const e = $json.error || {};\nconst text = String(e.message || e.description || JSON.stringify(e));\nconst status = Number(e.httpCode || e.status || (text.match(/\\b(4\\d\\d|5\\d\\d)\\b/) || [])[1]) || null;\nconst code = status === null ? 'provider_timeout' : status === 429 ? 'provider_rate_limited' : status === 401 || status === 403 ? 'auth_failed' : status >= 500 ? 'provider_unavailable' : 'provider_error';\nconst provider = $('Check input').first().json.plan.provider;\nreturn [{ json: { http_error: { retryable: status === null || status === 429 || status >= 500, code, message: text.slice(0, 500), provider, http_status: status } } }];"
       },
       "position": [
-        2640,
-        0
+        0,
+        200
       ],
       "type": "n8n-nodes-base.code",
       "typeVersion": 2
@@ -535,7 +570,7 @@
         "jsCode": "const v = $json;\nreturn [{ json: { operation: 'settle', entry_id: $('Reserve').first().json.entry_id, units: { embed_mtok: v.tokens / 1e6 }, vectors: v } }];"
       },
       "position": [
-        0,
+        240,
         200
       ],
       "type": "n8n-nodes-base.code",
@@ -558,7 +593,7 @@
         }
       },
       "position": [
-        240,
+        480,
         200
       ],
       "type": "n8n-nodes-base.executeWorkflow",
@@ -571,7 +606,7 @@
         "jsCode": "const plan = $('Check input').first().json.plan, s = $json, v = $('Settle input').first().json.vectors;\nreturn [{ json: { ok: true, result: { embeddings: v.embeddings, dimensions: 1024, tokens: v.tokens }, provider: plan.provider, model: v.model || plan.model,\n  usage: { embed_mtok: v.tokens / 1e6 }, cost: { estimated_usd: Number(s.estimated_usd || 0), actual_usd: Number(s.actual_usd || 0),\n    is_estimated_actual: !!s.is_estimated_actual, cost_entry_ids: [$('Reserve').first().json.entry_id] }, error: null } }];"
       },
       "position": [
-        480,
+        720,
         200
       ],
       "type": "n8n-nodes-base.code",
@@ -584,7 +619,7 @@
         "jsCode": "// A failure after the reservation: release it (nothing was delivered) and pass the error on.\nlet entry = null;\ntry { entry = $('Reserve').first().json.entry_id; } catch (e) { entry = null; }\nconst err = $json.http_error || $json.error || { retryable: true, code: 'cap_failed', message: 'the request failed', provider: null, http_status: null };\nreturn [{ json: { operation: 'release', entry_id: entry, http_error: err } }];"
       },
       "position": [
-        720,
+        960,
         200
       ],
       "type": "n8n-nodes-base.code",
@@ -607,7 +642,7 @@
         }
       },
       "position": [
-        960,
+        1200,
         200
       ],
       "type": "n8n-nodes-base.executeWorkflow",
@@ -620,7 +655,7 @@
         "jsCode": "return [{ json: { http_error: $('Release request').first().json.http_error } }];"
       },
       "position": [
-        1200,
+        1440,
         200
       ],
       "type": "n8n-nodes-base.code",
@@ -633,7 +668,7 @@
         "jsCode": "const j = $json;\nconst error = j.http_error || j.error || { retryable: true, code: 'cap_failed', message: 'the capability failed', provider: null, http_status: null };\nlet plan = null;\ntry { plan = $('Check input').first().json.plan; } catch (e) { plan = null; }\nreturn [{ json: { ok: false, result: null, provider: plan ? plan.provider : null, model: plan ? plan.model : null, usage: {},\n  cost: { estimated_usd: 0, actual_usd: 0, is_estimated_actual: false, cost_entry_ids: [] }, error } }];"
       },
       "position": [
-        1440,
+        1680,
         200
       ],
       "type": "n8n-nodes-base.code",
@@ -646,7 +681,7 @@
         "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
       },
       "position": [
-        1680,
+        1920,
         200
       ],
       "type": "n8n-nodes-base.code",

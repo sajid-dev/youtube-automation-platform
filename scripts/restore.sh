@@ -62,8 +62,12 @@ fi
 $COMPOSE stop web n8n backup >/dev/null 2>&1 || true
 restore_into "$YTAUTO_DB_NAME" "$YTAUTO_DB_USER" "$app_dump"
 restore_into "$N8N_DB_NAME" "$N8N_DB_USER" "$n8n_dump"
+# A dump from before pgvector has no vector extension, and the migrations cannot create it (only the
+# superuser can): create it here, so the newer migrations applied below find it.
+su_sql "$YTAUTO_DB_NAME" "CREATE EXTENSION IF NOT EXISTS vector"
 # Roles are not part of a dump: the web application's read-only role and its grants are applied again.
 if [ "${YTAUTO_STACK:-prod}" = "test" ]; then sh "$repo_root/scripts/setup-web-role.sh" --test; else sh "$repo_root/scripts/setup-web-role.sh"; fi
 $COMPOSE up -d --wait
 counts "$YTAUTO_DB_NAME"
 echo "restore: done. Sign in to n8n and the web application and check that credentials open."
+echo "restore: the workflows are the ones in the dump; if this repository is newer, run scripts/stack.sh setup --no-backup."

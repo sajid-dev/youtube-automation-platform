@@ -9,10 +9,13 @@ w = Wf("CapEmbed00000001", "cap-embed",
        "Embedding capability (constitution VI; research R10 update). Input {channel_id, video_id?, stage_run_id?, texts: "
        "1-64 strings of at most 8,000 characters, input_type?: document | query, route?, dry_run?}. The provider comes from "
        "provider_configs (capability embedding) through provider_config_for(); mock providers return deterministic "
-       "hashed-word vectors, voyage calls POST https://api.voyageai.com/v1/embeddings with credential voyage-api. "
+       "hashed-word vectors; voyage calls POST <params.endpoint>/embeddings (default https://ai.mongodb.com/v1, the Atlas "
+       "Embedding API; https://api.voyageai.com/v1 for older Voyage platform keys) with credential voyage-api; openai calls "
+       "POST https://api.openai.com/v1/embeddings (text-embedding-3 models, dimensions 1024) with credential openai-api. "
+       "Anthropic offers no embedding model, so Claude cannot fill this capability. "
        "Every call is reserved and settled through int-budget (unit embed_mtok). Returns {ok, result {embeddings, "
        f"dimensions: {DIM}, tokens}}, provider, model, usage, cost, error}}; provider_not_configured when no embedding "
-       "provider is active. The live Voyage AI call is unverified.", error_workflow=False)
+       "provider is active. The live Voyage AI and OpenAI calls are unverified.", error_workflow=False)
 w.start()
 w.pg("Load config", """
 WITH i AS (SELECT $1::jsonb AS j)
@@ -27,20 +30,38 @@ if (!Array.isArray(texts) || texts.length < 1 || texts.length > 64 || !texts.eve
 const input_type = j.input_type === 'query' ? 'query' : 'document';
 if (!cfg) return fail('provider_not_configured', 'no active embedding provider');
 const mock = /^mock/.test(cfg.provider);
-if (!mock && cfg.provider !== 'voyage') return fail('provider_not_supported', `no embedding client for provider ${cfg.provider}`);
-const dims = Number(cfg.params.output_dimension || DIM);
+const route = mock ? 'mock' : cfg.provider;
+if (!['mock', 'voyage', 'openai'].includes(route)) return fail('provider_not_supported', `no embedding client for provider ${cfg.provider}`);
+const params = cfg.params || {};
+const dims = Number(params.output_dimension || DIM);
 if (dims !== DIM) return fail('invalid_config', `output_dimension must be DIM (the topics.embedding column)`);
+if (!mock && (!cfg.model || cfg.model === 'set-at-setup')) return fail('invalid_config', `set the ${cfg.provider} embedding model in Settings > Providers`);
 // Estimate: about one token per 3 characters, plus a little per text.
 const tokens = texts.reduce((s, t) => s + Math.ceil(t.length / 3) + 8, 0);
-const plan = { provider: cfg.provider, model: cfg.model, mock, tokens, count: texts.length,
-  request: { input: texts, model: cfg.model, input_type, output_dimension: DIM, truncation: true } };
+let url = null, request = null;
+if (route === 'voyage') {
+  // Only the two documented Voyage AI hosts; the model API key decides which one (provider-keys runbook).
+  const hosts = ['https://ai.mongodb.com/v1', 'https://api.voyageai.com/v1'];
+  const base = String(params.endpoint || hosts[0]).replace(/\/+$/, '');
+  if (!hosts.includes(base)) return fail('invalid_config', `voyage endpoint must be one of ${hosts.join(', ')}`);
+  url = `${base}/embeddings`;
+  request = { input: texts, model: cfg.model, input_type, output_dimension: DIM, truncation: true };
+} else if (route === 'openai') {
+  // Only text-embedding-3 and later take "dimensions"; OpenAI has no query/document input type.
+  if (!/^text-embedding-3/.test(cfg.model)) return fail('invalid_config', 'openai embedding model must be a text-embedding-3 model (it must accept dimensions 1024)');
+  url = 'https://api.openai.com/v1/embeddings';
+  request = { input: texts, model: cfg.model, dimensions: DIM, encoding_format: 'float' };
+} else {
+  request = { input: texts, model: cfg.model };
+}
+const plan = { provider: cfg.provider, model: cfg.model, mock, route, url, tokens, count: texts.length, request };
 return [{ json: { operation: 'reserve', channel_id: j.channel_id, video_id: j.video_id ?? null, stage_run_id: j.stage_run_id ?? null,
   capability: 'embedding', provider: cfg.provider, model: cfg.model, units: { embed_mtok: tokens / 1e6 }, plan } }];
 """.replace("DIM", str(DIM)))
 w.if_("Input ok?", "={{ !$json.error }}")
 w.call("Reserve", BUDGET, onError="continueRegularOutput")
 w.if_("Reserved?", "={{ $json.ok === true }}")
-w.if_("Mock?", "={{ $('Check input').first().json.plan.mock }}")
+w.switch("Route", 3, "={{ ({ mock: 0, voyage: 1, openai: 2 })[$('Check input').first().json.plan.route] }}")
 w.code("Mock vectors", r"""
 // Deterministic stand-in: words and word pairs hashed into DIM signed buckets, then normalized, so texts
 // that share most words get a high cosine similarity (tests), and nothing is sent anywhere.
@@ -58,9 +79,14 @@ return [{ json: { embeddings: plan.request.input.map(embed), tokens: plan.tokens
 """ % DIM)
 w.add("Call Voyage", "n8n-nodes-base.httpRequest", 4.2, {
     "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth", "method": "POST",
-    "url": "https://api.voyageai.com/v1/embeddings", "sendBody": True, "contentType": "json", "specifyBody": "json",
+    "url": "={{ $('Check input').first().json.plan.url }}", "sendBody": True, "contentType": "json", "specifyBody": "json",
     "jsonBody": "={{ JSON.stringify($('Check input').first().json.plan.request) }}", "options": {"timeout": 60000}},
     credentials={"httpHeaderAuth": {"id": "VoyageApiCred001", "name": "voyage-api"}}, onError="continueErrorOutput")
+w.add("Call OpenAI", "n8n-nodes-base.httpRequest", 4.2, {
+    "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth", "method": "POST",
+    "url": "https://api.openai.com/v1/embeddings", "sendBody": True, "contentType": "json", "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($('Check input').first().json.plan.request) }}", "options": {"timeout": 60000}},
+    credentials={"httpHeaderAuth": {"id": "OpenAiApiCred001", "name": "openai-api"}}, onError="continueErrorOutput")
 w.code("Parse", r"""
 const r = $json, plan = $('Check input').first().json.plan;
 const data = Array.isArray(r.data) ? [...r.data].sort((a, b) => a.index - b.index) : [];
@@ -74,7 +100,8 @@ const e = $json.error || {};
 const text = String(e.message || e.description || JSON.stringify(e));
 const status = Number(e.httpCode || e.status || (text.match(/\b(4\d\d|5\d\d)\b/) || [])[1]) || null;
 const code = status === null ? 'provider_timeout' : status === 429 ? 'provider_rate_limited' : status === 401 || status === 403 ? 'auth_failed' : status >= 500 ? 'provider_unavailable' : 'provider_error';
-return [{ json: { http_error: { retryable: status === null || status === 429 || status >= 500, code, message: text.slice(0, 500), provider: 'voyage', http_status: status } } }];
+const provider = $('Check input').first().json.plan.provider;
+return [{ json: { http_error: { retryable: status === null || status === 429 || status >= 500, code, message: text.slice(0, 500), provider, http_status: status } } }];
 """)
 w.code("Settle input", r"""
 const v = $json;
@@ -111,10 +138,11 @@ w.link("Normalize db error", "Return error")
 w.link("Check input", "Input ok?")
 w.link("Input ok?", "Reserve", "Return error")
 w.link("Reserve", "Reserved?")
-w.link("Reserved?", "Mock?", "Return error")
-w.link("Mock?", "Mock vectors", "Call Voyage")
+w.link("Reserved?", "Route", "Return error")
+w.link("Route", "Mock vectors", "Call Voyage", "Call OpenAI")
 w.link("Mock vectors", "Settle input")
 w.link("Call Voyage", "Parse", "HTTP error")
+w.link("Call OpenAI", "Parse", "HTTP error")
 w.link("Parse", "Parsed?")
 w.link("Parsed?", "Settle input", "Release request")
 w.link("HTTP error", "Release request")

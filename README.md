@@ -31,7 +31,7 @@ The full specification is in [specs/001-youtube-automation-pipeline/](specs/001-
 | 5 | FFmpeg rendering, validation, Drive archival, manifests and cost reports | Done |
 | 6 | Approval, YouTube upload and publishing | Done with the mock channel adapter |
 | 7 | Reliability, backups, final end-to-end tests, documentation | Mostly done; live-provider run, full restore check and final quality gate open |
-| Duplicate topics | pg_trgm wording check plus pgvector meaning check (embeddings via Voyage AI, optional) | Done with mock embeddings; Voyage AI not verified live |
+| Duplicate topics | pg_trgm wording check plus pgvector meaning check (embeddings via Voyage AI or OpenAI, optional; Claude has no embedding model) | Done with mock embeddings; Voyage AI and OpenAI not verified live |
 | Web | Next.js Operator interface and admin dashboard (operations, trends, bulk recovery, themes) | Done; not yet viewed in a browser |
 
 Everything marked done was tested against **mock providers**. Live connections to Anthropic, fal.ai,
@@ -137,7 +137,15 @@ specs/                specification, plan, data model, contracts, tasks
 ## Running it
 
 The complete, step-by-step guide is [docs/runbooks/installation.md](docs/runbooks/installation.md).
-The short version:
+After installing the prerequisites and running `scripts/install-git-hooks.sh`, one command does steps
+2–4 below (except the n8n owner account and the keys), and the same command updates an installation
+after `git pull`:
+
+```bash
+scripts/stack.sh setup
+```
+
+The short version, one command at a time:
 
 ### 1. Prerequisites
 
@@ -194,7 +202,8 @@ after applying the migrations.
    ```
 
 3. Fill in the credential placeholders in the n8n editor (Drive sign-in, SMTP, review password,
-   Anthropic, YouTube Data API, fal.ai, ElevenLabs) following
+   Anthropic, YouTube Data API, fal.ai, ElevenLabs, and optionally Voyage AI or OpenAI for
+   embeddings) following
    [provider-keys.md](docs/runbooks/provider-keys.md) and
    [channel-onboarding.md](docs/runbooks/channel-onboarding.md).
 
@@ -212,6 +221,8 @@ sit on an internal network with no internet access.
 
 | Task | Where |
 | ---- | ----- |
+| Start, stop, status, logs, back up now | `scripts/stack.sh start` / `stop` / `status` / `logs <service>` / `backup` ([startup-shutdown.md](docs/runbooks/startup-shutdown.md)) |
+| Update after `git pull` | `scripts/stack.sh setup`: backs up, migrates, re-imports the workflows ([installation.md](docs/runbooks/installation.md) "Updating to a new version") |
 | Caps, schedule, notification address, providers and prices | web **Settings** ([provider-pricing.md](docs/runbooks/provider-pricing.md)) |
 | A failed or blocked video | video page, **Retry** or **Abandon** ([failure-recovery.md](docs/runbooks/failure-recovery.md)) |
 | Backups and restore | daily dumps in `./backups` ([backup-restore.md](docs/runbooks/backup-restore.md)) |
@@ -256,7 +267,8 @@ docker build -q --target base -t ytauto-renderer:dev-base renderer/
 
 The workflow JSON files in `workflows/` are the source of truth: they are what
 `scripts/import-workflows.sh` imports and what an edit in the n8n editor exports back to
-(`scripts/export-workflows.sh`). The stage workflows from Milestones 4 and 5 are written by small
+(`scripts/export-workflows.sh`). An edit made only in the editor is replaced by the next import
+(`scripts/stack.sh setup` keeps a copy in `./backups/workflows-<stamp>/` first), so export and commit it. The stage workflows from Milestones 4 and 5 are written by small
 Python generators in `scripts/wfgen/` because they share a lot of code; change the generator,
 rerun it, then lint and import:
 

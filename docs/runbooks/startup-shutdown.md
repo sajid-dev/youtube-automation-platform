@@ -1,6 +1,16 @@
 # Startup, shutdown, and status
 
-All commands run from the repository folder.
+All commands run from the repository folder. `scripts/stack.sh` wraps the common ones; the plain
+`docker compose` commands next to them do the same thing.
+
+| Task | Command |
+| ---- | ------- |
+| Start | `scripts/stack.sh start` |
+| Status | `scripts/stack.sh status` |
+| Stop (data kept) | `scripts/stack.sh stop` |
+| Back up now | `scripts/stack.sh backup` |
+| Logs | `scripts/stack.sh logs n8n` |
+| After `git pull` | `scripts/stack.sh setup` ([installation.md](installation.md) "Updating to a new version") |
 
 ## Start
 
@@ -9,7 +19,8 @@ docker compose up -d --wait
 ```
 
 Waits until every service is healthy (or reports which one is not). The `migrate` service runs any
-new database migrations and exits; n8n starts only after it succeeds.
+new database migrations and exits; n8n starts only after it succeeds. Starting does **not** import
+changed workflows or create new credentials; after pulling new code use `scripts/stack.sh setup`.
 
 ## Status
 
@@ -21,7 +32,13 @@ docker compose ps -a
 curl -s http://127.0.0.1:5678/healthz
 ```
 
-`postgres`, `renderer`, `n8n`, `web` and `backup` should be `healthy`; `migrate` should show `Exited (0)`.
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3000/api/health
+```
+
+`postgres`, `renderer`, `n8n`, `web` and `backup` should be `healthy`; `migrate` should show `Exited (0)`;
+n8n answers `{"status":"ok"}` and the web application `200`. `scripts/stack.sh status` shows all of
+this plus the newest backup. The web **Operations** page shows the same health from inside the stack.
 An unhealthy `backup` means the last backup failed or is too old ([backup-restore.md](backup-restore.md)).
 
 ## Logs
@@ -30,10 +47,16 @@ An unhealthy `backup` means the last backup failed or is too old ([backup-restor
 docker compose logs --tail 100 n8n
 ```
 
-Replace `n8n` with `postgres`, `renderer`, or `migrate`. Logs rotate automatically
+Replace `n8n` with `postgres`, `renderer`, `web`, `backup` or `migrate`. Logs rotate automatically
 (5 files × 10 MB per container).
 
 ## Stop
+
+For a stop longer than a few minutes (holiday, Docker or macOS update), first press **Pause
+production** on the web **Operations** page so no new stage starts, and wait until no render is
+running (Monitor page). Stopping in the middle of a stage is safe but repeats that stage: a running
+render is failed as `interrupted` and retried, and an upload resumes or is checked against YouTube
+before anything is sent again. Press **Resume production** after the next start.
 
 ```bash
 docker compose stop
@@ -55,8 +78,8 @@ volumes. (The test runner uses `-v` only on the separate `ytauto-test` project.)
 Nothing to do if Docker Desktop starts at sign-in: every service has `restart: unless-stopped`
 and returns to healthy on its own (verified by the smoke test, which restarts the stack and
 requires all services healthy within 10 minutes). Check with the status commands above. Unfinished
-videos resume from their last completed stage once the orchestration workflows exist
-(Milestone 3 onward).
+videos resume from their last completed stage on the next production tick (every 2 minutes). If the
+Mac was off at the daily start time, that day's plan is created when it comes back the same day.
 
 ## Restart one service
 
@@ -76,11 +99,18 @@ Re-running is safe: already applied migrations are skipped.
 
 ## Upgrade a pinned image
 
-Image versions are pinned in `docker-compose.yml`. To upgrade (for example n8n):
+Image versions are pinned in `docker-compose.yml`; PostgreSQL and pgvector in `db/postgres/Dockerfile`
+(base image tag, pgvector tag and commit). To upgrade (for example n8n):
 
-1. Change the tag in `docker-compose.yml`.
+1. Change the tag in `docker-compose.yml` (keep the `backup` service's `postgres` tag on the same
+   PostgreSQL version as `db/postgres/Dockerfile`).
 2. Run `scripts/run-tests.sh` (uses the test stack; production is untouched).
-3. Only if it passes: `docker compose up -d --wait` to upgrade production.
+3. Only if it passes: `scripts/stack.sh setup` (backs up first, then rebuilds and restarts).
+
+A new PostgreSQL **major** version (17 → 18) cannot open the existing data volume. That upgrade is a
+restore into a new volume: back up, stop, move the old volume aside (do not delete it), start with
+the new image and restore the dumps ([backup-restore.md](backup-restore.md)). Minor versions
+(17.12 → 17.13) need nothing special.
 
 ## Troubleshooting
 
@@ -118,8 +148,9 @@ limited by encoding). The `render_quality` setting (`crf`, `preset`) trades size
 
 ## Upgrading to the pgvector database image (2026-12-06)
 
-The `postgres` service is now built from `db/postgres/` (the same official image plus pgvector). On an
-installation created before that, enable the extension once, then start everything:
+`scripts/stack.sh setup` does this. By hand: the `postgres` service is now built from `db/postgres/`
+(the same official image plus pgvector). On an installation created before that, enable the extension
+once, then start everything:
 
 ```bash
 docker compose up -d --build --wait postgres

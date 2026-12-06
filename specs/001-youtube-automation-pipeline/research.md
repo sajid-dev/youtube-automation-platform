@@ -175,8 +175,13 @@ must confirm them against live documentation when the relevant integration is bu
   title and summary is embedded (`cap-embed`, 1024 dimensions) and compared with the channel's recent
   topics by cosine similarity; at or above `semantic_similarity_threshold` (0.88) it is a duplicate by
   meaning, and up to 0.08 below it goes to the same Claude judge. Topics keep their embedding.
-  Anthropic offers no embeddings API, so the first live provider is Voyage AI (`voyage`, credential
-  `voyage-api`; unverified). Without an active embedding provider the stage runs exactly as before.
+  Anthropic offers no embedding model (its documentation points to Voyage AI), so Claude cannot fill
+  this capability. Two live providers are wired, the Operator activates one: Voyage AI (`voyage`,
+  credential `voyage-api`; Atlas host `https://ai.mongodb.com/v1` by default, `api.voyageai.com` for
+  older keys) and OpenAI (`openai`, credential `openai-api`, a `text-embedding-3` model with
+  `dimensions` 1024). Both are unverified live. Vectors of different models are never compared:
+  topics keep `embedding_model` and the meaning check only looks at topics embedded with the active
+  model. Without an active embedding provider the stage runs exactly as before.
   PostgreSQL is the same official Alpine image with pgvector 0.8.7 compiled in (`db/postgres/`).
 
 ## R11. Approval page

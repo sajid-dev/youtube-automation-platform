@@ -218,11 +218,22 @@ drawn). Used by `stage-thumbnail` (logo, font) and `stage-render` (logo).
 Input `{channel_id, video_id?, stage_run_id?, texts (1–64, ≤ 8,000 characters each), input_type?
 (document | query), route?, dry_run?}` → `{ok, result {embeddings, dimensions: 1024, tokens},
 provider, model, usage {embed_mtok}, cost, error}`. Reserved and settled through `int-budget`.
-Providers: `mock` (deterministic hashed words), `voyage` (`POST https://api.voyageai.com/v1/embeddings`
-with `output_dimension` 1024, credential `voyage-api`). Errors: `provider_not_configured`,
-`provider_not_supported`, `invalid_config` (dimension other than 1024), `invalid_output`, the usual
-HTTP mapping. **The live Voyage AI call is unverified.** `stage-topic-select` uses it for the meaning
-check and skips that check (`semantic_check: "skipped: <code>"`) when it fails.
+Providers (Anthropic offers no embedding model, so there is no Claude option):
+- `mock`: deterministic hashed words.
+- `voyage`: `POST <params.endpoint>/embeddings` with `{input, model, input_type, output_dimension: 1024,
+  truncation: true}`, credential `voyage-api`. `params.endpoint` is `https://ai.mongodb.com/v1` (default,
+  Atlas model API keys) or `https://api.voyageai.com/v1` (older Voyage platform keys); any other value is
+  `invalid_config`.
+- `openai`: `POST https://api.openai.com/v1/embeddings` with `{input, model, dimensions: 1024,
+  encoding_format: "float"}`, credential `openai-api`. The model must be a `text-embedding-3` model
+  (older models do not accept `dimensions`).
+
+Both live providers answer `data[] {embedding, index}` and `usage.total_tokens`. Errors:
+`provider_not_configured`, `provider_not_supported`, `invalid_config` (dimension other than 1024, model
+still `set-at-setup`, unsupported model or endpoint; checked before the budget reservation),
+`invalid_output`, the usual HTTP mapping. **The live Voyage AI and OpenAI calls are unverified.**
+`stage-topic-select` uses it for the meaning check, compares only with topics whose `embedding_model`
+is the model that answered, and skips the check (`semantic_check: "skipped: <code>"`) when it fails.
 
 ## Mock provider (all capabilities)
 

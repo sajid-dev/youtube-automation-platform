@@ -130,21 +130,40 @@ Brand logo and font: the files uploaded at onboarding (Drive `Brand/`) are used 
 and font) and renders (logo, top right). Logos must be PNG or JPEG, fonts TTF or OTF. Colours come
 from `branding.primary_color` / `accent_color` (hex `#RRGGBB`).
 
-## 5b. Embeddings: Voyage AI (credential `voyage-api`) — optional
+## 5b. Embeddings: Voyage AI or OpenAI — optional
 
 Used by `cap-embed` so topic selection also rejects topics that mean the same as a recent one
-(research R10). Without it, duplicate checks work on wording only, as before.
+(research R10). Without it, duplicate checks work on wording only, as before. Claude cannot do this
+part: Anthropic offers no embedding model. Activate **one** of the two providers below.
 
-1. Create an API key at Voyage AI and set a spending limit there.
+**Voyage AI** (credential `voyage-api`)
+
+1. Create a model API key in MongoDB Atlas (AI Model APIs) and set a spending limit there.
 2. `scripts/setup-credentials.sh` creates `voyage-api` (Header Auth, header `Authorization`). n8n
    editor → Credentials → `voyage-api` → value `Bearer ` followed by the key → Save.
-3. Web application → Settings → Providers: on the `embedding` / `voyage` row set the model (from
-   Voyage AI's documentation; it must support 1024 output dimensions) and *active* true. Add its price,
-   unit `embed_mtok` (USD per million tokens).
-4. `semantic_similarity_threshold` (default 0.88) on the Settings page sets how close in meaning counts
-   as a duplicate.
+3. Web application → Settings → Providers, `embedding` / `voyage` row: set the model (for example
+   `voyage-4`; it must support 1024 output dimensions) and *active* true. The request goes to
+   `https://ai.mongodb.com/v1` (Atlas keys). For an older key from the Voyage AI platform add
+   `"endpoint": "https://api.voyageai.com/v1"` to params.
 
-**Not verified live**: no Voyage AI call has been made from this installation.
+**OpenAI** (credential `openai-api`)
+
+1. Create an API key at OpenAI and set a usage limit there.
+2. `scripts/setup-credentials.sh` creates `openai-api` (Header Auth, header `Authorization`). n8n
+   editor → Credentials → `openai-api` → value `Bearer ` followed by the key → Save.
+3. Settings → Providers, `embedding` / `openai` row: set the model to `text-embedding-3-small` or
+   `text-embedding-3-large` (both are asked for 1024 dimensions) and *active* true.
+
+Then, for either one:
+
+- Add its price, unit `embed_mtok` (USD per million tokens), on the Providers page.
+- Leave the other embedding row inactive. Vectors of different models are not comparable: after a
+  switch, earlier topics are compared by wording only (the meaning check uses topics embedded with the
+  active model).
+- `semantic_similarity_threshold` (default 0.88) on the Settings page sets how close in meaning counts
+  as a duplicate. Different models give different scores for the same pair, so check it after a switch.
+
+**Not verified live**: no Voyage AI or OpenAI call has been made from this installation.
 
 ## 6. Schedules
 
@@ -154,7 +173,8 @@ Used by `cap-embed` so topic selection also rejects topics that mean the same as
   clip jobs are still running waits `settings.clip_poll_seconds` (default 30) between polls.
 - **Niche discovery** runs when the Operator presses "Run niche discovery" on the Niches page. The
   weekly schedule in `main-niche-discovery` is disabled by default (FR-106); to use it, open the
-  workflow in the n8n editor, enable the "Weekly schedule" node and publish. Each run stops at
+  workflow in the n8n editor, enable the "Weekly schedule" node and publish. Re-importing the workflows
+  (`scripts/stack.sh setup` after an update) disables it again; enable it once more afterwards. Each run stops at
   `settings.niche_discovery_cap_usd` (default 3 USD), charged to channel `_global`.
 
 ## 7. First live check
