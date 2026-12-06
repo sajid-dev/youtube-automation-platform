@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 
 import { intParam, label } from "@/lib/format";
 import { driveLink, parseResearchSources, videoContent, type TextAsset } from "@/server/queries/content";
+import { Empty, Page, PageHeader, Section, TextBlock } from "@/components/ui/page";
+import { Table } from "@/components/ui/table";
 
 export const metadata: Metadata = { title: "Video content" };
 export const dynamic = "force-dynamic";
@@ -11,17 +13,17 @@ export const dynamic = "force-dynamic";
 // Generated text is shown as plain text only: React escapes it, and nothing here renders HTML or
 // Markdown from generated content. Review of script and storyboard is view-only.
 function FileText({ item, empty }: { item: TextAsset | undefined; empty: string }) {
-  if (!item) return <p className="muted">{empty}</p>;
+  if (!item) return <p className="text-muted-foreground">{empty}</p>;
   if (item.text === null) {
     const drive = driveLink(item.asset.drive_file_id);
     return (
-      <p className="muted">
+      <p className="text-muted-foreground">
         The local copy is not available.{" "}
         {drive ? <a href={drive} target="_blank" rel="noreferrer noopener">Open in Google Drive</a> : null}
       </p>
     );
   }
-  return <pre className="text" data-asset-type={item.asset.asset_type}>{item.text}</pre>;
+  return <TextBlock data-asset-type={item.asset.asset_type}>{item.text}</TextBlock>;
 }
 
 export default async function VideoContentPage({ params }: { params: Promise<{ id: string }> }) {
@@ -33,29 +35,29 @@ export default async function VideoContentPage({ params }: { params: Promise<{ i
   const sources = parseResearchSources(texts.research_sources?.text ?? null);
 
   return (
-    <>
-      <h1>{video.title ?? `Video ${video.id}`}: content</h1>
-      <p><Link href={`/videos/${video.id}`}>Back to history</Link> · {video.channel_slug} · {label(video.status)}</p>
-
-      <h2>Research sources</h2>
+    <Page>
+      <PageHeader title={<>{video.title ?? `Video ${video.id}`}: content</>}
+        description={<><Link href={`/videos/${video.id}`}>Back to history</Link> · {video.channel_slug} · {label(video.status)}</>} />
+      <Section title="Research sources">
       {sources ? (
-        <ul data-testid="sources">
+        <ul className="list-disc space-y-1 pl-5 marker:text-muted-foreground" data-testid="sources">
           {sources.map((s, i) => (
             <li key={i}>
               {s.url ? <a href={s.url} target="_blank" rel="noreferrer noopener">{s.title}</a> : s.title}
-              {s.note ? <span className="muted"> — {s.note}</span> : null}
+              {s.note ? <span className="text-muted-foreground"> — {s.note}</span> : null}
             </li>
           ))}
         </ul>
       ) : <FileText item={texts.research_sources} empty="No research sources yet." />}
+      </Section>
 
-      <h2>Script</h2>
+      <Section title="Script">
       <FileText item={texts.script} empty="No script yet." />
+      </Section>
 
-      <h2>Storyboard</h2>
-      {scenes.length === 0 ? <p className="muted">No scenes yet.</p> : (
-        <div className="table-wrap">
-          <table data-testid="scenes">
+      <Section title="Storyboard">
+      {scenes.length === 0 ? <Empty>No scenes yet.</Empty> : (
+        <Table data-testid="scenes">
             <thead><tr><th>#</th><th>Narration</th><th>Visual</th><th>Prompt</th><th>Motion</th><th>On-screen text</th><th>Planned</th><th>Audio</th></tr></thead>
             <tbody>
               {scenes.map((s) => (
@@ -67,20 +69,21 @@ export default async function VideoContentPage({ params }: { params: Promise<{ i
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+          </Table>
       )}
+      </Section>
 
-      <h2>Captions</h2>
+      <Section title="Captions">
       <FileText item={texts.captions_vtt ?? texts.captions_srt} empty="No captions yet." />
+      </Section>
 
-      <h2>Metadata</h2>
+      <Section title="Metadata">
       <FileText item={texts.metadata} empty="No metadata yet." />
+      </Section>
 
-      <h2>All files</h2>
-      {assets.length === 0 ? <p className="muted">No files recorded.</p> : (
-        <div className="table-wrap">
-          <table data-testid="assets">
+      <Section title="All files">
+      {assets.length === 0 ? <Empty>No files recorded.</Empty> : (
+        <Table data-testid="assets">
             <thead><tr><th>Type</th><th>Path</th><th>Version</th><th>Local</th><th>Drive</th></tr></thead>
             <tbody>
               {assets.map((a) => {
@@ -94,9 +97,9 @@ export default async function VideoContentPage({ params }: { params: Promise<{ i
                 );
               })}
             </tbody>
-          </table>
-        </div>
+          </Table>
       )}
-    </>
+      </Section>
+    </Page>
   );
 }

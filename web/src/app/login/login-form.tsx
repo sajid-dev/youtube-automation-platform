@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from "react";
 
 import { AnimatePresence, FADE, m } from "@/components/motion";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export function LoginForm({ next }: { next: string }) {
   const [error, setError] = useState<string | null>(null);
@@ -33,30 +35,30 @@ export function LoginForm({ next }: { next: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="login-form" aria-describedby={error ? "login-error" : undefined} noValidate={false}>
-      <div className="field">
-        <label htmlFor="username">Username</label>
-        <input id="username" name="username" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false}
+    <form onSubmit={onSubmit} className="flex flex-col gap-4" aria-describedby={error ? "login-error" : undefined} noValidate={false}>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="username" className="text-sm font-medium">Username</label>
+        <Input id="username" name="username" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false}
           required maxLength={64} autoFocus aria-invalid={error ? true : undefined} />
       </div>
-      <div className="field">
-        <label htmlFor="password">Password</label>
-        <div className="password-row">
-          <input id="password" name="password" type={show ? "text" : "password"} autoComplete="current-password" required
+      <div className="flex flex-col gap-2">
+        <label htmlFor="password" className="text-sm font-medium">Password</label>
+        <div className="relative flex items-center">
+          <Input id="password" className="pr-16" name="password" type={show ? "text" : "password"} autoComplete="current-password" required
             maxLength={1024} aria-invalid={error ? true : undefined} />
-          <button type="button" className="ghost small" onClick={() => setShow((s) => !s)} aria-pressed={show}
-            aria-controls="password">{show ? "Hide" : "Show"}</button>
+          <Button variant="ghost" size="xs" className="absolute right-1.5" onClick={() => setShow((s) => !s)} aria-pressed={show}
+            aria-controls="password">{show ? "Hide" : "Show"}</Button>
         </div>
       </div>
       <AnimatePresence initial={false}>
         {error ? (
-          <m.p key={error} id="login-error" role="alert" className="error-text"
+          <m.p key={error} id="login-error" role="alert" className="text-sm text-destructive"
             initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={FADE}>
             {error}
           </m.p>
         ) : null}
       </AnimatePresence>
-      <m.button type="submit" className="wide-button" disabled={busy} whileTap={{ scale: 0.98 }}>
+      <m.button type="submit" className={buttonVariants({ className: "mt-1 w-full" })} disabled={busy} whileTap={{ scale: 0.98 }}>
         {busy ? "Signing in…" : "Sign in"}
       </m.button>
     </form>

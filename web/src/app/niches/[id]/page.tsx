@@ -6,6 +6,8 @@ import { DecisionButtons } from "@/components/decision-buttons";
 import { StatusBadge } from "@/components/status-badge";
 import { formatDateTime, intParam, label } from "@/lib/format";
 import { nicheDetail, safeUrl, scoreList } from "@/server/queries/niches";
+import { Empty, Facts, Page, PageHeader, Section, Toolbar } from "@/components/ui/page";
+import { Table } from "@/components/ui/table";
 
 export const metadata: Metadata = { title: "Niche" };
 export const dynamic = "force-dynamic";
@@ -26,9 +28,9 @@ export default async function NichePage({ params }: { params: Promise<{ id: stri
   if (!detail) notFound();
   const { niche: n, evidence, links } = detail;
   return (
-    <>
-      <h1>{n.name}</h1>
-      <dl className="facts" data-testid="niche-facts">
+    <Page>
+      <PageHeader title={n.name} description="Niche recommendation" />
+      <Facts data-testid="niche-facts">
         <dt>Status</dt><dd data-status={n.status}><StatusBadge value={n.status} /></dd>
         <dt>Overall score</dt><dd>{n.overall_score.toFixed(1)} of 10</dd>
         <dt>Risk flags</dt><dd>{n.risk_flags.length ? n.risk_flags.map(label).join(", ") : "none"}</dd>
@@ -38,40 +40,39 @@ export default async function NichePage({ params }: { params: Promise<{ id: stri
           {n.decision ? <>{label(n.decision.decision)} by {n.decision.reviewer}, {formatDateTime(n.decision.decided_at)}
             {n.decision.reason ? <> — {n.decision.reason}</> : null}</> : "not decided"}
         </dd>
-      </dl>
+      </Facts>
       {n.status === "recommended" ? (
-        <div className="actions" data-testid="niche-actions">
+        <Toolbar data-testid="niche-actions">
           <DecisionButtons subjectType="niche" subjectId={n.id}
             approveConfirm="Approve this niche? Channels can then be linked to it and produce content." />
-        </div>
+        </Toolbar>
       ) : null}
-
-      <h2>Scores</h2>
-      <div className="table-wrap">
-        <table data-testid="niche-scores">
+      <Section title="Scores">
+      <Table data-testid="niche-scores">
           <thead><tr><th>Criterion</th><th>Score</th><th>Rationale</th></tr></thead>
           <tbody>
             {scoreList(n.scores).map((s) => (
               <tr key={s.key} data-score={s.key}><td>{label(s.key)}</td><td>{s.score ?? "—"}</td><td>{s.rationale}</td></tr>
             ))}
           </tbody>
-        </table>
-      </div>
+        </Table>
+      </Section>
 
-      <h2>Content pillars</h2>
-      <ul data-testid="niche-pillars">
+      <Section title="Content pillars">
+      <ul className="list-disc space-y-1 pl-5 marker:text-muted-foreground" data-testid="niche-pillars">
         {n.content_pillars.map((p) => (
           <li key={p.key}><strong>{p.name}</strong> <code>{p.key}</code>{p.description ? <> — {p.description}</> : null}</li>
         ))}
       </ul>
+      </Section>
 
-      <h2>Example topics</h2>
-      <ul data-testid="niche-examples">{n.example_topics.map((t) => <li key={t}>{t}</li>)}</ul>
+      <Section title="Example topics">
+      <ul className="list-disc space-y-1 pl-5 marker:text-muted-foreground" data-testid="niche-examples">{n.example_topics.map((t) => <li key={t}>{t}</li>)}</ul>
+      </Section>
 
-      <h2>Evidence</h2>
-      {evidence.length === 0 ? <p className="muted">No evidence stored.</p> : (
-        <div className="table-wrap">
-          <table data-testid="niche-evidence">
+      <Section title="Evidence">
+      {evidence.length === 0 ? <Empty>No evidence stored.</Empty> : (
+        <Table data-testid="niche-evidence">
             <thead><tr><th>Source</th><th>Kind</th><th>Details</th><th>Retrieved</th></tr></thead>
             <tbody>
               {evidence.map((e) => {
@@ -80,18 +81,18 @@ export default async function NichePage({ params }: { params: Promise<{ id: stri
                   <tr key={e.id}>
                     <td>{href ? <a href={href} rel="noreferrer noopener" target="_blank">{e.title || e.url}</a> : (e.title || e.url)}</td>
                     <td>{label(e.source_type)}</td><td>{metricText(e.metrics)}</td>
-                    <td className="nowrap">{formatDateTime(e.retrieved_at)}</td>
+                    <td className="whitespace-nowrap">{formatDateTime(e.retrieved_at)}</td>
                   </tr>
                 );
               })}
             </tbody>
-          </table>
-        </div>
+          </Table>
       )}
+      </Section>
 
-      <h2>Channel links waiting for a decision</h2>
-      {links.length === 0 ? <p className="muted">None.</p> : (
-        <ul data-testid="niche-links">
+      <Section title="Channel links waiting for a decision">
+      {links.length === 0 ? <Empty>None.</Empty> : (
+        <ul className="list-disc space-y-1 pl-5 marker:text-muted-foreground" data-testid="niche-links">
           {links.map((l) => (
             <li key={l.channel_id}>
               <Link href={`/channels/${l.channel_id}`}>{l.channel_name}</Link> ({label(l.channel_status)}){" "}
@@ -100,6 +101,7 @@ export default async function NichePage({ params }: { params: Promise<{ id: stri
           ))}
         </ul>
       )}
-    </>
+      </Section>
+    </Page>
   );
 }

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { HBars, LineChart, StackedColumns } from "@/components/charts";
+import { Page, PageHeader, Section, Stat, Stats } from "@/components/ui/page";
+import { Segmented } from "@/components/ui/segmented";
+import { Table } from "@/components/ui/table";
 import { percent, RANGES, toMatrix, type Range } from "@/lib/charts";
 import { enumParam, formatUsd } from "@/lib/format";
 import { trends } from "@/server/queries/trends";
@@ -24,43 +26,39 @@ export default async function TrendsPage({ searchParams }: { searchParams: Searc
   const rejected = t.channels.reduce((s, c) => s + c.rejected, 0);
   const link = (d: number, b: string) => `/trends?days=${d}&by=${b}`;
   return (
-    <>
-      <div className="page-head">
-        <h1>Trends</h1>
-        <nav className="range" aria-label="Range">
-          {RANGES.map((d) => <Link key={d} href={link(d, by)} aria-current={d === days ? "true" : undefined}>Last {d} days</Link>)}
-        </nav>
+    <Page>
+      <PageHeader title="Trends" description={<>{t.from} to {t.to}. Computed from the stored records on each visit.</>}
+        actions={<Segmented label="Range" items={RANGES.map((d) => ({ href: link(d, by), label: `Last ${d} days`, current: d === days }))} />} />
+      <Stats className="xl:grid-cols-5" data-testid="trend-totals">
+        <Stat label="Spent" value={formatUsd(t.totals.spend)} testId="total-spend" icon="money" tone="green" />
+        <Stat label="Reached review" value={produced} icon="review" tone="violet" />
+        <Stat label="Failed" value={failed} icon="alert" tone="orange" />
+        <Stat label="Approval rate" value={percent(approved, approved + rejected)} detail={`${approved + rejected} decided`} icon="trends" tone="blue" />
+        <Stat label="Published" value={t.totals.published} icon="upload" tone="green" />
+      </Stats>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm text-muted-foreground">Spend by</span>
+          <Segmented label="Spend grouping" items={[
+            { href: link(days, "provider"), label: "Provider", current: by === "provider" },
+            { href: link(days, "channel"), label: "Channel", current: by === "channel" },
+          ]} />
+        </div>
+        <StackedColumns title={`Spend per day by ${by} (USD)`} matrix={spend} money testId="chart-spend" />
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <LineChart title="Videos per day" matrix={output} testId="chart-output" />
+          <HBars title="Spend per channel (USD)" rows={t.channels.map((c) => ({ label: c.channel, value: c.spend }))} money testId="chart-channel-spend" />
+        </div>
       </div>
-      <p className="muted">{t.from} to {t.to}. Computed from the stored records on each visit.</p>
-      <div className="cards" data-testid="trend-totals">
-        <div className="card"><span className="value" data-testid="total-spend">{formatUsd(t.totals.spend)}</span><span className="caption">spent</span></div>
-        <div className="card"><span className="value">{produced}</span><span className="caption">reached review</span></div>
-        <div className="card"><span className="value">{failed}</span><span className="caption">failed</span></div>
-        <div className="card"><span className="value">{percent(approved, approved + rejected)}</span><span className="caption">approval rate ({approved + rejected} decided)</span></div>
-        <div className="card"><span className="value">{t.totals.published}</span><span className="caption">published</span></div>
-      </div>
-      <div className="actions">
-        <span>Spend by</span>
-        <nav className="range" aria-label="Spend grouping">
-          <Link href={link(days, "provider")} aria-current={by === "provider" ? "true" : undefined}>Provider</Link>
-          <Link href={link(days, "channel")} aria-current={by === "channel" ? "true" : undefined}>Channel</Link>
-        </nav>
-      </div>
-      <StackedColumns title={`Spend per day by ${by} (USD)`} matrix={spend} money testId="chart-spend" />
-      <div className="grid-2">
-        <LineChart title="Videos per day" matrix={output} testId="chart-output" />
-        <HBars title="Spend per channel (USD)" rows={t.channels.map((c) => ({ label: c.channel, value: c.spend }))} money testId="chart-channel-spend" />
-      </div>
-      <h2>Per channel</h2>
-      <div className="table-wrap">
-        <table data-testid="channel-trends">
+      <Section title="Per channel">
+        <Table data-testid="channel-trends">
           <thead><tr><th>Channel</th><th className="num">Spend</th><th className="num">Reached review</th><th className="num">Failed</th><th className="num">Approval rate</th></tr></thead>
           <tbody>{t.channels.map((c) => (
-            <tr key={c.channel}><td>{c.channel}</td><td className="num">{formatUsd(c.spend)}</td><td className="num">{c.produced}</td>
+            <tr key={c.channel}><td className="font-medium">{c.channel}</td><td className="num">{formatUsd(c.spend)}</td><td className="num">{c.produced}</td>
               <td className="num">{c.failed}</td><td className="num">{percent(c.approved, c.approved + c.rejected)}</td></tr>
           ))}</tbody>
-        </table>
-      </div>
-    </>
+        </Table>
+      </Section>
+    </Page>
   );
 }

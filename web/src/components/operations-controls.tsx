@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { m, StatusMessage } from "@/components/motion";
+import { buttonVariants } from "@/components/ui/button";
 
 type Control = { action: string; title: string; detail: string; label: string; confirm?: string; secondary?: boolean };
 
@@ -18,7 +19,7 @@ export function OperationsControls({ paused }: { paused: boolean }) {
     { action: "run_housekeeping", title: "Housekeeping", detail: "Reminders, unsent mail, expired leases, old working files and the disk check.", label: "Run housekeeping", secondary: true },
     { action: "request_backup", title: "Database backup", detail: "The backup service takes a backup of both databases within about a minute.", label: "Back up now", secondary: true },
   ];
-  return <div data-testid="operations-controls">{controls.map((c) => <ControlRow key={c.action} control={c} />)}</div>;
+  return <div className="divide-y" data-testid="operations-controls">{controls.map((c) => <ControlRow key={c.action} control={c} />)}</div>;
 }
 
 function ControlRow({ control }: { control: Control }) {
@@ -43,11 +44,14 @@ function ControlRow({ control }: { control: Control }) {
     setBusy(false);
   }
   return (
-    <div className="control" data-action={control.action}>
-      <div><strong>{control.title}</strong><p className="muted">{control.detail}</p></div>
-      <span className="action">
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4 first:pt-0 last:pb-0" data-action={control.action}>
+      <div className="flex min-w-0 flex-1 basis-64 flex-col gap-0.5">
+        <p className="font-medium">{control.title}</p>
+        <p className="text-muted-foreground">{control.detail}</p>
+      </div>
+      <span className="inline-flex flex-wrap items-center justify-end gap-3">
         <StatusMessage message={message} />
-        <m.button type="button" className={control.secondary ? "secondary" : undefined} onClick={run} disabled={busy} whileTap={{ scale: 0.97 }}>
+        <m.button type="button" className={buttonVariants({ variant: control.secondary ? "outline" : "default" })} onClick={run} disabled={busy} whileTap={{ scale: 0.97 }}>
           {busy ? "Working…" : control.label}
         </m.button>
       </span>

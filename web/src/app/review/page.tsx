@@ -5,6 +5,8 @@ import { DecisionButtons } from "@/components/decision-buttons";
 import { StatusBadge } from "@/components/status-badge";
 import { formatDateTime, label } from "@/lib/format";
 import { reviewQueue } from "@/server/queries/niches";
+import { Empty, Page, PageHeader, Section } from "@/components/ui/page";
+import { Table } from "@/components/ui/table";
 
 export const metadata: Metadata = { title: "Review" };
 export const dynamic = "force-dynamic";
@@ -12,51 +14,46 @@ export const dynamic = "force-dynamic";
 export default async function ReviewPage() {
   const { niches, links, videos } = await reviewQueue();
   return (
-    <>
-      <h1>Review</h1>
-      <p className="muted">Nothing here is decided automatically: every niche, channel link and video waits for you.</p>
-
-      <h2>Videos ready for review ({videos.length})</h2>
-      {videos.length === 0 ? <p className="muted">No video is waiting for review.</p> : (
-        <div className="table-wrap">
-          <table data-testid="review-videos">
+    <Page>
+      <PageHeader title="Review" description="Nothing here is decided automatically: every niche, channel link and video waits for you." />
+      <Section title={<>Videos ready for review ({videos.length})</>}>
+      {videos.length === 0 ? <Empty>No video is waiting for review.</Empty> : (
+        <Table data-testid="review-videos">
             <thead><tr><th>Channel</th><th>Day</th><th>Format</th><th>Title</th><th>Waiting since</th></tr></thead>
             <tbody>
               {videos.map((v) => (
                 <tr key={v.id} data-video-id={v.id}>
-                  <td>{v.channel_name}</td><td className="nowrap">{v.production_date}</td><td>{v.format}</td>
+                  <td>{v.channel_name}</td><td className="whitespace-nowrap">{v.production_date}</td><td>{v.format}</td>
                   <td><Link href={`/review/videos/${v.id}`}>{v.title ?? `Video ${v.id}`}</Link></td>
-                  <td className="nowrap">{formatDateTime(v.updated_at)}</td>
+                  <td className="whitespace-nowrap">{formatDateTime(v.updated_at)}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+          </Table>
       )}
+      </Section>
 
-      <h2>Recommended niches ({niches.length})</h2>
-      {niches.length === 0 ? <p className="muted">No niche is waiting for a decision.</p> : (
-        <div className="table-wrap">
-          <table data-testid="review-niches">
-            <thead><tr><th>Niche</th><th>Overall</th><th>Risk flags</th><th>Evidence</th><th>Decision</th></tr></thead>
+      <Section title={<>Recommended niches ({niches.length})</>}>
+      {niches.length === 0 ? <Empty>No niche is waiting for a decision.</Empty> : (
+        <Table data-testid="review-niches">
+            <thead><tr><th>Niche</th><th className="num">Overall</th><th>Risk flags</th><th className="num">Evidence</th><th>Decision</th></tr></thead>
             <tbody>
               {niches.map((n) => (
                 <tr key={n.id} data-niche-id={n.id}>
-                  <td><Link href={`/niches/${n.id}`}>{n.name}</Link></td><td>{n.overall_score.toFixed(1)}</td>
-                  <td>{n.risk_flags.length ? n.risk_flags.map(label).join(", ") : "none"}</td><td>{n.evidence_count}</td>
+                  <td className="font-medium"><Link href={`/niches/${n.id}`}>{n.name}</Link></td><td className="num">{n.overall_score.toFixed(1)}</td>
+                  <td>{n.risk_flags.length ? n.risk_flags.map(label).join(", ") : "none"}</td><td className="num">{n.evidence_count}</td>
                   <td><DecisionButtons subjectType="niche" subjectId={n.id}
                     approveConfirm="Approve this niche? Channels can then be linked to it and produce content." /></td>
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+          </Table>
       )}
+      </Section>
 
-      <h2>Niche-to-channel links ({links.length})</h2>
-      {links.length === 0 ? <p className="muted">No channel link is waiting for a decision.</p> : (
-        <div className="table-wrap">
-          <table data-testid="review-links">
+      <Section title={<>Niche-to-channel links ({links.length})</>}>
+      {links.length === 0 ? <Empty>No channel link is waiting for a decision.</Empty> : (
+        <Table data-testid="review-links">
             <thead><tr><th>Channel</th><th>Niche</th><th>Niche status</th><th>Decision</th></tr></thead>
             <tbody>
               {links.map((l) => (
@@ -66,13 +63,13 @@ export default async function ReviewPage() {
                   <td><StatusBadge value={l.niche_status} /></td>
                   <td>{l.niche_status === "approved"
                     ? <DecisionButtons subjectType="channel_link" subjectId={l.channel_id} approveLabel="Approve link" />
-                    : <span className="muted">Decide the niche first.</span>}</td>
+                    : <span className="text-muted-foreground">Decide the niche first.</span>}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+          </Table>
       )}
-    </>
+      </Section>
+    </Page>
   );
 }

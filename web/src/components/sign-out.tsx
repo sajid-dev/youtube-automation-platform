@@ -2,7 +2,11 @@
 
 import { useState } from "react";
 
-export function SignOut() {
+import { Icon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+export function SignOut({ compact = false }: { compact?: boolean }) {
   const [busy, setBusy] = useState(false);
   async function signOut() {
     setBusy(true);
@@ -13,8 +17,11 @@ export function SignOut() {
     window.location.assign("/login");
   }
   return (
-    <button type="button" className="secondary" onClick={signOut} disabled={busy}>
-      Sign out
-    </button>
+    <Button variant="ghost" size={compact ? "icon" : "default"} onClick={signOut} disabled={busy}
+      aria-label={compact ? "Sign out" : undefined}
+      className={cn(!compact && "w-full justify-start gap-3 px-3 font-medium text-muted-foreground hover:text-foreground")}>
+      <Icon name="logout" />
+      {compact ? null : <span>Sign out</span>}
+    </Button>
   );
 }

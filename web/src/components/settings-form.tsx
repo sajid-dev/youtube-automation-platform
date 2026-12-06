@@ -3,6 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
+import { Input, NativeSelect } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+
 export type SettingsField = {
   name: string; label: string; type: "text" | "number" | "json" | "bool" | "select"; options?: string[];
   optional?: boolean;
@@ -75,23 +79,28 @@ export function SettingsForm({ kind, fields, initial = {}, fixed = {}, submitLab
   }
 
   const set = (name: string, value: string) => setValues((v) => ({ ...v, [name]: value }));
+  // One field (a settings row) gets room for its value; several fields (a provider row) stay compact.
+  const single = fields.length === 1;
+  const width = (f: SettingsField) => single
+    ? { text: "flex-1 sm:w-72 sm:flex-none", json: "flex-1 sm:w-96 sm:flex-none", number: "w-32", bool: "w-32", select: "w-40" }[f.type]
+    : { text: "w-36", json: "w-52", number: "w-24", bool: "w-24", select: "w-36" }[f.type];
   return (
-    <span className="action" data-testid={testId}>
+    <span className={cn("flex items-end gap-2", single ? "flex-wrap sm:flex-nowrap" : "flex-wrap")} data-testid={testId}>
       {fields.map((f) => (
-        <label key={f.name}>
-          <span className={fields.length === 1 ? "visually-hidden" : "muted"}>{f.label} </span>
+        <label key={f.name} className={cn("flex min-w-0 flex-col gap-1", width(f))}>
+          <span className={single ? "sr-only" : "text-xs font-medium text-muted-foreground"}>{f.label}</span>
           {f.type === "bool" || f.type === "select" ? (
-            <select value={values[f.name]} onChange={(e) => set(f.name, e.target.value)}>
+            <NativeSelect className="h-8 [&_select]:h-8" value={values[f.name]} onChange={(e) => set(f.name, e.target.value)}>
               {(f.type === "bool" ? ["true", "false"] : f.options ?? []).map((o) => <option key={o} value={o}>{o}</option>)}
-            </select>
+            </NativeSelect>
           ) : (
-            <input type="text" inputMode={f.type === "number" ? "decimal" : undefined} value={values[f.name]}
-              autoComplete="off" onChange={(e) => set(f.name, e.target.value)} />
+            <Input className={cn("h-8", f.type === "json" && "font-mono text-xs md:text-xs")} inputMode={f.type === "number" ? "decimal" : undefined}
+              value={values[f.name]} autoComplete="off" onChange={(e) => set(f.name, e.target.value)} />
           )}
         </label>
       ))}
-      <button type="button" onClick={save} disabled={busy}>{busy ? "Saving…" : submitLabel}</button>
-      {message ? <span role="status" className={message.ok ? "ok-text" : "error-text"}>{message.text}</span> : null}
+      <Button size="sm" onClick={save} disabled={busy}>{busy ? "Saving…" : submitLabel}</Button>
+      {message ? <span role="status" className={cn("self-center text-sm", message.ok ? "text-success" : "text-destructive")}>{message.text}</span> : null}
     </span>
   );
 }

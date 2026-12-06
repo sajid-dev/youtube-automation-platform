@@ -4,9 +4,12 @@ import { notFound } from "next/navigation";
 
 import { ActionButton } from "@/components/action-button";
 import { StatusBadge } from "@/components/status-badge";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { formatDateTime, formatUsd, intParam, label } from "@/lib/format";
 import { channelActions, channelDetail, driveFolderLink } from "@/server/queries/channels";
 import { productionDay, TimezoneMissing } from "@/server/queries/overview";
+import { Empty, Facts, Page, PageHeader, Section, Toolbar } from "@/components/ui/page";
+import { Table } from "@/components/ui/table";
 
 export const metadata: Metadata = { title: "Channel" };
 export const dynamic = "force-dynamic";
@@ -22,10 +25,13 @@ export default async function ChannelPage({ params }: { params: Promise<{ id: st
   } catch (err) {
     if (err instanceof TimezoneMissing) {
       return (
-        <section className="notice">
-          <h1>Channel</h1>
-          <p>The production timezone is not set yet. Set the <code>timezone</code> setting (installation runbook) and reload.</p>
-        </section>
+        <Page>
+          <PageHeader title="Channel" />
+          <Alert variant="warning">
+            <AlertTitle>The production timezone is not set yet.</AlertTitle>
+            <p>Set the <code>timezone</code> setting (installation runbook) and reload.</p>
+          </Alert>
+        </Page>
       );
     }
     throw err;
@@ -37,9 +43,9 @@ export default async function ChannelPage({ params }: { params: Promise<{ id: st
   const folder = driveFolderLink(c.drive_root_folder_id);
 
   return (
-    <>
-      <h1>{c.display_name}</h1>
-      <dl className="facts" data-testid="channel-facts">
+    <Page>
+      <PageHeader title={c.display_name} description={c.slug} />
+      <Facts data-testid="channel-facts">
         <dt>Status</dt><dd data-status={c.status}><StatusBadge value={c.status} /></dd>
         <dt>Slug</dt><dd>{c.slug}</dd>
         <dt>YouTube channel</dt><dd>{c.youtube_channel_id ?? "—"}</dd>
@@ -66,9 +72,9 @@ export default async function ChannelPage({ params }: { params: Promise<{ id: st
         <dd>{folder ? <a href={folder} rel="noreferrer" data-testid="drive-folder">Open in Google Drive</a>
           : (c.drive_root_folder_id ? <code>{c.drive_root_folder_id}</code> : "not created yet")}</dd>
         <dt>Adapter workflow</dt><dd>{c.adapter_workflow_id ? <code>{c.adapter_workflow_id}</code> : "—"}</dd>
-      </dl>
+      </Facts>
 
-      <div className="actions" data-testid="channel-actions">
+      <Toolbar data-testid="channel-actions">
         <ActionButton body={{ action: "verify_channel", subject_id: c.id }} label="Verify" />
         {can.pause ? (
           <ActionButton body={{ action: "pause_channel", subject_id: c.id }} label="Pause" secondary
@@ -79,43 +85,40 @@ export default async function ChannelPage({ params }: { params: Promise<{ id: st
           <ActionButton key={f} body={{ action: "produce_now", subject_id: c.id, format: f }}
             label={`Produce a ${FORMAT_LABEL[f] ?? f} now`} secondary />
         )) : null}
-      </div>
-
-      <h2>Recent videos</h2>
-      {videos.length === 0 ? <p className="muted">No video yet.</p> : (
-        <div className="table-wrap">
-          <table data-testid="channel-videos">
+      </Toolbar>
+      <Section title="Recent videos">
+      {videos.length === 0 ? <Empty>No video yet.</Empty> : (
+        <Table data-testid="channel-videos">
             <thead><tr><th>Day</th><th>Slot</th><th>Format</th><th>Title</th><th>Status</th></tr></thead>
             <tbody>
               {videos.map((v) => (
                 <tr key={v.id} data-video-id={v.id}>
-                  <td className="nowrap">{v.production_date}</td><td>{v.slot_number}</td><td>{v.format}</td>
+                  <td className="whitespace-nowrap">{v.production_date}</td><td>{v.slot_number}</td><td>{v.format}</td>
                   <td><Link href={`/videos/${v.id}`}>{v.title ?? `Video ${v.id}`}</Link></td>
                   <td><StatusBadge value={v.status} /></td>
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+          </Table>
       )}
+      </Section>
 
-      <h2>Recent events</h2>
-      {events.length === 0 ? <p className="muted">No event yet.</p> : (
-        <div className="table-wrap">
-          <table data-testid="channel-events">
+      <Section title="Recent events">
+      {events.length === 0 ? <Empty>No event yet.</Empty> : (
+        <Table data-testid="channel-events">
             <thead><tr><th>When</th><th>Level</th><th>Type</th><th>Message</th><th>Video</th></tr></thead>
             <tbody>
               {events.map((e) => (
                 <tr key={e.id} data-event-id={e.id}>
-                  <td className="nowrap">{formatDateTime(e.occurred_at)}</td><td><StatusBadge value={e.level} /></td>
+                  <td className="whitespace-nowrap">{formatDateTime(e.occurred_at)}</td><td><StatusBadge value={e.level} /></td>
                   <td>{e.type}</td><td>{e.message}</td>
                   <td>{e.video_id ? <Link href={`/videos/${e.video_id}`}>{e.video_id}</Link> : ""}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+          </Table>
       )}
-    </>
+      </Section>
+    </Page>
   );
 }

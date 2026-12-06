@@ -37,19 +37,21 @@ export function Nav() {
   const items = visibleNavItems();
   const groups = [...new Set(items.map((i) => i.group))];
   return (
-    <nav aria-label="Main" className="nav">
+    <nav aria-label="Main" className="scroll-row -mx-1 flex gap-1 overflow-x-auto px-1 lg:mx-0 lg:flex-col lg:gap-5 lg:overflow-visible lg:px-0">
       {groups.map((group) => (
-        <div key={group} className="nav-group">
-          <p className="nav-heading">{group}</p>
-          <ul>
+        <div key={group} className="flex flex-col gap-1">
+          <p className="hidden px-3 text-xs font-medium text-muted-foreground lg:block">{group}</p>
+          <ul className="flex gap-1 lg:flex-col lg:gap-0.5">
             {items.filter((i) => i.group === group).map((item) => {
               const current = isCurrent(item.href, pathname);
               return (
                 <li key={item.href}>
-                  <Link href={item.href} aria-current={current ? "page" : undefined}>
-                    {current ? <m.span layoutId="nav-active" className="nav-active" transition={{ type: "spring", stiffness: 520, damping: 40 }} /> : null}
-                    <Icon name={item.icon} />
-                    <span>{item.label}</span>
+                  <Link href={item.href} aria-current={current ? "page" : undefined}
+                    className={`relative flex h-9 items-center gap-3 whitespace-nowrap rounded-md px-3 text-sm font-medium no-underline transition-colors hover:bg-accent hover:no-underline ${
+                      current ? "text-accent-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                    {current ? <m.span layoutId="nav-active" className="absolute inset-0 rounded-md bg-accent" transition={{ type: "spring", stiffness: 520, damping: 40 }} /> : null}
+                    <span className="relative flex"><Icon name={item.icon} /></span>
+                    <span className="relative">{item.label}</span>
                   </Link>
                 </li>
               );

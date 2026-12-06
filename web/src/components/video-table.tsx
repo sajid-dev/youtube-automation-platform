@@ -6,6 +6,9 @@ import { useState } from "react";
 
 import { AnimatePresence, FADE, m } from "@/components/motion";
 import { StatusBadge } from "@/components/status-badge";
+import { Button } from "@/components/ui/button";
+import { Check } from "@/components/ui/input";
+import { Table } from "@/components/ui/table";
 import { formatUsd, label } from "@/lib/format";
 
 export type VideoRow = {
@@ -49,47 +52,45 @@ export function VideoTable({ videos }: { videos: VideoRow[] }) {
 
   return (
     <>
-      <div className="table-wrap">
-        <table data-testid="video-list">
+      <Table data-testid="video-list">
           <thead><tr>
             <th>{stoppable.length ? (
-              <input type="checkbox" aria-label="Select every stopped video on this page" checked={allOn}
+              <Check aria-label="Select every stopped video on this page" checked={allOn}
                 onChange={() => setSelected(allOn ? new Set() : new Set(stoppable.slice(0, MAX).map((v) => v.id)))} />
-            ) : <span className="visually-hidden">Select</span>}</th>
+            ) : <span className="sr-only">Select</span>}</th>
             <th>ID</th><th>Date</th><th>Slot</th><th>Channel</th><th>Format</th><th>Title</th><th>Status</th><th>Stage</th><th className="num">Spent</th>
           </tr></thead>
           <tbody>
             {videos.map((v) => (
               <tr key={v.id} data-video-id={v.id}>
                 <td>{STOPPED.has(v.status) ? (
-                  <input type="checkbox" aria-label={`Select video ${v.id}`} checked={selected.has(v.id)} onChange={() => toggle(v.id)} />
+                  <Check aria-label={`Select video ${v.id}`} checked={selected.has(v.id)} onChange={() => toggle(v.id)} />
                 ) : null}</td>
-                <td>{v.id}</td><td className="nowrap">{v.production_date}</td><td>{v.slot_number}</td>
+                <td className="text-muted-foreground">{v.id}</td><td className="whitespace-nowrap">{v.production_date}</td><td>{v.slot_number}</td>
                 <td>{v.channel_slug}</td><td>{v.format}</td>
                 <td><Link href={`/videos/${v.id}`}>{v.title ?? `Video ${v.id}`}</Link></td>
                 <td><StatusBadge value={v.status} /></td><td>{label(v.current_stage)}</td><td className="num">{formatUsd(v.spent_usd)}</td>
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
+      </Table>
       <AnimatePresence initial={false}>
         {selected.size > 0 ? (
-          <m.div key="bulk" className="bulk-bar" data-testid="bulk-bar" role="region" aria-label="Selected videos"
+          <m.div key="bulk" className="sticky bottom-4 z-10 mt-3 flex flex-wrap items-center gap-2 rounded-xl border bg-card px-4 py-3 shadow-lg" data-testid="bulk-bar" role="region" aria-label="Selected videos"
             initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8, transition: { duration: 0.12 } }} transition={FADE}>
-            <strong>{selected.size} selected</strong>
-            <button type="button" onClick={() => run("retry_videos")} disabled={busy}>{busy ? "Working…" : "Retry selected"}</button>
-            <button type="button" className="danger" onClick={() => run("abandon_videos")} disabled={busy}>Abandon selected</button>
-            <button type="button" className="ghost" onClick={() => setSelected(new Set())} disabled={busy}>Clear</button>
+            <strong className="mr-auto text-sm">{selected.size} selected</strong>
+            <Button size="sm" onClick={() => run("retry_videos")} disabled={busy}>{busy ? "Working…" : "Retry selected"}</Button>
+            <Button size="sm" variant="destructive" onClick={() => run("abandon_videos")} disabled={busy}>Abandon selected</Button>
+            <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())} disabled={busy}>Clear</Button>
           </m.div>
         ) : null}
       </AnimatePresence>
       <AnimatePresence initial={false}>
         {results ? (
-          <m.div key={results.text} className="panel" role="status" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={FADE}>
-            <p className={results.ok ? "ok-text" : "error-text"}>{results.text}</p>
+          <m.div key={results.text} className="mt-3 rounded-xl border bg-card px-4 py-3 text-sm shadow-xs" role="status" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={FADE}>
+            <p className={results.ok ? "text-success" : "text-destructive"}>{results.text}</p>
             {results.items.some((r) => !r.ok) ? (
-              <ul className="results">{results.items.filter((r) => !r.ok).map((r) => <li key={r.video_id}>Video {r.video_id}: {r.message}</li>)}</ul>
+              <ul className="mt-2 list-disc pl-5">{results.items.filter((r) => !r.ok).map((r) => <li key={r.video_id}>Video {r.video_id}: {r.message}</li>)}</ul>
             ) : null}
           </m.div>
         ) : null}

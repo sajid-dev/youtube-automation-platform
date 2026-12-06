@@ -3,7 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { setLocalSetting, useLocalSetting } from "@/lib/local-setting";
+import { cn } from "@/lib/utils";
 
 // Re-reads the page from the server every `seconds` while the tab is visible (FR-1716). The Operator can
 // pause it; the choice is remembered in this browser.
@@ -21,12 +23,12 @@ export function AutoRefresh({ seconds = 20 }: { seconds?: number }) {
     return () => window.clearInterval(id);
   }, [on, seconds, router]);
   return (
-    <div className="auto-refresh">
-      <span className={on ? "live-dot on" : "live-dot"} aria-hidden="true" />
-      <span className="muted">{on ? `Refreshes every ${seconds} s` : "Auto-refresh paused"}{updated ? ` · updated ${updated}` : ""}</span>
-      <button type="button" className="ghost small" onClick={() => setLocalSetting("autoRefresh", on ? "off" : "on")} aria-pressed={!on}>
+    <div className="flex h-9 items-center gap-2 text-sm text-muted-foreground">
+      <span className={cn("size-2 rounded-full", on ? "bg-success" : "bg-input")} aria-hidden="true" />
+      <span>{on ? `Refreshes every ${seconds} s` : "Auto-refresh paused"}{updated ? ` · updated ${updated}` : ""}</span>
+      <Button variant="outline" size="sm" onClick={() => setLocalSetting("autoRefresh", on ? "off" : "on")} aria-pressed={!on}>
         {on ? "Pause" : "Resume"}
-      </button>
+      </Button>
     </div>
   );
 }

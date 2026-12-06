@@ -3,6 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
+import { Check, Input } from "@/components/ui/input";
+
 type Decision = "approve_publish_now" | "approve_publish_at" | "approve_keep_private" | "reject";
 
 const CHOICES: { value: Decision; label: string }[] = [
@@ -62,34 +65,36 @@ export function VideoDecision({ videoId, videoSha256, metadataSha256, canApprove
   }
 
   return (
-    <div className="stack" data-testid="video-decision" data-video-sha256={videoSha256} data-metadata-sha256={metadataSha256}>
-      <fieldset className="choices">
-        <legend>Decision</legend>
+    <div className="flex max-w-xl flex-col gap-4 rounded-xl border bg-card p-5 shadow-xs" data-testid="video-decision" data-video-sha256={videoSha256} data-metadata-sha256={metadataSha256}>
+      <fieldset className="flex flex-col gap-1">
+        <legend className="mb-2 text-sm font-medium">Decision</legend>
         {CHOICES.map((c) => (
-          <label key={c.value}>
-            <input type="radio" name="decision" value={c.value} checked={decision === c.value}
+          <label key={c.value} className="flex items-center gap-3 rounded-md border px-3 py-2.5 has-checked:border-primary has-checked:bg-accent has-disabled:opacity-50">
+            <Check type="radio" name="decision" value={c.value} checked={decision === c.value}
               disabled={busy || (c.value !== "reject" && !canApprove)} onChange={() => setDecision(c.value)} />
-            {" "}{c.label}
+            {c.label}
           </label>
         ))}
       </fieldset>
       {decision === "approve_publish_at" ? (
-        <label>Publish at ({timezone ?? "timezone not set"})
-          {" "}<input type="datetime-local" value={publishAt} onChange={(e) => setPublishAt(e.target.value)} />
+        <label className="flex flex-col gap-1.5 text-sm font-medium">Publish at ({timezone ?? "timezone not set"})
+          <Input type="datetime-local" className="w-64" value={publishAt} onChange={(e) => setPublishAt(e.target.value)} />
         </label>
       ) : null}
       {decision === "reject" ? (
-        <label className="wide">Reason (3–500 characters)
-          <input type="text" value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
+        <label className="flex flex-col gap-1.5 text-sm font-medium">Reason (3–500 characters)
+          <Input value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
         </label>
       ) : (
-        <label>
-          <input type="checkbox" checked={synthetic} onChange={(e) => setSynthetic(e.target.checked)} />
-          {" "}Tell YouTube this video contains altered or synthetic content
+        <label className="flex items-center gap-3 text-sm">
+          <Check checked={synthetic} onChange={(e) => setSynthetic(e.target.checked)} />
+          Tell YouTube this video contains altered or synthetic content
         </label>
       )}
-      <button type="button" onClick={submit} disabled={busy || !ready}>{busy ? "Working…" : "Record decision"}</button>
-      {message ? <p role="status" className={message.ok ? "ok-text" : "error-text"}>{message.text}</p> : null}
+      <div className="flex flex-wrap items-center gap-3 border-t pt-4">
+        <Button onClick={submit} disabled={busy || !ready}>{busy ? "Working…" : "Record decision"}</Button>
+        {message ? <p role="status" className={message.ok ? "text-sm text-success" : "text-sm text-destructive"}>{message.text}</p> : null}
+      </div>
     </div>
   );
 }

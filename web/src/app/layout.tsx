@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 
+import { Brand } from "@/components/brand";
 import { MotionProvider } from "@/components/motion";
 import { Nav } from "@/components/nav";
 import { SignOut } from "@/components/sign-out";
@@ -13,6 +15,10 @@ import "./globals.css";
 // and status pages must never be served from a cache.
 export const dynamic = "force-dynamic";
 
+// The theme's fonts. next/font downloads them at build time and serves them from this app (CSP font-src 'self').
+const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
+
 export const metadata: Metadata = {
   title: { default: "YouTube Automation", template: "%s · YouTube Automation" },
   robots: { index: false, follow: false },
@@ -23,25 +29,37 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, colo
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const signedIn = (await currentSession()) !== null;
   return (
-    <html lang="en">
-      <body className={signedIn ? "app" : "app signed-out"}>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+      <body>
         <a className="skip-link" href="#main">
           Skip to content
         </a>
         <MotionProvider>
           {signedIn ? (
-            <aside className="sidebar">
-              <div className="brand"><span className="brand-mark" aria-hidden="true" />YouTube Automation</div>
-              <Nav />
-              <div className="sidebar-end">
-                <ThemeToggle />
-                <SignOut />
-              </div>
-            </aside>
-          ) : null}
-          <main id="main" tabIndex={-1}>
-            {children}
-          </main>
+            <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+              <aside className="sidebar">
+                <div className="flex items-center justify-between gap-2 lg:block">
+                  <Brand />
+                  <div className="flex items-center gap-1 lg:hidden">
+                    <ThemeToggle compact />
+                    <SignOut compact />
+                  </div>
+                </div>
+                <Nav />
+                <div className="mt-auto hidden flex-col gap-0.5 border-t pt-3 lg:flex">
+                  <ThemeToggle />
+                  <SignOut />
+                </div>
+              </aside>
+              <main id="main" tabIndex={-1} className="min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+                <div className="mx-auto w-full max-w-7xl">{children}</div>
+              </main>
+            </div>
+          ) : (
+            <main id="main" tabIndex={-1} className="grid min-h-dvh place-items-center p-6">
+              {children}
+            </main>
+          )}
         </MotionProvider>
       </body>
     </html>

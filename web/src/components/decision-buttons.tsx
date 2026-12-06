@@ -3,6 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
 // Approve / reject one niche or niche-to-channel link through POST /api/decisions (forwarded to n8n
 // ui-review-decision, which records the approval and the status change). A rejection needs a reason.
 export function DecisionButtons({ subjectType, subjectId, approveLabel = "Approve", approveConfirm }: {
@@ -41,20 +44,20 @@ export function DecisionButtons({ subjectType, subjectId, approveLabel = "Approv
 
   const reasonOk = reason.trim().length >= 3 && reason.trim().length <= 500;
   return (
-    <span className="action" data-decision={`${subjectType}-${subjectId}`}>
-      <button type="button" onClick={() => decide("approve")} disabled={busy}>{busy ? "Working…" : approveLabel}</button>
+    <span className="inline-flex flex-wrap items-center gap-2" data-decision={`${subjectType}-${subjectId}`}>
+      <Button size="sm" onClick={() => decide("approve")} disabled={busy}>{busy ? "Working…" : approveLabel}</Button>
       {rejecting ? (
         <>
-          <label className="visually-hidden" htmlFor={`reason-${subjectType}-${subjectId}`}>Reason for rejecting</label>
-          <input id={`reason-${subjectType}-${subjectId}`} type="text" value={reason} maxLength={500}
+          <label className="sr-only" htmlFor={`reason-${subjectType}-${subjectId}`}>Reason for rejecting</label>
+          <Input id={`reason-${subjectType}-${subjectId}`} value={reason} maxLength={500} className="h-8 w-56"
             placeholder="Reason (3–500 characters)" onChange={(e) => setReason(e.target.value)} />
-          <button type="button" className="secondary" onClick={() => decide("reject")} disabled={busy || !reasonOk}>Confirm reject</button>
-          <button type="button" className="secondary" onClick={() => setRejecting(false)} disabled={busy}>Cancel</button>
+          <Button size="sm" variant="destructive" onClick={() => decide("reject")} disabled={busy || !reasonOk}>Confirm reject</Button>
+          <Button size="sm" variant="ghost" onClick={() => setRejecting(false)} disabled={busy}>Cancel</Button>
         </>
       ) : (
-        <button type="button" className="secondary" onClick={() => setRejecting(true)} disabled={busy}>Reject…</button>
+        <Button size="sm" variant="outline" onClick={() => setRejecting(true)} disabled={busy}>Reject…</Button>
       )}
-      {message ? <span role="status" className={message.ok ? "ok-text" : "error-text"}>{message.text}</span> : null}
+      {message ? <span role="status" className={message.ok ? "text-sm text-success" : "text-sm text-destructive"}>{message.text}</span> : null}
     </span>
   );
 }

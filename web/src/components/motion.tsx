@@ -23,7 +23,7 @@ export function StatusMessage({ message }: { message: { ok: boolean; text: strin
   return (
     <AnimatePresence mode="wait" initial={false}>
       {message ? (
-        <m.span key={message.text} role="status" className={message.ok ? "ok-text" : "error-text"}
+        <m.span key={message.text} role="status" className={message.ok ? "text-sm text-success" : "text-sm text-destructive"}
           initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }}
           transition={FADE}>
           {message.text}
