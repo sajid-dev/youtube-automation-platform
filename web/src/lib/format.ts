@@ -32,3 +32,16 @@ export function dateParam(value: unknown): string | undefined {
 export function enumParam<T extends string>(value: unknown, allowed: readonly T[]): T | undefined {
   return typeof value === "string" && (allowed as readonly string[]).includes(value) ? (value as T) : undefined;
 }
+
+/** Free-text search parameter: trimmed, at most 100 characters, or undefined. */
+export function textParam(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const t = value.trim().slice(0, 100);
+  return t ? t : undefined;
+}
+
+/** Page number from the query string (1 when absent or invalid; at most 1000). */
+export function pageParam(value: unknown): number {
+  const n = typeof value === "string" && /^\d{1,4}$/.test(value) ? Number(value) : 1;
+  return Math.min(Math.max(n, 1), 1000);
+}

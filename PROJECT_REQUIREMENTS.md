@@ -263,3 +263,25 @@ Do not replace or unnecessarily restructure existing services, volumes, networks
 Integrate Next.js incrementally. Inspect existing implementation before deciding database changes, API contracts, or workflow modifications.
 
 Do not rewrite completed functionality merely to accommodate the UI.
+
+
+## Operator Admin Dashboard — Approved Update (2026-12-06)
+
+The Operator approved extending the web application into an admin dashboard. This narrows the
+"extensive administration dashboards" boundary in section 5 for this dashboard only; enterprise RBAC,
+multiple users, advanced business intelligence, data export and external analytics stay out of scope.
+
+The dashboard adds:
+
+1. **Operations controls**: pause and resume all production, run today's plan now, run housekeeping,
+   check every channel's authorization, request a database backup, and see the health of the
+   database, n8n, the renderer and the backups.
+2. **Charts and trends** over the last 7, 30 or 90 days: spend per day (by provider or channel),
+   videos produced and failed per day, approval rate and spend per channel.
+3. **Admin layout**: sidebar navigation, dark mode, automatic refresh of live pages, searchable and
+   paged tables, an event log.
+4. **Bulk recovery**: retry or abandon several stopped videos at once. Approvals stay one video at a
+   time.
+
+Constraints are unchanged: every change still goes through n8n, the web application keeps its
+read-only database access, and no secret reaches the browser (constitution v1.2.0, principle XII).

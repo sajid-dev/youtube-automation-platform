@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { ActionButton } from "@/components/action-button";
+import { AutoRefresh } from "@/components/auto-refresh";
 import { StatusBadge } from "@/components/status-badge";
 import { formatDateTime, formatUsd, label } from "@/lib/format";
 import { overview, TimezoneMissing } from "@/server/queries/overview";
@@ -27,7 +28,10 @@ export default async function OverviewPage() {
 
   return (
     <>
-      <h1>Overview</h1>
+      <div className="page-head"><h1>Overview</h1><AutoRefresh /></div>
+      {!data.paused ? null : (
+        <p className="notice" data-testid="paused-notice">Scheduled production is paused. <Link href="/operations">Resume it on the Operations page.</Link></p>
+      )}
       <div className="cards">
         <Link className="card" href="/videos?status=ready_for_review">
           <span className="value" data-testid="awaiting-review">{counts.awaiting_review}</span>

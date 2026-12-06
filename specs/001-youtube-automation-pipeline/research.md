@@ -171,6 +171,13 @@ must confirm them against live documentation when the relevant integration is bu
   settings. Candidates between 0.30 and 0.45 are judged by a low-effort Claude call.
 - **Alternatives**: Embeddings with pgvector (needs a second AI provider for embeddings; more
   moving parts).
+- **Update (2026-12-06, Operator decision)**: pgvector added **alongside** `pg_trgm`. Each candidate's
+  title and summary is embedded (`cap-embed`, 1024 dimensions) and compared with the channel's recent
+  topics by cosine similarity; at or above `semantic_similarity_threshold` (0.88) it is a duplicate by
+  meaning, and up to 0.08 below it goes to the same Claude judge. Topics keep their embedding.
+  Anthropic offers no embeddings API, so the first live provider is Voyage AI (`voyage`, credential
+  `voyage-api`; unverified). Without an active embedding provider the stage runs exactly as before.
+  PostgreSQL is the same official Alpine image with pgvector 0.8.7 compiled in (`db/postgres/`).
 
 ## R11. Approval page
 

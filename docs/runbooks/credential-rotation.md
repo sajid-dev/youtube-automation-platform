@@ -28,7 +28,7 @@ database passwords), then:
 | `WEB_N8N_API_KEY` | `scripts/setup-credentials.sh`, then `docker compose up -d web` |
 | `WEB_SESSION_SECRET` | `docker compose up -d web` (everyone is signed out) |
 | `WEB_DB_PASSWORD` | `scripts/setup-web-role.sh`, then `docker compose up -d web` |
-| Operator password | do not edit by hand: `scripts/set-web-password.sh` |
+| Operator username and password | do not edit by hand: `scripts/set-web-password.sh` |
 
 The application and n8n database passwords are set when the volume is first created; changing them
 needs an `ALTER ROLE` as the database superuser followed by `scripts/setup-credentials.sh` and

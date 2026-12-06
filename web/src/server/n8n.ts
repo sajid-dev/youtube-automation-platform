@@ -9,6 +9,7 @@ export const WEBHOOKS = {
   decision: "ui/decision",
   action: "ui/action",
   settings: "ui/settings",
+  operations: "ui/operations",
   echo: "ui/echo", // test stack only (WEB_ENABLE_TEST_ROUTES=1)
 } as const;
 export type WebhookName = keyof typeof WEBHOOKS;

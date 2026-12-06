@@ -31,5 +31,8 @@ create_role_and_db "$YTAUTO_DB_USER" "$YTAUTO_DB_PASSWORD" "$YTAUTO_DB_NAME"
 
 # pg_trgm powers topic duplicate detection; created here as superuser so migrations can rely on it.
 psql_su --dbname "$YTAUTO_DB_NAME" -c 'CREATE EXTENSION IF NOT EXISTS pg_trgm;'
+# pgvector stores topic embeddings; it is not a trusted extension, so the superuser creates it here
+# (scripts/setup-extensions.sh does the same on a volume created before pgvector was added).
+psql_su --dbname "$YTAUTO_DB_NAME" -c 'CREATE EXTENSION IF NOT EXISTS vector;'
 
 echo "init: databases '$N8N_DB_NAME' and '$YTAUTO_DB_NAME' ready"

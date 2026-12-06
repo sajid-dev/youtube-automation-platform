@@ -12,13 +12,14 @@ export type TopicRow = {
 };
 export const TOPIC_STATUSES = ["candidate", "selected", "used", "rejected", "discarded"] as const;
 
-export async function listTopics(channelId?: number, status?: string, limit = 300): Promise<TopicRow[]> {
+export async function listTopics(channelId?: number, status?: string, limit = 51, q?: string, page = 1): Promise<TopicRow[]> {
   return query<TopicRow>(
     `SELECT t.id, c.slug AS channel_slug, c.display_name AS channel_name, t.pillar_key, t.title, t.summary,
             t.status::text AS status, t.selection_score, t.rejection_reason, t.updated_at
        FROM topics t JOIN channels c ON c.id = t.channel_id
       WHERE ($1::bigint IS NULL OR t.channel_id = $1::bigint) AND ($2::text IS NULL OR t.status::text = $2::text)
-      ORDER BY t.updated_at DESC, t.id DESC LIMIT $3`, [channelId ?? null, status ?? null, limit]);
+        AND ($4::text IS NULL OR t.title ILIKE '%' || $4 || '%')
+      ORDER BY t.updated_at DESC, t.id DESC LIMIT $3 OFFSET $5`, [channelId ?? null, status ?? null, limit, q ?? null, (page - 1) * (limit - 1)]);
 }
 
 export type SceneRow = {

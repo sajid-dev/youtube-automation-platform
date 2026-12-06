@@ -52,7 +52,7 @@
         [
           {
             "index": 0,
-            "node": "Similarity",
+            "node": "Embed input",
             "type": "main"
           }
         ],
@@ -122,6 +122,28 @@
           {
             "index": 0,
             "node": "Folder ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Embed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "With vectors",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Embed input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Embed",
             "type": "main"
           }
         ]
@@ -403,6 +425,17 @@
         ]
       ]
     },
+    "With vectors": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Similarity",
+            "type": "main"
+          }
+        ]
+      ]
+    },
     "Work folder": {
       "main": [
         [
@@ -433,7 +466,7 @@
       ]
     }
   },
-  "description": "Stage topic_select (FR-107, FR-109, FR-306, AC-102; T053). Stage contract in/out. Asks cap-llm (route topic_select, prompt topic/candidates) for 8 candidates using the niche's pillars, the format and the channel language; rejects candidates whose pg_trgm similarity to the channel's topics of the last 365 days (selected, used, rejected) is >= settings.topic_similarity_threshold, asks cap-llm topic/duplicate_judge for those between 0.30 and the threshold (at most 3), scores up to 3 remaining candidates with YouTube interest (int-youtube-research median views; missing statistics do not block), and saves the best as the video's selected topic with videos.sequence_no and work_dir; rejected duplicates are kept as discarded topics with the reason. Creates the video's Drive folder (int-drive-folder) and /work folder (renderer /workdirs). Nothing qualifying -> skipped with the reason. A video that already has a topic only gets its folders.",
+  "description": "Stage topic_select (FR-107, FR-109, FR-306, AC-102; T053). Stage contract in/out. Asks cap-llm (route topic_select, prompt topic/candidates) for 8 candidates using the niche's pillars, the format and the channel language; embeds every candidate's title and summary with cap-embed (pgvector; skipped without an active embedding provider), rejects candidates whose pg_trgm title similarity to the channel's topics of the last 365 days (selected, used, rejected) is >= settings.topic_similarity_threshold or whose embedding cosine similarity is >= settings.semantic_similarity_threshold, asks cap-llm topic/duplicate_judge for those between 0.30 and the wording threshold or within 0.08 below the meaning threshold (at most 3), scores up to 3 remaining candidates with YouTube interest (int-youtube-research median views; missing statistics do not block), and saves the best as the video's selected topic (with its embedding) with videos.sequence_no and work_dir; rejected duplicates are kept as discarded topics with the reason. Creates the video's Drive folder (int-drive-folder) and /work folder (renderer /workdirs). Nothing qualifying -> skipped with the reason. A video that already has a topic only gets its folders.",
   "id": "StageTopicSelect",
   "name": "stage-topic-select",
   "nodeGroups": [],
@@ -515,7 +548,7 @@
         "options": {
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
         },
-        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT j AS input, c.display_name, c.language, c.slug, n.name AS niche_name, n.content_pillars,\n       v.topic_id, v.production_date, video_drive_path(v.id) AS drive_path, video_work_dir(v.id) AS work_dir,\n       (setting('topic_similarity_threshold') #>> '{}')::numeric AS threshold,\n       (SELECT coalesce(jsonb_agg(t.title ORDER BY t.created_at DESC), '[]') FROM (\n          SELECT title, created_at FROM topics WHERE channel_id = c.id AND status IN ('selected', 'used', 'rejected')\n             AND created_at > now() - interval '365 days' ORDER BY created_at DESC LIMIT 40) t) AS recent_titles\n  FROM i JOIN videos v ON v.id = (j ->> 'video_id')::bigint AND v.channel_id = (j ->> 'channel_id')::bigint\n  JOIN channels c ON c.id = v.channel_id LEFT JOIN niches n ON n.id = c.niche_id;"
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT j AS input, c.display_name, c.language, c.slug, n.name AS niche_name, n.content_pillars,\n       v.topic_id, v.production_date, video_drive_path(v.id) AS drive_path, video_work_dir(v.id) AS work_dir,\n       (setting('topic_similarity_threshold') #>> '{}')::numeric AS threshold,\n       (setting('semantic_similarity_threshold') #>> '{}')::numeric AS semantic_threshold,\n       (SELECT coalesce(jsonb_agg(t.title ORDER BY t.created_at DESC), '[]') FROM (\n          SELECT title, created_at FROM topics WHERE channel_id = c.id AND status IN ('selected', 'used', 'rejected')\n             AND created_at > now() - interval '365 days' ORDER BY created_at DESC LIMIT 40) t) AS recent_titles\n  FROM i JOIN videos v ON v.id = (j ->> 'video_id')::bigint AND v.channel_id = (j ->> 'channel_id')::bigint\n  JOIN channels c ON c.id = v.channel_id LEFT JOIN niches n ON n.id = c.niche_id;"
       },
       "position": [
         720,
@@ -644,9 +677,9 @@
       "parameters": {
         "operation": "executeQuery",
         "options": {
-          "queryReplacement": "={{ [ JSON.stringify({ topics: (($json.result.json || {}).topics || []), channel_id: $('Validate input').first().json.channel_id, threshold: $('Load').first().json.threshold }) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify({ topics: $json.topics, channel_id: $('Validate input').first().json.channel_id, threshold: $('Load').first().json.threshold, semantic_threshold: $('Load').first().json.semantic_threshold }) ] }}"
         },
-        "query": "-- Nearest existing topic of the channel (last 365 days) for every candidate; verdict by threshold.\nWITH i AS (SELECT $1::jsonb AS j),\nc AS (SELECT x, ord FROM i, jsonb_array_elements(j -> 'topics') WITH ORDINALITY AS e(x, ord)),\nn AS (SELECT c.ord, c.x, lower(regexp_replace(c.x ->> 'title', '[^[:alnum:]]+', ' ', 'g')) AS norm FROM c)\nSELECT n.ord, n.x AS candidate, n.norm, best.title AS nearest, coalesce(best.sim, 0) AS sim,\n       CASE WHEN coalesce(best.sim, 0) >= (SELECT (j ->> 'threshold')::numeric FROM i) THEN 'reject'\n            WHEN coalesce(best.sim, 0) >= 0.30 THEN 'judge' ELSE 'ok' END AS verdict\n  FROM n LEFT JOIN LATERAL (\n    SELECT t.title, similarity(t.normalized_text, n.norm) AS sim FROM topics t\n     WHERE t.channel_id = (SELECT (j ->> 'channel_id')::bigint FROM i) AND t.status IN ('selected', 'used', 'rejected')\n       AND t.created_at > now() - interval '365 days'\n     ORDER BY similarity(t.normalized_text, n.norm) DESC LIMIT 1) best ON true\n ORDER BY n.ord;"
+        "query": "-- Nearest existing topic of the channel (last 365 days) for every candidate, by wording (pg_trgm on the title) and by\n-- meaning (pgvector cosine similarity of the title and summary embeddings); verdict by the two thresholds.\nWITH i AS (SELECT $1::jsonb AS j),\nc AS (SELECT x, ord FROM i, jsonb_array_elements(j -> 'topics') WITH ORDINALITY AS e(x, ord)),\nn AS (SELECT c.ord, c.x, lower(regexp_replace(c.x ->> 'title', '[^[:alnum:]]+', ' ', 'g')) AS norm,\n             CASE WHEN jsonb_typeof(c.x -> 'embedding') = 'array' THEN (c.x ->> 'embedding')::vector END AS vec FROM c),\ns AS (\n  SELECT n.ord, n.x, n.norm, best.title AS w_title, coalesce(best.sim, 0) AS w_sim, sem.title AS m_title, coalesce(sem.sim, 0) AS m_sim,\n         (SELECT (j ->> 'threshold')::numeric FROM i) AS wt, (SELECT (j ->> 'semantic_threshold')::numeric FROM i) AS mt\n    FROM n LEFT JOIN LATERAL (\n      SELECT t.title, similarity(t.normalized_text, n.norm) AS sim FROM topics t\n       WHERE t.channel_id = (SELECT (j ->> 'channel_id')::bigint FROM i) AND t.status IN ('selected', 'used', 'rejected')\n         AND t.created_at > now() - interval '365 days'\n       ORDER BY similarity(t.normalized_text, n.norm) DESC LIMIT 1) best ON true\n    LEFT JOIN LATERAL (\n      SELECT t.title, 1 - (t.embedding <=> n.vec) AS sim FROM topics t\n       WHERE n.vec IS NOT NULL AND t.embedding IS NOT NULL\n         AND t.channel_id = (SELECT (j ->> 'channel_id')::bigint FROM i) AND t.status IN ('selected', 'used', 'rejected')\n         AND t.created_at > now() - interval '365 days'\n       ORDER BY t.embedding <=> n.vec LIMIT 1) sem ON true),\nv AS (\n  SELECT s.*, CASE WHEN w_sim >= wt THEN 'wording' WHEN m_sim >= mt THEN 'meaning' WHEN w_sim >= 0.30 THEN 'wording'\n                   WHEN m_sim >= mt - 0.08 THEN 'meaning' ELSE 'wording' END AS basis FROM s)\nSELECT v.ord, v.x AS candidate, v.norm, v.basis,\n       CASE WHEN v.basis = 'meaning' THEN v.m_title ELSE v.w_title END AS nearest,\n       CASE WHEN v.basis = 'meaning' THEN v.m_sim ELSE v.w_sim END AS sim,\n       CASE WHEN v.w_sim >= v.wt OR v.m_sim >= v.mt THEN 'reject'\n            WHEN v.w_sim >= 0.30 OR v.m_sim >= v.mt - 0.08 THEN 'judge' ELSE 'ok' END AS verdict\n  FROM v ORDER BY v.ord;"
       },
       "position": [
         1920,
@@ -730,7 +763,7 @@
       "id": "c685cb91-4e0a-51c3-bd5b-1d550fdd29ff",
       "name": "Shortlist",
       "parameters": {
-        "jsCode": "// Verdicts: reject (similarity), judged duplicates, unknown pillars; at most 3 survivors go to YouTube scoring.\nconst pillars = new Set(($('Load').first().json.content_pillars || []).map(p => p.key));\nconst rows = $('Similarity').all().map(i => i.json).filter(r => r.candidate);\nlet judged = {};\ntry {\n  const ins = $('Judge input').all().map(i => i.json), outs = $('Judge').all().map(i => i.json);\n  ins.forEach((inp, k) => { judged[inp.ord] = outs[k]; });\n} catch (e) { judged = {}; }\nconst rejected = [], ok = [];\nfor (const r of rows) {\n  const c = r.candidate;\n  if (!pillars.has(c.pillar_key)) { rejected.push({ ...c, norm: r.norm, reason: `unknown pillar ${c.pillar_key}`, save: false }); continue; }\n  if (r.verdict === 'reject') { rejected.push({ ...c, norm: r.norm, reason: `duplicate of \"${r.nearest}\" (similarity ${Number(r.sim).toFixed(2)})`, save: true }); continue; }\n  if (r.verdict === 'judge') {\n    const j = judged[r.ord];\n    if (!j || !j.ok) { rejected.push({ ...c, norm: r.norm, reason: `possible duplicate of \"${r.nearest}\" (not judged)`, save: false }); continue; }\n    if (j.result.json.duplicate) { rejected.push({ ...c, norm: r.norm, reason: `duplicate of \"${r.nearest}\": ${j.result.json.reason}`, save: true }); continue; }\n  }\n  ok.push({ ...c, norm: r.norm, sim: Number(r.sim) });\n}\nconst top = ok.slice(0, 3);\nconst lang = ($('Load').first().json.language || 'en').split('-')[0];\nif (!top.length) return [{ json: { none: true, rejected } }];\nreturn top.map(c => ({ json: { query: String(c.search_query || c.title).slice(0, 200), max_results: 5, relevance_language: lang, candidate: c, rejected } }));"
+        "jsCode": "// Verdicts: reject (similarity), judged duplicates, unknown pillars; at most 3 survivors go to YouTube scoring.\nconst pillars = new Set(($('Load').first().json.content_pillars || []).map(p => p.key));\nconst rows = $('Similarity').all().map(i => i.json).filter(r => r.candidate);\nlet judged = {};\ntry {\n  const ins = $('Judge input').all().map(i => i.json), outs = $('Judge').all().map(i => i.json);\n  ins.forEach((inp, k) => { judged[inp.ord] = outs[k]; });\n} catch (e) { judged = {}; }\nconst rejected = [], ok = [];\nfor (const r of rows) {\n  const c = r.candidate;\n  if (!pillars.has(c.pillar_key)) { rejected.push({ ...c, norm: r.norm, reason: `unknown pillar ${c.pillar_key}`, save: false }); continue; }\n  if (r.verdict === 'reject') { rejected.push({ ...c, norm: r.norm, reason: `duplicate of \"${r.nearest}\" (${r.basis} similarity ${Number(r.sim).toFixed(2)})`, save: true }); continue; }\n  if (r.verdict === 'judge') {\n    const j = judged[r.ord];\n    if (!j || !j.ok) { rejected.push({ ...c, norm: r.norm, reason: `possible duplicate of \"${r.nearest}\" (not judged)`, save: false }); continue; }\n    if (j.result.json.duplicate) { rejected.push({ ...c, norm: r.norm, reason: `duplicate of \"${r.nearest}\": ${j.result.json.reason}`, save: true }); continue; }\n  }\n  ok.push({ ...c, norm: r.norm, sim: Number(r.sim) });\n}\nconst top = ok.slice(0, 3);\nconst lang = ($('Load').first().json.language || 'en').split('-')[0];\nif (!top.length) return [{ json: { none: true, rejected } }];\nreturn top.map(c => ({ json: { query: String(c.search_query || c.title).slice(0, 200), max_results: 5, relevance_language: lang, candidate: c, rejected } }));"
       },
       "position": [
         0,
@@ -836,9 +869,9 @@
       "parameters": {
         "operation": "executeQuery",
         "options": {
-          "queryReplacement": "={{ [ JSON.stringify({ ...$json, channel_id: $('Validate input').first().json.channel_id, video_id: $('Validate input').first().json.video_id }) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify({ ...$json, channel_id: $('Validate input').first().json.channel_id, video_id: $('Validate input').first().json.video_id, embedding_model: $('With vectors').isExecuted ? $('With vectors').first().json.model : null }) ] }}"
         },
-        "query": "-- Selected topic, sequence number and work_dir in one statement; duplicates are kept as discarded topics.\nWITH i AS (SELECT $1::jsonb AS j),\ndisc AS (\n  INSERT INTO topics (channel_id, pillar_key, title, summary, normalized_text, status, rejection_reason)\n  SELECT (j ->> 'channel_id')::bigint, x ->> 'pillar_key', x ->> 'title', coalesce(x ->> 'summary', ''), x ->> 'norm',\n         'discarded', x ->> 'reason'\n    FROM i, jsonb_array_elements(j -> 'rejected') x WHERE (x ->> 'save')::boolean\n  RETURNING id),\nsel AS (\n  INSERT INTO topics (channel_id, pillar_key, title, summary, normalized_text, status, selection_score)\n  SELECT (j ->> 'channel_id')::bigint, j #>> '{chosen,pillar_key}', j #>> '{chosen,title}', coalesce(j #>> '{chosen,summary}', ''),\n         j #>> '{chosen,norm}', 'selected', (j #>> '{chosen,score}')::numeric\n    FROM i WHERE j -> 'chosen' <> 'null'::jsonb\n  RETURNING id, title),\nupd AS (\n  UPDATE videos v SET topic_id = sel.id,\n         sequence_no = (SELECT coalesce(max(x.sequence_no), 0) + 1 FROM videos x\n                         WHERE x.channel_id = v.channel_id AND x.production_date = v.production_date)\n    FROM sel, i WHERE v.id = (j ->> 'video_id')::bigint\n  RETURNING v.id)\nSELECT (SELECT id FROM sel) AS topic_id, (SELECT title FROM sel) AS title, (SELECT count(*) FROM disc) AS discarded,\n       (SELECT count(*) FROM upd) AS updated;"
+        "query": "-- Selected topic, sequence number and work_dir in one statement; duplicates are kept as discarded topics.\nWITH i AS (SELECT $1::jsonb AS j),\ndisc AS (\n  INSERT INTO topics (channel_id, pillar_key, title, summary, normalized_text, status, rejection_reason, embedding, embedding_model)\n  SELECT (j ->> 'channel_id')::bigint, x ->> 'pillar_key', x ->> 'title', coalesce(x ->> 'summary', ''), x ->> 'norm',\n         'discarded', x ->> 'reason',\n         CASE WHEN jsonb_typeof(x -> 'embedding') = 'array' THEN (x ->> 'embedding')::vector END,\n         CASE WHEN jsonb_typeof(x -> 'embedding') = 'array' THEN j ->> 'embedding_model' END\n    FROM i, jsonb_array_elements(j -> 'rejected') x WHERE (x ->> 'save')::boolean\n  RETURNING id),\nsel AS (\n  INSERT INTO topics (channel_id, pillar_key, title, summary, normalized_text, status, selection_score, embedding, embedding_model)\n  SELECT (j ->> 'channel_id')::bigint, j #>> '{chosen,pillar_key}', j #>> '{chosen,title}', coalesce(j #>> '{chosen,summary}', ''),\n         j #>> '{chosen,norm}', 'selected', (j #>> '{chosen,score}')::numeric,\n         CASE WHEN jsonb_typeof(j #> '{chosen,embedding}') = 'array' THEN (j #>> '{chosen,embedding}')::vector END,\n         CASE WHEN jsonb_typeof(j #> '{chosen,embedding}') = 'array' THEN j ->> 'embedding_model' END\n    FROM i WHERE j -> 'chosen' <> 'null'::jsonb\n  RETURNING id, title),\nupd AS (\n  UPDATE videos v SET topic_id = sel.id,\n         sequence_no = (SELECT coalesce(max(x.sequence_no), 0) + 1 FROM videos x\n                         WHERE x.channel_id = v.channel_id AND x.production_date = v.production_date)\n    FROM sel, i WHERE v.id = (j ->> 'video_id')::bigint\n  RETURNING v.id)\nSELECT (SELECT id FROM sel) AS topic_id, (SELECT title FROM sel) AS title, (SELECT count(*) FROM disc) AS discarded,\n       (SELECT count(*) FROM upd) AS updated;"
       },
       "position": [
         1200,
@@ -1003,7 +1036,7 @@
       "id": "3e1b525f-39ec-5999-9484-18bb8ee6d45e",
       "name": "Succeeded",
       "parameters": {
-        "jsCode": "const p = $('Paths').first().json;\nlet s = null;\ntry { s = $('Save topic').first().json; } catch (e) { s = null; }\nlet c = null;\ntry { c = $('Choose').first().json; } catch (e) { c = null; }\nreturn [{ json: { out: { outcome: 'succeeded', error: null, assets: [], outputs: { topic_id: Number(p.topic_id), title: s ? s.title : null,\n  selection_score: c && c.chosen ? c.chosen.score : null, youtube_partial: c && c.chosen ? c.chosen.youtube_partial : false,\n  rejected: c ? c.rejected.map(r => ({ title: r.title, reason: r.reason })) : [], drive_folder_id: $('Drive folder').first().json.folder_id,\n  drive_path: p.drive_path, work_dir: p.work_dir } } } }];"
+        "jsCode": "const p = $('Paths').first().json;\nlet s = null;\ntry { s = $('Save topic').first().json; } catch (e) { s = null; }\nlet c = null;\ntry { c = $('Choose').first().json; } catch (e) { c = null; }\nreturn [{ json: { out: { outcome: 'succeeded', error: null, assets: [], outputs: { topic_id: Number(p.topic_id), title: s ? s.title : null,\n  selection_score: c && c.chosen ? c.chosen.score : null, youtube_partial: c && c.chosen ? c.chosen.youtube_partial : false,\n  rejected: c ? c.rejected.map(r => ({ title: r.title, reason: r.reason })) : [], drive_folder_id: $('Drive folder').first().json.folder_id,\n  drive_path: p.drive_path, work_dir: p.work_dir,\n  semantic_check: $('With vectors').isExecuted ? $('With vectors').first().json.semantic : 'not run' } } } }];"
       },
       "position": [
         0,
@@ -1016,7 +1049,7 @@
       "id": "3d900c71-89ad-564e-b49f-566df9f6ee59",
       "name": "Skipped",
       "parameters": {
-        "jsCode": "let rejected = [];\ntry { rejected = $('Nothing left').first().json.rejected; } catch (e) { rejected = []; }\nreturn [{ json: { out: { outcome: 'skipped', error: null, skip_reason: `no topic candidate qualified (${rejected.length} rejected as duplicates or off-pillar)`,\n  outputs: { rejected: rejected.map(r => ({ title: r.title, reason: r.reason })) } } } }];"
+        "jsCode": "let rejected = [];\ntry { rejected = $('Nothing left').first().json.rejected; } catch (e) { rejected = []; }\nreturn [{ json: { out: { outcome: 'skipped', error: null, skip_reason: `no topic candidate qualified (${rejected.length} rejected as duplicates or off-pillar)`,\n  outputs: { rejected: rejected.map(r => ({ title: r.title, reason: r.reason })),\n    semantic_check: $('With vectors').isExecuted ? $('With vectors').first().json.semantic : 'not run' } } } }];"
       },
       "position": [
         240,
@@ -1124,6 +1157,56 @@
       ],
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2
+    },
+    {
+      "id": "836eab33-0781-5445-89e4-8c0e1e902094",
+      "name": "Embed input",
+      "parameters": {
+        "jsCode": "// Embeddings of every candidate (title and summary) for the meaning check; failures only skip that check.\nconst topics = (($('Candidates').first().json.result || {}).json || {}).topics || [];\nconst v = $('Validate input').first().json;\nreturn [{ json: { channel_id: v.channel_id, video_id: v.video_id, stage_run_id: v.stage_run_id, dry_run: v.dry_run, input_type: 'document',\n  texts: topics.map(t => `${t.title || ''}\\n${t.summary || ''}`.trim().slice(0, 4000) || 'untitled') } }];"
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "ec798c4b-a7b7-5002-a30d-02316604b093",
+      "name": "Embed",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CapEmbed00000001"
+        }
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "f2104cb5-7d6d-523a-8acd-9075ced28439",
+      "name": "With vectors",
+      "parameters": {
+        "jsCode": "// Candidates with their embedding; without embeddings (no provider, outage, budget) only the wording check runs.\nconst e = $json, topics = (($('Candidates').first().json.result || {}).json || {}).topics || [];\nconst vecs = e && e.ok === true && e.result && Array.isArray(e.result.embeddings) ? e.result.embeddings : null;\nconst ok = !!vecs && vecs.length === topics.length;\nreturn [{ json: { topics: ok ? topics.map((t, i) => ({ ...t, embedding: vecs[i] })) : topics, model: ok ? e.model : null,\n  semantic: ok ? 'checked' : `skipped: ${(e && e.error && e.error.code) || 'no embeddings'}` } }];"
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
     }
   ],
   "settings": {

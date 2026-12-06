@@ -1,5 +1,7 @@
 import "server-only";
 
+import { createHash, timingSafeEqual } from "node:crypto";
+
 import { cookies } from "next/headers";
 
 import { config } from "@/server/config";
@@ -34,12 +36,22 @@ export function resetFailures(): void {
   failures = [];
 }
 
-export type LoginResult = "ok" | "wrong_password" | "not_configured";
+export type LoginResult = "ok" | "wrong_credentials" | "not_configured";
 
-export async function checkOperatorPassword(password: string): Promise<LoginResult> {
-  const stored = config().WEB_OPERATOR_PASSWORD_HASH;
-  if (!parseHash(stored)) return "not_configured";
-  return (await verifyPassword(password, stored)) ? "ok" : "wrong_password";
+/** Usernames compare case-insensitively, in constant time (digests of equal length). */
+function sameUsername(given: string, expected: string): boolean {
+  const digest = (s: string) => createHash("sha256").update(s.trim().toLowerCase(), "utf8").digest();
+  return timingSafeEqual(digest(given), digest(expected));
+}
+
+// One Operator (constitution XII): one username and one password hash from the environment. The password
+// is always checked, so a wrong username takes as long as a wrong password and the answer never says
+// which of the two was wrong.
+export async function checkOperatorLogin(username: string, password: string): Promise<LoginResult> {
+  const { WEB_OPERATOR_PASSWORD_HASH: stored, WEB_OPERATOR_USERNAME: expected } = config();
+  if (!parseHash(stored) || !expected) return "not_configured";
+  const passwordOk = await verifyPassword(password, stored);
+  return passwordOk && sameUsername(username, expected) ? "ok" : "wrong_credentials";
 }
 
 // For server components and route handlers (the proxy reads the cookie from the request directly).

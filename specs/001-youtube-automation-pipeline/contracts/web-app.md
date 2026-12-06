@@ -14,9 +14,11 @@ origin, and forward to the n8n webhooks in [review-webhooks.md](review-webhooks.
 | `WEB_N8N_API_KEY` | value of header `X-Ytauto-Key` |
 | `N8N_EDITOR_URL` | browser address of the n8n editor for execution links, e.g. `http://localhost:5678` |
 | `WEB_SESSION_SECRET` | seals the session cookie (≥ 32 bytes) |
+| `WEB_OPERATOR_USERNAME` | the single Operator's sign-in name (not secret; compared case-insensitively), written by `scripts/set-web-password.sh`; empty = sign-in refused |
 | `WEB_OPERATOR_PASSWORD_HASH` | scrypt hash of the Operator password (`scrypt:17:8:1:<salt>:<hash>`, written by `scripts/set-web-password.sh`); empty = sign-in refused with `503 operator_password_not_set` |
 | `WEB_ENABLE_TEST_ROUTES` | `1` only in the test stack: enables `POST /api/test/echo` (below); absent or `0` everywhere else |
 | `WORK_ROOT` | `/work` (read-only mount) |
+| `RENDERER_HEALTH_URL` | `http://renderer:8080/health` (health probe only, constitution XII) |
 | `NEXT_TELEMETRY_DISABLED` | `1` |
 
 No variable starts with `NEXT_PUBLIC_`.
@@ -25,7 +27,7 @@ No variable starts with `NEXT_PUBLIC_`.
 
 | Path | Shows | Actions (route) |
 | ---- | ----- | --------------- |
-| `/login` | password field | `POST /api/login` |
+| `/login` | username and password fields (show/hide password) | `POST /api/login` |
 | `/` | today's plan, videos by status, spend vs caps (`budget_status`), awaiting review, needs attention, recent publications, recent events | run niche discovery |
 | `/channels` | channels with status, last auth check, allocation, today's videos, spend | link "Register channel" → n8n onboarding form |
 | `/channels/[id]` | channel detail, niche, Drive folder, recent videos | verify, pause, resume, produce now (format) |
@@ -36,6 +38,9 @@ No variable starts with `NEXT_PUBLIC_`.
 | `/videos/[id]/content` | research sources, script, storyboard scenes, captions, metadata (read only) | — |
 | `/review` | videos `ready_for_review`, pending niches and links | — |
 | `/review/videos/[id]` | preview player with captions track, thumbnail, title, description, tags, duration, quality report, cost report vs cap, Drive links, synthetic-content toggle (default on) | decision form (carries shown hashes) |
+| `/operations` | service health (database, n8n, renderer, backups), production paused or disk low, held leases, last operator actions | pause / resume production, run today's plan, run housekeeping, check all channels, request a backup |
+| `/trends` | for 7, 30 or 90 days: spend per day by provider and by channel, videos to review and failed per day, per-channel spend, output and approval rate | — |
+| `/events` | event log filtered by type, level, channel and text, 50 per page | — |
 | `/settings` | schedule, mix, caps, thresholds, timezone, operator name, notify email | save |
 | `/settings/providers` | provider configs per capability and route, prices, quotas (with `confirmed`) | save one row |
 
@@ -44,11 +49,12 @@ No variable starts with `NEXT_PUBLIC_`.
 | Method and path | Body | Forwards to | Success |
 | --------------- | ---- | ----------- | ------- |
 | `GET /api/health` | — | — | `200 {"ok": true}` (no data, no auth) |
-| `POST /api/login` | `{password}` | — | `204` + session cookie; `401`; `429` after 5 failures in 15 min |
+| `POST /api/login` | `{username, password}` | — | `204` + session cookie; `401 invalid_credentials` ("Wrong username or password.", never which one); `429` after 5 failures in 15 min; `503` while no username or password is set |
 | `POST /api/logout` | — | — | `204`, cookie cleared |
 | `POST /api/decisions` | decision body of `/webhook/ui/decision` | `ui-review-decision` | n8n status and `{ok, code, message, ...}` |
 | `POST /api/actions` | action body of `/webhook/ui/action` | `ui-review-decision` | as n8n |
 | `POST /api/settings` | settings body of `/webhook/ui/settings` | `ui-settings` | as n8n |
+| `POST /api/operations` | operations body of `/webhook/ui/operations` | `ui-operations` | as n8n |
 | `GET /api/assets/{asset_id}/file` | — | — (reads `/work`) | file stream with `Range` (`206`, `416` for an unsatisfiable range); `404 file_missing` when the local copy is gone (page falls back to Drive link); `403 path_not_allowed` outside `/work`; `415 type_not_allowed` |
 | `POST /api/test/echo` | any JSON object | `test-ui-echo` (`/webhook/ui/echo`, test stack only) | `200 {ok, echo, key_header_present}`; `404` unless `WEB_ENABLE_TEST_ROUTES=1` |
 
@@ -81,3 +87,11 @@ connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; 
 (set by `src/proxy.ts`: Next.js bootstraps pages with inline scripts, which the nonce admits; every
 page is therefore rendered per request) · `X-Content-Type-Options: nosniff` ·
 `Referrer-Policy: no-referrer` · session cookie `HttpOnly; SameSite=Strict; Path=/`.
+
+## Admin layout (2026-12-06)
+
+Sidebar navigation on wide screens (top bar on narrow ones); light and dark themes following the
+system setting, with a toggle kept in the browser's local storage; live pages (`/`, `/monitor`,
+`/operations`) refresh every 20 seconds while visible, with a pause control. The `/videos`,
+`/topics` and `/events` lists take `q` (text search) and `page` (50 rows per page). On `/videos`,
+stopped videos can be selected for bulk retry or abandon.

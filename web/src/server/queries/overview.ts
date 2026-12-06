@@ -69,5 +69,7 @@ export async function overview() {
          LEFT JOIN topics t ON t.id = v.topic_id
         ORDER BY p.updated_at DESC, p.video_id DESC LIMIT 10`),
   ]);
-  return { day, summary, budget: budget!.s, channels, counts: counts!, events, publications };
+  const paused = await queryOne<{ paused: boolean }>(
+    `SELECT NOT coalesce((setting('scheduler_enabled') #>> '{}')::boolean, false) AS paused`);
+  return { day, summary, budget: budget!.s, channels, counts: counts!, events, publications, paused: paused?.paused ?? false };
 }

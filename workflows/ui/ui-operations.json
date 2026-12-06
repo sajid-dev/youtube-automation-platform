@@ -1,0 +1,505 @@
+{
+  "connections": {
+    "Channels input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check channels",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check body": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Valid?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check channels": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Started",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Daily plan": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan answer",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Empty input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Housekeeping",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Error answer": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Housekeeping": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Started",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Operations": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check body",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan answer": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Daily plan",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Record": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Recorded",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Error answer",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Recorded": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Route",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Route": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Empty input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Channels input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Respond",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Started": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Record",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Respond",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Operator admin dashboard controls (FR-1712, FR-1715; T132; contracts/review-webhooks.md /webhook/ui/operations). Webhook POST /webhook/ui/operations with Header Auth credential web-api-auth; JSON in and out. operator_operation() records every control as an operator_action event (data.source = web) and applies pause_production / resume_production (settings.scheduler_enabled), request_backup (settings.backup_requested_at) and retry_videos / abandon_videos (operator_recover per video, at most 50). run_daily_plan then runs main-daily-plan for today and waits; run_housekeeping and check_all_channels start ops-housekeeping and ops-auth-health without waiting (202).",
+  "id": "UiOperations0001",
+  "name": "ui-operations",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "WebApiAuthCred01",
+          "name": "web-api-auth"
+        }
+      },
+      "id": "06137327-fade-5a39-b0c1-bf5763433e26",
+      "name": "Operations",
+      "parameters": {
+        "authentication": "headerAuth",
+        "httpMethod": "POST",
+        "options": {},
+        "path": "ui/operations",
+        "responseMode": "responseNode"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "53bcb3eb-1e90-576f-b930-1c2023d47ae2"
+    },
+    {
+      "id": "f1cd3a5d-7766-5431-91ba-e4c1e635ba9e",
+      "name": "Check body",
+      "parameters": {
+        "jsCode": "const b = $json.body;\nconst answer = (message) => [{ json: { route: 'answer', http_status: 400, body: { ok: false, retryable: false, code: 'invalid_input', message } } }];\nif (b === null || typeof b !== 'object' || Array.isArray(b)) return answer('The body must be a JSON object.');\nconst SIMPLE = ['pause_production', 'resume_production', 'run_daily_plan', 'run_housekeeping', 'check_all_channels', 'request_backup'];\nconst BULK = ['retry_videos', 'abandon_videos'];\nif (![...SIMPLE, ...BULK].includes(b.action)) return answer('Unknown action.');\nconst allowed = BULK.includes(b.action) ? ['action', 'subject_ids'] : ['action'];\nconst extra = Object.keys(b).filter(k => !allowed.includes(k));\nif (extra.length) return answer(`Unexpected field: ${extra[0]}.`);\nif (BULK.includes(b.action)) {\n  const ids = b.subject_ids;\n  if (!Array.isArray(ids) || ids.length < 1 || ids.length > 50 || !ids.every(i => Number.isSafeInteger(i) && i > 0) || new Set(ids).size !== ids.length)\n    return answer('subject_ids must be 1 to 50 different video IDs.');\n}\nreturn [{ json: { route: 'apply', action: b.action, subject_ids: b.subject_ids ?? null } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "da9b0ec0-ed37-5633-b48a-29525bf58679",
+      "name": "Valid?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "599a0510-cb32-5e39-bf76-46f5b81d3135",
+              "leftValue": "={{ $json.route === 'apply' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "859ca32e-5f1e-5511-b55e-9dd8e6de4cea",
+      "name": "Record",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ action: $json.action, subject_ids: $json.subject_ids }), String($execution.id) ] }}"
+        },
+        "query": "-- The control's change and its event in one transaction (operator_operation).\nSELECT operator_operation($1::jsonb || jsonb_build_object('execution_id', $2::text)) AS r;"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "157ab125-3ec4-5c74-885c-bb5a33e559ba",
+      "name": "Recorded",
+      "parameters": {
+        "jsCode": "const r = $json.r, action = $('Check body').first().json.action;\nif (r.refuse) return [{ json: { route: 'answer', http_status: r.refuse[0], body: { ok: false, retryable: false, code: r.refuse[1], message: r.refuse[2] } } }];\nconst { refuse, ...body } = r;\nconst route = { run_daily_plan: 'plan', run_housekeeping: 'housekeeping', check_all_channels: 'channels' }[action] || 'answer';\nconst http_status = route === 'housekeeping' || route === 'channels' || action === 'request_backup' ? 202 : 200;\nreturn [{ json: { route, http_status, body: { ...body, ok: body.ok !== false } } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "e5d53c07-2a10-5ca0-95cc-db93c8057ab2",
+      "name": "Route",
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 4,
+        "output": "={{ ({ plan: 0, housekeeping: 1, channels: 2 })[$json.route] ?? 3 }}"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2
+    },
+    {
+      "id": "8545af65-fb2c-5943-9e1d-bc329afde611",
+      "name": "Plan input",
+      "parameters": {
+        "jsCode": "return [{ json: { date: $json.body.date } }];"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "9522be8c-a36b-5ed6-8e92-37675758422a",
+      "name": "Daily plan",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "MainDailyPlan001"
+        }
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "00034444-0c1d-5471-a27b-d79fd608ed02",
+      "name": "Plan answer",
+      "parameters": {
+        "jsCode": "const p = $json, base = $('Recorded').first().json;\nif (p.ok === false) return [{ json: { http_status: 422, body: { ok: false, retryable: false, code: (p.error && p.error.code) || 'plan_failed',\n  message: String((p.error && p.error.message) || 'The plan could not be made.').slice(0, 300) } } }];\nreturn [{ json: { http_status: 200, body: { ...base.body, plan: { status: p.status ?? null, created: (p.created || []).length, already_planned: !!p.already_planned } } } }];"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "6db6f224-9524-5d1c-abf7-8aab66cfb0f3",
+      "name": "Empty input",
+      "parameters": {
+        "jsCode": "return [{ json: {} }];"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "e29b9633-a035-52ef-ae77-b50373c065d0",
+      "name": "Housekeeping",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": false
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "OpsHousekeeping1"
+        }
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "fdc38bb0-9490-5ecf-906a-31aeed2b16f1",
+      "name": "Channels input",
+      "parameters": {
+        "jsCode": "return [{ json: {} }];"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "c3e5cad4-6678-5c79-b718-dc001f8211e3",
+      "name": "Check channels",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": false
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "OpsAuthHealth001"
+        }
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "fcbd9ae2-ba68-51a2-aec5-249ffdd15a65",
+      "name": "Started",
+      "parameters": {
+        "jsCode": "return [{ json: { http_status: 202, body: $('Recorded').first().json.body } }];"
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "3dc927f1-1820-5485-ab05-16d01b4e4ddb",
+      "name": "Error answer",
+      "parameters": {
+        "jsCode": "return [{ json: { http_status: 503, body: { ok: false, retryable: true, code: 'database_unavailable',\n  message: 'The database did not complete the action. Nothing was changed; try again.' } } }];"
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "8a55db3c-6230-56bd-aecb-684e81b846fb",
+      "name": "Respond",
+      "parameters": {
+        "options": {
+          "responseCode": "={{ $json.http_status }}"
+        },
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}"
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

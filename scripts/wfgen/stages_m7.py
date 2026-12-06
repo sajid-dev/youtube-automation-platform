@@ -192,3 +192,82 @@ w.link("Present?", "Local", "Download input")
 w.link("Download input", "Download")
 w.link("Download", "Downloaded")
 w.write("workflows/int/int-brand-file.json")
+
+# ================================================================================================ ui-operations
+w = Wf("UiOperations0001", "ui-operations",
+       "Operator admin dashboard controls (FR-1712, FR-1715; T132; contracts/review-webhooks.md /webhook/ui/operations). "
+       "Webhook POST /webhook/ui/operations with Header Auth credential web-api-auth; JSON in and out. operator_operation() "
+       "records every control as an operator_action event (data.source = web) and applies pause_production / "
+       "resume_production (settings.scheduler_enabled), request_backup (settings.backup_requested_at) and retry_videos / "
+       "abandon_videos (operator_recover per video, at most 50). run_daily_plan then runs main-daily-plan for today and "
+       "waits; run_housekeeping and check_all_channels start ops-housekeeping and ops-auth-health without waiting (202).")
+w.add("Operations", "n8n-nodes-base.webhook", 2,
+      {"authentication": "headerAuth", "httpMethod": "POST", "options": {}, "path": "ui/operations", "responseMode": "responseNode"},
+      credentials={"httpHeaderAuth": {"id": "WebApiAuthCred01", "name": "web-api-auth"}},
+      webhookId=str(uuid.uuid5(w.ns, "webhook/ui/operations")))
+w.code("Check body", r"""
+const b = $json.body;
+const answer = (message) => [{ json: { route: 'answer', http_status: 400, body: { ok: false, retryable: false, code: 'invalid_input', message } } }];
+if (b === null || typeof b !== 'object' || Array.isArray(b)) return answer('The body must be a JSON object.');
+const SIMPLE = ['pause_production', 'resume_production', 'run_daily_plan', 'run_housekeeping', 'check_all_channels', 'request_backup'];
+const BULK = ['retry_videos', 'abandon_videos'];
+if (![...SIMPLE, ...BULK].includes(b.action)) return answer('Unknown action.');
+const allowed = BULK.includes(b.action) ? ['action', 'subject_ids'] : ['action'];
+const extra = Object.keys(b).filter(k => !allowed.includes(k));
+if (extra.length) return answer(`Unexpected field: ${extra[0]}.`);
+if (BULK.includes(b.action)) {
+  const ids = b.subject_ids;
+  if (!Array.isArray(ids) || ids.length < 1 || ids.length > 50 || !ids.every(i => Number.isSafeInteger(i) && i > 0) || new Set(ids).size !== ids.length)
+    return answer('subject_ids must be 1 to 50 different video IDs.');
+}
+return [{ json: { route: 'apply', action: b.action, subject_ids: b.subject_ids ?? null } }];
+""")
+w.if_("Valid?", "={{ $json.route === 'apply' }}")
+w.pg("Record", """
+-- The control's change and its event in one transaction (operator_operation).
+SELECT operator_operation($1::jsonb || jsonb_build_object('execution_id', $2::text)) AS r;""",
+     replacement="={{ [ JSON.stringify({ action: $json.action, subject_ids: $json.subject_ids }), String($execution.id) ] }}")
+w.code("Recorded", r"""
+const r = $json.r, action = $('Check body').first().json.action;
+if (r.refuse) return [{ json: { route: 'answer', http_status: r.refuse[0], body: { ok: false, retryable: false, code: r.refuse[1], message: r.refuse[2] } } }];
+const { refuse, ...body } = r;
+const route = { run_daily_plan: 'plan', run_housekeeping: 'housekeeping', check_all_channels: 'channels' }[action] || 'answer';
+const http_status = route === 'housekeeping' || route === 'channels' || action === 'request_backup' ? 202 : 200;
+return [{ json: { route, http_status, body: { ...body, ok: body.ok !== false } } }];
+""")
+w.switch("Route", 4, "={{ ({ plan: 0, housekeeping: 1, channels: 2 })[$json.route] ?? 3 }}")
+w.code("Plan input", "return [{ json: { date: $json.body.date } }];")
+w.call("Daily plan", "MainDailyPlan001", onError="continueRegularOutput", alwaysOutputData=True)
+w.code("Plan answer", r"""
+const p = $json, base = $('Recorded').first().json;
+if (p.ok === false) return [{ json: { http_status: 422, body: { ok: false, retryable: false, code: (p.error && p.error.code) || 'plan_failed',
+  message: String((p.error && p.error.message) || 'The plan could not be made.').slice(0, 300) } } }];
+return [{ json: { http_status: 200, body: { ...base.body, plan: { status: p.status ?? null, created: (p.created || []).length, already_planned: !!p.already_planned } } } }];
+""")
+w.code("Empty input", "return [{ json: {} }];")
+w.call("Housekeeping", "OpsHousekeeping1", wait=False, onError="continueRegularOutput")
+w.code("Channels input", "return [{ json: {} }];")
+w.call("Check channels", "OpsAuthHealth001", wait=False, onError="continueRegularOutput")
+w.code("Started", "return [{ json: { http_status: 202, body: $('Recorded').first().json.body } }];")
+w.code("Error answer", r"""
+return [{ json: { http_status: 503, body: { ok: false, retryable: true, code: 'database_unavailable',
+  message: 'The database did not complete the action. Nothing was changed; try again.' } } }];
+""")
+w.add("Respond", "n8n-nodes-base.respondToWebhook", 1.1,
+      {"options": {"responseCode": "={{ $json.http_status }}"}, "respondWith": "json", "responseBody": "={{ $json.body }}"})
+w.link("Operations", "Check body")
+w.link("Check body", "Valid?")
+w.link("Valid?", "Record", "Respond")
+w.link("Record", "Recorded", "Error answer")
+w.link("Recorded", "Route")
+w.link("Route", "Plan input", "Empty input", "Channels input", "Respond")
+w.link("Plan input", "Daily plan")
+w.link("Daily plan", "Plan answer")
+w.link("Plan answer", "Respond")
+w.link("Empty input", "Housekeeping")
+w.link("Housekeeping", "Started")
+w.link("Channels input", "Check channels")
+w.link("Check channels", "Started")
+w.link("Started", "Respond")
+w.link("Error answer", "Respond")
+w.write("workflows/ui/ui-operations.json")

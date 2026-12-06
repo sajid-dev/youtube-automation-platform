@@ -547,6 +547,24 @@ Migration `20261205000015_reliability.sql`; tests in `tests/db/test_reliability.
 | `housekeeping(free_bytes)` | Frees expired leases, records the disk state, returns reminders, undelivered mail and old work folders |
 | `apply_settings(jsonb)` | All changes of one `ui-settings` request or none; caps, allocations and secret-free fields enforced |
 
+## Admin dashboard (2026-12-06)
+
+Migration `20261206000016_admin_dashboard.sql`; tests in `tests/db/test_admin_dashboard.py`.
+Setting `backup_requested_at` (timestamp string or null). Function
+`operator_operation(jsonb) → jsonb`: the `ui-operations` controls above (pause and resume set
+`scheduler_enabled`; bulk retry and abandon call `operator_recover()` per video) and the event for
+each. The backup service logs `backup_done` and `backup_failed` events.
+
+## Topic embeddings (2026-12-06)
+
+Migration `20261206000017_topic_embeddings.sql`; tests in `tests/db/test_embeddings.py`. Extension
+`vector` (pgvector 0.8.7, created by the database superuser: `db/init` on a new volume,
+`scripts/setup-extensions.sh` on an existing one; the migration stops with `pgvector_missing`
+otherwise). `topics` gains `embedding vector(1024)` and `embedding_model`, with an HNSW cosine index.
+`provider_configs.capability` gains `embedding` (mock and `voyage` rows, inactive);
+`provider_pricing.unit` gains `embed_mtok` (USD per million tokens). Setting
+`semantic_similarity_threshold` 0.88 (0.5–0.99).
+
 ## Validation rules from the spec (where enforced)
 
 | Rule | Enforced by |

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ActionBody, DecisionBody, SettingsBody } from "@/server/schemas";
+import { ActionBody, DecisionBody, OperationsBody, SettingsBody } from "@/server/schemas";
 
 const H = "a".repeat(64);
 const video = { subject_type: "video", subject_id: 42, contains_synthetic_media: true, video_sha256: H, metadata_sha256: H };
@@ -43,6 +43,22 @@ describe("action body", () => {
       { action: "retry_video" }, { action: "run_niche_discovery", subject_id: 1 }, null, "x"]) {
       expect(ActionBody.safeParse(body).success).toBe(false);
     }
+  });
+});
+
+describe("operations body", () => {
+  it("accepts the controls and bulk recovery", () => {
+    for (const body of [{ action: "pause_production" }, { action: "request_backup" }, { action: "retry_videos", subject_ids: [1, 2] }])
+      expect(OperationsBody.safeParse(body).success).toBe(true);
+  });
+  it.each<[unknown, string]>([
+    [{ action: "retry_videos", subject_ids: [] }, "no IDs"],
+    [{ action: "retry_videos", subject_ids: Array.from({ length: 51 }, (_, i) => i + 1) }, "over 50"],
+    [{ action: "retry_videos", subject_ids: [1, 1] }, "duplicates"],
+    [{ action: "pause_production", subject_ids: [1] }, "IDs on a control"],
+    [{ action: "approve_videos", subject_ids: [1] }, "no bulk approval"],
+  ])("rejects %j (%s)", (body: unknown) => {
+    expect(OperationsBody.safeParse(body).success).toBe(false);
   });
 });
 

@@ -1,27 +1,23 @@
 <!--
 Sync Impact Report
-- Version change: 1.0.0 → 1.1.0 (MINOR)
-- Reason: the approved Next.js web application (PROJECT_REQUIREMENTS.md "Next.js Web Application —
-  Approved Architecture Update") adds one service and one localhost port. Nothing is removed or
-  redefined incompatibly; every deployment compliant with 1.0.0 stays compliant. No fixed stack
-  component is replaced (n8n, PostgreSQL, Drive, FFmpeg service, Docker Compose all remain).
+- Version change: 1.1.0 → 1.2.0 (MINOR)
+- Reason: the Operator approved an admin dashboard in the web application on 2026-12-06
+  (PROJECT_REQUIREMENTS.md "Operator Admin Dashboard — Approved Update"). Guidance in XII is
+  materially expanded and the out-of-scope list is narrowed. Nothing is removed or redefined
+  incompatibly; every deployment compliant with 1.1.0 stays compliant.
 - Modified principles:
-  - I. Modular n8n Workflow Design: web application may only trigger workflows via `ui-` webhooks
-  - III. Secure Credential Handling: web secrets, browser-code and provider-key rules (stronger)
-  - V. Human Approval Before Public Exposure: approvals written only by the n8n decision workflow
-    after the hash re-check (stronger)
-  - IX. PostgreSQL Data Integrity: read-only database role for the web application
-  - X. Docker Deployment & Operational Reliability: `web` service added; n8n and web ports may be
-    published, bound to 127.0.0.1 only
-  - XI. Testing, Documentation & Observability: web tests and runbook required
-- Added sections: Principle XII. Local Web Application (Interface Only)
-- Modified sections: Scope, Stack & Production Constraints (fixed stack, out of scope);
-  Development Workflow & Quality Gates (Principles I–XII)
+  - XII. Local Web Application (Interface Only): adds the Operator admin dashboard (operations
+    controls, charts over at most 90 days, admin layout, bulk retry/abandon of at most 50 stopped
+    videos) and read-only health probes of n8n and the renderer; write path, read-only role, single
+    sign-in and secret rules unchanged; approvals stay one subject per request (stronger wording)
+- Added sections: none
+- Modified sections: Scope, Stack & Production Constraints (out of scope narrowed)
 - Removed sections: none
+- NON-NEGOTIABLE principles III, IV, V, VII: unchanged
 - Dependent artifacts (not changed by this command):
-  ⚠ specs/001-youtube-automation-pipeline/plan.md: Constitution Check rows X and Scope still say
-    "Blocked / Amendment required"; header still cites v1.0.0
-  ⚠ specs/001-youtube-automation-pipeline/tasks.md: T111 still open; header cites v1.0.0
+  ⚠ PROJECT_REQUIREMENTS.md: record the approved update; "extensive administration dashboards"
+  ⚠ specs/001-youtube-automation-pipeline/spec.md, plan.md, tasks.md, contracts/web-app.md:
+    dashboard requirements, Constitution Check, tasks
   ✅ .specify/templates/*: read the constitution at run time; no change needed
 - Deferred TODOs: none
 -->
@@ -264,7 +260,8 @@ Rationale: one implementation per integration means one place to fix, test, and 
 
 The Next.js + TypeScript web application is the Operator's interface: production overview, niche
 and channel-link review, video review and approval, channel management, topic and content views,
-workflow monitoring and production history, and schedule, budget, and provider settings.
+workflow monitoring and production history, schedule, budget, and provider settings, and the
+Operator admin dashboard described below.
 
 - It reads state from PostgreSQL through the read-only role (IX) and changes state only by calling
   authenticated n8n `ui-` webhooks (I). Each webhook MUST authenticate the caller with a shared
@@ -277,6 +274,17 @@ workflow monitoring and production history, and schedule, budget, and provider s
   session. There is one Operator sign-in; user accounts and roles are out of scope.
 - Files shown for preview MUST be limited to recorded assets inside the working volume, mounted
   read-only.
+- The Operator admin dashboard MAY provide: operations controls (pause and resume all production,
+  run today's plan, run housekeeping, check every channel's authorization, request a backup);
+  charts and trends over at most the last 90 days, computed on request from the existing tables
+  (no second copy of the data, IX); an admin layout (navigation, dark mode, automatic refresh,
+  searchable paged tables); and bulk retry or abandon of stopped videos, at most 50 per request,
+  each video handled by exactly the rules of the single action. Every dashboard control is an
+  authenticated `ui-` webhook call like any other change.
+- Approvals, rejections and publish decisions MUST stay one subject per request; no bulk or
+  default decision exists (V).
+- The web server MAY read the health endpoints of n8n and the renderer over the internal network
+  (GET, no production data). It MUST NOT call any other renderer endpoint.
 
 Rationale: a thin, read-mostly interface keeps n8n the only place where work and rules run, so the
 interface cannot become a second, unreviewed path around approvals, budgets, or credentials.
@@ -288,9 +296,9 @@ service, a Next.js + TypeScript web application as the Operator interface, Docke
 local machine. Replacing any of these is a MAJOR amendment.
 
 **Out of scope** unless a later amendment justifies it: commercial SaaS features, multi-tenant
-design, multiple user accounts, enterprise RBAC, admin dashboards or business-intelligence tooling
-beyond the web application's overview and history (XII), additional microservices, Kubernetes or
-cloud orchestration, and paid observability or secrets SaaS. New web application features MUST
+design, multiple user accounts, enterprise RBAC, business-intelligence tooling beyond the admin
+dashboard's charts (XII), data export to or external analytics services, additional microservices,
+Kubernetes or cloud orchestration, and paid observability or secrets SaaS. New web application features MUST
 stay within XII and be justified in the feature's `plan.md`.
 
 **Simplicity**: each new service, container, or external dependency MUST be justified in the
@@ -344,4 +352,4 @@ change only by amendment. The operator SHOULD review this constitution against t
 at least once per quarter and after any incident involving cost overrun, wrong-channel upload,
 unapproved publication, or credential exposure.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
+**Version**: 1.2.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-06

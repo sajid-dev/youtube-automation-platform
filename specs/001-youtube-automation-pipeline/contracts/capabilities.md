@@ -213,6 +213,17 @@ downloads it with `int-drive-file` `download_channel_file` (only files named in 
 branding, only into a `brand/` folder). `path` is null without a usable file (SVG logos cannot be
 drawn). Used by `stage-thumbnail` (logo, font) and `stage-render` (logo).
 
+## `cap-embed` (2026-12-06)
+
+Input `{channel_id, video_id?, stage_run_id?, texts (1–64, ≤ 8,000 characters each), input_type?
+(document | query), route?, dry_run?}` → `{ok, result {embeddings, dimensions: 1024, tokens},
+provider, model, usage {embed_mtok}, cost, error}`. Reserved and settled through `int-budget`.
+Providers: `mock` (deterministic hashed words), `voyage` (`POST https://api.voyageai.com/v1/embeddings`
+with `output_dimension` 1024, credential `voyage-api`). Errors: `provider_not_configured`,
+`provider_not_supported`, `invalid_config` (dimension other than 1024), `invalid_output`, the usual
+HTTP mapping. **The live Voyage AI call is unverified.** `stage-topic-select` uses it for the meaning
+check and skips that check (`semantic_check: "skipped: <code>"`) when it fails.
+
 ## Mock provider (all capabilities)
 
 Returns fixture files from `/data/fixtures/<capability>/` (copied to the requested path), fixed

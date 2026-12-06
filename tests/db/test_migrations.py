@@ -32,6 +32,7 @@ def test_all_migrations_up_down_up_on_empty_database(stack, db):
     owner = stack.env["YTAUTO_DB_USER"]
     db.run(f"DROP DATABASE IF EXISTS {SCRATCH_DB}", user="postgres", db="postgres")
     db.run(f"CREATE DATABASE {SCRATCH_DB} OWNER {owner}", user="postgres", db="postgres")
+    db.run("CREATE EXTENSION vector", user="postgres", db=SCRATCH_DB)  # as on a new volume (db/init)
     try:
         up = _dbmate(stack, "migrate")
         assert up.returncode == 0, up.stderr + up.stdout

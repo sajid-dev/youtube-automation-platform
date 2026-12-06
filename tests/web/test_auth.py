@@ -14,7 +14,8 @@ APIS = [("POST", "/api/actions"), ("POST", "/api/decisions"), ("POST", "/api/set
 def test_public_endpoints(anon):
     assert anon.get("/api/health").json() == {"ok": True}
     login = anon.get("/login")
-    assert login.status == 200 and "Operator password" in login.text
+    html = login.text.lower()  # React writes autoComplete; HTML attributes are case-insensitive
+    assert login.status == 200 and 'autocomplete="username"' in html and 'autocomplete="current-password"' in html
 
 
 @pytest.mark.parametrize("path", PAGES)
@@ -40,6 +41,11 @@ def test_wrong_password_is_refused(anon):
     r = anon.login("definitely not the password")
     assert r.status == 401 and r.json()["code"] == "invalid_credentials"
     assert anon.cookie is None
+
+
+def test_wrong_username_is_refused_like_a_wrong_password(anon, web_password):
+    r = anon.login(web_password, username="someone-else")
+    assert r.status == 401 and r.json()["message"] == "Wrong username or password." and anon.cookie is None
 
 
 def test_sign_in_sets_a_protected_cookie_and_opens_pages(anon, web_password):

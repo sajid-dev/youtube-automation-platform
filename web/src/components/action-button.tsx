@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { m, StatusMessage } from "@/components/motion";
+
 // Sends one operator action to POST /api/actions (forwarded to n8n ui-review-decision) and shows
 // the answer. The button never changes data itself; n8n does, and the page re-reads the database.
 export function ActionButton({ body, label, confirm, secondary }: {
@@ -34,14 +36,10 @@ export function ActionButton({ body, label, confirm, secondary }: {
 
   return (
     <span className="action">
-      <button type="button" className={secondary ? "secondary" : undefined} onClick={run} disabled={busy}>
+      <m.button type="button" className={secondary ? "secondary" : undefined} onClick={run} disabled={busy} whileTap={{ scale: 0.97 }}>
         {busy ? "Working…" : label}
-      </button>
-      {message ? (
-        <span role="status" className={message.ok ? "ok-text" : "error-text"}>
-          {message.text}
-        </span>
-      ) : null}
+      </m.button>
+      <StatusMessage message={message} />
     </span>
   );
 }

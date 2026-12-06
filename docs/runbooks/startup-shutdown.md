@@ -115,3 +115,22 @@ limited by encoding). The `render_quality` setting (`crf`, `preset`) trades size
 
 [failure-recovery.md](failure-recovery.md) · [backup-restore.md](backup-restore.md) ·
 [credential-rotation.md](credential-rotation.md) · [provider-pricing.md](provider-pricing.md)
+
+## Upgrading to the pgvector database image (2026-12-06)
+
+The `postgres` service is now built from `db/postgres/` (the same official image plus pgvector). On an
+installation created before that, enable the extension once, then start everything:
+
+```bash
+docker compose up -d --build --wait postgres
+```
+
+```bash
+scripts/setup-extensions.sh
+```
+
+```bash
+docker compose up -d --build --wait
+```
+
+If `migrate` stops with `pgvector_missing`, the second step was skipped.

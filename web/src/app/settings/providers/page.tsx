@@ -7,9 +7,9 @@ import { providersPage } from "@/server/queries/settings";
 export const metadata: Metadata = { title: "Providers" };
 export const dynamic = "force-dynamic";
 
-const CAPABILITIES = ["llm", "web_research", "image", "video_clip", "tts"];
+const CAPABILITIES = ["llm", "web_research", "image", "video_clip", "tts", "embedding"];
 const UNITS = ["input_mtok", "output_mtok", "cache_read_mtok", "cache_write_mtok", "web_search_1k", "image",
-  "video_second", "tts_1k_chars"];
+  "video_second", "tts_1k_chars", "embed_mtok"];
 
 const CONFIG_FIELDS: SettingsField[] = [
   { name: "provider", label: "provider", type: "text" },

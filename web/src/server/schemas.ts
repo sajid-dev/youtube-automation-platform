@@ -85,7 +85,7 @@ export const SettingsBody = z
       kind: z.literal("provider_config"),
       changes: z.object({
         id: id.optional(),
-        capability: z.enum(["llm", "web_research", "image", "video_clip", "tts"]),
+        capability: z.enum(["llm", "web_research", "image", "video_clip", "tts", "embedding"]),
         route: text(64),
         channel_id: id.nullish(),
         provider: text(64),
@@ -101,7 +101,7 @@ export const SettingsBody = z
         provider: text(64),
         model: text(200),
         unit: z.enum(["input_mtok", "output_mtok", "cache_read_mtok", "cache_write_mtok", "web_search_1k", "image",
-          "video_second", "tts_1k_chars"]),
+          "video_second", "tts_1k_chars", "embed_mtok"]),
         usd_per_unit: z.number().nonnegative().max(1_000_000),
         effective_from: z.iso.date(),
       }).strict(),
@@ -119,6 +119,16 @@ export const SettingsBody = z
     }).strict(),
   ])
   .refine(noSecrets, NO_SECRETS);
+
+// POST /api/operations -> n8n /webhook/ui/operations (admin dashboard, FR-1712, FR-1715).
+export const OperationsBody = z.union([
+  z.object({ action: z.enum(["pause_production", "resume_production", "run_daily_plan", "run_housekeeping",
+    "check_all_channels", "request_backup"]) }).strict(),
+  z.object({
+    action: z.enum(["retry_videos", "abandon_videos"]),
+    subject_ids: z.array(id).min(1).max(50).refine((ids) => new Set(ids).size === ids.length, "IDs must be different"),
+  }).strict(),
+]);
 
 export const EchoBody = z.record(z.string(), z.json());
 

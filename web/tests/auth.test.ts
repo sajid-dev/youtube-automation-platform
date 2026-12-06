@@ -124,8 +124,25 @@ describe("login and logout routes", () => {
   it("refuses sign-in while no password hash is set", async () => {
     applyTestEnv({ WEB_OPERATOR_PASSWORD_HASH: "" });
     resetConfigForTests();
-    const res = await login({ password: "whatever-it-is" });
+    const res = await login({ username: "operator", password: "whatever-it-is" });
     expect(res.status).toBe(503);
+  });
+
+  it("refuses sign-in while no username is set", async () => {
+    applyTestEnv({ WEB_OPERATOR_USERNAME: "", WEB_OPERATOR_PASSWORD_HASH: await hashPassword("right password here", { log2N: 14, r: 8, p: 1 }) });
+    resetConfigForTests();
+    expect((await login({ username: "operator", password: "right password here" })).status).toBe(503);
+  });
+
+  it("needs both the username and the password, and never says which was wrong", async () => {
+    applyTestEnv({ WEB_OPERATOR_USERNAME: "Sajid", WEB_OPERATOR_PASSWORD_HASH: await hashPassword("right password here", { log2N: 14, r: 8, p: 1 }) });
+    resetConfigForTests();
+    const wrongName = await login({ username: "someone", password: "right password here" });
+    const wrongPassword = await login({ username: "sajid", password: "nope nope nope" });
+    expect([wrongName.status, wrongPassword.status]).toEqual([401, 401]);
+    expect((await wrongName.json()).message).toBe((await wrongPassword.json()).message);
+    expect((await login({ username: " SAJID ", password: "right password here" })).status).toBe(204); // case and spaces ignored
+    expect((await login({ password: "right password here" })).status).toBe(400); // username required
   });
 
   it("signs in, rejects a wrong password, throttles the sixth failure, never logs the password", async () => {
@@ -133,14 +150,14 @@ describe("login and logout routes", () => {
     resetConfigForTests();
 
     expect((await login({ pw: "x" })).status).toBe(400);
-    expect((await login({ password: "x" }, "text/plain")).status).toBe(400);
+    expect((await login({ username: "operator", password: "x" }, "text/plain")).status).toBe(400);
 
-    const ok = await login({ password: "right password here" });
+    const ok = await login({ username: "operator", password: "right password here" });
     expect(ok.status).toBe(204);
     expect(ok.headers.get("set-cookie")).toMatch(/ytauto_session=.+; Path=\/; .*HttpOnly; SameSite=strict/i);
 
-    for (let i = 0; i < 5; i++) expect((await login({ password: `wrong-${i}` })).status).toBe(401);
-    const blocked = await login({ password: "right password here" });
+    for (let i = 0; i < 5; i++) expect((await login({ username: "operator", password: `wrong-${i}` })).status).toBe(401);
+    const blocked = await login({ username: "operator", password: "right password here" });
     expect(blocked.status).toBe(429);
     expect(Number(blocked.headers.get("retry-after"))).toBeGreaterThan(0);
 

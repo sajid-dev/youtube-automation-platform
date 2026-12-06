@@ -127,6 +127,24 @@ Refusals are `422 settings_invalid` with the reason; nothing of the request is s
 `stage_workflows`, `prompt_versions` and mock settings cannot be changed here. Implemented in
 Milestone 7 (`ui-settings`).
 
+## `POST /webhook/ui/operations` (`ui-operations`, 2026-12-06)
+
+```json
+{"action": "retry_videos", "subject_ids": [41, 42]}
+```
+
+| `action` | Body | Effect | Answer |
+| -------- | ---- | ------ | ------ |
+| `pause_production` / `resume_production` | — | `settings.scheduler_enabled` false / true (the production tick, housekeeping and the daily authorization check stop or run) | `200 {ok, scheduler_enabled}` |
+| `run_daily_plan` | — | runs `main-daily-plan` for today (repeating it adds nothing) | `200 {ok, plan}` |
+| `run_housekeeping` | — | starts `ops-housekeeping` | `202` |
+| `check_all_channels` | — | starts `ops-auth-health` for every channel | `202` |
+| `request_backup` | — | sets `settings.backup_requested_at`; the backup service takes a backup within about a minute | `202` |
+| `retry_videos` / `abandon_videos` | `subject_ids`: 1–50 distinct video IDs | `operator_recover()` for each video in turn | `200 {ok, results: [{video_id, ok, status?, code?, message}]}`; `ok` is false when any video was refused |
+
+Every accepted request logs `operator_action` with `data.source = "web"`. Unknown actions, extra
+fields or more than 50 IDs → `400 invalid_input`.
+
 ## Forms kept in n8n
 
 - `ui-channel-onboarding` (n8n Form, Basic Auth `review-basic-auth`), unchanged since Milestone 2:

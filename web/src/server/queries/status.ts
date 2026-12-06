@@ -60,18 +60,22 @@ export async function statusSummary(date: string, channelId?: number) {
   return { date, plan, byStatus, videos };
 }
 
-export type VideoFilters = { channelId?: number; date?: string; status?: string; format?: string };
+export type VideoFilters = { channelId?: number; date?: string; status?: string; format?: string; q?: string; page?: number; stopped?: boolean };
+export const VIDEO_PAGE_SIZE = 50;
 
-export async function listVideos(filters: VideoFilters, limit = 200): Promise<VideoSummary[]> {
+export async function listVideos(filters: VideoFilters, limit = VIDEO_PAGE_SIZE): Promise<VideoSummary[]> {
   return query<VideoSummary>(
     `SELECT ${VIDEO_COLUMNS} ${VIDEO_FROM}
       WHERE ($1::bigint IS NULL OR v.channel_id = $1::bigint)
         AND ($2::date IS NULL OR v.production_date = $2::date)
         AND ($3::text IS NULL OR v.status::text = $3::text)
         AND ($4::text IS NULL OR v.format::text = $4::text)
+        AND ($6::text IS NULL OR coalesce(v.title, t.title, '') ILIKE '%' || $6 || '%' OR v.id::text = $6)
+        AND (NOT $8::boolean OR v.status::text IN ('failed', 'quality_failed', 'budget_blocked'))
       ORDER BY v.production_date DESC, v.slot_number, v.id
-      LIMIT $5`,
-    [filters.channelId ?? null, filters.date ?? null, filters.status ?? null, filters.format ?? null, limit]);
+      LIMIT $5 OFFSET $7`,
+    [filters.channelId ?? null, filters.date ?? null, filters.status ?? null, filters.format ?? null, limit,
+      filters.q ?? null, ((filters.page ?? 1) - 1) * limit, filters.stopped === true]);
 }
 
 export type RunningStage = {

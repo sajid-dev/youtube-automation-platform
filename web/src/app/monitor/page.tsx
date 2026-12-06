@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AutoRefresh } from "@/components/auto-refresh";
 import { ExecutionLink } from "@/components/execution-link";
 import { StatusBadge } from "@/components/status-badge";
 import { formatDateTime, label } from "@/lib/format";
@@ -13,8 +14,8 @@ export default async function MonitorPage() {
   const [{ running, leases, failures }, workflows] = await Promise.all([activeWork(), stageWorkflows()]);
   return (
     <>
-      <h1>Monitor</h1>
-      <p className="muted">Current state from the database at {formatDateTime(new Date())}. Reload to refresh.</p>
+      <div className="page-head"><h1>Monitor</h1><AutoRefresh /></div>
+      <p className="muted">Current state from the database at {formatDateTime(new Date())}.</p>
 
       <h2>Running and waiting stages</h2>
       {running.length === 0 ? <p className="muted">Nothing is running.</p> : (

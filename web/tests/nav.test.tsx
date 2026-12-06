@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 let pathname = "/";
 vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
+vi.mock("@/components/motion", () => ({ m: { span: (p: { className?: string }) => <span className={p.className} /> } }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
     <a href={href} {...rest}>
@@ -17,7 +18,7 @@ const { Nav, NAV_ITEMS, isCurrent, visibleNavItems } = await import("@/component
 describe("navigation", () => {
   it("lists every section in the agreed order", () => {
     expect(NAV_ITEMS.map((i) => i.label)).toEqual([
-      "Overview", "Review", "Channels", "Niches", "Topics", "Videos", "Monitor", "Settings",
+      "Overview", "Review", "Videos", "Monitor", "Channels", "Niches", "Topics", "Trends", "Events", "Operations", "Settings",
     ]);
   });
 

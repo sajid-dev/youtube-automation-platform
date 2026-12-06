@@ -13,7 +13,10 @@ x-logging: &logging
 
 services:
   postgres:
-    image: postgres:17.12-alpine
+    # Official postgres:17.12-alpine plus the pgvector extension (db/postgres/Dockerfile, pinned release).
+    build:
+      context: ./db/postgres
+    image: ytauto-postgres:17.12-pgvector0.8.7
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
@@ -169,7 +172,11 @@ services:
       WEB_SESSION_SECRET: ${WEB_SESSION_SECRET:?set WEB_SESSION_SECRET in .env (scripts/init-env.sh adds it)}
       # Empty until scripts/set-web-password.sh runs; sign-in is refused while it is empty.
       WEB_OPERATOR_PASSWORD_HASH: ${WEB_OPERATOR_PASSWORD_HASH:-}
+      # Empty until scripts/set-web-password.sh runs; sign-in is refused while it is empty.
+      WEB_OPERATOR_USERNAME: ${WEB_OPERATOR_USERNAME:-}
       WORK_ROOT: /work
+      # Health probe only (constitution XII): the operations page shows whether the renderer answers.
+      RENDERER_HEALTH_URL: http://renderer:8080/health
       NEXT_TELEMETRY_DISABLED: "1"
     volumes:
       - work:/work:ro

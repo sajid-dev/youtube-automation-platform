@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { StatusBadge } from "@/components/status-badge";
-import { enumParam, formatDateTime, intParam, label } from "@/lib/format";
+import { Pager } from "@/components/pager";
+import { enumParam, formatDateTime, intParam, label, pageParam, textParam } from "@/lib/format";
 import { listTopics, TOPIC_STATUSES } from "@/server/queries/content";
 import { channelOptions } from "@/server/queries/status";
 
@@ -13,11 +14,15 @@ export default async function TopicsPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const channelId = intParam(sp.channel);
   const status = enumParam(sp.status, TOPIC_STATUSES);
-  const [topics, channels] = await Promise.all([listTopics(channelId, status), channelOptions()]);
+  const q = textParam(sp.q);
+  const page = pageParam(sp.page);
+  const [rows, channels] = await Promise.all([listTopics(channelId, status, 51, q, page), channelOptions()]);
+  const topics = rows.slice(0, 50);
   return (
     <>
       <h1>Topics</h1>
       <form className="filters" method="get" role="search" aria-label="Filter topics">
+        <label>Search<input type="search" name="q" defaultValue={q ?? ""} placeholder="Title" /></label>
         <label>Channel
           <select name="channel" defaultValue={channelId ?? ""}>
             <option value="">All</option>
@@ -50,6 +55,7 @@ export default async function TopicsPage({ searchParams }: { searchParams: Promi
           </table>
         </div>
       )}
+      <Pager path="/topics" params={{ q, channel: channelId?.toString(), status }} page={page} more={rows.length > 50} />
     </>
   );
 }

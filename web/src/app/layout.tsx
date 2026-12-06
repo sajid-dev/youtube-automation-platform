@@ -1,8 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
+import { MotionProvider } from "@/components/motion";
 import { Nav } from "@/components/nav";
 import { SignOut } from "@/components/sign-out";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { currentSession } from "@/server/auth";
 
 import "./globals.css";
@@ -16,28 +18,31 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+export const viewport: Viewport = { width: "device-width", initialScale: 1, colorScheme: "light dark" };
+
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const signedIn = (await currentSession()) !== null;
   return (
     <html lang="en">
-      <body>
+      <body className={signedIn ? "app" : "app signed-out"}>
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <header className="site-header">
-          <span className="brand">YouTube Automation</span>
+        <MotionProvider>
           {signedIn ? (
-            <>
+            <aside className="sidebar">
+              <div className="brand"><span className="brand-mark" aria-hidden="true" />YouTube Automation</div>
               <Nav />
-              <div className="header-end">
+              <div className="sidebar-end">
+                <ThemeToggle />
                 <SignOut />
               </div>
-            </>
+            </aside>
           ) : null}
-        </header>
-        <main id="main" tabIndex={-1}>
-          {children}
-        </main>
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
+        </MotionProvider>
       </body>
     </html>
   );

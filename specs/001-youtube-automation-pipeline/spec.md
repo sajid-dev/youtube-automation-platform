@@ -276,6 +276,13 @@ and API is refused.
    automation engine's execution record.
 5. **Given** the Operator changes a cap above the approved maximum in the settings page, **When**
    they save, **Then** the change is refused with the reason and the old value stays.
+6. **Given** production is running, **When** the Operator pauses it on the operations page, **Then**
+   no new video is claimed until they resume it, and both actions appear in the event log.
+7. **Given** several failed videos, **When** the Operator retries them together, **Then** each one
+   continues from its failed stage and the answer lists the outcome per video.
+8. **Given** the last 30 days of production, **When** the Operator opens the trends page, **Then**
+   spend, output, failures and approval rates are charted per day and per channel and match the
+   stored records.
 
 ---
 
@@ -1014,12 +1021,36 @@ requests passed to the orchestrator.
 - **FR-1711**: Previews MUST be served only to a signed-in Operator and only for files recorded as
   assets of a video; when the working copy is gone the page MUST link to the Drive copy instead.
 
+*Operator admin dashboard (approved 2026-12-06, constitution v1.2.0)*
+
+- **FR-1712**: An operations page MUST let the Operator pause and resume all scheduled production,
+  run today's plan now, run housekeeping, check every channel's authorization, and request a
+  database backup; each control MUST be carried out by the orchestrator (FR-1703) and recorded as
+  an event.
+- **FR-1713**: The operations page MUST show the health of the database, the orchestrator, the
+  renderer and the backups (newest backup and whether the last one failed), whether production is
+  paused or stopped for low disk space, and held leases.
+- **FR-1714**: A trends page MUST chart, for the last 7, 30 or 90 days: spend per day by provider and
+  by channel, videos that reached review and videos that failed per day, and per channel the spend,
+  videos produced and approval rate. Figures MUST be computed from the existing tables at request
+  time (FR-1704).
+- **FR-1715**: The Operator MUST be able to retry or abandon up to 50 stopped videos (failed,
+  quality-failed or budget-blocked) in one request; each video MUST get exactly the result of the
+  single action, and the answer MUST list the outcome per video. Approvals and rejections stay one
+  video per request (BR-1201).
+- **FR-1716**: The web application MUST provide sidebar navigation, a light and a dark theme,
+  automatic refresh of live pages that the Operator can pause, and search and paging on the video,
+  topic and event lists, including an event log filtered by type, level and channel.
+
 **Business rules**
 
 - **BR-1701**: The web application adds no approval path of its own: there is still no automatic
   approval (BR-1201), and publishing still re-checks the approval immediately before any privacy
   change (FR-1303).
 - **BR-1702**: One Operator, one sign-in; no user accounts, roles, or tenants (Out of Scope).
+- **BR-1703**: Dashboard controls add no new rule of their own: a bulk retry, a paused scheduler or a
+  requested backup behaves exactly like the same change made one item at a time or by the
+  orchestrator's schedule.
 
 **Failure scenarios**: orchestrator unavailable (pages still show stored state; requested changes
 are refused with a clear message and nothing is recorded); database unavailable (pages show an
@@ -1034,6 +1065,12 @@ version); repeated failed sign-ins (slowed down and logged).
 - **AC-1703**: No secret value appears in browser-delivered code or responses (automated check).
 - **AC-1704**: Production history for any video matches its stage-run, event, cost, and publication
   records.
+- **AC-1705**: Pausing production from the operations page stops the scheduled tick from claiming
+  videos until it is resumed, and both are recorded as events.
+- **AC-1706**: A bulk retry of stopped videos gives each video the same status and attempts as
+  retrying it alone; a video that cannot be retried is reported and the others proceed.
+- **AC-1707**: For any range, the trends page's spend total equals the sum of the cost entries in that
+  range, and its counts equal the matching events.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -1118,8 +1155,8 @@ version); repeated failed sign-ins (slowed down and logged).
 
 - Commercial SaaS features, multiple tenants, user accounts, roles, and permission systems (the
   web application has a single Operator sign-in).
-- Analytics dashboards and business intelligence beyond the daily summary and the web
-  application's production overview and history (F17).
+- Business intelligence beyond the admin dashboard's charts (F17, FR-1714), data export, and external
+  analytics services.
 - Automatic YouTube channel creation.
 - Comment moderation, community posts, and audience engagement.
 - Additional services or cloud infrastructure beyond the local Docker setup.

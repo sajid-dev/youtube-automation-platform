@@ -31,7 +31,8 @@ The full specification is in [specs/001-youtube-automation-pipeline/](specs/001-
 | 5 | FFmpeg rendering, validation, Drive archival, manifests and cost reports | Done |
 | 6 | Approval, YouTube upload and publishing | Done with the mock channel adapter |
 | 7 | Reliability, backups, final end-to-end tests, documentation | Mostly done; live-provider run, full restore check and final quality gate open |
-| Web | Next.js Operator interface | Done |
+| Duplicate topics | pg_trgm wording check plus pgvector meaning check (embeddings via Voyage AI, optional) | Done with mock embeddings; Voyage AI not verified live |
+| Web | Next.js Operator interface and admin dashboard (operations, trends, bulk recovery, themes) | Done; not yet viewed in a browser |
 
 Everything marked done was tested against **mock providers**. Live connections to Anthropic, fal.ai,
 ElevenLabs, Google Drive, YouTube and SMTP are implemented but **not yet verified with real
@@ -73,7 +74,7 @@ flowchart LR
 | Component | Role |
 | --------- | ---- |
 | **n8n** (`workflows/`) | The automation engine. Every production step is an n8n workflow. |
-| **PostgreSQL** (`db/migrations/`) | System of record: channels, niches, topics, videos, stage runs, assets, costs, approvals, settings. Constraints and triggers enforce the state machine, budgets and duplicate prevention. |
+| **PostgreSQL** (`db/migrations/`) | Official image plus pgvector (`db/postgres/`). System of record: channels, niches, topics, videos, stage runs, assets, costs, approvals, settings. Constraints and triggers enforce the state machine, budgets and duplicate prevention. |
 | **renderer** (`renderer/`) | A small FastAPI service that runs FFmpeg and Pillow: media probing, caption files, thumbnails, and the final render as a queued, idempotent job. It has no internet access. |
 | **web** (`web/`) | Next.js + TypeScript interface: overview, review and approval, channels, niches, topics, monitoring. It reads the database through a read-only role and changes data only by calling authenticated n8n `ui-` webhooks. It never sees provider keys or OAuth tokens. |
 | **Google Drive** | System of record for files. Every artifact is stored under the channel's folder tree. |
@@ -199,7 +200,7 @@ after applying the migrations.
 
 ### 5. Use it
 
-Open <http://localhost:3000> and sign in with the password from step 3. From there you can run
+Open <http://localhost:3000> and sign in with the username and password from step 3. From there you can run
 niche discovery, approve niches, onboard channels, watch production and review finished videos
 ([web-app.md](docs/runbooks/web-app.md)). Starting, stopping and troubleshooting:
 [startup-shutdown.md](docs/runbooks/startup-shutdown.md).

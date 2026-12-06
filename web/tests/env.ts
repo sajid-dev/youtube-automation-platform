@@ -6,6 +6,7 @@ export const TEST_ENV = {
   WEB_N8N_API_KEY: "a".repeat(64),
   WEB_SESSION_SECRET: "s".repeat(64),
   WEB_OPERATOR_PASSWORD_HASH: "",
+  WEB_OPERATOR_USERNAME: "operator",
   WORK_ROOT: "/work",
 };
 

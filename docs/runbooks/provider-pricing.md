@@ -25,6 +25,7 @@ docker compose exec -T postgres psql -U ytauto -d ytauto -c "INSERT INTO provide
 | `fal` | images | `image` (USD per image), one row per image model | the model's page on fal.ai |
 | `fal` | video clips | `video_second` (USD per second of clip), one row per clip model | the model's page on fal.ai |
 | `elevenlabs` | voiceover | `tts_1k_chars` (USD per 1,000 characters) | your ElevenLabs plan |
+| `voyage` | embeddings (optional) | `embed_mtok` (USD per million tokens) | Voyage AI pricing page |
 
 Credentials and model selection: [provider-keys.md](provider-keys.md).
 

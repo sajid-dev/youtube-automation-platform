@@ -60,7 +60,8 @@ credentials, which n8n encrypts with the key above.
 
 ## 4. Start the stack
 
-Build the images and set the web application's Operator password (asked twice, never shown; only
+Build the images and set the web application's Operator username and password (the username
+defaults to `operator`; the password is asked twice, never shown; only
 its hash goes into `.env`):
 
 ```bash

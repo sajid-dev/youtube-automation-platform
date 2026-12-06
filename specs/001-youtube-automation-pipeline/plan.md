@@ -5,8 +5,9 @@
 
 **Input**: Feature specification from `specs/001-youtube-automation-pipeline/spec.md`, the
 clarifications recorded there (session 2026-12-02), `PROJECT_REQUIREMENTS.md` (including the
-"Next.js Web Application" architecture update), and the constitution v1.1.0 (amended 2026-12-02 for
-the web application, principle XII).
+"Next.js Web Application" architecture update and the "Operator Admin Dashboard" update of
+2026-12-06), and the constitution v1.2.0 (amended 2026-12-02 for the web application and 2026-12-06
+for the admin dashboard, principle XII).
 
 **Companion documents**: [research.md](research.md) (decisions and alternatives),
 [data-model.md](data-model.md) (tables), [contracts/](contracts/) (interfaces),
@@ -91,11 +92,11 @@ adapter per channel; 20 application tables; Drive growth about 0.5–1 GB per da
 | VIII. Retries, idempotency, recovery | Unique production key; `stage_runs` per attempt; leases instead of long executions; retry only `retryable` errors with backoff (default 3); upload intent + adopt-existing guard; Error Workflow on every `main-`/`stage-`/`ops-` workflow; resume from last succeeded stage after restart | Pass |
 | IX. PostgreSQL integrity | Separate `ytauto` database; dbmate SQL migrations; PK/FK/NOT NULL/CHECK/enum types; uniqueness for production key, Drive file IDs, YouTube IDs; multi-row changes inside SQL functions; `timestamptz` UTC; `numeric` money; migrations tested on empty DB | Pass |
 | X. Docker reliability | Single Compose file; pinned tags; health checks, `restart: unless-stopped`, named volumes, resource limits; n8n **and the web application** published on `127.0.0.1` only; capped log rotation; execution pruning; daily `pg_dump` (14 kept) to host folder; restore test before go-live | Pass (v1.1.0: `web` is one of the named services; n8n and web ports may be published on `127.0.0.1`) |
-| Scope (fixed stack; out of scope: multiple accounts, RBAC, dashboards beyond XII, extra microservices) | The web application is part of the fixed stack (v1.1.0) and stays within XII: overview, review and approval, channel and provider management, content views, monitoring and history; one Operator sign-in; no other new service | Pass |
+| Scope (fixed stack; out of scope: multiple accounts, RBAC, BI beyond the dashboard charts, data export, extra microservices) | The web application is part of the fixed stack and stays within XII (v1.2.0): overview, review and approval, channel and provider management, content views, monitoring and history, and the admin dashboard (operations controls, trends, bulk recovery); one Operator sign-in; no other new service | Pass |
 | XII. Local web application (interface only) | Reads through `ytauto_web` (SELECT only); every change through Header-Auth `ui-` webhooks that re-validate and log events; server-side calls over the internal network; no long work in `web`; POST-only, same-origin changes behind the session; previews limited to recorded assets on the read-only `work` mount (section 14) | Pass |
 | XI. Testing, docs, observability | Mock-provider tests for budget, duplicates, approval gate, channel check, render validation, resume; success and failure test per integration; renderer contract tests; runbooks listed under Project Structure; `stage_runs` + `events` trace every stage; daily manifests and global summary | Pass |
 
-**Gate result**: PASS against constitution v1.1.0 (principles I–XII). The web application conflict
+**Gate result**: PASS against constitution v1.2.0 (principles I–XII). The web application conflict
 with 1.0.0 (principle X, Scope) was resolved by the amendment of 2026-12-02 (task T111). Five items
 need justification under the simplicity rule (Complexity Tracking). No non-negotiable principle is
 waived; III and V were made stricter by the amendment.
@@ -637,6 +638,25 @@ W1 and W2 can run in parallel with M3. A W3 page that needs a webhook not built 
 button calling the route, which answers `503 orchestrator_unavailable` until the webhook exists;
 its acceptance test runs in the milestone where the webhook lands.
 
+**Operator admin dashboard** (2026-12-06; spec FR-1712–FR-1716, constitution v1.2.0)
+
+| Part | Pages | Reads | Writes |
+| ---- | ----- | ----- | ------ |
+| Operations controls | `/operations` | `settings` (`scheduler_enabled`, `disk_space_low`), leases, `events` (`backup_done`, `backup_failed`), health of n8n (`/healthz/readiness`) and the renderer (`/health`) over the internal network | `POST /api/operations` → n8n `ui-operations` |
+| Trends | `/trends?days=7\|30\|90` | `cost_entries`, `events` (`video_ready_for_review`, `video_failed`, `video_quality_failed`), `approvals`, `channels`; aggregated per request, nothing stored | none |
+| Bulk recovery | `/videos` (stopped videos) | `videos` | `POST /api/operations` `retry_videos` / `abandon_videos` (≤ 50), each through `operator_recover()` |
+| Layout | every page | — | none (theme kept in the browser) |
+| Event log | `/events` | `events` with filters and paging | none |
+
+`ui-operations` (new n8n workflow, Header Auth `web-api-auth`) records every control as an
+`operator_action` event in `operator_operation()` and then runs `main-daily-plan` (waits),
+`ops-housekeeping` or `ops-auth-health` (started without waiting). A backup request sets
+`settings.backup_requested_at`; the `backup` service checks it every minute and logs
+`backup_done` / `backup_failed`. Charts are SVG drawn on the server with no chart library, so no
+dependency and no inline script are added. Motion (`motion` 14.14.0, see Complexity Tracking) animates
+only Operator-caused changes. No new service; one migration
+(`20261206000016_admin_dashboard.sql`).
+
 **Private upload and public publishing approval** (responsibility 9) is the decision form of FR-1203:
 "approve and keep private" approves only the private upload; "publish now" and "publish at a time"
 approve public visibility. Making a video public **later**, after it was approved as private, is
@@ -756,6 +776,8 @@ Next.js application in `web/` that holds pages and a thin server API only. No ot
 | `migrate` (one-shot) and `backup` containers beyond the three named services | Versioned migrations (IX) and daily off-volume backups (X) without host cron | Host cron/launchd puts operations outside the repository; manual dumps get forgotten |
 | Renderer also does probing, captions, audio joining, and thumbnails | These are media operations that must not run in Code nodes (I); a second service would add more | Code nodes (forbidden); separate microservices (constitution scope rule) |
 | `web` service (Next.js) and its `127.0.0.1:3000` port | Approved architecture update: one signed-in place for overview, review with preview, channel and provider management, and history; n8n HTML pages cannot do this maintainably | Extending the planned n8n HTML review page (no sessions, no components, hard to test, would grow past the 40-node rule); n8n Forms (cannot list dynamic items well) |
+| `motion` 14.14.0 in the web application (admin dashboard, 2026-12-06) | The Operator asked for Framer Motion; it gives interruptible, reduced-motion-aware feedback for results, the bulk selection bar and navigation. Used only for changes the Operator causes, so the server HTML carries no inline styles (CSP) | Plain CSS transitions cannot animate elements leaving the page (results, selection bar) or the shared navigation marker |
+| pgvector (custom PostgreSQL image) and a second AI provider for embeddings (2026-12-06) | The Operator asked for duplicate detection by meaning, not only wording (research R10 update) | `pg_trgm` alone misses reworded duplicates; Claude has no embeddings API; a local embedding model would add a service (constitution scope). The image is the official one plus a pinned extension, so the data volume stays compatible |
 | Reserved `_global` channel row for records that precede any channel | Keeps `channel_id NOT NULL` everywhere (IV) for niche discovery costs and niche approvals | Nullable `channel_id` would weaken a non-negotiable rule; a constitution amendment can replace this later if preferred |
 
 ## Post-Design Constitution Re-check

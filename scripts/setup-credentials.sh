@@ -16,6 +16,8 @@
 #   fal-api            Header Auth (Authorization: "Key <key>") for fal.ai images and clips (cap-image,
 #                      cap-video-clip). Placeholder: the Operator enters "Key " followed by the key.
 #   elevenlabs-api     Header Auth (xi-api-key) for ElevenLabs text-to-speech (cap-tts).
+#   voyage-api         Header Auth (Authorization: "Bearer <key>") for Voyage AI embeddings (cap-embed).
+#                      Placeholder: the Operator enters "Bearer " followed by the key.
 #                      Placeholder: the Operator pastes the API key in the n8n editor.
 #   review-basic-auth  Basic Auth for the review page and forms. Production: created with a random
 #                      password nobody knows; the Operator sets their own in the n8n editor. Test stack:
@@ -86,6 +88,11 @@ if n8n_has_credential ElevenLabsCred01; then echo "setup-credentials: elevenlabs
   printf '%s\n%s\n' xi-api-key "" |
     stage_credential ElevenLabsCred01 elevenlabs-api httpHeaderAuth name value
   staged "elevenlabs-api placeholder created; paste the API key in the n8n editor"
+fi
+if n8n_has_credential VoyageApiCred001; then echo "setup-credentials: voyage-api exists; left unchanged"; else
+  printf '%s\n%s\n' Authorization "" |
+    stage_credential VoyageApiCred001 voyage-api httpHeaderAuth name value
+  staged "voyage-api placeholder created; enter \"Bearer <your Voyage AI key>\" in the n8n editor"
 fi
 if [ "${YTAUTO_STACK:-prod}" = "test" ]; then
   printf '%s\n%s\n' operator "$REVIEW_TEST_PASSWORD" |

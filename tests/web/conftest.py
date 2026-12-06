@@ -80,8 +80,8 @@ class WebClient:
     def post(self, path: str, body=None, **kw) -> Resp:
         return self.request("POST", path, body, **kw)
 
-    def login(self, password: str) -> Resp:
-        return self.post("/api/login", {"password": password})
+    def login(self, password: str, username: str = "operator") -> Resp:
+        return self.post("/api/login", {"username": username, "password": password})
 
 
 def wait_web_healthy(timeout: int = 120) -> None:

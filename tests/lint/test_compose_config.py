@@ -105,6 +105,7 @@ def test_init_env_generates_every_web_secret(tmp_path):
     assert re.fullmatch(r"[0-9a-f]{64}", env["WEB_N8N_API_KEY"])
     assert re.fullmatch(r"[0-9a-f]{64}", env["WEB_SESSION_SECRET"])
     assert env["WEB_OPERATOR_PASSWORD_HASH"] == ""
+    assert env["WEB_OPERATOR_USERNAME"] == "operator"
     assert not [k for k, v in env.items() if "CHANGE_ME" in v]
 
 

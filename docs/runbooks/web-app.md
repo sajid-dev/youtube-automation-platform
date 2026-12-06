@@ -11,7 +11,7 @@ itself and holds no provider keys or OAuth tokens (constitution XII; contracts/w
 
 | Direction | Path | Protection |
 | --------- | ---- | ---------- |
-| Browser → web | `http://127.0.0.1:3000` only | Operator password, sealed session cookie, same-origin check on every POST |
+| Browser → web | `http://127.0.0.1:3000` only | Operator username and password, sealed session cookie, same-origin check on every POST |
 | web → PostgreSQL (read) | `postgres:5432`, role `ytauto_web` | SELECT only; read-only transactions; 5 s statement timeout |
 | web → n8n (write) | `http://n8n:5678/webhook/ui/*` on the internal network | Header `X-Ytauto-Key` = `WEB_N8N_API_KEY`, checked by n8n credential `web-api-auth` |
 | web → `/work` | read-only mount | files served only if their real path stays inside `/work`; fixed list of file types |
@@ -44,7 +44,7 @@ itself and holds no provider keys or OAuth tokens (constitution XII; contracts/w
    scripts/setup-credentials.sh
    ```
 
-4. Build the image and set the Operator password (asked twice, not shown; at least 12
+4. Build the image and set the Operator username and password (the password is asked twice, not shown; at least 12
    characters). Only an scrypt hash is written to `.env`:
 
    ```bash
@@ -65,7 +65,7 @@ itself and holds no provider keys or OAuth tokens (constitution XII; contracts/w
 
 6. Open <http://localhost:3000>, sign in with the password from step 4.
 
-To change the password later, run `scripts/set-web-password.sh` again; it recreates the `web`
+To change the username or password later, run `scripts/set-web-password.sh` again; it recreates the `web`
 container so the new hash applies at once.
 
 ## Sign-in and sessions
@@ -84,7 +84,7 @@ container so the new hash applies at once.
 | Page | Shows |
 | ---- | ----- |
 | Overview `/` | today's plan and videos by status, spend against the daily cap and per channel (`budget_status()`), videos awaiting review or needing attention, pending niche and link decisions, recent publications, recent events, **Run niche discovery** |
-| Videos `/videos` | every video, filtered by channel, production date, status and format (newest 200) |
+| Videos `/videos` | every video, searchable and filtered by channel, date, status, format or "stopped only", 50 per page; stopped videos can be selected and retried or abandoned together (up to 50) |
 | Video `/videos/<id>` | status, failure, lease; stage timeline (each attempt with times, error, cost, n8n execution); costs; approvals (void ones struck through); publication; events. **Retry** and **Abandon** for failed, quality-failed and budget-blocked videos |
 | Content `/videos/<id>/content` | research sources, script, storyboard scenes, captions, metadata, all files with local preview or Drive link. Read only; generated text is shown as plain text |
 | Monitor `/monitor` | running and waiting stages, held leases with expiry, recent failed stages |
@@ -94,6 +94,9 @@ container so the new hash applies at once.
 | Niches `/niches` | niches by status (filter), overall and five scores, risk flags, evidence and channel counts; **Run niche discovery** (refused while a run is in progress) |
 | Niche `/niches/<id>` | status and the latest decision, scores with rationale, content pillars, example topics, evidence links, channels waiting for a link decision; **Approve** / **Reject…** (a reason of 3–500 characters) while the niche is recommended |
 | Review `/review` | what waits for the Operator: videos ready for review (each opens its review page), recommended niches and niche-to-channel links, each with **Approve** / **Reject…** |
+| Operations `/operations` | health of the database, n8n, the renderer and the backups; whether production is paused or stopped for low disk space; leases; **Pause/Resume production**, **Run today's plan**, **Check all channels**, **Run housekeeping**, **Back up now**; recent operator actions |
+| Trends `/trends` | 7, 30 or 90 days: spend per day by provider or channel, videos reaching review and failing per day, spend per channel, approval rate; each chart has a table view and a readout on hover or keyboard focus |
+| Events `/events` | the event log, searchable and filtered by type, level and channel, 50 per page |
 | Settings `/settings` and `/settings/providers` | schedule, caps, thresholds, timezone, operator name, notification address, channel allocations; provider configurations and fallbacks, prices (new rows only), quotas. Refusals and warnings are shown beside the row. No field takes a key or token |
 | Review a video `/review/videos/<id>` | preview with captions, thumbnails, title, description, tags, quality report, cost against the cap, Drive links, and the decision: publish now, publish at a time (in the `timezone` setting), keep private, or reject with a reason; the synthetic-content box is on by default. If the video or metadata changed since the page was opened, the decision is refused and the page reloads |
 
@@ -109,7 +112,8 @@ web application.
 
 | Symptom | Cause | Fix |
 | ------- | ----- | --- |
-| Sign-in says "No Operator password is set" | `WEB_OPERATOR_PASSWORD_HASH` empty | `scripts/set-web-password.sh` |
+| Sign-in says "No Operator username and password are set" | `WEB_OPERATOR_USERNAME` or `WEB_OPERATOR_PASSWORD_HASH` empty | `scripts/set-web-password.sh` |
+| Sign-in says "Wrong username or password" | One of the two is wrong (the page never says which); usernames ignore upper and lower case | Check both; if forgotten, `scripts/set-web-password.sh` sets new ones |
 | `docker compose up` fails with "set WEB_… in .env" | `.env` predates the web application | `scripts/init-env.sh`, then steps 2–4 above |
 | Pages show "Something went wrong"; logs mention `password authentication failed for user "ytauto_web"` or `role … does not exist` | Role missing (e.g. after restoring a backup into a new volume) or its password changed | `scripts/setup-web-role.sh` |
 | A button answers "n8n is not reachable" (503) | n8n stopped or restarting | `docker compose ps n8n`; wait for healthy; nothing was changed |
@@ -126,3 +130,10 @@ web application.
 `tests/web/` against the test stack (web on `http://127.0.0.1:3001`, test password
 `WEB_TEST_PASSWORD` in `.env.test`). The test stack also enables a test-only route,
 `POST /api/test/echo`, that forwards to the `test-ui-echo` workflow; it answers 404 elsewhere.
+
+## Layout and themes
+
+The sidebar groups the pages (Production, Content, Insights, System). The theme button cycles
+system, light and dark; the choice is kept in this browser only. Overview, Monitor and Operations
+refresh every 20 seconds while the tab is visible; **Pause** stops that. Animations follow the
+system's reduced-motion setting.

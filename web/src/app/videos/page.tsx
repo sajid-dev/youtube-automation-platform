@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { StatusBadge } from "@/components/status-badge";
-import { dateParam, enumParam, formatUsd, intParam, label } from "@/lib/format";
-import { channelOptions, listVideos, VIDEO_FORMATS, VIDEO_STATUSES } from "@/server/queries/status";
+import { Pager } from "@/components/pager";
+import { VideoTable } from "@/components/video-table";
+import { dateParam, enumParam, intParam, label, pageParam, textParam } from "@/lib/format";
+import { channelOptions, listVideos, VIDEO_FORMATS, VIDEO_PAGE_SIZE, VIDEO_STATUSES } from "@/server/queries/status";
 
 export const metadata: Metadata = { title: "Videos" };
 export const dynamic = "force-dynamic";
@@ -17,13 +18,18 @@ export default async function VideosPage({ searchParams }: { searchParams: Searc
     date: dateParam(sp.date),
     status: enumParam(sp.status, VIDEO_STATUSES),
     format: enumParam(sp.format, VIDEO_FORMATS),
+    q: textParam(sp.q),
+    page: pageParam(sp.page),
+    stopped: sp.stopped === "1",
   };
-  const [videos, channels] = await Promise.all([listVideos(filters), channelOptions()]);
+  const [rows, channels] = await Promise.all([listVideos(filters, VIDEO_PAGE_SIZE + 1), channelOptions()]);
+  const videos = rows.slice(0, VIDEO_PAGE_SIZE);
 
   return (
     <>
       <h1>Videos</h1>
       <form className="filters" method="get" role="search" aria-label="Filter videos">
+        <label>Search<input type="search" name="q" defaultValue={filters.q ?? ""} placeholder="Title or ID" /></label>
         <label>Channel
           <select name="channel" defaultValue={filters.channelId ?? ""}>
             <option value="">All</option>
@@ -43,27 +49,18 @@ export default async function VideosPage({ searchParams }: { searchParams: Searc
             {VIDEO_FORMATS.map((f) => <option key={f} value={f}>{f}</option>)}
           </select>
         </label>
+        <label className="inline"><input type="checkbox" name="stopped" value="1" defaultChecked={filters.stopped} /> Stopped only</label>
         <button type="submit">Filter</button>
         <Link href="/videos">Clear</Link>
       </form>
       {videos.length === 0 ? <p className="muted">No videos match.</p> : (
-        <div className="table-wrap">
-          <table data-testid="video-list">
-            <thead><tr><th>ID</th><th>Date</th><th>Slot</th><th>Channel</th><th>Format</th><th>Title</th><th>Status</th><th>Stage</th><th>Spent</th></tr></thead>
-            <tbody>
-              {videos.map((v) => (
-                <tr key={v.id} data-video-id={v.id}>
-                  <td>{v.id}</td><td className="nowrap">{v.production_date}</td><td>{v.slot_number}</td>
-                  <td>{v.channel_slug}</td><td>{v.format}</td>
-                  <td><Link href={`/videos/${v.id}`}>{v.title ?? `Video ${v.id}`}</Link></td>
-                  <td><StatusBadge value={v.status} /></td><td>{label(v.current_stage)}</td><td>{formatUsd(v.spent_usd)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <VideoTable videos={videos.map((v) => ({ id: v.id, production_date: v.production_date, slot_number: v.slot_number,
+          channel_slug: v.channel_slug, format: v.format, title: v.title, status: v.status, current_stage: v.current_stage,
+          spent_usd: v.spent_usd }))} />
       )}
-      {videos.length === 200 ? <p className="muted">Showing the newest 200; narrow the filters to see others.</p> : null}
+      <p className="muted">Stopped videos (failed, quality failed, budget blocked) can be retried or abandoned together, up to 50 at a time. Approvals are always one video at a time.</p>
+      <Pager path="/videos" params={{ q: filters.q, channel: filters.channelId?.toString(), date: filters.date, status: filters.status,
+        format: filters.format, stopped: filters.stopped ? "1" : undefined }} page={filters.page} more={rows.length > VIDEO_PAGE_SIZE} />
     </>
   );
 }

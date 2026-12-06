@@ -1205,6 +1205,86 @@ use.
 
 ---
 
+## Phase 8: Operator admin dashboard (approved 2026-12-06)
+
+**Purpose**: turn the web application into the Operator's admin dashboard: operations controls,
+charts and trends, admin layout, and bulk recovery (spec FR-1712–FR-1716, AC-1705–AC-1707, US8
+scenarios 6–8; constitution v1.2.0).
+
+**Checkpoint**: on the test stack, the Operator pauses and resumes production, requests a backup,
+retries several failed videos at once, and sees trends that match the stored records.
+
+- [X] T130 Amend the constitution to v1.2.0 and record the approved update in .specify/memory/constitution.md and PROJECT_REQUIREMENTS.md
+  - Depends: T111
+  - Do: principle XII allows the admin dashboard; out of scope narrowed; spec, plan and contracts updated.
+  - Done: governance allows the dashboard.
+  - Evidence (2026-12-06): on a fresh test stack, `tests/db/test_admin_dashboard.py`, `tests/db/test_migrations.py`, `tests/web/test_admin.py` and the existing web page, auth, API, settings and channel tests passed (98); web lint, typecheck and 88 unit tests passed; workflow lint clean. Not done: a visual check in a browser (the test sign-in could not be used) and a full-suite regression run.
+
+- [X] T131 [US8] Add `operator_operation()` and the backup request in db/migrations/20261206000016_admin_dashboard.sql and scripts/backup-loop.sh
+  - Depends: T098, T103
+  - Do: per data-model.md "Admin dashboard"; the backup loop takes a requested backup within a minute and logs `backup_done` / `backup_failed`.
+  - Verify: tests/db/test_admin_dashboard.py; tests/smoke/test_restore.py.
+  - Evidence (2026-12-06): on a fresh test stack, `tests/db/test_admin_dashboard.py`, `tests/db/test_migrations.py`, `tests/web/test_admin.py` and the existing web page, auth, API, settings and channel tests passed (98); web lint, typecheck and 88 unit tests passed; workflow lint clean. Not done: a visual check in a browser (the test sign-in could not be used) and a full-suite regression run.
+
+- [X] T132 [US8] Build the `ui-operations` webhook in workflows/ui/ui-operations.json
+  - Depends: T131
+  - Do: per contracts/review-webhooks.md `/webhook/ui/operations`.
+  - Verify: tests/web/test_admin.py.
+  - Evidence (2026-12-06): on a fresh test stack, `tests/db/test_admin_dashboard.py`, `tests/db/test_migrations.py`, `tests/web/test_admin.py` and the existing web page, auth, API, settings and channel tests passed (98); web lint, typecheck and 88 unit tests passed; workflow lint clean. Not done: a visual check in a browser (the test sign-in could not be used) and a full-suite regression run.
+
+- [X] T133 [US8] Build the operations page and route in web/src/app/operations/page.tsx and web/src/app/api/operations/route.ts
+  - Depends: T132
+  - Do: FR-1712, FR-1713; health probes of n8n and the renderer.
+  - Verify: tests/web/test_admin.py.
+  - Evidence (2026-12-06): on a fresh test stack, `tests/db/test_admin_dashboard.py`, `tests/db/test_migrations.py`, `tests/web/test_admin.py` and the existing web page, auth, API, settings and channel tests passed (98); web lint, typecheck and 88 unit tests passed; workflow lint clean. Not done: a visual check in a browser (the test sign-in could not be used) and a full-suite regression run.
+
+- [X] T134 [US8] Build the trends page with server-drawn SVG charts in web/src/app/trends/page.tsx and web/src/lib/charts.ts
+  - Depends: T118
+  - Do: FR-1714; no chart library.
+  - Verify: web/tests/charts.test.ts; tests/web/test_admin.py (AC-1707).
+  - Evidence (2026-12-06): on a fresh test stack, `tests/db/test_admin_dashboard.py`, `tests/db/test_migrations.py`, `tests/web/test_admin.py` and the existing web page, auth, API, settings and channel tests passed (98); web lint, typecheck and 88 unit tests passed; workflow lint clean. Not done: a visual check in a browser (the test sign-in could not be used) and a full-suite regression run.
+
+- [X] T135 [US8] Add bulk retry and abandon of stopped videos to web/src/app/videos/page.tsx
+  - Depends: T132
+  - Do: FR-1715.
+  - Verify: tests/web/test_admin.py (AC-1706).
+  - Evidence (2026-12-06): on a fresh test stack, `tests/db/test_admin_dashboard.py`, `tests/db/test_migrations.py`, `tests/web/test_admin.py` and the existing web page, auth, API, settings and channel tests passed (98); web lint, typecheck and 88 unit tests passed; workflow lint clean. Not done: a visual check in a browser (the test sign-in could not be used) and a full-suite regression run.
+
+- [X] T136 [US8] Build the admin layout: sidebar, themes, auto-refresh, searchable paged lists and the event log in web/src/app/layout.tsx, web/src/components/, web/src/app/events/page.tsx
+  - Depends: T127
+  - Do: FR-1716.
+  - Verify: web/tests/nav.test.tsx; tests/web/test_admin.py.
+  - Evidence (2026-12-06): on a fresh test stack, `tests/db/test_admin_dashboard.py`, `tests/db/test_migrations.py`, `tests/web/test_admin.py` and the existing web page, auth, API, settings and channel tests passed (98); web lint, typecheck and 88 unit tests passed; workflow lint clean. Not done: a visual check in a browser (the test sign-in could not be used) and a full-suite regression run.
+
+- [X] T137 [US8] Add dashboard tests and update the web runbook in tests/web/test_admin.py, tests/db/test_admin_dashboard.py, docs/runbooks/web-app.md
+  - Depends: T131–T136
+  - Verify: passes on the test stack.
+  - Evidence (2026-12-06): on a fresh test stack, `tests/db/test_admin_dashboard.py`, `tests/db/test_migrations.py`, `tests/web/test_admin.py` and the existing web page, auth, API, settings and channel tests passed (98); web lint, typecheck and 88 unit tests passed; workflow lint clean. Not done: a visual check in a browser (the test sign-in could not be used) and a full-suite regression run.
+
+---
+
+## Phase 9: Topic embeddings with pgvector (Operator decision 2026-12-06)
+
+**Checkpoint**: on the test stack, a candidate that means the same as a recent topic is rejected even
+when its wording differs, and topic selection still works without an embedding provider.
+
+- [X] T138 Add PostgreSQL with pgvector and the embedding migration in db/postgres/Dockerfile, db/init/01-create-databases.sh, scripts/setup-extensions.sh, db/migrations/20261206000017_topic_embeddings.sql
+  - Do: official `postgres:17.12-alpine` plus pgvector 0.8.7 from a pinned commit; extension created by the superuser; data-model.md "Topic embeddings".
+  - Verify: tests/db/test_embeddings.py, tests/db/test_migrations.py.
+  - Evidence (2026-12-06): on a fresh test stack with pgvector 0.8.7, database and smoke tests passed (220, including migrations up/down/up and backup/restore), `tests/e2e/test_embeddings.py` and `tests/e2e/test_scheduling.py` passed (18), web checks passed (88). Voyage AI not verified live; full-suite regression not run.
+
+- [X] T139 Build the embedding capability in workflows/cap/cap-embed.json (scripts/wfgen/stages_m8.py) and the `voyage-api` credential placeholder in scripts/setup-credentials.sh
+  - Do: contracts/capabilities.md `cap-embed`; mock provider; budget reservation.
+  - Verify: tests/e2e/test_embeddings.py.
+  - Evidence (2026-12-06): on a fresh test stack with pgvector 0.8.7, database and smoke tests passed (220, including migrations up/down/up and backup/restore), `tests/e2e/test_embeddings.py` and `tests/e2e/test_scheduling.py` passed (18), web checks passed (88). Voyage AI not verified live; full-suite regression not run.
+
+- [X] T140 Add the meaning check to workflows/stage/stage-topic-select.json
+  - Do: research R10 update; embeddings stored with topics; skipped without a provider.
+  - Verify: tests/e2e/test_embeddings.py, tests/e2e/test_scheduling.py.
+  - Evidence (2026-12-06): on a fresh test stack with pgvector 0.8.7, database and smoke tests passed (220, including migrations up/down/up and backup/restore), `tests/e2e/test_embeddings.py` and `tests/e2e/test_scheduling.py` passed (18), web checks passed (88). Voyage AI not verified live; full-suite regression not run.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Milestone dependencies
@@ -1241,6 +1321,7 @@ M1 Local foundation
 | | T088 video, caption, thumbnail review + decision (private upload vs public publishing) | M6 | T084, T089 |
 | | T126 settings, budget, providers | M7 | T095 |
 | W4 Integration testing | T124 review flow, T129 connectivity / n8n / isolation / approvals / status / regression | M6 | T089–T093 |
+| W5 Admin dashboard | T130–T137 operations controls, trends, bulk recovery, admin layout | Phase 8 | M7 (T098, T103) |
 
 ### User story completion
 
@@ -1339,7 +1420,7 @@ deletion policy beyond `/work` cleanup, and additional languages beyond per-chan
 | F14 Budget and cost (FR-1401–1409) | T021, T022, T039, T084, T085, T094–T097 |
 | F15 Local Docker (FR-1501–1508) | T001–T015, T103–T105, T108 |
 | F16 Failure handling (FR-1601–1607) | T024, T026, T050, T051, T098–T102 |
-| F17 Web application (FR-1701–1711) | T111–T129, T046, T047, T088, T089, T092, T095 |
+| F17 Web application (FR-1701–1716) | T111–T137, T046, T047, T088, T089, T092, T095 |
 | Success criteria SC-001–SC-012 | T014, T066, T085, T093, T096, T101, T102, T106, T109 |
 
 ## Notes
