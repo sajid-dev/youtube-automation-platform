@@ -21,12 +21,24 @@ def test_every_shell_script_parses():
         assert out.returncode == 0, (script.name, out.stderr)
 
 
-def test_only_the_test_runner_removes_volumes():
-    # `down -v` deletes the database and n8n volumes; only the test stack may ever be removed that way.
+def test_only_the_test_runner_and_the_reset_script_remove_volumes():
+    # `down -v` deletes the database and n8n volumes. Only the test runner (test stack) and reset-stack.sh
+    # (the Operator's explicit "start over", which asks first and dumps both databases) may do that.
     for script in SCRIPTS:
         for line in script.read_text().splitlines():
             if re.search(r"\bdown\b.*\s-v\b", line) and not line.lstrip().startswith("#"):
-                assert script.name == "run-tests.sh", (script.name, line)
+                assert script.name in ("run-tests.sh", "reset-stack.sh"), (script.name, line)
+
+
+def test_reset_script_asks_and_dumps_before_deleting():
+    body = (ROOT / "scripts" / "reset-stack.sh").read_text()
+    code = "\n".join(l for l in body.splitlines() if not l.lstrip().startswith("#"))
+    down, confirm, dump = code.find("down -v"), code.find('"delete everything"'), code.find("pg_dump")
+    assert 0 <= confirm < dump < down, (confirm, dump, down)
+    assert "-p $project" in code and "ytauto-test" not in code
+    bad = subprocess.run(["sh", str(ROOT / "scripts" / "reset-stack.sh"), "--nonsense"],
+                         capture_output=True, text=True)
+    assert bad.returncode == 2 and "unknown option" in bad.stderr
 
 
 def test_stack_script_usage_and_unknown_command():

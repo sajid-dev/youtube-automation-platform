@@ -211,6 +211,36 @@ Daily production needs the Mac awake and online (spec FR-1508):
 
 If the Mac was asleep at the daily start time, production catches up when it wakes on the same day.
 
+## Starting over (fresh installation)
+
+To throw the whole installation away and set it up again, for example after `.env` was lost or no
+longer matches the database:
+
+```bash
+scripts/reset-stack.sh
+```
+
+It lists what it will delete and asks you to type `delete everything`. It then saves the current
+`.env`, n8n's config file (which holds the encryption key the stored credentials need) and a dump of
+both databases into `./backups/pre-reset-<stamp>/`, and only then removes the containers and the
+volumes `ytauto_pgdata`, `ytauto_n8n_data` and `ytauto_work` and deletes `.env`. If a dump fails,
+nothing is deleted. `--no-backup` skips the dumps (use it when PostgreSQL will not start).
+
+Gone afterwards: every channel, niche, topic, video record, setting, the n8n owner account and every
+credential entered in n8n, including the Drive sign-in. Kept: `./backups`, the built images, the code,
+the files in Google Drive and anything already on YouTube. The test stack is not touched.
+
+Then install again from step 3:
+
+```bash
+scripts/stack.sh setup
+```
+
+Save the new `N8N_ENCRYPTION_KEY`, create the n8n owner account and fill in the credential
+placeholders again (steps 5 and 6). The `pre-reset` dumps restore with `scripts/restore.sh` only
+together with the encryption key saved next to them ([backup-restore.md](backup-restore.md)); delete
+that folder once you no longer need it, since it holds secrets.
+
 ## What is where
 
 | Thing | Location |

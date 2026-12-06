@@ -223,6 +223,7 @@ sit on an internal network with no internet access.
 | ---- | ----- |
 | Start, stop, status, logs, back up now | `scripts/stack.sh start` / `stop` / `status` / `logs <service>` / `backup` ([startup-shutdown.md](docs/runbooks/startup-shutdown.md)) |
 | Update after `git pull` | `scripts/stack.sh setup`: backs up, migrates, re-imports the workflows ([installation.md](docs/runbooks/installation.md) "Updating to a new version") |
+| Start over from nothing | `scripts/reset-stack.sh` (asks first, dumps both databases, deletes the volumes and `.env`), then `scripts/stack.sh setup` ([installation.md](docs/runbooks/installation.md) "Starting over") |
 | Caps, schedule, notification address, providers and prices | web **Settings** ([provider-pricing.md](docs/runbooks/provider-pricing.md)) |
 | A failed or blocked video | video page, **Retry** or **Abandon** ([failure-recovery.md](docs/runbooks/failure-recovery.md)) |
 | Backups and restore | daily dumps in `./backups` ([backup-restore.md](docs/runbooks/backup-restore.md)) |
