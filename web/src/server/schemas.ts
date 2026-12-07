@@ -63,6 +63,9 @@ export const ActionBody = z.union([
   z.object({ action: z.literal("produce_now"), subject_id: id, format: z.enum(["short", "long"]) }).strict(),
   z.object({ action: z.literal("set_channel_name"), subject_id: id, channel_name: channelName }).strict(),
   z.object({ action: z.literal("suggest_channel_names"), subject_id: id }).strict(),
+  // A niche's channel workflow in n8n (FR-210): create it once; force a new name (a new workflow).
+  z.object({ action: z.literal("create_channel_workflow"), subject_id: id }).strict(),
+  z.object({ action: z.literal("force_channel_name"), subject_id: id, channel_name: channelName }).strict(),
 ]);
 
 // FR-1707: no field accepts an API key, token, password or secret.

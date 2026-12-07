@@ -9,6 +9,11 @@
 #                      it points at smtp.invalid, a name that never resolves (used by failure tests).
 #   web-api-auth       Header Auth (X-Ytauto-Key) for the ui- webhooks the web application calls.
 #                      Rewritten from WEB_N8N_API_KEY in .env on every run.
+#   n8n-api            Header Auth (X-N8N-API-KEY) for n8n's own API, used only by ui-channel-adapter
+#                      (creates a channel's YouTube adapter workflow from a niche's page). The key belongs
+#                      to the n8n owner, is scoped to credentials and workflows, and is made here and kept
+#                      in n8n's database (user_api_keys, label ytauto-channel-adapter); rewritten on every
+#                      run. Before the owner account exists it is an empty placeholder: run again after.
 #   anthropic-api      Header Auth (x-api-key) for the Claude Messages API (cap-llm, cap-web-research).
 #                      Placeholder: the Operator pastes the API key in the n8n editor.
 #   youtube-api-key    Query Auth (key) for the YouTube Data API research calls (int-youtube-research).
@@ -58,6 +63,29 @@ staged "ytauto-db written"
 printf '%s\n%s\n' X-Ytauto-Key "$WEB_N8N_API_KEY" |
   stage_credential WebApiAuthCred01 web-api-auth httpHeaderAuth name value
 staged "web-api-auth written"
+
+# n8n-api: a key of the n8n owner (made in the editor on first visit), scoped to what creating, publishing
+# and retiring a channel workflow needs. The key goes from openssl to psql and to the credential on stdin.
+n8n_sql() {
+  $COMPOSE exec -T -e PGPASSWORD="$N8N_DB_PASSWORD" postgres psql -h 127.0.0.1 -U "$N8N_DB_USER" -d "$N8N_DB_NAME" \
+    -v ON_ERROR_STOP=1 -tA "$@"
+}
+n8n_owner=$(n8n_sql -c "SELECT id FROM \"user\" WHERE \"roleSlug\" = 'global:owner' AND email IS NOT NULL ORDER BY \"createdAt\" LIMIT 1" </dev/null || true)
+if [ -z "$n8n_owner" ]; then
+  printf '%s\n%s\n' X-N8N-API-KEY "" | stage_credential N8nApiKeyCred01 n8n-api httpHeaderAuth name value
+  staged "n8n-api placeholder written: n8n has no owner account yet; create it in the n8n editor, then run this again"
+else
+  n8n_key=$(n8n_sql -c "SELECT \"apiKey\" FROM user_api_keys WHERE label = 'ytauto-channel-adapter' AND \"userId\" = '$n8n_owner'" </dev/null)
+  if [ -z "$n8n_key" ]; then
+    n8n_key="n8n_api_$(openssl rand -hex 24)"
+    printf "INSERT INTO user_api_keys (id, \"userId\", label, \"apiKey\", audience) VALUES (gen_random_uuid()::text, '%s', 'ytauto-channel-adapter', '%s', 'public-api');\n" \
+      "$n8n_owner" "$n8n_key" | n8n_sql >/dev/null
+  fi
+  n8n_sql -c "UPDATE user_api_keys SET scopes = '[\"credential:create\",\"credential:delete\",\"workflow:create\",\"workflow:read\",\"workflow:delete\",\"workflow:publish\",\"workflow:unpublish\",\"workflow:activate\",\"workflow:deactivate\"]' WHERE label = 'ytauto-channel-adapter' AND \"userId\" = '$n8n_owner'" </dev/null >/dev/null
+  printf '%s\n%s\n' X-N8N-API-KEY "$n8n_key" | stage_credential N8nApiKeyCred01 n8n-api httpHeaderAuth name value
+  unset n8n_key
+  staged "n8n-api written (key of the n8n owner, scoped to credentials and workflows)"
+fi
 
 if [ "${YTAUTO_STACK:-prod}" = "test" ]; then smtp_host=smtp.invalid; else smtp_host=""; fi
 

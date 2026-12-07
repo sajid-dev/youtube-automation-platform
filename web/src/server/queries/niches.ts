@@ -22,6 +22,9 @@ export type NicheRow = {
   name_request: NameRequest | null;
   /** The niche's channel, once registered. */
   channel: { id: number; display_name: string; slug: string; status: string } | null;
+  /** FR-210: the channel's YouTube adapter workflow in n8n, once created from the niche page, and the
+   * YouTube sign-in credential it uses (kept across a forced rename). */
+  adapter: { workflow_id: string; slug: string; credential_id: string | null; credential_name: string | null; created_at: string | null } | null;
   created_at: Date; updated_at: Date;
 };
 
@@ -54,6 +57,9 @@ const NICHE_COLUMNS = `
   n.channel_name_suggestions, n.channel_name, nullif(channel_slug(n.channel_name), '') AS channel_slug,
   (SELECT jsonb_build_object('id', c.id, 'display_name', c.display_name, 'slug', c.slug, 'status', c.status)
      FROM channels c WHERE c.niche_id = n.id AND c.status <> 'system') AS channel,
+  CASE WHEN n.adapter_workflow_id IS NOT NULL THEN jsonb_build_object('workflow_id', n.adapter_workflow_id,
+         'slug', n.adapter_workflow_slug, 'credential_id', n.adapter_credential_id, 'credential_name', n.adapter_credential_name,
+         'created_at', n.adapter_created_at) END AS adapter,
   (SELECT jsonb_build_object(
             'state', CASE e.type WHEN 'niche_channel_names_suggested' THEN 'done' WHEN 'niche_channel_names_failed' THEN 'failed'
                      ELSE CASE WHEN e.created_at > now() - interval '10 minutes' THEN 'running' ELSE 'failed' END END,

@@ -270,8 +270,48 @@ def test_approved_niche_page_shows_only_the_approved_channel_name(h, client):
     assert 'data-testid="channel-name-suggestions"' not in html
     assert 'data-testid="approved-channel-name"' in html and f"Kitchen Physics {tag}" in html
     assert 'data-testid="change-channel-name"' in html and 'data-testid="change-channel-name" open' not in html
-    # The register button opens the n8n onboarding form with this niche and its name filled in.
-    assert f"/form/channel-onboarding?niche={n}&amp;Display%20name=Kitchen%20Physics%20{tag}" in html
+    # Registering waits for the channel workflow (FR-210); Create workflow is offered.
+    assert 'data-testid="register-niche-channel-disabled"' in html and 'data-testid="create-channel-workflow"' in html
+    assert "/form/channel-onboarding?" not in html
+
+
+# ---- the channel workflow and Force change name (FR-210) -----------------------------------------
+def with_workflow(h: Harness, n: int, wf: str, slug: str) -> None:
+    """What ui-channel-adapter records once n8n made and published the workflow."""
+    h.exec(f"""UPDATE niches SET adapter_workflow_id = '{wf}', adapter_workflow_slug = '{slug}', adapter_created_at = now(),
+                      adapter_credential_id = 'CredWeb{wf[-9:]}', adapter_credential_name = 'youtube-{slug}' WHERE id = {n};""")
+
+
+def test_channel_workflow_locks_the_name_and_opens_registration(h, client):
+    tag = uuid.uuid4().hex[:6]
+    n = recommended(h)
+    assert web_decision(client, {"subject_type": "niche", "subject_id": n, "decision": "approve",
+                                 "channel_name": f"Locked Lore {tag}"})[0] == 200
+    with_workflow(h, n, f"WfWeb{tag}00000", f"locked-lore-{tag}")
+    html = client.get(f"/niches/{n}").text
+    assert 'data-testid="workflow-created"' in html and f"WfWeb{tag}00000" in html
+    assert 'data-testid="create-channel-workflow"' not in html and 'data-testid="change-channel-name"' not in html
+    assert 'data-testid="force-channel-name"' in html and 'data-testid="force-channel-name-form"' in html
+    # The register form opens with the niche, its name and its workflow filled in.
+    assert (f"/form/channel-onboarding?niche={n}&amp;Display%20name=Locked%20Lore%20{tag}"
+            f"&amp;Channel%20slug=locked-lore-{tag}&amp;Adapter%20workflow%20ID=WfWeb{tag}00000") in html
+    r = client.post("/api/actions", {"action": "set_channel_name", "subject_id": n, "channel_name": f"Other Lore {tag}"})
+    assert r.status == 409 and r.json()["code"] == "workflow_created", r.text
+    r = client.post("/api/actions", {"action": "create_channel_workflow", "subject_id": n})
+    assert r.status == 409 and r.json()["code"] == "workflow_created", r.text
+    assert channel_name(h, n) == f"Locked Lore {tag}"
+
+
+def test_channel_workflow_actions_are_checked_before_n8n_is_asked(h, client):
+    """Refusals come from channel_workflow_plan() through ui-review-decision -> ui-channel-adapter; nothing is made."""
+    n = recommended(h)
+    r = client.post("/api/actions", {"action": "create_channel_workflow", "subject_id": n})
+    assert r.status == 409 and r.json()["code"] == "not_approved", r.text
+    r = client.post("/api/actions", {"action": "force_channel_name", "subject_id": n, "channel_name": "Anything New"})
+    assert r.status == 409 and r.json()["code"] == "not_approved", r.text
+    r = client.post("/api/actions", {"action": "force_channel_name", "subject_id": n})
+    assert r.status == 400, r.text
+    assert h.val(f"SELECT adapter_workflow_id FROM niches WHERE id = {n}") is None
 
 # ---- more channel names on request (FR-209) ----------------------------------------------------
 def name_request_event(h: Harness, run_key: str, timeout: float = 60) -> dict | None:

@@ -72,6 +72,21 @@ file disagree, that file wins; contradictions found while writing this spec are 
   niche's page opens the n8n onboarding form with that niche and its chosen name and slug filled in,
   so the form skips the niche choice (FR-209).
 
+### Operator decision 2026-12-07 (channel workflow from the niche page)
+
+- Approved decision (not a clarification question): an approved niche's page creates the channel's
+  YouTube adapter workflow in n8n with one button (Create workflow), together with the channel's empty
+  YouTube sign-in credential; the button is disabled once the workflow exists, and the page shows its
+  ID with a link to it in n8n. From then on the channel name is locked: it no longer changes with
+  Change the name, and the Register form takes the niche's workflow by itself (registration is offered
+  only once the workflow exists). "Force change name" still renames: the niche, and a registered
+  channel's display name and slug, get the new name; a new adapter workflow is created and published
+  for the new slug and the channel uses it; the old workflow is archived. The YouTube sign-in
+  credential is kept, so no new sign-in is needed; Drive folders keep their names. A forced rename is
+  refused while a video of the channel is in production or waiting to publish (FR-209, FR-210). The
+  workflow is made through n8n's own API, switched on inside the stack for this only, with a key
+  limited to creating, publishing and archiving credentials and workflows.
+
 ### Operator decision 2026-12-06 (one time zone)
 
 - Approved decision (not a clarification question): the `timezone` setting on the web Settings page
@@ -552,14 +567,25 @@ tree, and settings; eligibility status.
   the Operator with the re-authorization steps.
 - **FR-208**: The Operator MUST be able to pause and resume a channel.
 - **FR-209**: System MUST suggest 3 to 5 channel names for each recommended niche, let the Operator
-  choose one of them or type another when approving the niche and change it until a channel is
-  registered for the niche, refuse a name whose slug or Drive folder name is already used by a
+  choose one of them or type another when approving the niche and change it until the channel's
+  workflow is created or a channel is registered for the niche (after that only with FR-210's forced
+  rename), refuse a name whose slug or Drive folder name is already used by a
   channel or by another niche's chosen name, and use the chosen name as the display name (and the
   source of the slug) of the channel onboarded for the niche unless the Operator types other values.
   On the Operator's request the system MUST suggest up to 5 more names for a recommended niche or an
   approved niche without a channel, avoiding the niche's earlier suggestions and names in use, run at
   most one such request per niche at a time, count its cost against the niche discovery budget, and
   keep at most 10 suggestions per niche, newest first.
+- **FR-210**: For an approved niche with a chosen channel name, System MUST let the Operator create
+  the channel's YouTube adapter workflow in n8n from the niche's page, once: an empty YouTube sign-in
+  credential for the channel (unless the niche already has one) and the adapter workflow bound to it
+  and published, both named for the channel's slug. Registering the niche's channel MUST use that
+  workflow unless the Operator types another. The Operator MUST be able to force a new channel name
+  after that: the niche, and its registered channel's display name and slug, take the new name; a new
+  adapter workflow for the new slug is created and published and the channel uses it; the old one is
+  archived; the YouTube credential is kept. A forced rename MUST be refused while a video of the
+  channel is in production or waiting to publish, or when the name is unchanged or taken. When n8n
+  fails part way, what was made for the request MUST be removed again and nothing recorded.
 
 **Business rules**
 

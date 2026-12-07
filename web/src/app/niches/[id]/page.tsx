@@ -2,18 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ActionButton } from "@/components/action-button";
 import { ChannelNameForm } from "@/components/channel-name-form";
 import { Icon } from "@/components/icons";
 import { SuggestNamesButton } from "@/components/suggest-names-button";
 import { DecisionButtons } from "@/components/decision-buttons";
 import { StatusBadge } from "@/components/status-badge";
 import { formatDateTime, intParam, label } from "@/lib/format";
-import { nicheDetail, safeUrl, scoreList } from "@/server/queries/niches";
+import { type NicheDetail, nicheDetail, safeUrl, scoreList } from "@/server/queries/niches";
 import { Empty, Facts, Page, PageHeader, Section, Toolbar } from "@/components/ui/page";
 import { Table } from "@/components/ui/table";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { config } from "@/server/config";
-import { onboardingFormUrl } from "@/server/queries/channels";
+import { n8nUrl, onboardingFormUrl } from "@/server/queries/channels";
 
 export const metadata: Metadata = { title: "Niche" };
 export const dynamic = "force-dynamic";
@@ -67,43 +68,7 @@ export default async function NichePage({ params }: { params: Promise<{ id: stri
             channelNames={{ suggestions: n.channel_name_suggestions, current: n.channel_name }} />
         </Toolbar>
       ) : null}
-      {n.status === "approved" && !n.channel ? (
-        <Section title="Channel" data-testid="niche-channel"
-          description="The name the niche's channel gets. You can change it until the channel is registered.">
-          {n.channel_name ? (
-            <p className="text-sm" data-testid="approved-channel-name">
-              <span className="font-medium">{n.channel_name}</span> <span className="text-muted-foreground">(<code>{n.channel_slug}</code>)</span>
-            </p>
-          ) : null}
-          {/* The other suggestions stay out of sight: changing the name (FR-209) is folded away until wanted. */}
-          <details className="group rounded-xl border bg-card shadow-xs" data-testid="change-channel-name" open={!n.channel_name}>
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-sm text-muted-foreground hover:text-foreground">
-              {n.channel_name ? "Change the name" : "Choose a name"}
-              <span className="transition-transform group-open:rotate-180"><Icon name="chevron" size={14} /></span>
-            </summary>
-            <div className="flex flex-col gap-4 border-t px-5 py-4">
-              <ChannelNameForm nicheId={n.id} suggestions={n.channel_name_suggestions} current={n.channel_name} />
-              <SuggestNamesButton nicheId={n.id} request={n.name_request} />
-            </div>
-          </details>
-          {n.channel_name && n.channel_slug ? (
-            <div className="flex flex-col gap-3" data-testid="register-niche-channel">
-              <p className="text-sm text-muted-foreground">
-                Next: <code>scripts/new-channel-adapter.sh {n.channel_slug}</code>, sign in its credential, then register the
-                channel. The form opens with this niche and its name filled in (docs/runbooks/channel-onboarding.md,
-                &quot;Add a channel&quot;).
-              </p>
-              {/* Registration stays in n8n (brand uploads, Drive folders); the form asks for its own sign-in. */}
-              <a className={buttonVariants({ className: "self-start" })} target="_blank" rel="noreferrer noopener" data-testid="register-niche-channel-link"
-                title="Opens the n8n form in a new tab"
-                href={onboardingFormUrl(config().N8N_EDITOR_URL,
-                  { id: n.id, channel_name: n.channel_name, channel_slug: n.channel_slug })}>
-                Register the channel (n8n form) ↗
-              </a>
-            </div>
-          ) : null}
-        </Section>
-      ) : null}
+      {n.status === "approved" ? <NicheChannel n={n} editorUrl={config().N8N_EDITOR_URL} /> : null}
 
       <Section title="Scores">
       <Table data-testid="niche-scores">
@@ -161,5 +126,123 @@ export default async function NichePage({ params }: { params: Promise<{ id: stri
       )}
       </Section>
     </Page>
+  );
+}
+
+// An approved niche's channel (FR-209, FR-210): its name, then its YouTube adapter workflow in n8n, then
+// registration. The name is free until the workflow exists; after that only Force change name renames it,
+// which makes a new workflow for the new slug and archives the old one.
+function NicheChannel({ n, editorUrl }: { n: NicheDetail; editorUrl: string }) {
+  const name = n.channel?.display_name ?? n.channel_name;
+  const slug = n.channel?.slug ?? n.adapter?.slug ?? n.channel_slug;
+  const locked = n.adapter !== null || n.channel !== null;
+  const fold = "group rounded-xl border bg-card shadow-xs";
+  const summary = "flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-sm text-muted-foreground hover:text-foreground";
+  return (
+    <Section title="Channel" data-testid="niche-channel"
+      description={locked ? "The channel name is locked because the channel workflow exists. Force change name renames it anyway."
+        : "The name the niche's channel gets. You can change it until the channel workflow is created."}>
+      {name ? (
+        <p className="text-sm" data-testid="approved-channel-name" data-locked={locked}>
+          <span className="font-medium">{name}</span> <span className="text-muted-foreground">(<code>{slug}</code>)</span>
+          {locked ? <span className="ml-2 inline-flex items-center gap-1 align-middle text-muted-foreground"><Icon name="lock" size={12} /> locked</span> : null}
+        </p>
+      ) : null}
+      {!locked ? (
+        // The other suggestions stay out of sight: changing the name (FR-209) is folded away until wanted.
+        <details className={fold} data-testid="change-channel-name" open={!n.channel_name}>
+          <summary className={summary}>
+            {n.channel_name ? "Change the name" : "Choose a name"}
+            <span className="transition-transform group-open:rotate-180"><Icon name="chevron" size={14} /></span>
+          </summary>
+          <div className="flex flex-col gap-4 border-t px-5 py-4">
+            <ChannelNameForm nicheId={n.id} suggestions={n.channel_name_suggestions} current={n.channel_name} />
+            <SuggestNamesButton nicheId={n.id} request={n.name_request} />
+          </div>
+        </details>
+      ) : null}
+
+      <div className="flex flex-col gap-3" data-testid="channel-workflow" data-workflow={n.adapter?.workflow_id ?? ""}>
+        <h3 className="text-sm font-medium">Channel workflow</h3>
+        {n.adapter ? (
+          <>
+            <span className="flex flex-wrap items-center gap-3">
+              <Button disabled data-testid="workflow-created">Workflow created</Button>
+              <code>{n.adapter.workflow_id}</code>
+              <a className="text-sm" target="_blank" rel="noreferrer noopener" title="Opens n8n in a new tab"
+                href={n8nUrl(editorUrl, `workflow/${n.adapter.workflow_id}`)}>Open in n8n ↗</a>
+            </span>
+            <p className="text-sm text-muted-foreground">
+              <code>int-youtube-adapter--{n.adapter.slug}</code>, published{n.adapter.created_at ? <> {formatDateTime(n.adapter.created_at)}</> : null}.
+              {n.adapter.credential_id ? (
+                <> Before registering, sign in its YouTube credential{" "}
+                  <a target="_blank" rel="noreferrer noopener" href={n8nUrl(editorUrl, `home/credentials/${n.adapter.credential_id}`)}>
+                    <code>{n.adapter.credential_name}</code> ↗</a> with the channel&apos;s Google account (client ID and secret, then
+                  Sign in with Google).</>
+              ) : null}
+            </p>
+          </>
+        ) : n.channel ? (
+          <p className="text-sm text-muted-foreground">The registered channel has no channel workflow recorded. Force change name
+            creates one, with a new YouTube sign-in credential.</p>
+        ) : n.channel_name ? (
+          <>
+            <p className="text-sm text-muted-foreground">
+              Creates the YouTube sign-in credential <code>youtube-{n.channel_slug}</code> and the workflow{" "}
+              <code>int-youtube-adapter--{n.channel_slug}</code> in n8n, and publishes it. The channel name is then locked.
+            </p>
+            <span data-testid="create-channel-workflow">
+              <ActionButton label="Create workflow" body={{ action: "create_channel_workflow", subject_id: n.id }}
+                confirm={`Create the channel workflow for "${n.channel_name}" in n8n? The channel name is locked afterwards.`} />
+            </span>
+          </>
+        ) : (
+          <span className="flex flex-wrap items-center gap-3">
+            <Button disabled data-testid="create-channel-workflow-disabled">Create workflow</Button>
+            <span className="text-sm text-muted-foreground">Choose the channel name first.</span>
+          </span>
+        )}
+      </div>
+
+      {!n.channel && n.channel_name ? (
+        <div className="flex flex-col gap-3" data-testid="register-niche-channel">
+          <h3 className="text-sm font-medium">Register the channel</h3>
+          {/* Registration stays in n8n (brand uploads, Drive folders); the form asks for its own sign-in and
+              takes this niche's workflow by itself (docs/runbooks/channel-onboarding.md, "Add a channel"). */}
+          {n.adapter ? (
+            <a className={buttonVariants({ className: "self-start" })} target="_blank" rel="noreferrer noopener" data-testid="register-niche-channel-link"
+              title="Opens the n8n form in a new tab"
+              href={onboardingFormUrl(editorUrl, { id: n.id, channel_name: n.channel_name, channel_slug: n.adapter.slug,
+                adapter_workflow_id: n.adapter.workflow_id })}>
+              Register the channel (n8n form) ↗
+            </a>
+          ) : (
+            <span className="flex flex-wrap items-center gap-3">
+              <Button disabled data-testid="register-niche-channel-disabled">Register the channel (n8n form)</Button>
+              <span className="text-sm text-muted-foreground">Create the channel workflow first.</span>
+            </span>
+          )}
+        </div>
+      ) : null}
+
+      {locked ? (
+        <details className={fold} data-testid="force-channel-name">
+          <summary className={summary}>
+            Force change name…
+            <span className="transition-transform group-open:rotate-180"><Icon name="chevron" size={14} /></span>
+          </summary>
+          <div className="flex flex-col gap-3 border-t px-5 py-4">
+            <p className="text-sm text-muted-foreground">
+              {n.channel ? "The niche and its channel get" : "The niche gets"} the new name and slug. A new channel workflow is created for
+              the new slug and published{n.channel ? ", and the channel uses it" : ""}; the old one
+              {n.adapter ? <> (<code>{n.adapter.workflow_id}</code>)</> : null} is archived. The YouTube sign-in credential is
+              kept, so no new sign-in is needed; Drive folders keep their names. Not possible while a video of the channel
+              is in production or waiting to publish.
+            </p>
+            <ChannelNameForm nicheId={n.id} suggestions={n.channel_name_suggestions} current={name} force />
+          </div>
+        </details>
+      ) : null}
+    </Section>
   );
 }

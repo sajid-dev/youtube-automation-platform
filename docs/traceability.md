@@ -5,7 +5,7 @@ It is a **static search**: a file listed here names the requirement; it does not
 passes. Tasks that are still unchecked in
 [tasks.md](../specs/001-youtube-automation-pipeline/tasks.md) are not verified.
 
-- Requirements and criteria: 176
+- Requirements and criteria: 177
 - Not named by any test file: 120
 - Not named by any implementation file: 58
 
@@ -46,7 +46,8 @@ FR-201, FR-202, AC-201, AC-202, AC-301, AC-302, FR-401, FR-402, FR-403, FR-404, 
 | FR-206 | The repository MUST include a documented procedure for creating a chan… | T018, T032–T037, T055, T142–T145, T148, T152, T153 | 5 | `ui/ui-channel-onboarding` | — | `e2e/test_channels`, `db/test_constraints`, `web/test_channels` |
 | FR-207 | System MUST check every channel's authorization and the Drive authoriz… | T018, T032–T037, T055, T142–T145, T148, T152, T153 | 5 | `ops/ops-auth-health` | — | `e2e/test_channels`, `db/test_constraints`, `web/test_channels` |
 | FR-208 | The Operator MUST be able to pause and resume a channel. | T018, T032–T037, T055, T142–T145, T148, T152, T153 | 5 | `ui/ui-review-decision` | — | `e2e/test_channels`, `db/test_constraints`, `web/test_channels` |
-| FR-209 | System MUST suggest 3 to 5 channel names for each recommended niche, l… | T018, T032–T037, T055, T142–T145, T148, T152, T153 | 5 | `main/main-niche-discovery`, `main/main-niche-names`, `ui/ui-channel-adapter` +16 | `tests/e2e/test_channels.py`, `tests/e2e/test_niche_discovery.py`, `tests/web/test_niches.py` +1 | `e2e/test_channels`, `db/test_constraints`, `web/test_channels` |
+| FR-209 | System MUST suggest 3 to 5 channel names for each recommended niche, l… | T018, T032–T037, T055, T142–T145, T148, T152, T153 | 5 | `main/main-niche-discovery`, `main/main-niche-names`, `ui/ui-channel-adapter` +16 | `tests/db/test_channel_workflow.py`, `tests/e2e/test_channels.py`, `tests/e2e/test_niche_discovery.py` +2 | `e2e/test_channels`, `db/test_constraints`, `web/test_channels` |
+| FR-210 | For an approved niche with a chosen channel name, System MUST let the … | T018, T032–T037, T055, T142–T145, T148, T152, T153 | 5 | `ui/ui-channel-adapter`, `ui/ui-review-decision`, `db/migrations/20261207000026_channel_workflow.sql` +5 | `tests/db/test_channel_workflow.py`, `tests/lint/test_channel_adapter_flow.py`, `tests/web/test_niches.py` +1 | `e2e/test_channels`, `db/test_constraints`, `web/test_channels` |
 | AC-201 | With two channels, every video, file, cost, and upload is attributable… | T018, T032–T037, T055, T142–T145, T148, T152, T153 | 5 | — | `tests/e2e/test_full_day.py` | `e2e/test_channels`, `db/test_constraints`, `web/test_channels` |
 | AC-202 | An attempted upload using a mismatched authorization is refused and re… | T018, T032–T037, T055, T142–T145, T148, T152, T153 | 5 | — | `tests/e2e/test_publishing.py` | `e2e/test_channels`, `db/test_constraints`, `web/test_channels` |
 | FR-301 | System MUST plan, once per day at a configured time, the configured to… | T049, T051, T053, T055, T056 | 0 | `main/main-daily-plan`, `main/main-production-tick`, `db/migrations/20261203000011_scheduling.sql` | — | `db/test_scheduling_functions`, `e2e/test_scheduling`, `e2e/test_full_day` |

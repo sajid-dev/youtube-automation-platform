@@ -94,13 +94,20 @@ export function channelActions(status: string): { pause: boolean; resume: boolea
   };
 }
 
+/** A page of the n8n editor, e.g. `workflow/<id>` or `home/credentials/<id>`. */
+export function n8nUrl(editorUrl: string, path: string): string {
+  return `${editorUrl.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
+}
+
 /** The n8n onboarding form. Given a niche, the link fills the form with it (hidden field `niche`) and with its
- * channel name and slug: n8n fills form fields from query parameters named by the field label. */
+ * channel name and slug, and its channel workflow when it has one: n8n fills form fields from query
+ * parameters named by the field label. */
 export function onboardingFormUrl(editorUrl: string,
-  niche?: { id: number; channel_name: string; channel_slug: string }): string {
+  niche?: { id: number; channel_name: string; channel_slug: string; adapter_workflow_id?: string | null }): string {
   const base = `${editorUrl.replace(/\/+$/, "")}/form/channel-onboarding`;
   if (!niche) return base;
   const pairs: [string, string][] = [["niche", String(niche.id)], ["Display name", niche.channel_name], ["Channel slug", niche.channel_slug]];
+  if (niche.adapter_workflow_id) pairs.push(["Adapter workflow ID", niche.adapter_workflow_id]);
   const q = pairs.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join("&");
   return `${base}?${q}`;
 }

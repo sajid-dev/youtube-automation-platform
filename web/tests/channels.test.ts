@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { channelActions, driveFolderLink, onboardingFormUrl } from "@/server/queries/channels";
+import { channelActions, driveFolderLink, n8nUrl, onboardingFormUrl } from "@/server/queries/channels";
 
 describe("channel page helpers", () => {
   it("offers pause for active and auth_failed, resume only for paused, produce only for active", () => {
@@ -24,5 +24,13 @@ describe("channel page helpers", () => {
     // From a niche page the link fills the hidden niche field and the name fields (query keys are field labels).
     expect(onboardingFormUrl("http://localhost:5678/", { id: 7, channel_name: "Kitchen & Physics", channel_slug: "kitchen-physics" }))
       .toBe("http://localhost:5678/form/channel-onboarding?niche=7&Display%20name=Kitchen%20%26%20Physics&Channel%20slug=kitchen-physics");
+    // With the niche's channel workflow (FR-210) the form shows its ID too.
+    expect(onboardingFormUrl("http://localhost:5678", { id: 7, channel_name: "K", channel_slug: "k", adapter_workflow_id: "AbC123" }))
+      .toBe("http://localhost:5678/form/channel-onboarding?niche=7&Display%20name=K&Channel%20slug=k&Adapter%20workflow%20ID=AbC123");
+  });
+
+  it("links pages of the n8n editor", () => {
+    expect(n8nUrl("http://localhost:5678/", "workflow/AbC")).toBe("http://localhost:5678/workflow/AbC");
+    expect(n8nUrl("http://localhost:5678", "/home/credentials/Xy")).toBe("http://localhost:5678/home/credentials/Xy");
   });
 });

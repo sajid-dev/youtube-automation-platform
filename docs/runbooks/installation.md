@@ -131,6 +131,7 @@ This creates the credentials the workflows reference by ID (nothing secret is pr
 | ---------- | -------------------- | ----------- |
 | `ytauto-db` | Writes it from `.env` (every run) | nothing |
 | `web-api-auth` | Writes it from `WEB_N8N_API_KEY` in `.env` (every run) | nothing |
+| `n8n-api` | Creates an n8n API key of the n8n owner, scoped to creating, publishing and archiving credentials and workflows, and stores it here (every run; the key is kept). Used only by `ui-channel-adapter`, the niche page's Create workflow and Force change name. Before the n8n owner account exists it is an empty placeholder: run the script again after creating the owner | nothing |
 | `drive-main` | Empty Google Drive placeholder | Sign in: [channel-onboarding.md](channel-onboarding.md) step 3 |
 | `notify-smtp` | Empty SMTP placeholder | n8n editor → Credentials → notify-smtp: your mail provider's SMTP host, port, user and app password |
 | `review-basic-auth` | User `operator` with a random password nobody knows | n8n editor → Credentials → review-basic-auth: set your own password (password manager) |

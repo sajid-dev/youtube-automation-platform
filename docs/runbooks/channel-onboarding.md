@@ -152,15 +152,37 @@ its niche is **approved** in the web application with a **channel name**.
 
 Niche discovery suggests 3 to 5 channel names for every niche. When you press **Approve** on a niche
 (Review page or the niche's page) you pick one of them or type another; the page shows the slug it
-gives. Until a channel is registered for the niche you can change the name on the niche's page
-(**Channel** section). A niche approved before channel names existed has no name yet: set one
-there. Create the YouTube channel under the same name.
+gives. Until the channel workflow is created (step 1) you can change the name on the niche's page
+(**Channel** section); after that the name is locked. A niche approved before channel names existed
+has no name yet: set one there. Create the YouTube channel under the same name.
 
 The slug is the name in lowercase, with every run of other characters replaced by one dash (at most
 50 characters): "Kitchen Physics" → `kitchen-physics`. A name whose slug or Drive folder name is
 already used by a channel or by another niche is refused.
 
 ### 1. Adapter workflow and credential
+
+On the niche's page (**Channel** section) press **Create workflow**. n8n (`ui-channel-adapter`):
+
+- creates an empty YouTube credential **youtube-kitchen-physics** limited to the scopes
+  `youtube.upload` and `youtube.force-ssl`;
+- creates **int-youtube-adapter--kitchen-physics** from the adapter template, bound to that
+  credential only, and publishes it;
+- stores the workflow on the niche. The button then shows **Workflow created** (disabled) with the
+  workflow ID and links to the workflow and the credential in n8n, and the channel name is locked.
+
+If n8n fails part way, what it made is removed again and the page says why; press the button again.
+It needs the `n8n-api` credential, which `scripts/setup-credentials.sh` makes once the n8n owner
+account exists (installation guide).
+
+**Force change name.** Once the workflow exists (or the channel is registered) only **Force change
+name…** on the niche's page renames the channel. The niche, and a registered channel's display name and
+slug, get the new name; a new workflow **int-youtube-adapter--&lt;new slug&gt;** is created and
+published and the channel uses it; the old workflow is archived in n8n. The YouTube credential is kept
+(same name, same sign-in), and Drive folders keep their old names. It is refused while a video of the
+channel is in production or waiting to publish. Rename the channel on YouTube yourself.
+
+The script does the same from the command line (for a slug without a niche page, or the test stack):
 
 ```bash
 scripts/new-channel-adapter.sh kitchen-physics
@@ -192,7 +214,8 @@ the expected one.
 
 ### 3. Register the channel
 
-Open <http://localhost:5678/form/channel-onboarding> (user `operator` and the password of the
+On the niche's page press **Register the channel (n8n form)** (offered once the workflow exists), or open
+<http://localhost:5678/form/channel-onboarding> (user `operator` and the password of the
 **review-basic-auth** credential) and fill in:
 
 | Field | Value |
@@ -202,7 +225,7 @@ Open <http://localhost:5678/form/channel-onboarding> (user `operator` and the pa
 | YouTube channel ID | `UC...` from YouTube Studio → Settings → Channel → Advanced settings |
 | Language, voice | Channel language (e.g. `en`) and the TTS voice ID (Milestone 4) |
 | Made for kids, allowed formats, allocation weight, daily budget | Channel production settings |
-| Adapter workflow ID | Printed in step 1 |
+| Adapter workflow ID | Leave empty to use the niche's workflow from step 1 (the niche page's link fills it in). Type the ID printed by `scripts/new-channel-adapter.sh` only if you used the script |
 | Brand logo, brand font | Optional; PNG or JPEG logo, TTF or OTF font; stored in Drive `Brand/` and used in thumbnails and renders |
 
 The second page lists only approved niches that have no channel yet, each with its channel name and

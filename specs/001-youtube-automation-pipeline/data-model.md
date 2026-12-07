@@ -191,6 +191,10 @@ together).
 | `approved_at` | timestamptz null | set from approval |
 | `channel_name_suggestions` | text[] not null default `{}` | 0–10 names, newest first: from discovery (`niche/evaluate.v2`) and from requests for more (`niche/channel_names.v1`, `save_niche_channel_names()`); FR-209 |
 | `channel_name` | text null | 1–100 characters; set when the niche is approved (or later with `set_niche_channel_name()`); the onboarded channel's default display name (FR-209) |
+| `adapter_workflow_id` | text null | n8n ID of the channel's YouTube adapter workflow, created from the niche page by `ui-channel-adapter` (FR-210); the Register form's default; set with `adapter_workflow_slug` |
+| `adapter_workflow_slug` | text null | the slug the workflow was made for (`int-youtube-adapter--<slug>`) |
+| `adapter_credential_id`, `adapter_credential_name` | text null | the channel's YouTube sign-in credential in n8n (ID and name, `youtube-<first slug>`), kept across forced renames; set together |
+| `adapter_created_at` | timestamptz null | when the current workflow was recorded |
 
 Channel names (migration `20261206000020`): `channel_slug(name)` gives the slug a name produces
 (lowercase letters and digits, other runs one dash, at most 50 characters; the web application and
@@ -199,6 +203,25 @@ the onboarding form use the same rule). `niche_channel_name_problem(niche, name)
 channel, the name 1–100 characters with a letter or digit, and neither its slug nor its Drive folder
 name (`drive_name`) may belong to a channel or another niche's `channel_name` (`409 name_taken`).
 `set_niche_channel_name(niche, name, execution_id)` applies it and logs an `operator_action` event.
+
+Channel workflow (migration `20261207000026`, FR-210): `niche_channel_name_problem(niche, name, force)`;
+the two-argument form is `force = false` and also refuses once the niche's workflow exists
+(`409 workflow_created`) or its channel is registered (`409 channel_registered`). With `force` the niche
+must be `approved` (`409 not_approved`), no video of its channel may be `planned`, `producing`,
+`ready_for_review`, `approved` or `publishing` (`409 videos_in_progress`), and the niche's own channel
+does not count as taking the name. `channel_workflow_plan(mode, niche, name)` (mode `create` or
+`force`) changes nothing and returns `{refuse: [status, code, message]}` or `{ok, mode, niche_id,
+channel_id, channel_name, slug, workflow_name, credential_id (null: make one), credential_name,
+old_workflow_id}`; `create` needs an approved niche with a channel name and no workflow (`409
+not_approved`, `no_channel_name`, `workflow_created`), `force` needs the workflow or a channel to exist (`409 not_locked`) and a changed name (`409 name_unchanged`).
+`record_channel_workflow(mode, niche, name, workflow_id, credential_id, execution_id)` checks again
+under lock, stores the workflow and credential on the niche and, for `force`, the new name on the niche
+and the registered channel (`display_name`, `slug`, `adapter_workflow_id`, `credential_ref`), and logs
+`channel_workflow_created` or `channel_renamed` (data: action, niche_id, channel_name_before,
+channel_name, slug, workflow_id, old_workflow_id, credential_id, n8n_execution_id). A failed attempt is
+logged by `ui-channel-adapter` as `channel_workflow_failed`. The migration fills the columns for
+channels registered with `scripts/new-channel-adapter.sh` (credential only when the IDs are the
+script's).
 
 Niche embeddings (migration `20261207000023`, FR-111): `embedding vector(1024)` and `embedding_model`,
 the vector of the niche's name. `main-niche-discovery` fills them for saved niches and for known

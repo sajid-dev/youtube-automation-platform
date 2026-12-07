@@ -751,9 +751,10 @@ Next.js application in `web/` that holds pages and a thin server API only. No ot
 | D9 | Budget enforced by SQL functions called inside capabilities | Atomic, race-free, impossible to bypass from stages | R13 |
 | D10 | Mock provider branch in every capability + separate test stack | Zero-cost tests and dry runs | R14 |
 | D11 | Web application reads PostgreSQL through a read-only role; writes only via n8n `ui-` webhooks | One write path keeps validation, events, and approval rules in n8n and SQL; no duplicated state | R17 |
-| D12 | Next.js-to-n8n auth: Header Auth credential `web-api-auth` with a 256-bit secret from `.env`, called server-side over the internal network | Simple, revocable, never in the browser; n8n public API stays disabled | R17 |
+| D12 | Next.js-to-n8n auth: Header Auth credential `web-api-auth` with a 256-bit secret from `.env`, called server-side over the internal network | Simple, revocable, never in the browser; the web application never calls n8n's public API | R17 |
 | D13 | Single Operator sign-in: scrypt hash in `.env`, sealed HttpOnly `SameSite=Strict` cookie, no users table | Matches one Operator (spec Assumptions); nothing new to migrate or back up | R17 |
 | D14 | Previews streamed from the `work` volume mounted read-only, Drive link as fallback | Fast local playback without Drive tokens in the web application | R17 |
+| D15 | Channel workflows made by n8n itself (2026-12-07, FR-210): n8n's public API is on (Swagger UI off), port bound to 127.0.0.1 as before; only `ui-channel-adapter` calls it, at `http://127.0.0.1:5678/api/v1` inside the n8n container, with credential `n8n-api`: an n8n owner API key made by `scripts/setup-credentials.sh`, scoped to `credential:create`/`delete` and `workflow:create`/`read`/`delete`/`publish`/`unpublish`/`activate`/`deactivate` (no listing, no reading credentials). The key lives only in n8n's database and that credential, never in `.env`, the web application or the repository | One button on the niche page instead of a script run; the same template and naming as `scripts/new-channel-adapter.sh`. Anyone who can reach n8n's port can already sign in to the editor, so the API adds no new way in; the key cannot read credential secrets | R3, R17 |
 
 ## Risks
 

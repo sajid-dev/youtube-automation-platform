@@ -5,6 +5,7 @@ from the repository root, then lint: `.venv/bin/python scripts/check_workflows.p
 The JSON files under workflows/ stay the source of truth that is imported into n8n.
 """
 import json
+import sys
 import uuid
 from pathlib import Path
 
@@ -100,6 +101,14 @@ class Wf:
         return self.add(name, "n8n-nodes-base.extractFromFile", 1.1,
                         {"operation": "text", "destinationKey": key, "options": {}}, **extra)
 
+    def http(self, name, method, url, cred, body=None, **extra):
+        """HTTP Request with a header-auth credential; body: an expression giving the JSON text."""
+        p = {"authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth",
+             "method": method, "options": {"timeout": 30000}, "url": url}
+        if body is not None:
+            p.update({"contentType": "json", "sendBody": True, "specifyBody": "json", "jsonBody": body})
+        return self.add(name, "n8n-nodes-base.httpRequest", 4.2, p, credentials={"httpHeaderAuth": cred}, **extra)
+
     def switch(self, name, n, expr):
         return self.add(name, "n8n-nodes-base.switch", 3.2,
                         {"mode": "expression", "numberOutputs": n, "output": expr})
@@ -127,6 +136,13 @@ class Wf:
         wf = {"connections": self.conns, "description": self.description, "id": self.id, "name": self.name,
               "nodeGroups": [], "nodes": self.nodes, "settings": self.settings, "sourceWorkflowId": None}
         p = REPO / rel_path
+        text = json.dumps(wf, indent=2, sort_keys=True) + "\n"
+        if "--check" in sys.argv:  # compare only: exit 1 when the file is not what the generator writes
+            if not p.exists() or p.read_text() != text:
+                print("out of date:", rel_path)
+                sys.exit(1)
+            print("up to date:", rel_path)
+            return
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(json.dumps(wf, indent=2, sort_keys=True) + "\n")
+        p.write_text(text)
         print("wrote", rel_path, len(self.nodes), "nodes")
