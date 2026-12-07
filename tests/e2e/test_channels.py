@@ -19,27 +19,29 @@ TODAY_PT = "(now() AT TIME ZONE 'America/Los_Angeles')::date"
 
 
 @contextlib.contextmanager
-def quota_used(h, units: int):
-    """Set today's youtube_default usage, restoring the previous value afterwards."""
-    old = h.val(f"SELECT units_used FROM quota_usage WHERE provider = 'youtube' AND bucket = 'youtube_default' "
+def quota_used(h, units: int, bucket: str = "youtube_default"):
+    """Set today's usage of a quota bucket, restoring the previous value afterwards."""
+    old = h.val(f"SELECT units_used FROM quota_usage WHERE provider = 'youtube' AND bucket = '{bucket}' "
                 f"AND usage_date = {TODAY_PT}")
     h.exec(f"INSERT INTO quota_usage (provider, bucket, usage_date, units_used) "
-           f"VALUES ('youtube', 'youtube_default', {TODAY_PT}, {units}) "
+           f"VALUES ('youtube', '{bucket}', {TODAY_PT}, {units}) "
            f"ON CONFLICT (provider, bucket, usage_date) DO UPDATE SET units_used = EXCLUDED.units_used;")
     try:
         yield
     finally:
         h.exec(f"UPDATE quota_usage SET units_used = {old or 0} WHERE provider = 'youtube' "
-               f"AND bucket = 'youtube_default' AND usage_date = {TODAY_PT};")
+               f"AND bucket = '{bucket}' AND usage_date = {TODAY_PT};")
 
 
 def mismatch(h, youtube_id: str):
     return h.setting("mock_youtube", {"authenticated_channel_ids": {youtube_id: "UCsomeoneelse0000000000"}})
 
 
-def usage(h) -> int:
+def usage(h, bucket: str | None = None) -> int:
+    """Today's YouTube units, in one bucket or all of them."""
+    only = f"AND bucket = '{bucket}' " if bucket else ""
     return h.val(f"SELECT coalesce(sum(units_used), 0) FROM quota_usage WHERE provider = 'youtube' "
-                 f"AND usage_date = {TODAY_PT}")
+                 f"{only}AND usage_date = {TODAY_PT}")
 
 
 # ---- int-youtube ------------------------------------------------------------------------------
@@ -62,14 +64,14 @@ def test_wrong_authenticated_channel_is_refused(h):
 
 def test_quota_exhausted_is_retryable_and_not_charged(h):
     ch = h.active_channel()
-    full = youtube_limit(h) - 100  # videos.insert (1600 units) does not fit
-    with quota_used(h, full):
+    full = youtube_limit(h, "youtube_upload")  # no videos.insert calls left today
+    with quota_used(h, full, "youtube_upload"):
         out = h.one("youtube", {"channel_id": ch["id"], "operation": "upload_video", "method_name": "videos.insert",
                                 "file_path": "/work/x.mp4", "metadata": {}})
         assert_error(out, "quota_exhausted", retryable=True)
         assert out["retry_after"]
-        assert usage(h) == full
-        # cheaper calls still fit
+        assert usage(h, "youtube_upload") == full
+        # calls in the other bucket still fit
         assert h.one("youtube", {"channel_id": ch["id"], "operation": "channel_check",
                                  "method_name": "channels.list"})["ok"] is True
 

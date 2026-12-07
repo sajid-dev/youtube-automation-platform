@@ -84,15 +84,20 @@ def test_completion_is_notified(h, run):
 
 def test_discovery_without_youtube_quota_is_marked_partial(h):
     day = "(now() AT TIME ZONE 'America/Los_Angeles')::date"
-    old = h.val(f"SELECT units_used FROM quota_usage WHERE provider = 'youtube' AND usage_date = {day}")
-    full = youtube_limit(h)
-    h.exec(f"""INSERT INTO quota_usage (provider, bucket, usage_date, units_used) VALUES ('youtube', 'youtube_default', {day}, {full})
-               ON CONFLICT (provider, bucket, usage_date) DO UPDATE SET units_used = {full};""")
+    buckets = ("youtube_search", "youtube_default")  # search.list and the statistics
+    old = {b: h.val(f"SELECT units_used FROM quota_usage WHERE provider = 'youtube' AND bucket = '{b}' AND usage_date = {day}")
+           for b in buckets}
+    for b in buckets:
+        full = youtube_limit(h, b)
+        h.exec(f"""INSERT INTO quota_usage (provider, bucket, usage_date, units_used) VALUES ('youtube', '{b}', {day}, {full})
+                   ON CONFLICT (provider, bucket, usage_date) DO UPDATE SET units_used = {full};""")
     try:
         fresh_names(h)
         out = h.one(DISCOVERY, {"run_key": f"e2e-nd-{uuid.uuid4().hex[:8]}"})
     finally:
-        h.exec(f"UPDATE quota_usage SET units_used = {old or 0} WHERE provider = 'youtube' AND usage_date = {day};")
+        for b in buckets:
+            h.exec(f"UPDATE quota_usage SET units_used = {old[b] or 0} WHERE provider = 'youtube' AND bucket = '{b}' "
+                   f"AND usage_date = {day};")
     assert out["ok"] is True and out["partial"] is True, out
 
 

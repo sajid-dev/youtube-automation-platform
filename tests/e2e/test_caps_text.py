@@ -174,51 +174,59 @@ QUOTA_DAY = "(now() AT TIME ZONE 'America/Los_Angeles')::date"
 
 
 @contextlib.contextmanager
-def quota_used(h, units: int):
-    old = h.val(f"SELECT units_used FROM quota_usage WHERE provider = 'youtube' AND bucket = 'youtube_default' "
+def quota_used(h, units: int, bucket: str = "youtube_default"):
+    old = h.val(f"SELECT units_used FROM quota_usage WHERE provider = 'youtube' AND bucket = '{bucket}' "
                 f"AND usage_date = {QUOTA_DAY}")
-    h.exec(f"""INSERT INTO quota_usage (provider, bucket, usage_date, units_used) VALUES ('youtube', 'youtube_default', {QUOTA_DAY}, {units})
+    h.exec(f"""INSERT INTO quota_usage (provider, bucket, usage_date, units_used) VALUES ('youtube', '{bucket}', {QUOTA_DAY}, {units})
                ON CONFLICT (provider, bucket, usage_date) DO UPDATE SET units_used = EXCLUDED.units_used;""")
     try:
         yield
     finally:
         if old is None:
-            h.exec(f"DELETE FROM quota_usage WHERE provider = 'youtube' AND bucket = 'youtube_default' AND usage_date = {QUOTA_DAY};")
+            h.exec(f"DELETE FROM quota_usage WHERE provider = 'youtube' AND bucket = '{bucket}' AND usage_date = {QUOTA_DAY};")
         else:
-            h.exec(f"UPDATE quota_usage SET units_used = {old} WHERE provider = 'youtube' AND bucket = 'youtube_default' "
+            h.exec(f"UPDATE quota_usage SET units_used = {old} WHERE provider = 'youtube' AND bucket = '{bucket}' "
                    f"AND usage_date = {QUOTA_DAY};")
 
 
+def research_usage(h) -> int:
+    """Today's units in the two buckets a research call charges (search.list and the statistics)."""
+    return h.val(f"SELECT coalesce(sum(units_used), 0) FROM quota_usage WHERE provider = 'youtube' "
+                 f"AND bucket IN ('youtube_search', 'youtube_default') AND usage_date = {QUOTA_DAY}")
+
+
 def test_youtube_research_returns_items_with_statistics(h):
-    with quota_used(h, 0):
+    # search.list (1 unit, youtube_search) + videos.list and channels.list (1 unit each, youtube_default)
+    with quota_used(h, 0), quota_used(h, 0, "youtube_search"):
         out = h.one(YT, {"query": "maillard reaction", "max_results": 5})
         assert out["ok"] is True, out
         res = out["result"]
-        assert res["partial"] is False and res["quota_units"] == 102
+        assert res["partial"] is False and res["quota_units"] == 3
         assert res["items"] and all(isinstance(i["view_count"], int) for i in res["items"])
-        assert h.val(f"SELECT units_used FROM quota_usage WHERE provider = 'youtube' AND usage_date = {QUOTA_DAY}") == 102
+        assert research_usage(h) == 3
 
 
 def test_youtube_research_without_quota_for_statistics_is_partial(h):
-    with quota_used(h, youtube_limit(h) - 100):  # the search fits, statistics do not
+    # the search fits its own bucket, the statistics do not fit youtube_default
+    with quota_used(h, 0, "youtube_search"), quota_used(h, youtube_limit(h) - 1):
         out = h.one(YT, {"query": "maillard reaction"})
         assert out["ok"] is True, out
         res = out["result"]
-        assert res["partial"] is True and res["partial_reason"] == "quota_exhausted" and res["quota_units"] == 100
+        assert res["partial"] is True and res["partial_reason"] == "quota_exhausted" and res["quota_units"] == 1
         assert res["items"] and all(i["view_count"] is None for i in res["items"])
 
 
 def test_youtube_research_without_quota_is_refused(h):
-    with quota_used(h, youtube_limit(h) - 50):  # not even the search fits
+    with quota_used(h, youtube_limit(h, "youtube_search"), "youtube_search"):  # no search.list calls left
         out = h.one(YT, {"query": "maillard reaction"})
         assert_error(out, "quota_exhausted")
 
 
 def test_youtube_research_without_results_charges_only_the_search(h):
-    with quota_used(h, 0):
+    with quota_used(h, 0, "youtube_search"):
         out = h.one(YT, {"query": "nothing matches", "mock_variant": "empty"})
         assert out["ok"] is True, out
-        assert out["result"] == {"items": [], "partial": False, "partial_reason": None, "quota_units": 100}
+        assert out["result"] == {"items": [], "partial": False, "partial_reason": None, "quota_units": 1}
 
 
 @pytest.mark.parametrize("payload", [

@@ -217,9 +217,10 @@ def h(stack) -> Harness:
     return Harness(d)
 
 
-def youtube_limit(h: Harness) -> int:
-    """The youtube_default bucket's daily limit (the test seed raises it; tests stay relative to it)."""
-    return int(h.val("SELECT max(daily_limit) FROM provider_quotas WHERE provider = 'youtube' AND bucket = 'youtube_default'"))
+def youtube_limit(h: Harness, bucket: str = "youtube_default") -> int:
+    """A YouTube quota bucket's daily limit (the test seed raises it; tests stay relative to it). Buckets:
+    youtube_default (most methods), youtube_upload (videos.insert), youtube_search (search.list)."""
+    return int(h.val(f"SELECT max(daily_limit) FROM provider_quotas WHERE provider = 'youtube' AND bucket = '{bucket}'"))
 
 
 def assert_error(out: dict, code: str, retryable: bool | None = None) -> None:

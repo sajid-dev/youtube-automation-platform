@@ -21,15 +21,36 @@ own Google account and live only in the n8n credential store (encrypted with `N8
 2. Create a project, for example `ytauto`.
 3. **APIs & Services → Library**: enable **YouTube Data API v3** and **Google Drive API**.
 4. **Google Auth Platform → Branding** (older consoles: *OAuth consent screen*): user type
-   **External**, app name of your choice, your email as support and developer contact.
-5. **Audience**: press **Publish app** so the status is **In production**. Do not submit the app for
+   **External**, then fill in every field below and press **Save**. Until Branding is complete,
+   **Publish app** in step 5 stays disabled with "To publish your app, you must complete your
+   configuration on the Branding page".
+
+   | Field | Value |
+   | ----- | ----- |
+   | App name, user support email | Your choice; your own email |
+   | App logo | Leave empty: a logo requires brand verification |
+   | Application home page, privacy policy link, terms of service link | Public `https://` pages on one domain you control (not `localhost`), e.g. two short pages on a free GitHub Pages site `<you>.github.io`: what the app is, and that it only uploads to your own channels and shares no data |
+   | Authorized domains | The domain of those links, e.g. `<you>.github.io` |
+   | Developer contact information | Your email |
+5. **Audience**: under **Publishing status: Testing**, press **Publish app** and confirm the dialog
+   (it may mention verification), so the status is **In production**. Do not submit the app for
    verification (clarification 2026-12-02 Q5). An unverified app in production shows an
-   "unverified app" warning at every sign-in, which you accept; its authorizations do not expire
-   after seven days the way "Testing" ones do.
-6. **Data Access**: add the scopes
+   "unverified app" warning at every sign-in, which you accept (**Advanced → Go to <app name>**);
+   its authorizations do not expire after seven days the way "Testing" ones do.
+
+   No **Publishing status** and no **Publish app** button means the user type is not **External**:
+   Google shows neither for **Internal** or **Personal** projects. Internal (offered only to Google
+   Workspace accounts) allows only users of your Workspace organization, which usually rules out
+   YouTube brand-account channels: change it to External on the same page if the console offers
+   that. Personal cannot be changed: create a new project and choose **External** in step 4.
+6. **Data Access → Add or remove scopes**: add the scopes
    `https://www.googleapis.com/auth/drive.file`,
    `https://www.googleapis.com/auth/youtube.upload`,
    `https://www.googleapis.com/auth/youtube.force-ssl`.
+   They are listed only once step 3 enabled the two APIs in this same project; use the filter box,
+   or paste the three lines into **Manually add scopes** at the bottom of the panel, then **Add to
+   table**, **Update** and **Save**. Google lists the YouTube scopes as sensitive, which is why
+   sign-ins show the unverified-app warning.
 7. **Clients → Create client**: type **Web application**. Authorized redirect URI:
    `http://localhost:5678/rest/oauth2-credential/callback` (the n8n editor shows the same URL in
    every OAuth credential as "OAuth Redirect URL"). Keep the client ID and secret in your password
@@ -37,22 +58,52 @@ own Google account and live only in the n8n credential store (encrypted with `N8
 
 ### 2. YouTube quota numbers
 
-**IAM & Admin → Quotas** (filter "YouTube Data API v3"): note the daily limit (usually 10,000 units)
-and check the per-method costs in the YouTube Data API documentation for `videos.insert`,
-`videos.update`, `captions.insert`, `thumbnails.set`, `channels.list` and `videos.list`. The defaults
-in `provider_quotas` are placeholders marked `confirmed = false`. Correct and confirm them:
+Google gives every project three separate daily YouTube Data API quotas
+(<https://developers.google.com/youtube/v3/determine_quota_cost>, checked 2026-12-06). The stack
+keeps one bucket per quota in `provider_quotas`:
+
+| Bucket | Methods | Default daily limit | Cost per call |
+| ------ | ------- | ------------------- | ------------- |
+| `youtube_upload` | `videos.insert` | 100 calls | 1 |
+| `youtube_search` | `search.list` (niche research) | 100 calls | 1 |
+| `youtube_default` | everything else | 10,000 units | `channels.list`, `videos.list`, `playlistItems.list` 1; `videos.update`, `thumbnails.set` 50; `captions.insert` 400 |
+
+The installed defaults match this table but are marked `confirmed = false` until you check them
+against your own project:
+
+1. **APIs & Services → Enabled APIs & services → YouTube Data API v3 → Quotas & System Limits**
+   (or **IAM & Admin → Quotas**, filter "YouTube Data API v3"). Read the daily limits. Your project
+   may show different numbers, for example after Google granted an extension. The rows map to the
+   buckets as follows (per-minute rows do not matter at this volume):
+
+   | Console row | Bucket |
+   | ----------- | ------ |
+   | Queries per day | `youtube_default` |
+   | Video Uploads per day | `youtube_upload` |
+   | Search Queries per day | `youtube_search` |
+   | Video Batch Get Stats Queries per day | not tracked: the stack charges `videos.list` to `youtube_default`, which only stops it earlier |
+2. Compare with the table on the Google page above, then with what the stack holds:
 
 ```bash
-docker compose exec -T postgres psql -U ytauto -d ytauto -c "SELECT bucket, method, unit_cost, daily_limit, confirmed FROM provider_quotas ORDER BY method"
+docker compose exec -T postgres psql -U ytauto -d ytauto -c "SELECT bucket, method, unit_cost, daily_limit, confirmed FROM provider_quotas WHERE provider = 'youtube' ORDER BY bucket, method"
 ```
+
+3. Correct any row that differs and confirm every row: in the web application open **Settings →
+   Providers → Quotas**, or with SQL:
 
 ```bash
-docker compose exec -T postgres psql -U ytauto -d ytauto -c "UPDATE provider_quotas SET unit_cost = 1600, confirmed = true WHERE provider = 'youtube' AND method = 'videos.insert'"
+docker compose exec -T postgres psql -U ytauto -d ytauto -c "UPDATE provider_quotas SET confirmed = true WHERE provider = 'youtube'"
 ```
 
-Repeat the `UPDATE` per method with the numbers you found (and `daily_limit` if yours differs).
-`int-youtube` refuses a call that would exceed the limit (`quota_exhausted`) and the call is retried
-after the quota resets at midnight Pacific time.
+A wrong value is changed the same way, for example
+`UPDATE provider_quotas SET daily_limit = 200, confirmed = true WHERE provider = 'youtube' AND method = 'videos.insert'`.
+
+`int-youtube` and `int-youtube-research` refuse a call that would exceed its bucket's limit
+(`quota_exhausted`) and the call is retried after the quota resets at midnight Pacific time. A full
+upload costs 1 call from `youtube_upload` plus 450 units from `youtube_default` (captions 400,
+thumbnail 50), so `youtube_default` (about 22 uploads a day) runs out before the 100 uploads do.
+More quota is requested with Google's YouTube API Services form
+(<https://support.google.com/youtube/contact/yt_api_form>).
 
 ### 3. Google Drive credential (`drive-main`)
 
@@ -71,12 +122,26 @@ their IDs are cached in `drive_folders`.
 
 ### 4. Settings the stack needs before planning
 
+In the web application open **Settings → General** (<http://localhost:3000/settings?section=general>)
+and save each value with its **Save** button:
+
+| Setting | Value |
+| ------- | ----- |
+| `timezone` | Your IANA time zone, for example `America/Chicago`. Production days, the daily start time, "publish at" times and the overview all use it |
+| `operator_name` | The name recorded on every approval |
+| `notify_email` | Where failure and review notifications go |
+| `web_base_url` | The web application's address used in email links, `http://localhost:3000` unless you changed `WEB_HOST_PORT` |
+
+The same with SQL, if the web application is not running yet (strings are JSON, hence the inner
+double quotes):
+
 ```bash
-docker compose exec -T postgres psql -U ytauto -d ytauto -c "UPDATE settings SET value = '\"Europe/London\"' WHERE key = 'timezone'"
+docker compose exec -T postgres psql -U ytauto -d ytauto -c "UPDATE settings SET value = '\"America/Chicago\"' WHERE key = 'timezone'"
 ```
 
-Do the same for `operator_name` (the name recorded on approvals) and `notify_email` (where failure
-and review notifications go). Use your own values; strings are JSON, hence the inner double quotes.
+YouTube quotas do not follow this setting: Google resets them at midnight Pacific time, which is
+2:00 AM in Chicago, so uploads deferred for quota continue after that hour (`reset_timezone` in
+`provider_quotas` stays `America/Los_Angeles`).
 
 ## Add a channel
 
@@ -186,8 +251,8 @@ Until this record has a passing row, treat live Drive and YouTube access as **un
    private video on the test channel with title, description, tags, captions, thumbnail and the
    synthetic-content setting; its URL on the video page; no second upload on later ticks. Then check
    one **publish at a time** approval and confirm the scheduled time in YouTube Studio.
-5. In Google Cloud Console, confirm the quota costs of `videos.insert`, `captions.insert`,
-   `thumbnails.set` and `videos.update` and set them with `confirmed` in `provider_quotas`.
+5. In Google Cloud Console, confirm the YouTube quota limits and costs ("YouTube quota numbers"
+   above) and set `confirmed` in `provider_quotas`.
 
 | Date | Check | Result |
 | ---- | ----- | ------ |

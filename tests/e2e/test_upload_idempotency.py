@@ -20,11 +20,12 @@ def test_published_video_is_never_uploaded_again(h, stack):
 def test_exhausted_quota_defers_and_notifies(h, stack):
     v = reviewable(h)
     assert decide(stack, h, v, "approve_keep_private")[0] == 200
+    cost = h.val("SELECT unit_cost FROM provider_quotas WHERE provider = 'youtube' AND method = 'videos.insert'")
     h.exec("UPDATE provider_quotas SET unit_cost = daily_limit + 1 WHERE provider = 'youtube' AND method = 'videos.insert';")
     try:
         assert advance(h, v)["stopped_because"] == "stage_waiting", runs(h, v)
     finally:
-        h.exec("UPDATE provider_quotas SET unit_cost = 1600 WHERE provider = 'youtube' AND method = 'videos.insert';")
+        h.exec(f"UPDATE provider_quotas SET unit_cost = {cost} WHERE provider = 'youtube' AND method = 'videos.insert';")
     assert h.val(f"SELECT count(*) FROM events WHERE video_id = {v} AND type = 'notification_sent' AND data ->> 'kind' = 'upload_deferred'") == 1
     assert uploads(h, v) == []
     resume(h, v)

@@ -43,8 +43,10 @@ you enter this way are ever used.
 
 ## YouTube quota numbers
 
-YouTube is not billed per call but limited per day. In Google Cloud Console → APIs & Services →
-YouTube Data API v3 → Quotas, read the daily limit and the cost of `videos.insert`,
-`captions.insert`, `thumbnails.set`, `videos.update`, `videos.list`, `playlistItems.list`,
-`channels.list` and `search.list`. Enter them on the Providers page under **Quotas** and set
-*confirmed* to true. Unconfirmed rows hold assumed values.
+YouTube is not billed per call but limited per day, in three buckets: `youtube_upload`
+(`videos.insert`, 100 calls), `youtube_search` (`search.list`, 100 calls) and `youtube_default`
+(every other method, 10,000 units). In Google Cloud Console → APIs & Services → YouTube Data API v3
+→ Quotas, read your project's limits, and check the per-method costs at
+<https://developers.google.com/youtube/v3/determine_quota_cost>. Enter any difference on the
+Providers page under **Quotas** and set *confirmed* to true. Unconfirmed rows hold the defaults
+described in [channel-onboarding.md](channel-onboarding.md) "YouTube quota numbers".

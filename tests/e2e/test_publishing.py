@@ -223,11 +223,11 @@ def test_short_thumbnail_refusal_is_tolerated(h, stack):
 def test_used_up_upload_quota_waits_instead_of_failing(h, stack):
     v = reviewable(h)
     assert decide(stack, h, v, "approve_keep_private")[0] == 200
-    limit = h.val("SELECT daily_limit FROM provider_quotas WHERE provider = 'youtube' AND method = 'videos.insert'")
+    cost = h.val("SELECT unit_cost FROM provider_quotas WHERE provider = 'youtube' AND method = 'videos.insert'")
     h.exec("UPDATE provider_quotas SET unit_cost = daily_limit + 1 WHERE provider = 'youtube' AND method = 'videos.insert';")
     try:
         assert advance(h, v)["stopped_because"] == "stage_waiting", runs(h, v)
     finally:
-        h.exec(f"UPDATE provider_quotas SET unit_cost = 1600 WHERE provider = 'youtube' AND method = 'videos.insert' AND daily_limit = {limit};")
+        h.exec(f"UPDATE provider_quotas SET unit_cost = {cost} WHERE provider = 'youtube' AND method = 'videos.insert';")
     assert status(h, v) == "publishing" and uploads(h, v) == []
     assert resume(h, v)["status"] == "published", runs(h, v)
