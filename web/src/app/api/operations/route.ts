@@ -7,5 +7,5 @@ export const dynamic = "force-dynamic";
 
 // POST /api/operations -> n8n /webhook/ui/operations (contracts/review-webhooks.md).
 export function POST(request: Request): Promise<NextResponse> {
-  return forwardToN8n(request, "operations", OperationsBody);
+  return forwardToN8n(request, "operations", OperationsBody, "operations");
 }

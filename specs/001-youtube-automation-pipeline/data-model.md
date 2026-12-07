@@ -648,6 +648,31 @@ FR-112, FR-1410); tests in `tests/db/test_research_memory.py`.
   similar first; empty when the topic has no embedding or the niche is flagged `fast_changing`.
 - `settings.prompt_versions` `research/notes` → 2 (adds `{{prior_research}}`).
 
+## Web application accounts (2026-12-07)
+
+Migration `20261207000027_web_users.sql` (Operator decision 2026-12-07; FR-1719; plan D13). Written
+only by n8n `ui-users`; read by the web application through `ytauto_web` (sign-in check, Users page).
+
+### `web_users`
+
+| Column | Type | Notes |
+| ------ | ---- | ----- |
+| `id` | bigint identity PK | the session names it as `user:<id>` |
+| `username` | text, unique | `^[a-z0-9][a-z0-9._-]{2,31}$`, stored lowercase; the Operator's `.env` username is refused by the web application |
+| `display_name` | text | 1-64 characters, trimmed |
+| `password_hash` | text | `scrypt:<log2N>:<r>:<p>:<salt>:<hash>` made by the web application; never a password |
+| `permissions` | text[] | subset of `discover_niches`, `decide_niches`, `channel_names`, `manage_channels`, `produce_videos`, `review_videos`, `edit_settings`, `run_operations`; empty = viewer (the default) |
+| `status` | text | `active` (default) or `disabled` |
+| `created_at`, `updated_at` | timestamptz | |
+
+- `web_user_sign_up(p jsonb)` → `{http_status, body}`: creates a viewer (201) or refuses
+  `invalid_input` (400), `username_taken` (409), `too_many_users` (409, at 500 accounts); logs
+  `web_user_signed_up`.
+- `web_user_update(p jsonb)` → `{http_status, body}`: sets `permissions`, `status` and/or
+  `display_name` of one account (404 `not_found`, 400 `invalid_input` for an unknown permission or
+  status); logs `web_user_changed` with old and new values. Neither function logs the hash.
+- Every account reads the same data; there is no per-account data scope.
+
 ## Validation rules from the spec (where enforced)
 
 | Rule | Enforced by |
@@ -664,8 +689,9 @@ FR-112, FR-1410); tests in `tests/db/test_research_memory.py`.
 
 ## Database roles and access (architecture update 2026-12-02)
 
-No table is added or duplicated for the web application. It reads the tables above directly and
-changes data only through n8n (plan section 14).
+No table is duplicated for the web application. It reads the tables above directly and changes data
+only through n8n (plan section 14); its one own table, `web_users` (2026-12-07), is written by n8n
+`ui-users` too.
 
 | Role | Database | Rights | Used by |
 | ---- | -------- | ------ | ------- |
@@ -676,8 +702,8 @@ changes data only through n8n (plan section 14).
 - The role is global (not part of `pg_dump`), so it is created by `db/init/02-create-web-role.sh`
   on a new volume and by `scripts/setup-web-role.sh` on an existing volume or after a restore; both
   are idempotent and set the password from `WEB_DB_PASSWORD`.
-- Session state for the single Operator lives in a sealed cookie; there is no users or sessions
-  table (spec BR-1702).
+- Session state lives in a sealed cookie naming the account (the Operator or a `web_users` row); there
+  is no sessions table. Accounts and their permissions are in `web_users` (FR-1719).
 - Web-originated changes are recorded by n8n in the existing `events` table with
   `data.source = "web"`, and in `approvals` exactly as before.
 

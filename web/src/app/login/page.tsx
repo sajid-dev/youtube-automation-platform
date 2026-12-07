@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { Brand } from "@/components/brand";
 import { safeNextPath } from "@/lib/redirect";
@@ -14,9 +15,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div className="-mx-3"><Brand /></div>
       <div className="flex flex-col gap-1">
         <h1 id="login-title" className="text-xl font-semibold tracking-tight">Sign in</h1>
-        <p className="text-muted-foreground">Operator access to this installation.</p>
+        <p className="text-muted-foreground">Sign in with your account, or the Operator&apos;s.</p>
       </div>
       <LoginForm next={next} />
+      <p className="text-sm text-muted-foreground">
+        No account yet? <Link href="/signup" data-testid="signup-link">Sign up</Link> for view-only access.
+      </p>
     </section>
   );
 }

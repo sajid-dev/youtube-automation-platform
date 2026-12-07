@@ -153,6 +153,26 @@ Milestone 7 (`ui-settings`).
 Every accepted request logs `operator_action` with `data.source = "web"`. Unknown actions, extra
 fields or more than 50 IDs → `400 invalid_input`.
 
+## `POST /webhook/ui/users` (`ui-users`, 2026-12-07)
+
+Web application accounts (FR-1719). The web application has already checked who may call it
+(`sign_up` from the public sign-up page, `update` from the Operator only). The password never
+arrives here, only its scrypt hash. The workflow saves no execution data: n8n marks each execution
+deleted when it ends and prunes it within about an hour (`EXECUTIONS_DATA_PRUNE`).
+
+```json
+{"kind": "sign_up", "username": "ann", "display_name": "Ann", "password_hash": "scrypt:17:8:1:..."}
+{"kind": "update", "user_id": 3, "permissions": ["review_videos"], "status": "active"}
+```
+
+| `kind` | Effect | Answer |
+| ------ | ------ | ------ |
+| `sign_up` | `web_user_sign_up()`: a new `web_users` row with no permissions (a viewer); event `web_user_signed_up` | `201 {ok, user_id, username, display_name, permissions: []}`; `409 username_taken`; `409 too_many_users` (500 accounts) |
+| `update` | `web_user_update()`: sets `permissions` (the 8 task names), `status` (`active` / `disabled`) and/or `display_name`; event `web_user_changed` with old and new values | `200 {ok, user_id, username, display_name, permissions, status}`; `404 not_found` |
+
+Other kinds, extra fields, a missing field or an unknown permission or status → `400 invalid_input`;
+the database not answering → `503 database_unavailable`.
+
 ## Forms kept in n8n
 
 - `ui-channel-onboarding` (n8n Form, Basic Auth `review-basic-auth`):

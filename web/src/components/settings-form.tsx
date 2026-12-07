@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input, NativeSelect } from "@/components/ui/input";
+import { useCan } from "@/components/viewer";
 import { cn } from "@/lib/utils";
 
 export type SettingsField = {
@@ -29,6 +30,8 @@ export function SettingsForm({ kind, fields, initial = {}, fixed = {}, submitLab
   };
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(fields.map((f) => [f.name, asText(f)])));
   const [busy, setBusy] = useState(false);
+  // Without edit_settings (FR-1719) the values show read only and there is no Save button.
+  const allowed = useCan("edit_settings");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   function changes(): Record<string, unknown> | string {
@@ -88,14 +91,14 @@ export function SettingsForm({ kind, fields, initial = {}, fixed = {}, submitLab
     : { text: "w-36", json: "w-52", number: "w-24", bool: "w-24", select: "w-36" }[f.type];
   const grid = layout === "grid";
   const control = (f: SettingsField) => f.type === "bool" || f.type === "select" ? (
-    <NativeSelect className={grid ? undefined : "h-8 [&_select]:h-8"} value={values[f.name]} onChange={(e) => set(f.name, e.target.value)}>
+    <NativeSelect className={grid ? undefined : "h-8 [&_select]:h-8"} disabled={!allowed} value={values[f.name]} onChange={(e) => set(f.name, e.target.value)}>
       {(f.type === "bool" ? ["true", "false"] : f.options ?? []).map((o) => <option key={o} value={o}>{o}</option>)}
     </NativeSelect>
   ) : (
     <Input className={cn(!grid && "h-8", f.type === "json" && "font-mono text-xs md:text-xs")} inputMode={f.type === "number" ? "decimal" : undefined}
-      value={values[f.name]} autoComplete="off" onChange={(e) => set(f.name, e.target.value)} />
+      readOnly={!allowed} value={values[f.name]} autoComplete="off" onChange={(e) => set(f.name, e.target.value)} />
   );
-  const button = <Button size="sm" onClick={save} disabled={busy}>{busy ? "Saving…" : submitLabel}</Button>;
+  const button = allowed ? <Button size="sm" onClick={save} disabled={busy}>{busy ? "Saving…" : submitLabel}</Button> : null;
   const status = message ? <span role="status" className={cn("self-center text-sm", message.ok ? "text-success" : "text-destructive")}>{message.text}</span> : null;
   if (grid) {
     return (

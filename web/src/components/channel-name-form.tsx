@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { ChannelNamePicker, firstChannelName } from "@/components/channel-name-picker";
 import { Button } from "@/components/ui/button";
+import { useCan } from "@/components/viewer";
 import { channelNameProblem } from "@/lib/channel-name";
 
 // Changes an approved niche's channel name until its channel workflow is created (FR-209), through
@@ -16,6 +17,7 @@ export function ChannelNameForm({ nicheId, suggestions, current, force = false }
 }) {
   const router = useRouter();
   const [name, setName] = useState(firstChannelName(suggestions, current));
+  const allowed = useCan("channel_names");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const problem = channelNameProblem(name);
@@ -42,6 +44,7 @@ export function ChannelNameForm({ nicheId, suggestions, current, force = false }
     setBusy(false);
   }
 
+  if (!allowed) return null;
   return (
     <div className="flex max-w-md flex-col gap-3" data-testid={force ? "force-channel-name-form" : "channel-name-form"}>
       <ChannelNamePicker suggestions={suggestions} initial={current} onChange={setName} />

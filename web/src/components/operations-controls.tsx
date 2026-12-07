@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { m, StatusMessage } from "@/components/motion";
 import { buttonVariants } from "@/components/ui/button";
+import { useCan } from "@/components/viewer";
 
 type Control = { action: string; title: string; detail: string; label: string; confirm?: string; secondary?: boolean };
 
@@ -25,6 +26,7 @@ export function OperationsControls({ paused }: { paused: boolean }) {
 function ControlRow({ control }: { control: Control }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const allowed = useCan("run_operations");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   async function run() {
     if (control.confirm && !window.confirm(control.confirm)) return;
@@ -51,9 +53,9 @@ function ControlRow({ control }: { control: Control }) {
       </div>
       <span className="inline-flex flex-wrap items-center justify-end gap-3">
         <StatusMessage message={message} />
-        <m.button type="button" className={buttonVariants({ variant: control.secondary ? "outline" : "default" })} onClick={run} disabled={busy} whileTap={{ scale: 0.97 }}>
+        {allowed ? <m.button type="button" className={buttonVariants({ variant: control.secondary ? "outline" : "default" })} onClick={run} disabled={busy} whileTap={{ scale: 0.97 }}>
           {busy ? "Working…" : control.label}
-        </m.button>
+        </m.button> : <span className="text-sm text-muted-foreground">View only</span>}
       </span>
     </div>
   );

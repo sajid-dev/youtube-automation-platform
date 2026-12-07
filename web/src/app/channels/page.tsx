@@ -6,6 +6,7 @@ import { Alert, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Empty, Page, PageHeader } from "@/components/ui/page";
 import { Table } from "@/components/ui/table";
+import { Can } from "@/components/viewer";
 import { formatBudget, formatDateTime, formatUsd } from "@/lib/format";
 import { config } from "@/server/config";
 import { listChannels, onboardingFormUrl } from "@/server/queries/channels";
@@ -39,8 +40,8 @@ export default async function ChannelsPage() {
     <Page>
       {/* Registration stays in n8n (brand file uploads, Drive folders); the form asks for its own sign-in. */}
       <PageHeader title="Channels" description={<>YouTube channels, their niche and today&apos;s spend ({day}).</>}
-        actions={<a className={buttonVariants()} href={registerUrl} data-testid="register-channel" target="_blank" rel="noreferrer noopener"
-          title="Opens the n8n form in a new tab">Register channel (n8n form) ↗</a>} />
+        actions={<Can permission="manage_channels"><a className={buttonVariants()} href={registerUrl} data-testid="register-channel" target="_blank" rel="noreferrer noopener"
+          title="Opens the n8n form in a new tab">Register channel (n8n form) ↗</a></Can>} />
       {channels.length === 0 ? <Empty>No channel yet. Register one with the n8n form.</Empty> : (
         <Table data-testid="channels">
             <thead>

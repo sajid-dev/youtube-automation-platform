@@ -5,6 +5,8 @@ import { useState } from "react";
 
 import { m, StatusMessage } from "@/components/motion";
 import { buttonVariants } from "@/components/ui/button";
+import { useCan } from "@/components/viewer";
+import { permissionFor } from "@/lib/permissions";
 
 // Sends one operator action to POST /api/actions (forwarded to n8n ui-review-decision) and shows
 // the answer. The button never changes data itself; n8n does, and the page re-reads the database.
@@ -12,6 +14,7 @@ export function ActionButton({ body, label, confirm, secondary }: {
   body: Record<string, unknown>; label: string; confirm?: string; secondary?: boolean;
 }) {
   const router = useRouter();
+  const allowed = useCan(permissionFor("action", body));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -35,6 +38,7 @@ export function ActionButton({ body, label, confirm, secondary }: {
     setBusy(false);
   }
 
+  if (!allowed) return null;
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
       <m.button type="button" className={buttonVariants({ variant: secondary ? "outline" : "default" })} onClick={run} disabled={busy} whileTap={{ scale: 0.97 }}>

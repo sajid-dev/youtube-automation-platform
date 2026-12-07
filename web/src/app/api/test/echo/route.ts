@@ -11,5 +11,5 @@ export const dynamic = "force-dynamic";
 // prove the write path end to end before the real ui- workflows exist. 404 everywhere else.
 export async function POST(request: Request): Promise<NextResponse> {
   if (config().WEB_ENABLE_TEST_ROUTES !== "1") return apiError(404, "not_found", "Not found.");
-  return forwardToN8n(request, "echo", EchoBody);
+  return forwardToN8n(request, "echo", EchoBody, "admin");
 }

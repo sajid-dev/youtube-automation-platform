@@ -28,7 +28,9 @@ No variable starts with `NEXT_PUBLIC_`.
 
 | Path | Shows | Actions (route) |
 | ---- | ----- | --------------- |
-| `/login` | username and password fields (show/hide password) | `POST /api/login` |
+| `/login` | username and password fields (show/hide password); link to `/signup` | `POST /api/login` |
+| `/signup` | name, username, password and its repetition; says new accounts are view only (FR-1719) | `POST /api/signup` |
+| `/users` | Operator only (anyone else: 404): what each of the 8 task permissions allows (AI ones marked); every account with name, username, status, sign-up time, a checkbox per permission, "Select all", "View only", Disable / Enable (FR-1719) | `POST /api/users` |
 | `/` | cards for awaiting review, needs attention, pending decisions (niches and channel links) and active channels; today's plan with today's videos as one bar by status and the first 8 videos; spend, reserved and left against the daily cap as a meter (`budget_status`); recent publications; the 10 most recent events (the system channel is not named); totals for a period (`?days=` 1, 7, 30, 90, 365 or 1095, default 30; or `?from=&to=`, see Periods): spend, reached review, failed, approval rate, published, and one table per channel (every channel but the system one) with status, spend, reached review, failed and approval rate for the period, and the channel's own budget with its period and what is left of it now (`budget_status`) | — (niche discovery runs from `/niches`) |
 | `/channels` | channels with status, last auth check, allocation (weight and channel budget with its period), today's videos, today's spend | link "Register channel" → n8n onboarding form |
 | `/channels/[id]` | channel detail, niche, Drive folder, recent videos; channel budget with its period and the amounts spent and left in the current period | verify, pause, resume, produce now (format) |
@@ -54,7 +56,9 @@ No variable starts with `NEXT_PUBLIC_`.
 | --------------- | ---- | ----------- | ------- |
 | `GET /api/health` | — | — | `200 {"ok": true}` (no data, no auth) |
 | `POST /api/login` | `{username, password}` | — | `204` + session cookie; `401 invalid_credentials` ("Wrong username or password.", never which one); `429` after 5 failures in 15 min; `503` while no username or password is set |
-| `POST /api/logout` | — | — | `204`, cookie cleared |
+| `POST /api/logout` | — | — | `204`, cookie cleared, this account's sessions revoked |
+| `POST /api/signup` | `{username, display_name, password}` (username 3-32 of `a-z 0-9 . _ -`, case ignored; password 12-1024 characters) | `ui-users` (`{kind: "sign_up", username, display_name, password_hash}`: the password is hashed here with scrypt and never sent) | `201 {ok, user_id, username, display_name, permissions: []}` + session cookie for the new viewer; `409 username_taken` (also for the Operator's username); `429 too_many_signups` after 10 new accounts in an hour (in memory); no session needed |
+| `POST /api/users` | `{user_id, permissions?, status?}` (`permissions`: a list of the 8 task names; `status`: `active` or `disabled`; at least one) | `ui-users` (`{kind: "update", ...}`) | as n8n; `403 forbidden` for anyone but the Operator |
 | `POST /api/decisions` | decision body of `/webhook/ui/decision` | `ui-review-decision` | n8n status and `{ok, code, message, ...}` |
 | `POST /api/actions` | action body of `/webhook/ui/action` | `ui-review-decision` | as n8n |
 | `POST /api/settings` | settings body of `/webhook/ui/settings` | `ui-settings` | as n8n |
@@ -64,6 +68,19 @@ No variable starts with `NEXT_PUBLIC_`.
 
 Rules for every route:
 
+- Accounts and permissions (FR-1719): the session cookie names the account (`operator` or
+  `user:<id>`); a session of a disabled or deleted account counts as none (pages redirect to
+  `/login`, APIs answer `401`, the cookie is cleared). Each write route needs a task permission and
+  refuses an account without it with `403 {"ok": false, "code": "forbidden"}` before validating the
+  body (when the account holds none of the route's permissions) or after (the body's own permission),
+  never calling n8n: `/api/actions` `run_niche_discovery` → `discover_niches`; `set_channel_name`,
+  `suggest_channel_names`, `force_channel_name` → `channel_names`; `create_channel_workflow`,
+  `verify_channel`, `pause_channel`, `resume_channel` → `manage_channels`; `produce_now`,
+  `retry_video`, `abandon_video` → `produce_videos`. `/api/decisions` video → `review_videos`,
+  niche or channel link → `decide_niches`. `/api/settings` → `edit_settings`. `/api/operations` →
+  `run_operations`. `/api/users` and `/api/test/echo` → the Operator only. The Operator holds every
+  permission. Pages hide or disable the controls an account may not use (settings show read only).
+  Every account reads every page and the same data.
 - No session → `401 {"ok": false, "code": "unauthenticated"}`; foreign or missing `Origin` on POST
   → `403 {"ok": false, "code": "forbidden_origin"}`; body fails `zod` validation → `400
   invalid_input` without calling n8n.
@@ -74,8 +91,9 @@ Rules for every route:
   other n8n answer that is a JSON object is passed on with its status.
 - Sign-in: 5 failed attempts in 15 minutes → `429 too_many_attempts` with `Retry-After`; the
   counter is in memory and shared by all clients (every connection arrives through Docker's port
-  forward). `POST /api/logout` also revokes every session issued before it (in memory; until the
-  container restarts).
+  forward). A disabled account's correct password → `403 account_disabled`. `POST /api/logout` also
+  revokes every session of the same account issued before it (in memory; until the container
+  restarts); other accounts stay signed in.
 - Responses never include n8n response headers, stack traces, SQL, or environment values.
 - Asset route: the asset must exist in `assets`; path = `video_work_dir(video_id)/relative_path`,
   resolved with symlinks and required to stay under `WORK_ROOT`; allowed MIME types: `video/mp4`,

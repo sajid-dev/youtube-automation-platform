@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useCan } from "@/components/viewer";
 import type { NameRequest } from "@/server/queries/niches";
 
 // Asks the AI for more channel names for a niche (FR-209) through POST /api/actions suggest_channel_names.
@@ -12,6 +13,7 @@ import type { NameRequest } from "@/server/queries/niches";
 export function SuggestNamesButton({ nicheId, request }: { nicheId: number; request: NameRequest | null }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const allowed = useCan("channel_names");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const running = request?.state === "running";
 
@@ -45,6 +47,7 @@ export function SuggestNamesButton({ nicheId, request }: { nicheId: number; requ
   else if (request?.state === "done") status = request.added?.length ? `Added ${request.added.length} new name${request.added.length === 1 ? "" : "s"}.` : "The AI gave no new free names; try again.";
   else if (request?.state === "failed") status = `The last request failed: ${request.error ?? "unknown error"}.`;
 
+  if (!allowed) return null;
   return (
     <span className="flex flex-wrap items-center gap-2" data-testid="suggest-names" data-state={request?.state ?? "none"}>
       <Button size="sm" variant="outline" onClick={ask} disabled={busy || running}>

@@ -13,6 +13,7 @@ import { type NicheDetail, nicheDetail, safeUrl, scoreList } from "@/server/quer
 import { Empty, Facts, Page, PageHeader, Section, Toolbar } from "@/components/ui/page";
 import { Table } from "@/components/ui/table";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Can } from "@/components/viewer";
 import { config } from "@/server/config";
 import { n8nUrl, onboardingFormUrl } from "@/server/queries/channels";
 
@@ -205,6 +206,7 @@ function NicheChannel({ n, editorUrl }: { n: NicheDetail; editorUrl: string }) {
       </div>
 
       {!n.channel && n.channel_name ? (
+        <Can permission="manage_channels">
         <div className="flex flex-col gap-3" data-testid="register-niche-channel">
           <h3 className="text-sm font-medium">Register the channel</h3>
           {/* Registration stays in n8n (brand uploads, Drive folders); the form asks for its own sign-in and
@@ -223,6 +225,7 @@ function NicheChannel({ n, editorUrl }: { n: NicheDetail; editorUrl: string }) {
             </span>
           )}
         </div>
+        </Can>
       ) : null}
 
       {locked ? (

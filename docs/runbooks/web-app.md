@@ -74,10 +74,28 @@ container so the new hash applies at once.
 
 ## Sign-in and sessions
 
-- One Operator, one password. There are no user accounts.
-- The session is an encrypted, signed cookie (`HttpOnly`, `SameSite=Strict`). It ends after 12
-  hours without activity. **Sign out** ends every session signed in before that moment (until the
-  `web` container restarts; cookies always expire after 12 idle hours).
+- The Operator signs in with the username and password set by `scripts/set-web-password.sh` (kept in
+  `.env`). The Operator is the admin: full access, and the only one who sees **Users**.
+- Anyone else who can open the web application can **Sign up** (link under the sign-in form, or
+  `/signup`): name, username and a password of at least 12 characters. A new account is a
+  **viewer**: it sees every page and all the data, but every button that changes something, starts an
+  AI run or costs money is hidden, and the server refuses such requests (`403 forbidden`) anyway.
+  At most 10 new accounts an hour (restarting `web` clears the count).
+- **Users** `/users` (Operator only): tick the tasks an account may do (Discover niches, Decide
+  niches, Channel names, Manage channels, Produce videos, Review videos, Edit settings, Run
+  operations; AI marks those that start paid AI runs), then **Save permissions**. **Disable account**
+  signs the account out at once and stops it signing in; **Enable account** undoes it. Changes apply
+  on the account's next click. Every account sees the same data; permissions decide only what it may
+  do. Managing accounts cannot be granted. Changes are logged as `web_user_changed` events.
+- The sidebar shows who is signed in and their role: Admin, Viewer (read only), Contributor (n of 8
+  tasks) or Operator (all 8).
+- Accounts live in the `web_users` table (passwords only as scrypt hashes) and are written through
+  the n8n workflow `ui-users`, which keeps no execution data (n8n deletes each run when it ends). A forgotten account password: the
+  Operator disables the account and the person signs up again with a new username.
+- The session is an encrypted, signed cookie (`HttpOnly`, `SameSite=Strict`) naming the account. It
+  ends after 12 hours without activity. **Sign out** ends every session of that account signed in
+  before that moment (until the `web` container restarts; cookies always expire after 12 idle hours);
+  other accounts stay signed in.
 - Five wrong passwords within 15 minutes block sign-in until the oldest attempt is 15 minutes old.
   All connections arrive through Docker's port forward, so the limit is shared by every browser.
   Restarting `web` clears it.
@@ -128,6 +146,9 @@ web application.
 | Overview says the timezone is not set | `settings.timezone` is null | Set it ([channel-onboarding.md](channel-onboarding.md) "Settings the stack needs before planning") |
 | Preview says the local copy is gone | `/work` was cleaned (`work_retention_days`) | Use the Drive link shown next to it |
 | Sign-in answers "Too many failed sign-ins" | Throttle | Wait 15 minutes or `docker compose restart web` |
+| A button is missing, or answers "Your account has view-only access to this" | The account lacks that task's permission | The Operator ticks it on **Users** |
+| Sign-in answers "This account is disabled" | The Operator disabled it | The Operator clicks **Enable account** on **Users** |
+| Sign-up answers "The n8n workflow for this action is not active" | `ui-users` not imported or published | `scripts/import-workflows.sh` |
 
 ## Checks
 

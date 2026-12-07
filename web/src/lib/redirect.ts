@@ -4,6 +4,6 @@ export function safeNextPath(value: unknown): string {
   if (typeof value !== "string" || value.length > 2000) return "/";
   if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/";
   if (/[\u0000-\u001f]/.test(value)) return "/";
-  if (value === "/login" || value.startsWith("/login?") || value.startsWith("/api/")) return "/";
+  if (value === "/login" || value.startsWith("/login?") || value === "/signup" || value.startsWith("/signup?") || value.startsWith("/api/")) return "/";
   return value;
 }

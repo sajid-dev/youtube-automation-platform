@@ -3,15 +3,17 @@ import { NextResponse, type NextRequest } from "next/server";
 import { config as appConfig } from "@/server/config";
 import { buildCsp, newNonce } from "@/server/csp";
 import { apiError, isSameOrigin } from "@/server/http";
-import { needsRefresh, readSession, sealSession, SESSION_COOKIE, SESSION_COOKIE_OPTIONS } from "@/server/session";
+import { getWebUser } from "@/server/queries/users";
+import { needsRefresh, readSession, sealSession, SESSION_COOKIE, SESSION_COOKIE_OPTIONS, userIdOf, type SessionData } from "@/server/session";
 
 // Runs before every page and API route (not static build files):
 //   1. POST/PUT/PATCH/DELETE without this site's Origin  -> 403 forbidden_origin
 //   2. no valid session: pages -> redirect to /login, /api/* -> 401 unauthenticated
-//      (except /login, /api/login, /api/health)
+//      (except /login, /signup, /api/login, /api/signup, /api/health). A session of an account that was
+//      disabled or no longer exists counts as none, and its cookie is cleared (FR-1719).
 //   3. sliding session refresh and the nonce-based Content-Security-Policy
 // Route handlers rely on this; contracts/web-app.md "Rules for every route".
-const PUBLIC_PATHS = new Set(["/login", "/api/login", "/api/health"]);
+const PUBLIC_PATHS = new Set(["/login", "/signup", "/api/login", "/api/signup", "/api/health"]);
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 function withCsp(request: NextRequest): NextResponse {
@@ -34,6 +36,23 @@ function redirectTo(request: NextRequest, pathname: string, next?: string): Next
   return NextResponse.redirect(url, 303);
 }
 
+// The Operator's session needs no lookup; an account's is valid only while web_users says it is active. When
+// the database does not answer, the account's request is refused rather than let through.
+async function accountActive(session: SessionData): Promise<boolean> {
+  const id = userIdOf(session.sub);
+  if (id === null) return true;
+  try {
+    return (await getWebUser(id))?.status === "active";
+  } catch {
+    return false;
+  }
+}
+
+function signedOut(response: NextResponse): NextResponse {
+  response.cookies.set(SESSION_COOKIE, "", { ...SESSION_COOKIE_OPTIONS, maxAge: 0 });
+  return response;
+}
+
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname, search } = request.nextUrl;
 
@@ -43,21 +62,23 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 
   const secret = appConfig().WEB_SESSION_SECRET;
   const now = Date.now();
-  const session = await readSession(request.cookies.get(SESSION_COOKIE)?.value, secret, now);
+  const sealed = await readSession(request.cookies.get(SESSION_COOKIE)?.value, secret, now);
+  const session = sealed && (await accountActive(sealed)) ? sealed : null;
 
   if (PUBLIC_PATHS.has(pathname)) {
-    if (pathname === "/login" && session && request.method === "GET") return redirectTo(request, "/");
+    if ((pathname === "/login" || pathname === "/signup") && session && request.method === "GET") return redirectTo(request, "/");
     return withCsp(request);
   }
 
   if (!session) {
-    if (pathname.startsWith("/api/")) return apiError(401, "unauthenticated", "Sign in first.");
-    return redirectTo(request, "/login", `${pathname}${search}`);
+    const refused = pathname.startsWith("/api/") ? apiError(401, "unauthenticated", "Sign in first.")
+      : redirectTo(request, "/login", `${pathname}${search}`);
+    return sealed ? signedOut(refused) : refused;
   }
 
   const response = withCsp(request);
   if (needsRefresh(session, now) && pathname !== "/api/logout") {
-    response.cookies.set(SESSION_COOKIE, await sealSession(secret, now, session.issuedAt), SESSION_COOKIE_OPTIONS);
+    response.cookies.set(SESSION_COOKIE, await sealSession(secret, now, session.issuedAt, session.sub), SESSION_COOKIE_OPTIONS);
   }
   return response;
 }

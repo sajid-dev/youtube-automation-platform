@@ -6,6 +6,8 @@ import { useState } from "react";
 import { ChannelNamePicker, firstChannelName } from "@/components/channel-name-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useCan } from "@/components/viewer";
+import { permissionFor } from "@/lib/permissions";
 import { channelNameProblem } from "@/lib/channel-name";
 
 // Approve / reject one niche or niche-to-channel link through POST /api/decisions (forwarded to n8n
@@ -16,6 +18,7 @@ export function DecisionButtons({ subjectType, subjectId, approveLabel = "Approv
   channelNames?: { suggestions: string[]; current: string | null };
 }) {
   const router = useRouter();
+  const allowed = useCan(permissionFor("decision", { subject_type: subjectType }));
   const [busy, setBusy] = useState(false);
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
@@ -55,6 +58,7 @@ export function DecisionButtons({ subjectType, subjectId, approveLabel = "Approv
     setBusy(false);
   }
 
+  if (!allowed) return null;
   const reasonOk = reason.trim().length >= 3 && reason.trim().length <= 500;
   const nameProblem = channelNameProblem(channelName);
   if (naming) {

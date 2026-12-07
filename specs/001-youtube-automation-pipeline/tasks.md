@@ -1413,6 +1413,12 @@ channel's earlier research on similar topics; short answers reserve a small outp
   - Do: contracts/web-app.md (Links to n8n).
   - Evidence (2026-12-07): on the stack both register buttons carry `target="_blank"` and `rel="noreferrer noopener"`; web typecheck and lint passed.
 
+- [ ] T162 Accounts with per-task permissions (FR-1719, AC-1708; Operator decision 2026-12-07; plan D13 amended): db/migrations/20261207000027_web_users.sql (`web_users`, `web_user_sign_up()`, `web_user_update()`), scripts/wfgen/users.py → workflows/ui/ui-users.json (sign_up / update; no execution data kept), web/src/lib/permissions.ts (8 task permissions, `permissionFor`, `roleLabel`), web/src/server/session.ts (`sub` per account, v1 cookies read as the Operator, sign-out per account), web/src/server/auth.ts (`checkLogin`, `currentViewer`, `refuseUnless`), web/src/server/forward.ts (403 `forbidden` before n8n), web/src/proxy.ts (disabled accounts signed out), web/src/server/account-schemas.ts, web/src/server/queries/users.ts, web/src/app/api/{signup,users,login,logout}/route.ts, web/src/app/{signup,users}/, web/src/components/{viewer,user-access,user-menu,nav}.tsx, and write controls hidden or read only without the permission (action-button, decision-buttons, video-decision, suggest-names-button, channel-name-form, operations-controls, video-table, settings-form, the Register links on /channels and /niches/[id])
+  - Do: spec.md (decision, FR-1719, BR-1702, AC-1708, Assumptions, Out of Scope, Key Entities), plan.md (D13), data-model.md, contracts/web-app.md, contracts/review-webhooks.md (`ui-users`), docs/runbooks/web-app.md.
+  - Verify: web/tests/accounts.test.ts, web/tests/auth.test.ts, web/tests/nav.test.tsx; tests/web/test_accounts.py.
+  - Evidence (2026-12-07): web typecheck, lint and web/tests (150) passed; tests/lint passed. Stack: migration 27 applied after a backup (`ytauto_web` may SELECT `web_users`, not INSERT); `ui-users` imported and published; a new sign-up got 201 with no permissions, read all 13 pages (200; /users 404), saw its name and "Viewer (read only)" in the sidebar, no write buttons and read-only settings, and got 403 `forbidden` on discovery, channel names, Create workflow, Produce now, a niche decision, settings, operations and /api/users; sign-out and sign-in again worked; the web log holds no password or hash. The throwaway account was deleted afterwards.
+  - Not yet verified: the Operator's side on the stack (Users page, granting a task, disabling an account; covered only by web/tests/accounts.test.ts) and tests/web/test_accounts.py (not run).
+
 ## Dependencies & Execution Order
 
 ### Milestone dependencies
@@ -1548,7 +1554,7 @@ deletion policy beyond `/work` cleanup, and additional languages beyond per-chan
 | F14 Budget and cost (FR-1401–1412) | T021, T022, T039, T084, T085, T094–T097, T151, T154, T155, T156 |
 | F15 Local Docker (FR-1501–1508) | T001–T015, T103–T105, T108 |
 | F16 Failure handling (FR-1601–1607) | T024, T026, T050, T051, T098–T102 |
-| F17 Web application (FR-1701–1718) | T111–T137, T146, T147, T149, T046, T047, T088, T089, T092, T095, T154, T155, T156, T157 |
+| F17 Web application (FR-1701–1719) | T111–T137, T146, T147, T149, T046, T047, T088, T089, T092, T095, T154, T155, T156, T157, T162 |
 | Success criteria SC-001–SC-012 | T014, T066, T085, T093, T096, T101, T102, T106, T109 |
 
 ## Notes

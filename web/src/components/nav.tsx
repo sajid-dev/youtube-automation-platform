@@ -6,8 +6,10 @@ import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/icons";
 import { m } from "@/components/motion";
 import { TONE, type Tone } from "@/components/ui/tone";
+import { useViewer } from "@/components/viewer";
 
-export type NavItem = { href: string; label: string; built: boolean; icon: IconName; tone: Tone; group: string };
+// adminOnly: shown to the Operator (the admin) only (FR-1719).
+export type NavItem = { href: string; label: string; built: boolean; icon: IconName; tone: Tone; group: string; adminOnly?: boolean };
 
 // The one list of sections, grouped in the sidebar. An item appears only once its page exists, so the
 // navigation never links to a 404. Flip `built` in the task that adds the page.
@@ -25,10 +27,11 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/setup", label: "Setup", built: true, icon: "setup", tone: "green", group: "System" },
   { href: "/operations", label: "Operations", built: true, icon: "operations", tone: "purple", group: "System" },
   { href: "/settings", label: "Settings", built: true, icon: "settings", tone: "teal", group: "System" },
+  { href: "/users", label: "Users", built: true, icon: "user", tone: "pink", group: "System", adminOnly: true },
 ];
 
-export function visibleNavItems(items: readonly NavItem[] = NAV_ITEMS): NavItem[] {
-  return items.filter((item) => item.built);
+export function visibleNavItems(items: readonly NavItem[] = NAV_ITEMS, admin = true): NavItem[] {
+  return items.filter((item) => item.built && (admin || !item.adminOnly));
 }
 
 export function isCurrent(href: string, pathname: string): boolean {
@@ -37,7 +40,7 @@ export function isCurrent(href: string, pathname: string): boolean {
 
 export function Nav() {
   const pathname = usePathname() ?? "/";
-  const items = visibleNavItems();
+  const items = visibleNavItems(NAV_ITEMS, useViewer()?.admin ?? false);
   const groups = [...new Set(items.map((i) => i.group))];
   return (
     <nav aria-label="Main" className="scroll-row -mx-1 flex gap-1 overflow-x-auto px-1 lg:mx-0 lg:flex-col lg:gap-5 lg:overflow-visible lg:px-0">

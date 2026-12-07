@@ -168,6 +168,22 @@ file disagree, that file wins; contradictions found while writing this spec are 
   lists when it shows only the first ones (FR-1716). Clear on a filter form empties every field,
   dropdowns and the custom range included, and shows the unfiltered list.
 
+### Operator decision 2026-12-07 (accounts with permissions)
+
+- Approved decision (not a clarification question), superseding the single-sign-in rule (BR-1702, the
+  Assumption "one Operator ... no other users" and the Out of Scope entry on accounts and roles for the
+  web application only): anyone who can reach the web application may sign up. A new account is a
+  **viewer**: it reads every page and can do nothing that changes data, starts an AI run or costs money
+  (FR-1719). No approval is needed to sign up.
+- Approved decision, same day: the Operator's sign-in from `.env` stays the **admin**, with full access.
+  Only the admin has a Users page, where it grants each account permissions task by task (discover
+  niches, decide niches, channel names, manage channels, produce videos, review videos, edit settings,
+  run operations) and can disable or enable an account. Managing accounts is never grantable.
+- Approved decision, same day: every account sees the same data, all of it; accounts differ only in
+  what they may do. There is no per-channel or per-account data scope.
+- Approved decision, same day: the sidebar shows the signed-in account's name and role (Admin, Viewer,
+  Contributor with n of 8 tasks, or Operator with all 8) instead of a fixed "Operator".
+
 ## User Scenarios & Testing *(mandatory)*
 
 **Actor**: the **Operator** — the single person who installs and runs the system, approves niches
@@ -1225,13 +1241,23 @@ requests passed to the orchestrator.
   scheduled to go public); a change MUST take effect without a restart, and no service may depend
   on the time zone of its container or of the database session (both UTC). The YouTube quota day
   keeps Google's own reset time zone (`provider_quotas.reset_timezone`).
+- **FR-1719**: The web application MUST let anyone who can reach it sign up with a username, a name
+  and a password of at least 12 characters, stored only as an scrypt hash. A new account MUST be a
+  viewer: it sees every page and all data, and every request that changes data, starts an AI run or
+  costs money MUST be refused for it by the server (not only hidden in the pages). The Operator's
+  sign-in (the admin) MUST keep full access and MUST alone be able to grant an account permissions
+  task by task and to disable or enable it; a change MUST apply to the account's next request, and a
+  disabled account MUST be signed out. Every account sees the same data; permissions decide only what
+  it may do. The signed-in account's name and role MUST be shown in the sidebar. Accounts are stored
+  through the orchestrator like every other change; no password reaches the orchestrator.
 
 **Business rules**
 
 - **BR-1701**: The web application adds no approval path of its own: there is still no automatic
   approval (BR-1201), and publishing still re-checks the approval immediately before any privacy
   change (FR-1303).
-- **BR-1702**: One Operator, one sign-in; no user accounts, roles, or tenants (Out of Scope).
+- **BR-1702**: One Operator (the admin, signing in with the credentials in `.env`); other accounts
+  sign up as viewers and get only the permissions the Operator grants (FR-1719). No tenants.
 - **BR-1703**: Dashboard controls add no new rule of their own: a bulk retry, a paused scheduler or a
   requested backup behaves exactly like the same change made one item at a time or by the
   orchestrator's schedule.
@@ -1255,6 +1281,9 @@ version); repeated failed sign-ins (slowed down and logged).
   retrying it alone; a video that cannot be retried is reported and the others proceed.
 - **AC-1707**: For any range, the trends page's spend total equals the sum of the cost entries in that
   range, and its counts equal the matching events.
+- **AC-1708**: A newly signed-up account can open every page and is refused (403) on every request
+  that changes data or starts a run; after the Operator grants one task, exactly that task's requests
+  are accepted; the Operator keeps full access.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -1287,6 +1316,8 @@ version); repeated failed sign-ins (slowed down and logged).
 - **Daily Manifest / Daily Summary**: per-channel and global records of each day's production,
   outcomes, and costs.
 - **Failure Event**: a recorded failure with context and notification status.
+- **Web Account**: a person who signed up to the web application; username, name, scrypt password
+  hash, status (active or disabled) and the tasks the Operator granted (none for a viewer) (FR-1719).
 
 ## Success Criteria *(mandatory)*
 
@@ -1316,7 +1347,8 @@ version); repeated failed sign-ins (slowed down and logged).
 
 ## Assumptions
 
-- One Operator runs and reviews everything; there are no other users, roles, or tenants.
+- One Operator runs and reviews everything. Other people may sign up to the web application; they see
+  everything read only and do only the tasks the Operator grants them (FR-1719). No tenants.
 - The computer is on and connected to the internet during the production window; missed runs
   catch up on the next start within the same day.
 - The Operator already has, or will create, the YouTube channels, a Google account with enough
@@ -1338,8 +1370,9 @@ version); repeated failed sign-ins (slowed down and logged).
 
 ### Out of Scope
 
-- Commercial SaaS features, multiple tenants, user accounts, roles, and permission systems (the
-  web application has a single Operator sign-in).
+- Commercial SaaS features and multiple tenants. Web application accounts are limited to viewers and
+  per-task permissions granted by the Operator (FR-1719); no per-account data scope, no external
+  identity provider, no password reset by e-mail.
 - Business intelligence beyond the admin dashboard's charts (F17, FR-1714), data export, and external
   analytics services.
 - Automatic YouTube channel creation.

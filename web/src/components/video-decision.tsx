@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Check, Input } from "@/components/ui/input";
+import { useCan, ViewOnlyNote } from "@/components/viewer";
 
 type Decision = "approve_publish_now" | "approve_publish_at" | "approve_keep_private" | "reject";
 
@@ -21,6 +22,7 @@ export function VideoDecision({ videoId, videoSha256, metadataSha256, canApprove
   videoId: number; videoSha256: string; metadataSha256: string; canApprove: boolean; timezone: string | null;
 }) {
   const router = useRouter();
+  const allowed = useCan("review_videos");
   const [decision, setDecision] = useState<Decision | null>(null);
   const [publishAt, setPublishAt] = useState("");
   const [reason, setReason] = useState("");
@@ -64,6 +66,7 @@ export function VideoDecision({ videoId, videoSha256, metadataSha256, canApprove
     setBusy(false);
   }
 
+  if (!allowed) return <ViewOnlyNote what="Approving or rejecting a video" />;
   return (
     <div className="flex max-w-xl flex-col gap-4 rounded-xl border bg-card p-5 shadow-xs" data-testid="video-decision" data-video-sha256={videoSha256} data-metadata-sha256={metadataSha256}>
       <fieldset className="flex flex-col gap-1">

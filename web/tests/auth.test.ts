@@ -5,6 +5,13 @@ import { applyTestEnv, TEST_ENV } from "./env";
 
 applyTestEnv();
 
+// No database in unit tests: no account exists (tests/accounts.test.ts covers accounts).
+vi.mock("@/server/queries/users", () => ({
+  getWebUser: async () => null,
+  findWebUserForLogin: async () => null,
+  listWebUsers: async () => [],
+}));
+
 const { safeNextPath } = await import("@/lib/redirect");
 const { isSameOrigin } = await import("@/server/http");
 const session = await import("@/server/session");
@@ -34,7 +41,7 @@ describe("session cookie", () => {
   it("round-trips and rejects tampering, a wrong secret, and idle expiry", async () => {
     const now = Date.now();
     const seal = await session.sealSession(SECRET, now);
-    expect(await session.readSession(seal, SECRET, now)).toMatchObject({ v: 1 });
+    expect(await session.readSession(seal, SECRET, now)).toMatchObject({ v: 2, sub: "operator" });
     expect(await session.readSession(`${seal.slice(0, -2)}xx`, SECRET, now)).toBeNull();
     expect(await session.readSession(seal, "t".repeat(64), now)).toBeNull();
     expect(await session.readSession(seal, SECRET, now + 12 * 3600 * 1000 + 1)).toBeNull();
@@ -169,7 +176,8 @@ describe("login and logout routes", () => {
   it("logout clears the cookie and revokes sessions issued before it", async () => {
     const before = await session.sealSession(SECRET, Date.now() - 1000);
     expect(await session.readSession(before, SECRET)).not.toBeNull();
-    const res = logoutRoute.POST();
+    const res = await logoutRoute.POST(new Request(`${BASE}/api/logout`, { method: "POST",
+      headers: { cookie: `${session.SESSION_COOKIE}=${before}` } }));
     expect(res.status).toBe(204);
     expect(res.headers.get("set-cookie")).toMatch(/ytauto_session=;.*Max-Age=0/i);
     expect(await session.readSession(before, SECRET)).toBeNull();

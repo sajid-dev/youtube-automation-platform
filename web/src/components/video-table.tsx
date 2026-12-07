@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Check } from "@/components/ui/input";
 import { Table } from "@/components/ui/table";
+import { useCan } from "@/components/viewer";
 import { formatUsd, label } from "@/lib/format";
 
 export type VideoRow = {
@@ -27,7 +28,8 @@ export function VideoTable({ videos }: { videos: VideoRow[] }) {
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [busy, setBusy] = useState(false);
   const [results, setResults] = useState<{ ok: boolean; text: string; items: Result[] } | null>(null);
-  const stoppable = videos.filter((v) => STOPPED.has(v.status));
+  // Bulk retry and abandon are operations (FR-1719): without run_operations no video can be selected.
+  const stoppable = useCan("run_operations") ? videos.filter((v) => STOPPED.has(v.status)) : [];
   const toggle = (id: number) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else if (n.size < MAX) n.add(id); return n; });
   const allOn = stoppable.length > 0 && stoppable.every((v) => selected.has(v.id));
 
@@ -63,7 +65,7 @@ export function VideoTable({ videos }: { videos: VideoRow[] }) {
           <tbody>
             {videos.map((v) => (
               <tr key={v.id} data-video-id={v.id}>
-                <td>{STOPPED.has(v.status) ? (
+                <td>{stoppable.includes(v) ? (
                   <Check aria-label={`Select video ${v.id}`} checked={selected.has(v.id)} onChange={() => toggle(v.id)} />
                 ) : null}</td>
                 <td className="text-muted-foreground">{v.id}</td><td className="whitespace-nowrap">{v.production_date}</td><td>{v.slot_number}</td>
