@@ -82,7 +82,7 @@ export function SettingsForm({ kind, fields, initial = {}, fixed = {}, submitLab
   // One field (a settings row) gets room for its value; several fields (a provider row) stay compact.
   const single = fields.length === 1;
   const width = (f: SettingsField) => single
-    ? { text: "flex-1 sm:w-72 sm:flex-none", json: "flex-1 sm:w-96 sm:flex-none", number: "w-32", bool: "w-32", select: "w-40" }[f.type]
+    ? { text: "flex-1 sm:max-w-72", json: "flex-1 sm:max-w-96", number: "w-32", bool: "w-32", select: "w-40" }[f.type]
     : { text: "w-36", json: "w-52", number: "w-24", bool: "w-24", select: "w-36" }[f.type];
   return (
     <span className={cn("flex items-end gap-2", single ? "flex-wrap sm:flex-nowrap" : "flex-wrap")} data-testid={testId}>
