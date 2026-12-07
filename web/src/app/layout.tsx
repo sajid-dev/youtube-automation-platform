@@ -31,7 +31,9 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, colo
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const signedIn = (await currentSession()) !== null;
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    // Signed in on wide screens the page panel is the only scroll area: the window itself is locked (no
+    // rubber-band bounce exposing the background behind the panel) and shows the sidebar colour.
+    <html lang="en" className={`${sans.variable} ${mono.variable}${signedIn ? " lg:h-dvh lg:overflow-hidden lg:overscroll-none lg:bg-sidebar" : ""}`}>
       <body>
         <a className="skip-link" href="#main">
           Skip to content
@@ -53,7 +55,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 </div>
               </aside>
               <div className="min-w-0 lg:h-dvh lg:py-2 lg:pr-2">
-                <div className="flex min-h-dvh flex-col bg-background lg:h-full lg:min-h-0 lg:overflow-y-auto lg:rounded-xl lg:border lg:shadow-xs">
+                {/* relative: absolutely positioned content (sr-only labels) is placed in this scroll area, not
+                    against the document, where it would make the window scroll past the panel. */}
+                <div className="relative flex min-h-dvh flex-col bg-background lg:h-full lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:rounded-xl lg:border lg:shadow-xs">
                   <TopBar />
                   <main id="main" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
                     <div className="mx-auto w-full max-w-7xl">{children}</div>

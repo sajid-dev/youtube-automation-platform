@@ -156,7 +156,8 @@
 @layer base {
   * { @apply border-border; }
   html { @apply bg-background font-sans text-foreground antialiased; }
-  body { @apply min-h-dvh text-sm leading-normal; }
+  /* overflow-x: clip keeps anything too wide from widening the window (a sideways scroll showing empty space). */
+  body { @apply min-h-dvh overflow-x-clip text-sm leading-normal; }
   a { @apply text-link underline-offset-4 hover:underline; }
   code { @apply rounded bg-muted px-1 py-0.5 font-mono text-[0.8125rem]; }
   strong, b { @apply font-semibold; }
