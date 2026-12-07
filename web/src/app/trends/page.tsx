@@ -31,8 +31,8 @@ export default async function TrendsPage({ searchParams }: { searchParams: Searc
         actions={<Segmented label="Range" items={RANGES.map((d) => ({ href: link(d, by), label: `Last ${d} days`, current: d === days }))} />} />
       <Stats className="xl:grid-cols-5" data-testid="trend-totals">
         <Stat label="Spent" value={formatUsd(t.totals.spend)} testId="total-spend" icon="money" tone="green" />
-        <Stat label="Reached review" value={produced} icon="review" tone="violet" />
-        <Stat label="Failed" value={failed} icon="alert" tone="orange" />
+        <Stat label="Reached review" value={produced} icon="review" tone="purple" />
+        <Stat label="Failed" value={failed} icon="alert" tone="amber" />
         <Stat label="Approval rate" value={percent(approved, approved + rejected)} detail={`${approved + rejected} decided`} icon="trends" tone="blue" />
         <Stat label="Published" value={t.totals.published} icon="upload" tone="green" />
       </Stats>

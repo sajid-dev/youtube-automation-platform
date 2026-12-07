@@ -54,7 +54,7 @@ export default async function SettingsPage() {
       <PageHeader title="Settings"
         description="Changes apply to steps that have not started yet. API keys and sign-ins are entered only in the n8n credentials, never here." />
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[11rem_minmax(0,1fr)]">
-        <nav aria-label="Settings sections" className="lg:sticky lg:top-8 lg:self-start">
+        <nav aria-label="Settings sections" className="lg:sticky lg:top-20 lg:self-start">
           <ul className="scroll-row -mx-1 flex gap-1 overflow-x-auto px-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
             {sections.map((s) => <li key={s.id} className="shrink-0"><a className={sectionLink} href={`#${s.id}`}>{s.title}</a></li>)}
           </ul>
@@ -62,7 +62,7 @@ export default async function SettingsPage() {
 
         <div className="flex min-w-0 flex-col gap-10" data-testid="settings">
           {SETTING_GROUPS.map((g) => (
-            <Section key={g.id} id={g.id} title={g.title} description={g.description} className="scroll-mt-8">
+            <Section key={g.id} id={g.id} title={g.title} description={g.description} className="scroll-mt-20">
               <Card className="gap-0 divide-y py-0">
                 {EDITABLE_SETTINGS.filter((s) => s.group === g.id).map((s) => {
                   const value = values.get(s.key);
@@ -77,7 +77,7 @@ export default async function SettingsPage() {
             </Section>
           ))}
 
-          <Section id="channel-budgets" title="Channel budgets" className="scroll-mt-8"
+          <Section id="channel-budgets" title="Channel budgets" className="scroll-mt-20"
             description="A daily budget per channel. Empty means no allocation of its own. Together they cannot exceed the daily cap.">
             {channels.length === 0 ? <Empty>No channels yet.</Empty> : (
               <Card className="gap-0 divide-y py-0" data-testid="allocations">
@@ -92,7 +92,7 @@ export default async function SettingsPage() {
             )}
           </Section>
 
-          <Section id="providers" title="Providers" className="scroll-mt-8"
+          <Section id="providers" title="Providers" className="scroll-mt-20"
             description="Which provider and model each capability uses, their prices and the YouTube quotas."
             actions={<Link className={buttonVariants({ variant: "outline" })} href="/settings/providers">Providers, prices and quotas</Link>} />
         </div>

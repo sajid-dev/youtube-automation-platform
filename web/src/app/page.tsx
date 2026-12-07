@@ -40,9 +40,9 @@ export default async function OverviewPage() {
         </Alert>
       )}
       <Stats>
-        <Stat href="/videos?status=ready_for_review" label="Awaiting review" value={counts.awaiting_review} testId="awaiting-review" icon="review" tone="violet"
+        <Stat href="/videos?status=ready_for_review" label="Awaiting review" value={counts.awaiting_review} testId="awaiting-review" icon="review" tone="purple"
           detail="Videos waiting for your decision" />
-        <Stat href="/monitor" label="Need attention" value={counts.needs_attention} testId="needs-attention" icon="alert" tone="orange"
+        <Stat href="/monitor" label="Need attention" value={counts.needs_attention} testId="needs-attention" icon="alert" tone="amber"
           detail="Failed, quality failed or budget blocked" />
         <Stat label="Spent today" value={formatUsd(budget.day_spent_usd)} testId="day-spent" icon="money" tone="green"
           detail={<>of {formatUsd(budget.daily_cap_usd)} · {formatUsd(budget.day_reserved_usd)} reserved · {formatUsd(budget.day_remaining_usd)} left</>} />

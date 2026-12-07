@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { Icon, type IconName } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import { TONE, type Tone } from "@/components/ui/tone";
 
 // Page building blocks so every page has the same title row, section spacing, fact list and empty state.
 
@@ -59,24 +60,17 @@ export function TextBlock({ className, ...props }: ComponentProps<"pre">) {
   return <pre className={cn("max-h-[40rem] overflow-auto whitespace-pre-wrap break-words rounded-xl border bg-card p-4 font-mono text-[0.8125rem] leading-relaxed shadow-xs", className)} {...props} />;
 }
 
-const STAT_TONE = {
-  blue: "bg-info/10 text-info",
-  orange: "bg-warning/12 text-warning",
-  green: "bg-success/10 text-success",
-  violet: "bg-attention/10 text-attention",
-} as const;
-
 /** One headline number, with an optional tinted icon. With `href` the whole card is a link. */
 export function Stat({ label, value, detail, href, testId, icon, tone = "blue" }: {
-  label: ReactNode; value: ReactNode; detail?: ReactNode; href?: string; testId?: string; icon?: IconName; tone?: keyof typeof STAT_TONE;
+  label: ReactNode; value: ReactNode; detail?: ReactNode; href?: string; testId?: string; icon?: IconName; tone?: Tone;
 }) {
   const body = (
     <>
-      <span className="flex items-start justify-between gap-3">
+      <span className="flex items-center gap-2.5">
+        {icon ? <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-md", TONE[tone])}><Icon name={icon} size={15} /></span> : null}
         <span className="text-sm font-medium text-muted-foreground">{label}</span>
-        {icon ? <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg", STAT_TONE[tone])}><Icon name={icon} size={16} /></span> : null}
       </span>
-      <span className="text-2xl font-semibold tabular-nums tracking-tight text-foreground" data-testid={testId}>{value}</span>
+      <span className="mt-2 text-3xl font-semibold tabular-nums tracking-tight text-foreground" data-testid={testId}>{value}</span>
       {detail ? <span className="text-xs text-muted-foreground">{detail}</span> : null}
     </>
   );

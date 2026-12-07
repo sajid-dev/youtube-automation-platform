@@ -7,6 +7,8 @@ import { MotionProvider } from "@/components/motion";
 import { Nav } from "@/components/nav";
 import { SignOut } from "@/components/sign-out";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { TopBar } from "@/components/top-bar";
+import { UserMenu } from "@/components/user-menu";
 import { currentSession } from "@/server/auth";
 
 import "./globals.css";
@@ -36,7 +38,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         </a>
         <MotionProvider>
           {signedIn ? (
-            <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+            <div className="bg-sidebar lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
               <aside className="sidebar">
                 <div className="flex items-center justify-between gap-2 lg:block">
                   <Brand />
@@ -46,14 +48,18 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                   </div>
                 </div>
                 <Nav />
-                <div className="mt-auto hidden flex-col gap-0.5 border-t pt-3 lg:flex">
-                  <ThemeToggle />
-                  <SignOut />
+                <div className="mt-auto hidden lg:block">
+                  <UserMenu />
                 </div>
               </aside>
-              <main id="main" tabIndex={-1} className="min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-                <div className="mx-auto w-full max-w-7xl">{children}</div>
-              </main>
+              <div className="min-w-0 lg:h-dvh lg:py-2 lg:pr-2">
+                <div className="flex min-h-dvh flex-col bg-background lg:h-full lg:min-h-0 lg:overflow-y-auto lg:rounded-xl lg:border lg:shadow-xs">
+                  <TopBar />
+                  <main id="main" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+                    <div className="mx-auto w-full max-w-7xl">{children}</div>
+                  </main>
+                </div>
+              </div>
             </div>
           ) : (
             <main id="main" tabIndex={-1} className="grid min-h-dvh place-items-center p-6">
