@@ -11,6 +11,9 @@ import { formatDateTime, intParam, label } from "@/lib/format";
 import { nicheDetail, safeUrl, scoreList } from "@/server/queries/niches";
 import { Empty, Facts, Page, PageHeader, Section, Toolbar } from "@/components/ui/page";
 import { Table } from "@/components/ui/table";
+import { buttonVariants } from "@/components/ui/button";
+import { config } from "@/server/config";
+import { onboardingFormUrl } from "@/server/queries/channels";
 
 export const metadata: Metadata = { title: "Niche" };
 export const dynamic = "force-dynamic";
@@ -83,12 +86,20 @@ export default async function NichePage({ params }: { params: Promise<{ id: stri
               <SuggestNamesButton nicheId={n.id} request={n.name_request} />
             </div>
           </details>
-          {n.channel_slug ? (
-            <p className="text-sm text-muted-foreground">
-              Next: <code>scripts/new-channel-adapter.sh {n.channel_slug}</code>, sign in its credential, then register the
-              channel in the onboarding form and leave Display name and Channel slug empty
-              (docs/runbooks/channel-onboarding.md, &quot;Add a channel&quot;).
-            </p>
+          {n.channel_name && n.channel_slug ? (
+            <div className="flex flex-col gap-3" data-testid="register-niche-channel">
+              <p className="text-sm text-muted-foreground">
+                Next: <code>scripts/new-channel-adapter.sh {n.channel_slug}</code>, sign in its credential, then register the
+                channel. The form opens with this niche and its name filled in (docs/runbooks/channel-onboarding.md,
+                &quot;Add a channel&quot;).
+              </p>
+              {/* Registration stays in n8n (brand uploads, Drive folders); the form asks for its own sign-in. */}
+              <a className={buttonVariants({ className: "self-start" })} rel="noreferrer" data-testid="register-niche-channel-link"
+                href={onboardingFormUrl(config().N8N_EDITOR_URL,
+                  { id: n.id, channel_name: n.channel_name, channel_slug: n.channel_slug })}>
+                Register the channel (n8n form)
+              </a>
+            </div>
           ) : null}
         </Section>
       ) : null}

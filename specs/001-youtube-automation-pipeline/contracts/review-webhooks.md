@@ -153,9 +153,13 @@ fields or more than 50 IDs → `400 invalid_input`.
 
 ## Forms kept in n8n
 
-- `ui-channel-onboarding` (n8n Form, Basic Auth `review-basic-auth`), unchanged since Milestone 2:
+- `ui-channel-onboarding` (n8n Form, Basic Auth `review-basic-auth`):
   display name, slug, YouTube channel ID, niche (approved niches only), language, voice ID and
   settings, made-for-kids, allowed formats, allocation weight, optional daily budget, brand logo
   and font uploads, adapter workflow ID. The web channel page links to
-  `http://localhost:5678/form/channel-onboarding`.
+  `http://localhost:5678/form/channel-onboarding`. The page of an approved niche with a chosen name
+  and no channel links to it with `?niche=<id>&Display%20name=<name>&Channel%20slug=<slug>` (n8n fills
+  fields from query parameters named by their label; `niche` is a hidden field): the niche list then
+  holds only that niche and the niche page is skipped; a niche no longer available ends the form with
+  "No approved niche" (FR-209, 2026-12-07).
 - `channel-verify` form (same workflow) stays as a fallback for `verify_channel`.

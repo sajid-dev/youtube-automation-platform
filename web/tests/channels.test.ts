@@ -21,5 +21,8 @@ describe("channel page helpers", () => {
   it("builds the n8n onboarding form address from the editor URL", () => {
     expect(onboardingFormUrl("http://localhost:5678")).toBe("http://localhost:5678/form/channel-onboarding");
     expect(onboardingFormUrl("http://localhost:5679/")).toBe("http://localhost:5679/form/channel-onboarding");
+    // From a niche page the link fills the hidden niche field and the name fields (query keys are field labels).
+    expect(onboardingFormUrl("http://localhost:5678/", { id: 7, channel_name: "Kitchen & Physics", channel_slug: "kitchen-physics" }))
+      .toBe("http://localhost:5678/form/channel-onboarding?niche=7&Display%20name=Kitchen%20%26%20Physics&Channel%20slug=kitchen-physics");
   });
 });

@@ -1359,6 +1359,10 @@ channel's earlier research on similar topics; short answers reserve a small outp
   - Not yet verified: stage-research reusing earlier research end to end (needs two researched videos on one channel with topic embeddings), and any live call on the new models (no paid run made). Live reuse and the same-meaning check need an active embedding provider.
 ---
 
+- [ ] T152 Register a niche's channel from its page: web/src/app/niches/[id]/page.tsx ("Register the channel (n8n form)" for an approved niche with a chosen name and no channel); web/src/server/queries/channels.ts (`onboardingFormUrl` with the niche, name and slug as query parameters); workflows/ui/ui-channel-onboarding.json (hidden field `niche`, Approved niches filtered by it, Niche from link? skips the Choose niche page).
+  - Do: FR-209; contracts/review-webhooks.md (Forms kept in n8n), contracts/web-app.md (/niches/[id]).
+  - Verify: web/tests/channels.test.ts; tests/web/test_niches.py (test_approved_niche_page_shows_only_the_approved_channel_name, link); the form opened from the link shows the name and slug and registers the channel without the niche page.
+
 ## Dependencies & Execution Order
 
 ### Milestone dependencies

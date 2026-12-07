@@ -92,6 +92,13 @@ export function channelActions(status: string): { pause: boolean; resume: boolea
   };
 }
 
-export function onboardingFormUrl(editorUrl: string): string {
-  return `${editorUrl.replace(/\/+$/, "")}/form/channel-onboarding`;
+/** The n8n onboarding form. Given a niche, the link fills the form with it (hidden field `niche`) and with its
+ * channel name and slug: n8n fills form fields from query parameters named by the field label. */
+export function onboardingFormUrl(editorUrl: string,
+  niche?: { id: number; channel_name: string; channel_slug: string }): string {
+  const base = `${editorUrl.replace(/\/+$/, "")}/form/channel-onboarding`;
+  if (!niche) return base;
+  const pairs: [string, string][] = [["niche", String(niche.id)], ["Display name", niche.channel_name], ["Channel slug", niche.channel_slug]];
+  const q = pairs.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join("&");
+  return `${base}?${q}`;
 }

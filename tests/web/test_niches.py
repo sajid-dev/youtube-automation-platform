@@ -270,6 +270,8 @@ def test_approved_niche_page_shows_only_the_approved_channel_name(h, client):
     assert 'data-testid="channel-name-suggestions"' not in html
     assert 'data-testid="approved-channel-name"' in html and f"Kitchen Physics {tag}" in html
     assert 'data-testid="change-channel-name"' in html and 'data-testid="change-channel-name" open' not in html
+    # The register button opens the n8n onboarding form with this niche and its name filled in.
+    assert f"/form/channel-onboarding?niche={n}&amp;Display%20name=Kitchen%20Physics%20{tag}" in html
 
 # ---- more channel names on request (FR-209) ----------------------------------------------------
 def name_request_event(h: Harness, run_key: str, timeout: float = 60) -> dict | None:

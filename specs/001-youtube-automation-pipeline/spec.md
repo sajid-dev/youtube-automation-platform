@@ -68,7 +68,9 @@ file disagree, that file wins; contradictions found while writing this spec are 
   chosen name as the channel's display name and derives the slug from it unless the Operator types
   other values in the onboarding form (FR-209). Later the same day: the Operator can ask the AI for
   more names for a recommended niche, or an approved one without a channel, with a button on the
-  niche's page; new names are added to the earlier ones (at most 10 kept).
+  niche's page; new names are added to the earlier ones (at most 10 kept). 2026-12-07: the approved
+  niche's page opens the n8n onboarding form with that niche and its chosen name and slug filled in,
+  so the form skips the niche choice (FR-209).
 
 ### Operator decision 2026-12-06 (one time zone)
 

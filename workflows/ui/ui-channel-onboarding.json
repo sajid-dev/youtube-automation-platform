@@ -4,9 +4,9 @@
       "main": [
         [
           {
-            "index": 0,
-            "node": "Choose niche",
-            "type": "main"
+            "node": "Niche from link?",
+            "type": "main",
+            "index": 0
           }
         ],
         [
@@ -334,6 +334,24 @@
           }
         ]
       ]
+    },
+    "Niche from link?": {
+      "main": [
+        [
+          {
+            "node": "From form",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Choose niche",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "description": "Channel onboarding (FR-203-206, FR-1201). Form 'Register channel' (Basic Auth review-basic-auth, path /form/channel-onboarding) records the channel in status onboarding with a pending niche-to-channel link (only approved niches selectable), creates Channels/<Name>/{Brand,Content-Calendar,Daily-Production} and stores the logo and font in Brand/. Form 'Verify channel' (/form/channel-verify) runs ops-auth-health; the channel becomes active only after the link is approved on the review page and verification passes. The Execute Workflow trigger runs the same registration with JSON input (tests, scripts).",
@@ -352,9 +370,13 @@
       "name": "Register channel",
       "parameters": {
         "authentication": "basicAuth",
-        "formDescription": "Creates the channel in status onboarding. It becomes active after you approve the niche-to-channel link on the review page and run Verify channel. Leave Display name and Channel slug empty to use the channel name chosen for the niche (shown on its niche page); the next page then lists only niches with a chosen name.",
+        "formDescription": "Creates the channel in status onboarding. It becomes active after you approve the niche-to-channel link on the review page and run Verify channel. Opened from a niche page (Register the channel) the form already holds that niche and its channel name; otherwise leave Display name and Channel slug empty to use the channel name chosen for the niche you pick on the next page.",
         "formFields": {
           "values": [
+            {
+              "fieldType": "hiddenField",
+              "fieldName": "niche"
+            },
             {
               "fieldLabel": "Display name",
               "fieldType": "text",
@@ -485,9 +507,9 @@
       "parameters": {
         "operation": "executeQuery",
         "options": {
-          "queryReplacement": "={{ [ String($json['Display name'] || '').trim() ] }}"
+          "queryReplacement": "={{ [ String($json['Display name'] || '').trim(), String($json.niche || '').trim() ] }}"
         },
-        "query": "-- Approved niches without a channel. Without a typed display name only niches with a chosen channel name (FR-209).\nSELECT coalesce(json_agg(json_build_object('id', n.id, 'channel_name', n.channel_name, 'channel_slug', channel_slug(n.channel_name),\n         'label', n.id || ' - ' || n.name || coalesce(' → ' || n.channel_name || ' (' || channel_slug(n.channel_name) || ')', ''))\n         ORDER BY n.name), '[]') AS niches\n  FROM niches n WHERE n.status = 'approved' AND NOT EXISTS (SELECT 1 FROM channels c WHERE c.niche_id = n.id)\n   AND ($1 <> '' OR n.channel_name IS NOT NULL);"
+        "query": "-- Approved niches without a channel. Without a typed display name only niches with a chosen channel name (FR-209);\n-- a form opened from a niche page ($2, hidden field niche) lists only that niche.\nSELECT coalesce(json_agg(json_build_object('id', n.id, 'channel_name', n.channel_name, 'channel_slug', channel_slug(n.channel_name),\n         'label', n.id || ' - ' || n.name || coalesce(' → ' || n.channel_name || ' (' || channel_slug(n.channel_name) || ')', ''))\n         ORDER BY n.name), '[]') AS niches\n  FROM niches n WHERE n.status = 'approved' AND NOT EXISTS (SELECT 1 FROM channels c WHERE c.niche_id = n.id)\n   AND ($1 <> '' OR n.channel_name IS NOT NULL)\n   AND ($2 = '' OR n.id::text = $2);"
       },
       "position": [
         240,
@@ -554,7 +576,7 @@
       "id": "13646783-0416-5d54-86d6-de93c90db6bc",
       "name": "No approved niche",
       "parameters": {
-        "completionMessage": "No approved niche without a channel can be used: approve a niche on the review page, and choose its channel name on the niche page or type a display name on the first page. Nothing was recorded.",
+        "completionMessage": "No approved niche without a channel can be used: approve a niche on the review page, and choose its channel name on the niche page or type a display name on the first page. A link from a niche page works only while that niche is approved, has a channel name and no channel yet. Nothing was recorded.",
         "completionTitle": "No approved niche",
         "operation": "completion",
         "options": {},
@@ -571,7 +593,7 @@
       "id": "548248e8-432e-508f-bee9-0d9eba12aeab",
       "name": "From form",
       "parameters": {
-        "jsCode": "const f = $('Register channel').first();\nconst j = f.json, bin = f.binary || {};\nconst num = (v) => (v === '' || v === null || v === undefined) ? null : Number(v);\nconst pickBin = (word) => Object.keys(bin).find(k => k.toLowerCase().includes(word));\nconst nicheLabel = String($input.first().json.Niche || '');\nconst nicheId = Number(nicheLabel.split(' - ')[0]);\nconst niche = ($('Approved niches').first().json.niches || []).find(n => n.id === nicheId) || {};\n// FR-209: empty display name -> the niche's channel name; empty slug -> derived like channel_slug() in SQL.\nconst slugOf = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50).replace(/^-+|-+$/g, '');\nconst displayName = String(j['Display name'] || '').trim() || niche.channel_name || '';\nconst slug = String(j['Channel slug'] || '').trim() || slugOf(displayName);\nlet voice = {};\ntry { voice = JSON.parse(j['Voice settings (JSON)'] || '{}'); } catch (e) { voice = { invalid_json: true }; }\nconst formats = Array.isArray(j['Allowed formats']) ? j['Allowed formats'] : [j['Allowed formats']].filter(Boolean);\nconst out = {\n  source: 'form', display_name: displayName, slug, youtube_channel_id: j['YouTube channel ID'],\n  language: j['Language'], voice: { ...(j['Voice ID'] ? { voice_id: j['Voice ID'] } : {}), ...voice },\n  made_for_kids: j['Made for kids'] === 'Yes', allowed_formats: formats,\n  allocation_weight: num(j['Allocation weight']) ?? 1, daily_budget_usd: num(j['Daily budget USD (optional)']),\n  adapter_workflow_id: j['Adapter workflow ID'], niche_id: nicheId,\n  logo_key: pickBin('logo') || null, font_key: pickBin('font') || null,\n};\nreturn [{ json: out, binary: bin }];"
+        "jsCode": "const f = $('Register channel').first();\nconst j = f.json, bin = f.binary || {};\nconst num = (v) => (v === '' || v === null || v === undefined) ? null : Number(v);\nconst pickBin = (word) => Object.keys(bin).find(k => k.toLowerCase().includes(word));\n// The niche comes from the niche page link (hidden field niche) or from the Choose niche page.\nconst nicheId = $('Choose niche').isExecuted\n  ? Number(String($input.first().json.Niche || '').split(' - ')[0]) : Number(String(j.niche || '').trim());\nconst niche = ($('Approved niches').first().json.niches || []).find(n => n.id === nicheId) || {};\n// FR-209: empty display name -> the niche's channel name; empty slug -> derived like channel_slug() in SQL.\nconst slugOf = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50).replace(/^-+|-+$/g, '');\nconst displayName = String(j['Display name'] || '').trim() || niche.channel_name || '';\nconst slug = String(j['Channel slug'] || '').trim() || slugOf(displayName);\nlet voice = {};\ntry { voice = JSON.parse(j['Voice settings (JSON)'] || '{}'); } catch (e) { voice = { invalid_json: true }; }\nconst formats = Array.isArray(j['Allowed formats']) ? j['Allowed formats'] : [j['Allowed formats']].filter(Boolean);\nconst out = {\n  source: 'form', display_name: displayName, slug, youtube_channel_id: j['YouTube channel ID'],\n  language: j['Language'], voice: { ...(j['Voice ID'] ? { voice_id: j['Voice ID'] } : {}), ...voice },\n  made_for_kids: j['Made for kids'] === 'Yes', allowed_formats: formats,\n  allocation_weight: num(j['Allocation weight']) ?? 1, daily_budget_usd: num(j['Daily budget USD (optional)']),\n  adapter_workflow_id: j['Adapter workflow ID'], niche_id: nicheId,\n  logo_key: pickBin('logo') || null, font_key: pickBin('font') || null,\n};\nreturn [{ json: out, binary: bin }];"
       },
       "position": [
         960,
@@ -1072,6 +1094,41 @@
       ],
       "type": "n8n-nodes-base.form",
       "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "08b38064-48ba-5ac3-89b2-13945cd0fb7b",
+              "leftValue": "={{ String($('Register channel').first().json.niche || '').trim() !== '' && ($json.niches || []).length === 1 }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "name": "Niche from link?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        600,
+        -200
+      ],
+      "id": "90bca3a8-367a-55cb-a4a2-c16e1a817399"
     }
   ],
   "settings": {
