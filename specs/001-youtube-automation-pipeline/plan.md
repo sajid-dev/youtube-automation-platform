@@ -203,9 +203,13 @@ Operator can retry from the failed stage or abandon it.
 - On-demand videos (`produce_now`) take a slot of their date: refused once that format's count for
   the date reaches the configured mix (skipped excluded); the daily plan allocates only what remains
   (spec FR-307).
-- `settings.timezone` is the single timezone for planning and the budget day. `GENERIC_TIMEZONE` /
-  `TZ` in `.env` (used by n8n schedules and the backup loop) must hold the same value;
-  `main-daily-plan` refuses to plan and notifies when they differ.
+- `settings.timezone` is the one time zone (Operator decision 2026-12-06, FR-1718), set on the web
+  Settings page: planning, the budget day, `daily_start_time`, the 05:00 authorization check and the
+  23:55 daily summary (5-minute ticks that claim their local day once with `claim_daily_run()`,
+  table `schedule_runs`), the backup loop's `BACKUP_TIME` (`local_now()`) and the times on the web
+  pages. The containers, n8n (`GENERIC_TIMEZONE`), Postgres (`-c timezone=UTC -c log_timezone=UTC`) and
+  the logs run in UTC; `.env` has no time zone. `stage-publish` writes a scheduled time in the setting.
+  `main-daily-plan` refuses to plan and notifies only while the setting is unset.
 
 ### Workflow inventory
 
@@ -215,12 +219,12 @@ Operator can retry from the failed stage or abandon it.
 | 1 | `main-production-tick` | Schedule, 2 min | Daily-plan catch-up; claim ready videos with leases; launch `main-advance-video`; poll async stages | FR-404, FR-1604–1605 |
 | 2 | `main-advance-video` | Execute Workflow | Run stages in order for one video; apply outcomes, retries, backoff; renew lease | FR-404, FR-1601–1602 |
 | **Niche discovery and evaluation** |
-| 3 | `main-niche-discovery` | Web application action `run_niche_discovery` (via `ui-review-decision`); optional schedule (off by default) | Generate candidate niches (`cap-web-research`), gather YouTube public stats (`int-youtube-research`), score five criteria, pillars, example topics, evidence; save as `recommended`; notify | FR-101–106, FR-110 |
+| 3 | `main-niche-discovery` | Web application action `run_niche_discovery` (via `ui-review-decision`); optional schedule (off by default) | Generate candidate niches (`cap-web-research`), gather YouTube public stats (`int-youtube-research`), score five criteria, pillars, example topics, evidence; save as `recommended`; notify. At most 3 searches; candidates that mean the same as a known niche (name embeddings, `cap-embed`) are dropped before the YouTube searches and the evaluation | FR-101–106, FR-110, FR-111 |
 | **Daily scheduling** |
 | 4 | `main-daily-plan` | Called by `main-production-tick` once `daily_start_time` has passed in `settings.timezone` | Check authorizations (`ops-auth-health`); pick eligible channels; allocate the slots still open for the date (configured total and mix minus videos already created, including on-demand ones) by weights and long-form rotation; create `videos` in `planned` with production keys; record skips; update content calendar | FR-301–307, FR-207 |
 | **Topic research** |
 | 5 | `stage-topic-select` | Stage | Candidate topics from pillars; YouTube stats for the top few; duplicate filter (`pg_trgm` + judge); choose topic or skip slot | FR-107, FR-109 |
-| 6 | `stage-research` | Stage | Web research with sources from search results; ≥ 2 independent sources; `research_sources.json` | FR-108, BR-104 |
+| 6 | `stage-research` | Stage | Web research with sources from search results; ≥ 2 independent sources; `research_sources.json`. Earlier research of the channel on a topic of similar meaning (`research_memory()`) is offered for reuse and the search budget drops to 2 | FR-108, FR-112, BR-104 |
 | **Script generation** |
 | 7 | `stage-script-write` | Stage | Structured script (hook, sections, claims linked to sources) at the format's word target; `script.md` | FR-501 |
 | 8 | `stage-script-check` | Stage | Separate fact and quality check; on failure send feedback to `script_write` (max 2 retries) | FR-502–503 |
@@ -265,7 +269,7 @@ Operator can retry from the failed stage or abandon it.
 | 35 | `cap-tts` | Execute Workflow | ElevenLabs with timestamps; mock | FR-701–702 |
 | **Cost tracking** |
 | 36 | `int-budget` | Execute Workflow | Call `budget_reserve` / `budget_settle` / `budget_release`; return remaining budget | FR-1403–1405, FR-1407 |
-| 37 | `ops-daily-summary` | Schedule 23:55 local | Global daily summary to `Daily-Summaries/`; finalize manifests; 7-day average cost warning | FR-1104, FR-1409 |
+| 37 | `ops-daily-summary` | Every 5 minutes; runs once a day from 23:55 in `settings.timezone` | Global daily summary to `Daily-Summaries/`; finalize manifests; 7-day average cost warning | FR-1104, FR-1409 |
 | **Error handling and notifications** |
 | 38 | `ops-error-handler` | Error Trigger (set on all `main-`, `stage-`, `ops-`, `ui-`) | Record failure event; release lease; mark stage failed; notify | FR-1603 |
 | 39 | `int-notify` | Execute Workflow | Send email (SMTP); de-duplicate repeats within 1 hour; record delivery | FR-1202, FR-1307 |
@@ -273,7 +277,7 @@ Operator can retry from the failed stage or abandon it.
 | **Supporting** |
 | 41 | `int-renderer` | Execute Workflow | Call renderer endpoints; submit and poll jobs; normalize errors | FR-901 |
 | 42 | `int-prompt` | Execute Workflow | Load the active prompt version from `/data/prompts`, fill variables, return text and version | FR-506 |
-| 43 | `ops-auth-health` | Execute Workflow; called by daily plan; onboarding "verify" | Check every channel adapter and the Drive credential; set eligibility; notify with re-authorization steps | FR-207, FR-205 |
+| 43 | `ops-auth-health` | Execute Workflow; called by daily plan; onboarding "verify"; every 5 minutes, running once a day from 05:00 in `settings.timezone` | Check every channel adapter and the Drive credential; set eligibility; notify with re-authorization steps | FR-207, FR-205 |
 | 44 | `ops-housekeeping` | Schedule hourly | Review reminders (> 24 h); expired leases; delete working copies of videos in a final status (published, rejected, abandoned, skipped) after `work_retention_days`; disk-space check | FR-1205, FR-906 |
 
 The stage input and output contract is in
@@ -486,7 +490,7 @@ de-duplication, housekeeping, settings, backups and restore are implemented and 
   `postgres` is healthy, `migrate` completed, and `n8n` is healthy.
 - n8n runs with the Execute Command and SSH nodes disabled (`NODES_EXCLUDE`), and the workflow lint
   rejects them, so FFmpeg and shell commands can run only in the renderer.
-- `.env` (git-ignored) holds `N8N_ENCRYPTION_KEY`, database passwords, timezone, Basic Auth
+- `.env` (git-ignored) holds `N8N_ENCRYPTION_KEY`, database passwords, Basic Auth
   realm; `.env.example` lists every variable. Provider keys and OAuth tokens live only in n8n
   credentials.
 - Backups: daily `pg_dump -Fc` of `ytauto` and `n8n` at 03:30 local into `./backups`, 14 kept;

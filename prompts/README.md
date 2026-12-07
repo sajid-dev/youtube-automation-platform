@@ -22,12 +22,13 @@ mounted read-only into n8n at `/data/prompts`.
 | Prompt | Used by | Schema |
 | ------ | ------- | ------ |
 | `niche/candidates` | `main-niche-discovery` → `cap-web-research` (free-text research notes) | — |
-| `niche/candidates_extract` | `cap-web-research` extraction: candidates from the notes | yes |
+| `niche/candidates_extract` | `cap-web-research` extraction (route `extract`, Claude Haiku 5.5): candidates from the notes | yes |
 | `niche/evaluate` | `main-niche-discovery` → `cap-llm`: five scores with rationale, pillars, example topics, risk flags; version 2 adds 3–5 suggested channel names (FR-209) | yes |
+| `niche/channel_names` | `main-niche-names` → `cap-llm`: more channel names for one niche on the Operator's request, avoiding earlier suggestions and names in use (FR-209) | yes |
 | `topic/candidates` | `stage-topic-select` → `cap-llm` (route `topic_select`) | yes |
 | `topic/duplicate_judge` | `stage-topic-select`: candidates between 0.30 and the similarity threshold | yes |
-| `research/notes` | `stage-research` → `cap-web-research` (cited notes; no individualized medical, legal or financial advice, BR-501) | — |
-| `research/extract_sources` | `cap-web-research` extraction: summary, key facts, caveats | yes |
+| `research/notes` | `stage-research` → `cap-web-research` (cited notes; no individualized medical, legal or financial advice, BR-501); version 2 adds `{{prior_research}}`, earlier research of the channel on a similar topic to reuse (FR-112) | — |
+| `research/extract_sources` | `cap-web-research` extraction (route `extract`, Claude Haiku 5.5): summary, key facts, caveats; reused pages have IDs `k1`.. | yes |
 | `script/write` | `stage-script-write` → `cap-llm` (route `script_write`): hook and sections, each line with its source IDs; previous feedback included | yes |
 | `script/check` | `stage-script-check` → `cap-llm` (route `script_check`): claims against the research notes, hook, structure, clarity, length, advice | yes |
 | `storyboard/plan` | `stage-storyboard` → `cap-llm` (route `storyboard`): scenes with the narration word for word, visual type, prompt, motion, framing | yes |

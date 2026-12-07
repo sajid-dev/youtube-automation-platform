@@ -413,8 +413,8 @@ w.link("Store", "Result")
 w.write("workflows/int/int-manifest.json")
 
 # ================================================================================================ ops-daily-summary
-DESC = ("Daily summary (FR-1104, FR-1408, FR-1409, SC-012; T085). Schedule 23:55 in the n8n timezone (only while "
-        "settings.scheduler_enabled is true; the test stack calls it through Execute Workflow with {date?}). For the "
+DESC = ("Daily summary (FR-1104, FR-1408, FR-1409, SC-012; T085). Runs once a day at 23:55 in settings.timezone (a 5-minute "
+        "tick claims the day with claim_daily_run('daily_summary', '23:55'); only while settings.scheduler_enabled is true; the test stack calls it through Execute Workflow with {date?}). For the "
         "date (default: today in settings.timezone) it rewrites the manifest of every channel with videos on that date "
         "(int-manifest, finalizing them) and stores Daily-Summaries/<date>.json (daily_summary: planned, produced, "
         "skipped with reasons, failed, awaiting review, published, spend by provider, model, channel and video against "
@@ -423,9 +423,11 @@ DESC = ("Daily summary (FR-1104, FR-1408, FR-1409, SC-012; T085). Schedule 23:55
         "Operator is notified (kind cost_warning). Returns {ok, date, manifests, summary_file_id, warnings, error}.")
 w = Wf("OpsDailySummary1", "ops-daily-summary", DESC)
 w.start()
-w.add("Every day 23:55", "n8n-nodes-base.scheduleTrigger", 1.2,
-      {"rule": {"interval": [{"field": "cronExpression", "expression": "55 23 * * *"}]}})
-w.pg("Scheduler on?", "SELECT coalesce((setting('scheduler_enabled') #>> '{}')::boolean, false) AS enabled;", replacement="")
+w.add("Every 5 minutes", "n8n-nodes-base.scheduleTrigger", 1.2,
+      {"rule": {"interval": [{"field": "minutes", "minutesInterval": 5}]}})
+# n8n runs in UTC; the local time of day comes from settings.timezone (one time zone, 2026-12-06).
+w.pg("Scheduler on?", "SELECT CASE WHEN coalesce((setting('scheduler_enabled') #>> '{}')::boolean, false)\n"
+     "            THEN claim_daily_run('daily_summary', '23:55') ELSE false END AS enabled;", replacement="")
 w.if_("Enabled?", "={{ $json.enabled === true }}")
 w.code("Schedule input", "return [{ json: { date: null } }];")
 w.pg("Load", r"""
@@ -470,7 +472,7 @@ return [{ json: { ok: true, date: r.date, manifests: f.manifests, summary_file_i
 w.code("Failed", "return [{ json: { ok: false, date: $('Load').first().json.date, error: $json.error || { retryable: true, code: 'summary_failed', message: 'the daily summary was not stored', provider: null, http_status: null } } }];")
 w.db_error()
 w.link("Start", "Load")
-w.link("Every day 23:55", "Scheduler on?")
+w.link("Every 5 minutes", "Scheduler on?")
 w.link("Scheduler on?", "Enabled?", "Normalize db error")
 w.link("Enabled?", "Schedule input")
 w.link("Schedule input", "Load")

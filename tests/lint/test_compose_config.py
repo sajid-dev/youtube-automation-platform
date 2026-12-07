@@ -83,7 +83,9 @@ def test_web_service_is_interface_only(prod, test_stack):
     assert env["N8N_INTERNAL_URL"] == "http://n8n:5678"
     assert env["NEXT_TELEMETRY_DISABLED"] == "1"
     assert not [k for k in env if k.startswith("NEXT_PUBLIC_")]
-    assert [(v["target"], v.get("read_only")) for v in web["volumes"]] == [("/work", True)]
+    # /work for previews and the runbooks for the Setup page (FR-1717), both read only
+    assert [(v["target"], v.get("read_only")) for v in web["volumes"]] == [("/work", True), ("/docs/runbooks", True)]
+    assert env["DOCS_DIR"] == "/docs/runbooks"
     deps = web["depends_on"]
     assert deps["postgres"]["condition"] == "service_healthy"
     assert deps["migrate"]["condition"] == "service_completed_successfully"
@@ -91,6 +93,17 @@ def test_web_service_is_interface_only(prod, test_stack):
     assert test_stack["services"]["web"]["environment"]["N8N_EDITOR_URL"] == "http://localhost:5679"
     pg_env = prod["services"]["postgres"]["environment"]
     assert pg_env["WEB_DB_USER"] == "ytauto_web" and "WEB_DB_PASSWORD" in pg_env
+
+
+def test_every_container_and_the_database_run_in_utc(prod, test_stack):
+    """T149 (FR-1718): settings.timezone is the only local time zone; containers, n8n and Postgres run in UTC."""
+    for stack in (prod, test_stack):
+        for name, svc in stack["services"].items():
+            env = svc.get("environment") or {}
+            assert env.get("TZ", "UTC") == "UTC", name
+        assert stack["services"]["n8n"]["environment"]["GENERIC_TIMEZONE"] == "UTC"
+        cmd = stack["services"]["postgres"]["command"]
+        assert "timezone=UTC" in cmd and "log_timezone=UTC" in cmd
 
 
 def test_init_env_generates_every_web_secret(tmp_path):

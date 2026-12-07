@@ -19,7 +19,7 @@ export const SETTING_GROUPS = [
 export type SettingGroup = (typeof SETTING_GROUPS)[number]["id"];
 
 export const EDITABLE_SETTINGS: readonly { key: string; hint: string; group: SettingGroup; text?: boolean }[] = [
-  { key: "timezone", hint: "IANA name, e.g. Europe/London", group: "general", text: true },
+  { key: "timezone", hint: "IANA name, e.g. America/Chicago. The one time zone: planning, the budget day, scheduled jobs, backups and the times on these pages", group: "general", text: true },
   { key: "operator_name", hint: "Recorded on every approval", group: "general", text: true },
   { key: "notify_email", hint: "Where notifications go", group: "general", text: true },
   { key: "web_base_url", hint: "Address used in emails", group: "general", text: true },

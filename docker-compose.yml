@@ -18,11 +18,14 @@ services:
       context: ./db/postgres
     image: ytauto-postgres:17.12-pgvector0.8.7
     restart: unless-stopped
+    # The database runs in UTC like every container (spec FR-1718): sessions and logs print times in UTC,
+    # whatever an older data directory's postgresql.conf says; local days use settings.timezone.
+    command: ["postgres", "-c", "timezone=UTC", "-c", "log_timezone=UTC"]
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?set POSTGRES_SUPERUSER_PASSWORD in .env}
       POSTGRES_DB: postgres
-      TZ: ${TZ:?set TZ in .env}
+      TZ: UTC
       N8N_DB_NAME: ${N8N_DB_NAME:?}
       N8N_DB_USER: ${N8N_DB_USER:?}
       N8N_DB_PASSWORD: ${N8N_DB_PASSWORD:?set N8N_DB_PASSWORD in .env}
@@ -70,7 +73,7 @@ services:
     image: ytauto-renderer:0.1.0
     restart: unless-stopped
     environment:
-      TZ: ${TZ:?}
+      TZ: UTC
       WORK_ROOT: /work
     volumes:
       - work:/work
@@ -103,8 +106,8 @@ services:
       DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD:?}
       # Secrets and time
       N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?set N8N_ENCRYPTION_KEY in .env}
-      TZ: ${TZ:?}
-      GENERIC_TIMEZONE: ${GENERIC_TIMEZONE:?set GENERIC_TIMEZONE in .env}
+      TZ: UTC
+      GENERIC_TIMEZONE: UTC
       # Local-only access; editor login is always required (owner account created on first visit)
       N8N_HOST: localhost
       N8N_PORT: "5678"
@@ -164,7 +167,7 @@ services:
     ports:
       - "127.0.0.1:${WEB_HOST_PORT:-3000}:3000"
     environment:
-      TZ: ${TZ:?}
+      TZ: UTC
       DATABASE_URL: postgres://${WEB_DB_USER:?}:${WEB_DB_PASSWORD:?}@postgres:5432/${YTAUTO_DB_NAME:?}?sslmode=disable
       N8N_INTERNAL_URL: http://n8n:5678
       N8N_EDITOR_URL: http://localhost:${N8N_HOST_PORT:-5678}
@@ -211,7 +214,7 @@ services:
     restart: unless-stopped
     entrypoint: ["/bin/sh", "/usr/local/bin/backup-loop.sh"]
     environment:
-      TZ: ${TZ:?}
+      TZ: UTC
       YTAUTO_DB_NAME: ${YTAUTO_DB_NAME:?}
       YTAUTO_DB_USER: ${YTAUTO_DB_USER:?}
       YTAUTO_DB_PASSWORD: ${YTAUTO_DB_PASSWORD:?}

@@ -1,26 +1,27 @@
+import { Icon } from "@/components/icons";
 import { SettingsForm, type SettingsField } from "@/components/settings-form";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, Section } from "@/components/ui/page";
 import { Table } from "@/components/ui/table";
+import type { SettingsTab } from "@/components/settings-tabs";
 import type { PriceRow, ProviderConfigRow, QuotaRow } from "@/server/queries/settings";
 
-// The Providers, Prices and Quotas tabs of the settings page (FR-1405, FR-1406). Saving goes through
+// The provider tabs (one per capability), Prices and Quotas of the settings page (FR-1405, FR-1406). Saving goes through
 // POST /api/settings to n8n ui-settings like every other setting; no field accepts an API key (FR-1707).
 
-const CAPABILITIES = ["llm", "web_research", "image", "video_clip", "tts", "embedding"];
 const UNITS = ["input_mtok", "output_mtok", "cache_read_mtok", "cache_write_mtok", "web_search_1k", "image",
   "video_second", "tts_1k_chars", "embed_mtok"];
 
 const CONFIG_FIELDS: SettingsField[] = [
   { name: "provider", label: "Provider", type: "text" },
   { name: "model", label: "Model", type: "text" },
-  { name: "params", label: "Params (JSON)", type: "json" },
   { name: "is_active", label: "Active", type: "bool" },
   { name: "fallback_for", label: "Fallback for #", type: "number", optional: true },
+  { name: "params", label: "Params (JSON)", type: "json" },
 ];
 const NEW_CONFIG_FIELDS: SettingsField[] = [
-  { name: "capability", label: "Capability", type: "select", options: CAPABILITIES },
+  { name: "capability", label: "Capability", type: "select", options: [] },
   { name: "route", label: "Route", type: "text" },
   { name: "channel_id", label: "Channel # (empty: all)", type: "number", optional: true },
   ...CONFIG_FIELDS,
@@ -38,39 +39,95 @@ const QUOTA_FIELDS: SettingsField[] = [
   { name: "confirmed", label: "Confirmed", type: "bool" },
 ];
 
-export function ProviderConfigs({ configs }: { configs: ProviderConfigRow[] }) {
+// What each capability does, in the order the tabs show them. Image and video clips share a tab.
+const CAPABILITY_TABS: { id: string; title: string; capabilities: string[]; description: string }[] = [
+  { id: "providers", title: "Language models", capabilities: ["llm"],
+    description: "Writes and checks scripts, plans storyboards, writes titles and thumbnail text, evaluates niches and pulls facts out of research notes. Each step uses its own route; a step whose route has no configuration uses the default route." },
+  { id: "providers-web-research", title: "Web research", capabilities: ["web_research"],
+    description: "Searches the web for niche discovery and for each video's research. Search results are read by the model as input, the largest part of the AI cost." },
+  { id: "providers-embedding", title: "Embeddings", capabilities: ["embedding"],
+    description: "Turns topic and niche names into vectors so the vector database can recognise the same meaning: duplicate topics and niches, and earlier research a video can reuse. Without an active provider these checks are skipped." },
+  { id: "providers-media", title: "Images & video", capabilities: ["image", "video_clip"],
+    description: "Scene pictures, thumbnail backgrounds and the short AI clips used for motion scenes." },
+  { id: "providers-voice", title: "Voice", capabilities: ["tts"], description: "The voiceover of every video." },
+];
+const CAPABILITY_NAMES: Record<string, string> = { llm: "Language model", web_research: "Web research", embedding: "Embeddings",
+  image: "Images", video_clip: "Video clips", tts: "Voice" };
+const isMock = (c: ProviderConfigRow) => c.provider.startsWith("mock");
+
+function ConfigRow({ c }: { c: ProviderConfigRow }) {
   return (
-    <Section title="Providers"
-      description={<>Which provider and model each capability uses. API keys are entered only in the n8n credentials; no field
-        here accepts one. A fallback is a configuration saved with &quot;active&quot; false and &quot;fallback for&quot; set to
-        the configuration it replaces when a video does not fit its budget.</>}>
-      {configs.length === 0 ? <Empty>No provider configuration yet.</Empty> : (
-        <Card className="gap-0 divide-y py-0" data-testid="provider-configs">
-          {configs.map((c) => (
-            <div key={c.id} data-config-id={c.id} className="flex flex-col gap-3 px-5 py-4">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                <span className="text-muted-foreground tabular-nums">#{c.id}</span>
-                <code>{c.capability}</code>
-                <span>route <span className="font-medium">{c.route}</span></span>
-                <span className="text-muted-foreground">channel {c.channel_slug ?? "all"}</span>
-                {c.is_active ? <Badge tone="ok">active</Badge> : null}
-              </div>
-              <SettingsForm kind="provider_config" testId={`config-${c.id}`} fields={CONFIG_FIELDS}
-                fixed={{ id: c.id, capability: c.capability, route: c.route, channel_id: c.channel_id }}
-                initial={{ provider: c.provider, model: c.model, params: c.params, is_active: c.is_active, fallback_for: c.fallback_for }} />
-            </div>
-          ))}
+    <div data-config-id={c.id} className="flex flex-col gap-4 px-5 py-4">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="font-medium">{c.route === "default" ? "Default route" : <>Route <code>{c.route}</code></>}</span>
+        {c.is_active ? <Badge tone="ok">active</Badge> : <Badge>off</Badge>}
+        {c.fallback_for ? <Badge tone="busy">fallback for #{c.fallback_for}</Badge> : null}
+        <span className="text-sm text-muted-foreground">{c.channel_slug ? <>channel {c.channel_slug}</> : "all channels"}</span>
+        <span className="ml-auto text-xs text-muted-foreground tabular-nums">#{c.id}</span>
+      </div>
+      <SettingsForm kind="provider_config" testId={`config-${c.id}`} fields={CONFIG_FIELDS} layout="grid"
+        fixed={{ id: c.id, capability: c.capability, route: c.route, channel_id: c.channel_id }}
+        initial={{ provider: c.provider, model: c.model, params: c.params, is_active: c.is_active, fallback_for: c.fallback_for }} />
+    </div>
+  );
+}
+
+function CapabilityGroup({ capability, configs, showTitle }: { capability: string; configs: ProviderConfigRow[]; showTitle: boolean }) {
+  const real = configs.filter((c) => !isMock(c))
+    .sort((a, b) => Number(b.is_active) - Number(a.is_active) || Number(a.route !== "default") - Number(b.route !== "default") || a.route.localeCompare(b.route) || a.id - b.id);
+  const mocks = configs.filter(isMock);
+  const active = real.filter((c) => c.is_active).length;
+  return (
+    <div className="flex flex-col gap-3" data-capability={capability}>
+      {showTitle ? <h3 className="text-sm font-semibold">{CAPABILITY_NAMES[capability] ?? capability}</h3> : null}
+      {real.length === 0 ? <Empty>No provider configured.</Empty> : (
+        <Card className="gap-0 divide-y py-0">
+          {active === 0 ? (
+            <p className="px-5 py-3 text-sm text-warning">No active provider: steps that need {(CAPABILITY_NAMES[capability] ?? capability).toLowerCase()} fail or are skipped until one is active.</p>
+          ) : null}
+          {real.map((c) => <ConfigRow key={c.id} c={c} />)}
         </Card>
       )}
-      <Card>
-        <CardHeader><CardTitle>Add a configuration</CardTitle></CardHeader>
-        <CardContent>
-          <SettingsForm kind="provider_config" testId="config-new" fields={NEW_CONFIG_FIELDS} submitLabel="Add"
-            initial={{ route: "default", params: {}, is_active: false }} />
-        </CardContent>
-      </Card>
-    </Section>
+      {mocks.length ? (
+        <details className="group rounded-xl border bg-card shadow-xs">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-sm text-muted-foreground hover:text-foreground">
+            Mock provider: zero-cost stand-in for the test stack and dry runs ({mocks.length})
+            <span className="transition-transform group-open:rotate-180"><Icon name="chevron" size={14} /></span>
+          </summary>
+          <div className="divide-y border-t">{mocks.map((c) => <ConfigRow key={c.id} c={c} />)}</div>
+        </details>
+      ) : null}
+    </div>
   );
+}
+
+/** The provider tabs of the settings page, one per capability group (FR-1405): configurations, then a form to add one. */
+export function providerTabs(configs: ProviderConfigRow[]): SettingsTab[] {
+  return CAPABILITY_TABS.map((t) => ({
+    id: t.id, title: t.title, group: "Providers",
+    content: (
+      <Section title={t.title} data-testid={t.id === "providers" ? "provider-configs" : undefined}
+        description={<>{t.description} API keys are entered only in the n8n credentials; no field here accepts one.</>}>
+        {t.capabilities.map((cap) => (
+          <CapabilityGroup key={cap} capability={cap} configs={configs.filter((c) => c.capability === cap)} showTitle={t.capabilities.length > 1} />
+        ))}
+        <Card>
+          <CardHeader>
+            <CardTitle>Add a configuration</CardTitle>
+            <CardDescription>A new route, a per-channel override, or a fallback: saved with &quot;active&quot; false and
+              &quot;fallback for&quot; set to the configuration it replaces when a video does not fit its budget.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <SettingsForm kind="provider_config" testId={`config-new-${t.id}`} layout="grid" submitLabel="Add"
+              fields={t.capabilities.length > 1 ? NEW_CONFIG_FIELDS.map((f) => f.name === "capability" ? { ...f, options: t.capabilities } : f)
+                : NEW_CONFIG_FIELDS.filter((f) => f.name !== "capability")}
+              fixed={t.capabilities.length > 1 ? {} : { capability: t.capabilities[0] }}
+              initial={{ capability: t.capabilities[0], route: "default", params: {}, is_active: false }} />
+          </CardContent>
+        </Card>
+      </Section>
+    ),
+  }));
 }
 
 export function ProviderPrices({ prices }: { prices: PriceRow[] }) {

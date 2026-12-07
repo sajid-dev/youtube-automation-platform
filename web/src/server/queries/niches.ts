@@ -18,9 +18,15 @@ export type NicheRow = {
   risk_flags: string[]; discovery_run_key: string; evidence_count: number; channel_count: number;
   /** FR-209: names suggested by discovery, the chosen one and its slug (null until chosen). */
   channel_name_suggestions: string[]; channel_name: string | null; channel_slug: string | null;
+  /** The latest request for more AI channel names (FR-209), or null. */
+  name_request: NameRequest | null;
   /** The niche's channel, once registered. */
   channel: { id: number; display_name: string; slug: string; status: string } | null;
   created_at: Date; updated_at: Date;
+};
+
+export type NameRequest = {
+  state: "running" | "done" | "failed"; at: string; added: string[] | null; error: string | null;
 };
 
 export type NicheDetail = NicheRow & {
@@ -48,6 +54,16 @@ const NICHE_COLUMNS = `
   n.channel_name_suggestions, n.channel_name, nullif(channel_slug(n.channel_name), '') AS channel_slug,
   (SELECT jsonb_build_object('id', c.id, 'display_name', c.display_name, 'slug', c.slug, 'status', c.status)
      FROM channels c WHERE c.niche_id = n.id AND c.status <> 'system') AS channel,
+  (SELECT jsonb_build_object(
+            'state', CASE e.type WHEN 'niche_channel_names_suggested' THEN 'done' WHEN 'niche_channel_names_failed' THEN 'failed'
+                     ELSE CASE WHEN e.created_at > now() - interval '10 minutes' THEN 'running' ELSE 'failed' END END,
+            'at', e.occurred_at, 'added', e.data -> 'added',
+            'error', CASE WHEN e.type = 'niche_channel_names_started' THEN 'no answer within 10 minutes'
+                          ELSE e.data #>> '{error,message}' END)
+     FROM events e
+    WHERE e.type IN ('niche_channel_names_started', 'niche_channel_names_suggested', 'niche_channel_names_failed')
+      AND e.data ->> 'niche_id' = n.id::text
+    ORDER BY e.id DESC LIMIT 1) AS name_request,
   n.created_at, n.updated_at`;
 
 export async function listNiches(status?: string): Promise<NicheRow[]> {

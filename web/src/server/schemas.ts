@@ -60,6 +60,7 @@ export const ActionBody = z.union([
   z.object({ action: z.enum(["verify_channel", "pause_channel", "resume_channel"]), subject_id: id }).strict(),
   z.object({ action: z.literal("produce_now"), subject_id: id, format: z.enum(["short", "long"]) }).strict(),
   z.object({ action: z.literal("set_channel_name"), subject_id: id, channel_name: channelName }).strict(),
+  z.object({ action: z.literal("suggest_channel_names"), subject_id: id }).strict(),
 ]);
 
 // FR-1707: no field accepts an API key, token, password or secret.

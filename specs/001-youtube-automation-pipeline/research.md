@@ -24,7 +24,7 @@ must confirm them against live documentation when the relevant integration is bu
 
 - **Decision**: Self-hosted n8n in regular execution mode, image tag pinned at setup (latest
   stable at implementation time, recorded in `docker-compose.yml`). Key settings:
-  `DB_TYPE=postgresdb` (own database `n8n`), `GENERIC_TIMEZONE` = Operator timezone,
+  `DB_TYPE=postgresdb` (own database `n8n`), `GENERIC_TIMEZONE=UTC` (the Operator's time zone is `settings.timezone`, FR-1718),
   `N8N_DEFAULT_BINARY_DATA_MODE=filesystem`, `EXECUTIONS_DATA_PRUNE=true` with a 14-day max age,
   `N8N_BLOCK_ENV_ACCESS_IN_NODE=true`, `N8N_RESTRICT_FILE_ACCESS_TO=/work;/data/prompts;/data/fixtures`,
   a production concurrency limit of 4, and an explicit `N8N_ENCRYPTION_KEY`.
@@ -112,6 +112,14 @@ must confirm them against live documentation when the relevant integration is bu
   400, 401, 402, 403, 404, 413, and refusals are not.
 - **Alternatives**: n8n's LangChain chat-model nodes (hide usage fields needed for cost
   tracking); cheaper default models (the Operator may switch per route in configuration).
+- **Update 2026-12-07 (lower AI cost, FR-1410)**: one discovery run cost $0.78, $0.62 of it the web
+  research call (115k input tokens: every search result is read again by each later step of the
+  search loop). Web research now runs on Claude Sonnet 5.5 ($2 / $10) and extraction on its own
+  route `extract`, Claude Haiku 5.5 ($0.10 / $0.50) at low effort; evaluation, scripts and checks stay
+  on Claude Opus 5.5. Discovery allows 3 searches instead of 5. Prompt caching does not help these
+  calls: each prompt is a one-off request below the minimum cacheable length. Short answers reserve
+  a smaller output budget (extraction 8,000, channel names 4,000, duplicate judging 2,000 tokens),
+  and `cap-llm` still retries once with twice the budget when an answer is cut off.
 
 ## R7. Images and video clips: fal.ai (verify at setup)
 
@@ -183,6 +191,13 @@ must confirm them against live documentation when the relevant integration is bu
   topics keep `embedding_model` and the meaning check only looks at topics embedded with the active
   model. Without an active embedding provider the stage runs exactly as before.
   PostgreSQL is the same official Alpine image with pgvector 0.8.7 compiled in (`db/postgres/`).
+- **Update (2026-12-07, lower AI cost)**: the same vectors now also save cost. Discovery embeds
+  candidate niche names and drops those that mean the same as a known niche before the YouTube
+  searches and the evaluation (FR-111). A video's research looks up the channel's earlier research on
+  topics with cosine similarity ≥ 0.75 (`research_memory()`, at most 3, last 365 days, never for
+  `fast_changing` niches), gives its facts and pages to the model, and allows 2 searches instead of 5
+  (FR-112). The threshold is lower than the duplicate one because related topics, not identical
+  ones, share facts. Both checks need an active embedding provider; without one nothing changes.
 
 ## R11. Approval page
 

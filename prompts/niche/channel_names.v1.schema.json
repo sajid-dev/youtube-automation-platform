@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "properties": {
+    "channel_names": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "channel_names"
+  ],
+  "additionalProperties": false
+}

@@ -123,7 +123,8 @@ def test_llm_without_pricing_is_refused(h):
         assert_error(out, "pricing_missing", retryable=False)
 
 
-RESEARCH_VARS = {"title": "Why bread browns", "summary": "s", "format_label": "Short", "language": "en"}
+RESEARCH_VARS = {"title": "Why bread browns", "summary": "s", "format_label": "Short", "language": "en",
+                 "prior_research": "- none"}
 
 
 # ---- cap-web-research --------------------------------------------------------------------------
@@ -154,6 +155,27 @@ def test_web_research_one_domain_variant(h, ch):
                       "variables": RESEARCH_VARS})
     assert out["ok"] is True, out
     assert {s["domain"] for s in out["result"]["sources"]} == {"example.edu"}
+
+
+def test_web_research_keeps_only_the_reused_pages_it_cites(h, ch):
+    """FR-112: known sources are offered as k1.. and kept (reused) only when the extraction cites them."""
+    known = [{"url": "https://archive.example.net/earlier-page", "title": "Earlier page"},
+             {"url": "https://other.example.com/not-cited", "title": "Not cited"}]
+    out = h.one(WEB, {"channel_id": ch, "prompt_name": "research/notes", "extract_prompt": "research/extract_sources",
+                      "extract_mock_variant": "reuse", "known_sources": known, "max_searches": 2,
+                      "variables": {**RESEARCH_VARS, "prior_research": "- Earlier fact (https://archive.example.net/earlier-page)"}})
+    assert out["ok"] is True, out
+    sources = out["result"]["sources"]
+    assert [s["id"] for s in sources] == ["s1", "s2", "s3", "k1"], sources
+    assert sources[-1] == {"id": "k1", "url": known[0]["url"], "title": "Earlier page", "page_age": None,
+                           "domain": "archive.example.net", "reused": True}
+    assert not any(s.get("reused") for s in sources[:3])
+
+
+def test_web_research_validates_known_sources(h, ch):
+    out = h.one(WEB, {"channel_id": ch, "prompt_name": "research/notes", "variables": RESEARCH_VARS,
+                      "known_sources": [{"url": "ftp://example.org/x"}]})
+    assert_error(out, "invalid_input", retryable=False)
 
 
 def test_web_research_validates_domains(h, ch):

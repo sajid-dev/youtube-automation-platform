@@ -32,17 +32,17 @@ No variable starts with `NEXT_PUBLIC_`.
 | `/` | today's plan, videos by status, spend vs caps (`budget_status`), awaiting review, needs attention, recent publications, recent events | run niche discovery |
 | `/channels` | channels with status, last auth check, allocation, today's videos, spend | link "Register channel" → n8n onboarding form |
 | `/channels/[id]` | channel detail, niche, Drive folder, recent videos | verify, pause, resume, produce now (format) |
-| `/niches`, `/niches/[id]` | recommended / approved / rejected niches with five scores, rationale, pillars, example topics, evidence links, risk flags, suggested and chosen channel names (FR-209); pending channel links | approve (choosing the channel name: a suggestion or a typed one) / reject niche or link; change the channel name of an approved niche without a channel (`set_channel_name`) |
+| `/niches`, `/niches/[id]` | recommended / approved / rejected niches with five scores, rationale, pillars, example topics, evidence links, risk flags, suggested and chosen channel names (FR-209); pending channel links | approve (choosing the channel name: a suggestion or a typed one) / reject niche or link; change the channel name of an approved niche without a channel (`set_channel_name`); "Suggest more names" for a recommended niche or an approved one without a channel (`suggest_channel_names`; the page re-reads itself every 3 s while the request runs and shows its result or failure) |
 | `/topics` | topics per channel with status, similarity, rejection reasons | — |
 | `/videos` | all videos, filter by channel, date, status, format | — |
 | `/videos/[id]` | status, stage timeline (each `stage_runs` attempt: status, times, error, cost, n8n execution link), events, cost entries, approvals, publication | retry, abandon (when failed / quality_failed / budget_blocked) |
 | `/videos/[id]/content` | research sources, script, storyboard scenes, captions, metadata (read only) | — |
-| `/review` | videos `ready_for_review`, pending niches and links | — |
+| `/review` | videos `ready_for_review`, pending niches and links | approve a niche choosing its channel name, decide links |
 | `/review/videos/[id]` | preview player with captions track, thumbnail, title, description, tags, duration, quality report, cost report vs cap, Drive links, synthetic-content toggle (default on) | decision form (carries shown hashes) |
 | `/operations` | service health (database, n8n, renderer, backups), production paused or disk low, held leases, last operator actions | pause / resume production, run today's plan, run housekeeping, check all channels, request a backup |
 | `/trends` | for 7, 30 or 90 days: spend per day by provider and by channel, videos to review and failed per day, per-channel spend, output and approval rate | — |
 | `/events` | event log filtered by type, level, channel and text, 50 per page | — |
-| `/settings` | tabs (`?section=`): general, schedule, budget, content, topics, retries, housekeeping; channel budgets (with the daily cap and the sum allocated); providers (configs per capability and route), prices, quotas (with `confirmed`) | save one value or row |
+| `/settings` | tabs (`?section=`) in two groups. Operation: general, schedule, budget, content, topics, retries, housekeeping; channel budgets (with the daily cap and the sum allocated). Providers: one tab per capability (`providers` language models, `providers-web-research`, `providers-embedding`, `providers-media` images and video clips, `providers-voice`), each with its configurations by route (active first, the mock provider folded away) and a form to add one; prices, quotas (with `confirmed`) | save one value or row |
 | `/settings/providers` | redirects to `/settings?section=providers` | — |
 | `/setup` | the nine runbooks of `docs/runbooks` as numbered tabs (`?doc=<runbook>`, default `installation`), rendered unchanged (HTML in them shown as text; links to another runbook open its tab); per tab the live checks the stack can see, each linking to the page that does the step (FR-1717) | — |
 

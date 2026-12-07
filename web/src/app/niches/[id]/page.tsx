@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ChannelNameForm } from "@/components/channel-name-form";
+import { Icon } from "@/components/icons";
+import { SuggestNamesButton } from "@/components/suggest-names-button";
 import { DecisionButtons } from "@/components/decision-buttons";
 import { StatusBadge } from "@/components/status-badge";
 import { formatDateTime, intParam, label } from "@/lib/format";
@@ -41,8 +43,13 @@ export default async function NichePage({ params }: { params: Promise<{ id: stri
             : n.channel_name ? <>{n.channel_name} (<code>{n.channel_slug}</code>)</>
             : n.status === "recommended" ? "chosen when you approve the niche" : "not chosen"}
         </dd>
-        {!n.channel && n.channel_name_suggestions.length ? (
-          <><dt>Suggested names</dt><dd data-testid="channel-name-suggestions">{n.channel_name_suggestions.join(" · ")}</dd></>
+        {/* Suggestions matter only until a name is approved: an approved niche shows its chosen name alone. */}
+        {n.status === "recommended" && !n.channel ? (
+          <><dt>Suggested names</dt>
+            <dd className="flex flex-col items-start gap-2">
+              <span data-testid="channel-name-suggestions">{n.channel_name_suggestions.length ? n.channel_name_suggestions.join(" · ") : "none yet"}</span>
+              <SuggestNamesButton nicheId={n.id} request={n.name_request} />
+            </dd></>
         ) : null}
         <dt>Discovery run</dt><dd><code>{n.discovery_run_key}</code>, {formatDateTime(n.created_at)}</dd>
         <dt>Decision</dt>
@@ -60,7 +67,22 @@ export default async function NichePage({ params }: { params: Promise<{ id: stri
       {n.status === "approved" && !n.channel ? (
         <Section title="Channel" data-testid="niche-channel"
           description="The name the niche's channel gets. You can change it until the channel is registered.">
-          <ChannelNameForm nicheId={n.id} suggestions={n.channel_name_suggestions} current={n.channel_name} />
+          {n.channel_name ? (
+            <p className="text-sm" data-testid="approved-channel-name">
+              <span className="font-medium">{n.channel_name}</span> <span className="text-muted-foreground">(<code>{n.channel_slug}</code>)</span>
+            </p>
+          ) : null}
+          {/* The other suggestions stay out of sight: changing the name (FR-209) is folded away until wanted. */}
+          <details className="group rounded-xl border bg-card shadow-xs" data-testid="change-channel-name" open={!n.channel_name}>
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-sm text-muted-foreground hover:text-foreground">
+              {n.channel_name ? "Change the name" : "Choose a name"}
+              <span className="transition-transform group-open:rotate-180"><Icon name="chevron" size={14} /></span>
+            </summary>
+            <div className="flex flex-col gap-4 border-t px-5 py-4">
+              <ChannelNameForm nicheId={n.id} suggestions={n.channel_name_suggestions} current={n.channel_name} />
+              <SuggestNamesButton nicheId={n.id} request={n.name_request} />
+            </div>
+          </details>
           {n.channel_slug ? (
             <p className="text-sm text-muted-foreground">
               Next: <code>scripts/new-channel-adapter.sh {n.channel_slug}</code>, sign in its credential, then register the

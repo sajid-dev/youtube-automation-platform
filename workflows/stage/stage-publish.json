@@ -770,7 +770,7 @@
         "options": {
           "queryReplacement": "={{ [ JSON.stringify($('Apply').first().json) ] }}"
         },
-        "query": "SELECT publication_complete(($1::jsonb ->> 'video_id')::bigint, $1::jsonb ->> 'target', ($1::jsonb ->> 'publish_at')::timestamptz) AS publication,\n       v.title, v.channel_id, to_char(v.production_date, 'YYYY-MM-DD') AS production_date, c.display_name\n  FROM videos v JOIN channels c ON c.id = v.channel_id WHERE v.id = ($1::jsonb ->> 'video_id')::bigint;"
+        "query": "SELECT publication_complete(($1::jsonb ->> 'video_id')::bigint, $1::jsonb ->> 'target', ($1::jsonb ->> 'publish_at')::timestamptz) AS publication,\n       v.title, v.channel_id, to_char(v.production_date, 'YYYY-MM-DD') AS production_date, c.display_name,\n       to_char(($1::jsonb ->> 'publish_at')::timestamptz AT TIME ZONE z.tz, 'FMDD Mon YYYY, HH24:MI') || ' (' || z.tz || ')' AS publish_at_local\n  FROM videos v JOIN channels c ON c.id = v.channel_id, (SELECT setting('timezone') #>> '{}' AS tz) z\n WHERE v.id = ($1::jsonb ->> 'video_id')::bigint;"
       },
       "position": [
         960,
@@ -820,7 +820,7 @@
       "id": "66d27754-4406-5335-b30c-bc52966f0247",
       "name": "Notify input",
       "parameters": {
-        "jsCode": "const r = $('Complete').first().json, p = r.publication, v = $('Validate input').first().json;\nconst what = p.status === 'public' ? 'is public' : p.status === 'scheduled' ? `is scheduled for ${p.publish_at}` : 'is uploaded and kept private';\nreturn [{ json: { kind: 'published', channel_id: v.channel_id, video_id: v.video_id, subject: `${r.display_name}: \"${r.title}\" ${what}`,\n  body_text: `\"${r.title}\" on ${r.display_name} ${what}.\\n\\nYouTube: ${p.youtube_url}` } }];"
+        "jsCode": "const r = $('Complete').first().json, p = r.publication, v = $('Validate input').first().json;\nconst what = p.status === 'public' ? 'is public' : p.status === 'scheduled' ? `is scheduled for ${r.publish_at_local || p.publish_at}` : 'is uploaded and kept private';\nreturn [{ json: { kind: 'published', channel_id: v.channel_id, video_id: v.video_id, subject: `${r.display_name}: \"${r.title}\" ${what}`,\n  body_text: `\"${r.title}\" on ${r.display_name} ${what}.\\n\\nYouTube: ${p.youtube_url}` } }];"
       },
       "position": [
         1680,

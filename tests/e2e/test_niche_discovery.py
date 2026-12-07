@@ -126,6 +126,22 @@ def test_rerun_keeps_decided_niches_unchanged(h, stack):
     assert out["ok"] is True, out
     assert h.val(f"SELECT status::text FROM niches WHERE id = {nid}") == "approved"
     assert h.val(f"SELECT discovery_run_key FROM niches WHERE id = {nid}") == key
+    # FR-111: the candidate that means the same as the approved niche is not evaluated again; the
+    # recommended niche of the same name is refreshed, not dropped.
+    approved = h.val(f"SELECT name FROM niches WHERE id = {nid}")
+    dropped = {d["name"]: d["reason"] for d in out["dropped"]}
+    assert dropped.get(approved, "").startswith(f'means the same as the known niche "{approved}"'), out
+    assert not (SAVED - {approved}) & set(dropped), out
+
+
+def test_saved_niches_carry_a_name_embedding(h, run):
+    """FR-111: saved niches keep the vector of their name for the next run's same-meaning check."""
+    rows = h.q(f"""SELECT embedding IS NOT NULL AS has_vector, embedding_model FROM niches
+                    WHERE discovery_run_key = '{run['key']}'""")
+    assert rows and all(r["has_vector"] and r["embedding_model"] for r in rows), rows
+    check = h.val(f"""SELECT data ->> 'semantic_check' FROM events
+                       WHERE type = 'niche_discovery_completed' AND data ->> 'run_key' = '{run['key']}'""")
+    assert check == "done"
 
 
 def test_a_second_run_is_refused_while_one_is_running(h, stack, run):

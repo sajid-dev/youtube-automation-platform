@@ -40,7 +40,7 @@
         ]
       ]
     },
-    "Every day 23:55": {
+    "Every 5 minutes": {
       "main": [
         [
           {
@@ -241,7 +241,7 @@
       ]
     }
   },
-  "description": "Daily summary (FR-1104, FR-1408, FR-1409, SC-012; T085). Schedule 23:55 in the n8n timezone (only while settings.scheduler_enabled is true; the test stack calls it through Execute Workflow with {date?}). For the date (default: today in settings.timezone) it rewrites the manifest of every channel with videos on that date (int-manifest, finalizing them) and stores Daily-Summaries/<date>.json (daily_summary: planned, produced, skipped with reasons, failed, awaiting review, published, spend by provider, model, channel and video against the daily cap, 7-day average cost per video per format, 7-day approval rate, warnings) through int-drive-file for the _global channel. When the 7-day average cost of a format is above its target (estimated_cost_usd) the Operator is notified (kind cost_warning). Returns {ok, date, manifests, summary_file_id, warnings, error}.",
+  "description": "Daily summary (FR-1104, FR-1408, FR-1409, SC-012; T085). Runs once a day at 23:55 in settings.timezone (a 5-minute tick claims the day with claim_daily_run('daily_summary', '23:55'); only while settings.scheduler_enabled is true; the test stack calls it through Execute Workflow with {date?}). For the date (default: today in settings.timezone) it rewrites the manifest of every channel with videos on that date (int-manifest, finalizing them) and stores Daily-Summaries/<date>.json (daily_summary: planned, produced, skipped with reasons, failed, awaiting review, published, spend by provider, model, channel and video against the daily cap, 7-day average cost per video per format, 7-day approval rate, warnings) through int-drive-file for the _global channel. When the 7-day average cost of a format is above its target (estimated_cost_usd) the Operator is notified (kind cost_warning). Returns {ok, date, manifests, summary_file_id, warnings, error}.",
   "id": "OpsDailySummary1",
   "name": "ops-daily-summary",
   "nodeGroups": [],
@@ -260,14 +260,14 @@
       "typeVersion": 1.1
     },
     {
-      "id": "84b65214-7160-54ea-ac4c-b7f4eaecc6e2",
-      "name": "Every day 23:55",
+      "id": "7207c90c-4d11-5df7-9f58-3de63c594038",
+      "name": "Every 5 minutes",
       "parameters": {
         "rule": {
           "interval": [
             {
-              "expression": "55 23 * * *",
-              "field": "cronExpression"
+              "field": "minutes",
+              "minutesInterval": 5
             }
           ]
         }
@@ -294,7 +294,7 @@
         "options": {
           "queryReplacement": ""
         },
-        "query": "SELECT coalesce((setting('scheduler_enabled') #>> '{}')::boolean, false) AS enabled;"
+        "query": "SELECT CASE WHEN coalesce((setting('scheduler_enabled') #>> '{}')::boolean, false)\n            THEN claim_daily_run('daily_summary', '23:55') ELSE false END AS enabled;"
       },
       "position": [
         480,

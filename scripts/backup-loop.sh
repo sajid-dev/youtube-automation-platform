@@ -1,6 +1,7 @@
 #!/bin/sh
 # Runs in the `backup` service (docker-compose.yml): a pg_dump -Fc of the application and n8n databases into
-# /backups (the ./backups folder on the host) every day at BACKUP_TIME, keeping BACKUP_KEEP of each.
+# /backups (the ./backups folder on the host) every day at BACKUP_TIME (local time in settings.timezone),
+# keeping BACKUP_KEEP of each.
 # Catches up after the host slept. BACKUP_INTERVAL_SECONDS replaces the daily time (tests). A backup requested
 # from the web application (settings.backup_requested_at) is taken within about a minute.
 # `backup-loop.sh --once` takes one backup now and exits with its result.
@@ -75,8 +76,12 @@ while :; do
     [ $(( $(date +%s) - last )) -ge "$interval" ] && { backup_once || true; last=$(date +%s); }
     continue
   fi
-  today=$(date +%Y-%m-%d)
-  if [ "$(date +%H%M)" -ge "$at" ] && [ "$(cat "$dir/.last-day" 2>/dev/null)" != "$today" ]; then
+  # BACKUP_TIME is local time in settings.timezone, the one time zone (the container runs in UTC). Without
+  # an answer (database down, time zone unset) only the 25-hour freshness rule below applies.
+  local_now=$(app_sql "SELECT to_char(local_now(), 'YYYY-MM-DD HH24MI')") || local_now=""
+  today=${local_now% *}
+  hhmm=${local_now#* }
+  if [ -n "$local_now" ] && [ "$hhmm" -ge "$at" ] && [ "$(cat "$dir/.last-day" 2>/dev/null)" != "$today" ]; then
     backup_once && printf '%s' "$today" > "$dir/.last-day"
   elif ! fresh; then
     backup_once || true

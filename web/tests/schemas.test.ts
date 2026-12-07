@@ -42,12 +42,13 @@ describe("action body", () => {
       { action: "pause_channel", subject_id: 2 }, { action: "resume_channel", subject_id: 2 },
       { action: "produce_now", subject_id: 2, format: "short" },
       { action: "set_channel_name", subject_id: 4, channel_name: "Kitchen Physics" },
+      { action: "suggest_channel_names", subject_id: 4 },
     ]) expect(ActionBody.safeParse(body).success).toBe(true);
   });
   it("rejects unknown actions and missing fields", () => {
     for (const body of [{ action: "delete_everything" }, { action: "produce_now", subject_id: 2 },
       { action: "retry_video" }, { action: "run_niche_discovery", subject_id: 1 },
-      { action: "set_channel_name", subject_id: 4 }, { action: "set_channel_name", subject_id: 4, channel_name: " " }, null, "x"]) {
+      { action: "set_channel_name", subject_id: 4 }, { action: "suggest_channel_names" }, { action: "suggest_channel_names", subject_id: 4, count: 9 }, { action: "set_channel_name", subject_id: 4, channel_name: " " }, null, "x"]) {
       expect(ActionBody.safeParse(body).success).toBe(false);
     }
   });

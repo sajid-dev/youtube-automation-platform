@@ -292,7 +292,7 @@
       ]
     }
   },
-  "description": "Daily planner (FR-301-305, BR-303; T049). Called by main-production-tick once the day's start time has passed (its only trigger), or by tests. Input {date? YYYY-MM-DD, default today in settings.timezone}. Refuses to plan, logs daily_plan_refused and notifies when settings.timezone is unset or differs from the n8n instance timezone (GENERIC_TIMEZONE). Runs ops-auth-health first, then plan_day(date): allocates the slots still open (daily_total and daily_mix minus videos already created, such as on-demand ones) across eligible channels (active, authorization verified, format allowed) by allocation_weight with long-form rotation by least recent; repeated runs add nothing. no_eligible_channels is recorded and notified. Writes the planned slots of each affected channel's month to Content-Calendar/YYYY-MM.json (int-work-file, then int-drive-file store_channel_file); calendar failures are reported, they do not undo the plan.",
+  "description": "Daily planner (FR-301-305, BR-303; T049). Called by main-production-tick once the day's start time has passed (its only trigger), or by tests. Input {date? YYYY-MM-DD, default today in settings.timezone}. Refuses to plan, logs daily_plan_refused and notifies when settings.timezone (the one time zone, set on the web Settings page) is unset. Runs ops-auth-health first, then plan_day(date): allocates the slots still open (daily_total and daily_mix minus videos already created, such as on-demand ones) across eligible channels (active, authorization verified, format allowed) by allocation_weight with long-form rotation by least recent; repeated runs add nothing. no_eligible_channels is recorded and notified. Writes the planned slots of each affected channel's month to Content-Calendar/YYYY-MM.json (int-work-file, then int-drive-file store_channel_file); calendar failures are reported, they do not undo the plan.",
   "id": "MainDailyPlan001",
   "name": "main-daily-plan",
   "nodeGroups": [],
@@ -325,7 +325,7 @@
         "options": {
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
         },
-        "query": "SELECT $1::jsonb AS input, setting('timezone') #>> '{}' AS tz,\n       CASE WHEN setting('timezone') IS NULL THEN NULL ELSE budget_today() END AS today;"
+        "query": "SELECT $1::jsonb AS input, setting('timezone') #>> '{}' AS tz,\n       CASE WHEN setting('timezone') IS NULL THEN NULL ELSE budget_today()::text END AS today;"
       },
       "position": [
         240,
@@ -338,7 +338,7 @@
       "id": "88c47d08-9edd-5b8c-b390-bb0b0390197b",
       "name": "Check",
       "parameters": {
-        "jsCode": "// The instance timezone ($now) must equal settings.timezone, or dates and start times would disagree.\nconst { input: j, tz, today } = $json;\nconst instance = $now.zoneName;\nconst refuse = (code, message) => [{ json: { refuse: { code, message } } }];\nif (!tz) return refuse('timezone_missing', 'settings.timezone is not set; set it in Settings before production can be planned.');\nif (tz !== instance) return refuse('timezone_mismatch', `settings.timezone is ${tz} but n8n runs in ${instance} (GENERIC_TIMEZONE). Make them equal and restart n8n.`);\nconst date = (j && j.date) || today;\nif (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(date))) return refuse('invalid_input', 'date must be YYYY-MM-DD');\nreturn [{ json: { date: String(date).slice(0, 10) } }];"
+        "jsCode": "// Dates come from settings.timezone, the one time zone (budget_today() as text); n8n itself runs in UTC.\nconst { input: j, tz, today } = $json;\nconst refuse = (code, message) => [{ json: { refuse: { code, message } } }];\nif (!tz) return refuse('timezone_missing', 'settings.timezone is not set; set it in Settings before production can be planned.');\nconst date = (j && j.date) || today;\nif (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(date))) return refuse('invalid_input', 'date must be YYYY-MM-DD');\nreturn [{ json: { date: String(date).slice(0, 10) } }];"
       },
       "position": [
         480,

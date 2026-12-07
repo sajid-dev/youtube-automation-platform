@@ -1307,6 +1307,10 @@ chosen name; onboarding without a typed display name registers the channel under
 - [ ] T145 Choose and change the channel name in the web application: web/src/components/channel-name-picker.tsx, channel-name-form.tsx, decision-buttons.tsx, web/src/app/niches/, web/src/app/review/page.tsx, web/src/server/schemas.ts
   - Do: contracts/web-app.md `/niches`; slug preview matches `channel_slug()` (web/src/lib/channel-name.ts).
   - Verify: web/tests/schemas.test.ts, web/tests/channel-name.test.ts, tests/web/test_niches.py.
+- [ ] T148 More AI channel names on request: db/migrations/20261206000021_niche_channel_name_requests.sql, prompts/niche/channel_names.v1.md and its schema, fixtures/llm/niche/channel_names.json, workflows/main/main-niche-names.json (scripts/wfgen/niche_names.py), the `suggest_channel_names` action in workflows/ui/ui-review-decision.json, web/src/components/suggest-names-button.tsx on the niche page
+  - Do: FR-209; contracts/review-webhooks.md, contracts/web-app.md, data-model.md (at most 10 suggestions), prompts/README.md.
+  - Verify: tests/web/test_niches.py (mock model), web/tests/schemas.test.ts, workflow lint.
+  - Evidence (2026-12-06): functions checked in a rolled-back transaction (slug duplicates dropped, 5 per request, 10 kept, a second request refused while one runs); workflow lint clean; web unit tests passed (108). On the running stack the button on niche 1 returned 202, the page showed the request running and then 5 new names from the live model (cost 0.0041 USD on channel _global). tests/web/test_niches.py not run yet.
 
 ---
 
@@ -1324,6 +1328,35 @@ live checks that link to the page doing the step.
   - Verify: tests/web/test_settings.py, web unit tests.
   - Evidence (2026-12-06): typecheck, lint and web unit tests clean; on the running stack no element overflowed at 1024 px or 375 px on the settings and setup pages, and `/settings/providers` opened the Providers tab. tests/web/test_settings.py not run yet.
 
+---
+
+## Phase 12: One time zone (Operator decision 2026-12-06)
+
+**Checkpoint**: the `timezone` setting on the web Settings page is the only time zone; containers run
+in UTC and nothing depends on their clock's zone.
+
+- [ ] T149 Make `settings.timezone` the one time zone: db/migrations/20261206000022_one_timezone.sql (`local_now()`, `schedule_runs`, `claim_daily_run()`); 5-minute ticks with claims in workflows/ops/ops-auth-health.json (05:00) and ops-daily-summary (scripts/wfgen/stages_m5.py, 23:55); no instance time zone check in workflows/main/main-daily-plan.json (its date as text); scripts/backup-loop.sh takes BACKUP_TIME in the setting; docker-compose.yml runs every container and n8n in UTC; `.env.example` and scripts/init-env.sh drop TZ and GENERIC_TIMEZONE; web times in the setting (web/src/lib/format.ts, web/src/server/db.ts; calendar dates stay text); Postgres started with `timezone=UTC` and `log_timezone=UTC` in docker-compose.yml (an older data directory said America/Chicago); the scheduled-video email in workflows/stage/stage-publish.json (scripts/wfgen/stages_m6.py) shows the time in the setting; tests/lint/test_compose_config.py checks every container and Postgres run in UTC
+  - Do: FR-1718; plan.md, data-model.md, research.md, quickstart.md.
+  - Verify: tests/db/test_timezone.py, tests/e2e/test_scheduling.py, web/tests/format.test.ts, tests/lint.
+  - Evidence (2026-12-06): migration applied; local_now() and claim_daily_run() checked in a rolled-back transaction (offset 14 h for Etc/GMT-14, one claim per job and day, none before the time or while unset); web unit tests passed (110); lint tests passed (65); workflow lint clean; stack recreated with n8n in UTC and every service healthy; the web showed event times in America/Chicago; the production tick created the 2026-12-06 plan (no eligible channels) and ops-auth-health claimed its local day once (23:43 Chicago). tests/db/test_timezone.py and tests/e2e/test_scheduling.py not run yet.
+  - Also fixed: main-daily-plan refused every plan with "date must be YYYY-MM-DD" (budget_today() reached n8n as a date object from main-production-tick and from its own Load), so no daily plan had been made.
+- [ ] T150 Web look: red logo without the "Operator console" line (web/src/components/brand.tsx, `--brand` in globals.css); form fields in the shadcn admin style (2026-12-07): transparent with a thin input-coloured border and a faint shadow, the border and a 1px ring in the theme colour on focus; checkboxes and radios drawn as bordered boxes and circles that fill with the theme colour (web/src/components/ui/input.tsx); channel name radios use the same control (web/src/components/channel-name-picker.tsx); Settings providers split into one tab per capability under a Providers group (web/src/components/provider-settings.tsx, settings-tabs.tsx group headings, settings-form.tsx grid layout); an approved niche shows only its approved channel name, the other suggestions and Suggest more names folded into Change the name (web/src/app/niches/[id]/page.tsx; tests/web/test_niches.py test_approved_niche_page_shows_only_the_approved_channel_name, not run)
+  - Verify: web unit tests, a look at the settings, niche and review pages in both themes.
+  - Evidence (2026-12-06): typecheck and lint clean; settings (general, providers) checked in the dark and light themes, focus visible. Visual review by the Operator pending.
+
+
+## Phase 13: Lower AI cost (Operator decision 2026-12-07)
+
+**Checkpoint**: web research runs on Claude Sonnet 5.5 and extraction on Claude Haiku 5.5; discovery
+searches at most 3 times and skips candidates that mean the same as a known niche; research reuses the
+channel's earlier research on similar topics; short answers reserve a small output budget.
+
+- [ ] T151 Lower the AI cost of discovery and research: db/migrations/20261207000023_cost_routes_research_memory.sql (Sonnet 5.5 and Haiku 5.5 prices, web_research on Sonnet 5.5, llm route `extract`, `niches.embedding`, `research_memory()`, prompt research/notes v2); prompts/research/notes.v2.md; workflows/cap/cap-web-research.json (`known_sources`, cited ones kept as reused); workflows/stage/stage-research.json (reuse, 2 searches, extract route); workflows/main/main-niche-discovery.json (3 searches, extract route, name embeddings and the same-meaning check); smaller output budgets in scripts/wfgen/niche_names.py (4,000) and workflows/stage/stage-topic-select.json (duplicate judge 2,000)
+  - Do: FR-111, FR-112, FR-1410; contracts/capabilities.md, contracts/artifacts.md, data-model.md, plan.md, research.md (R6, R10), prompts/README.md.
+  - Verify: tests/db/test_research_memory.py; tests/e2e/test_caps_text.py (known sources); tests/e2e/test_niche_discovery.py (same-meaning candidate dropped); tests/lint.
+  - Evidence (2026-12-07): baseline from the live run nd-20261206-202930-05de5f: $0.78 (web research $0.62 with 115k input tokens and 5 searches, evaluation $0.11, extraction $0.05).
+  - Evidence (2026-12-07): migration applied on the stack (web_research on claude-sonnet-5-5, llm route extract on claude-haiku-5-5, both priced; research/notes v2; research_memory() answers); workflows imported; on a fresh test stack tests/db/test_research_memory.py, tests/db/test_embeddings.py, tests/e2e/test_niche_discovery.py and the cap-web-research tests in tests/e2e/test_caps_text.py passed (34); test stack removed; workflow lint clean; tests/lint passed (66).
+  - Not yet verified: stage-research reusing earlier research end to end (needs two researched videos on one channel with topic embeddings), and any live call on the new models (no paid run made). Live reuse and the same-meaning check need an active embedding provider.
 ---
 
 ## Dependencies & Execution Order
@@ -1445,8 +1478,8 @@ deletion policy beyond `/work` cleanup, and additional languages beyond per-chan
 
 | Spec feature | Tasks |
 | ------------ | ----- |
-| F1 Niche discovery and topic research (FR-101–110) | T041, T043–T045, T048, T052–T054 |
-| F2 Multiple channels (FR-201–209) | T018, T032–T037, T055, T142–T145 |
+| F1 Niche discovery and topic research (FR-101–112) | T041, T043–T045, T048, T052–T054, T151 |
+| F2 Multiple channels (FR-201–209) | T018, T032–T037, T055, T142–T145, T148 |
 | F3 Daily scheduling (FR-301–307) | T049, T051, T053, T055, T056 |
 | F4 Shorts and long-form (FR-401–404) | T019, T050, T067, T079, T083 |
 | F5 Script and storyboard (FR-501–506) | T028, T067–T070 |
@@ -1458,10 +1491,10 @@ deletion policy beyond `/work` cleanup, and additional languages beyond per-chan
 | F11 Drive organization (FR-1101–1106) | T029–T031, T035, T084, T085 |
 | F12 Human approval (FR-1201–1207) | T046, T047, T086–T089, T091, T093, T100, T124 |
 | F13 Upload and publishing (FR-1301–1307) | T033, T090–T093, T102 |
-| F14 Budget and cost (FR-1401–1409) | T021, T022, T039, T084, T085, T094–T097 |
+| F14 Budget and cost (FR-1401–1410) | T021, T022, T039, T084, T085, T094–T097, T151 |
 | F15 Local Docker (FR-1501–1508) | T001–T015, T103–T105, T108 |
 | F16 Failure handling (FR-1601–1607) | T024, T026, T050, T051, T098–T102 |
-| F17 Web application (FR-1701–1717) | T111–T137, T146, T147, T046, T047, T088, T089, T092, T095 |
+| F17 Web application (FR-1701–1718) | T111–T137, T146, T147, T149, T046, T047, T088, T089, T092, T095 |
 | Success criteria SC-001–SC-012 | T014, T066, T085, T093, T096, T101, T102, T106, T109 |
 
 ## Notes

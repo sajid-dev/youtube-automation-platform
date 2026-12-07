@@ -7,10 +7,7 @@ export function Brand() {
       <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground" aria-hidden="true">
         <Icon name="play" size={14} />
       </span>
-      <span className="flex min-w-0 flex-col leading-tight">
-        <span className="truncate text-sm font-semibold tracking-tight">YouTube Automation</span>
-        <span className="truncate text-xs text-muted-foreground">Operator console</span>
-      </span>
+      <span className="truncate text-sm font-semibold tracking-tight">YouTube Automation</span>
     </div>
   );
 }

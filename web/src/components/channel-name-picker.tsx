@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 
-import { Input } from "@/components/ui/input";
+import { Check, Input } from "@/components/ui/input";
 import { channelSlug } from "@/lib/channel-name";
 import { cn } from "@/lib/utils";
 
@@ -39,12 +39,12 @@ export function ChannelNamePicker({ suggestions, initial, onChange, className }:
       <legend className="mb-1 text-xs font-medium text-muted-foreground">Channel name</legend>
       {suggestions.map((s) => (
         <label key={s} className={option}>
-          <input type="radio" name={group} value={s} checked={choice === s} onChange={() => pick(s)} className="accent-current" />
+          <Check type="radio" name={group} value={s} checked={choice === s} onChange={() => pick(s)} />
           <span className="min-w-0 break-words">{s}</span>
         </label>
       ))}
       <label className={cn(option, "flex-wrap")}>
-        <input type="radio" name={group} value={OTHER} checked={choice === OTHER} onChange={() => pick(OTHER)} className="accent-current" />
+        <Check type="radio" name={group} value={OTHER} checked={choice === OTHER} onChange={() => pick(OTHER)} />
         <span>{suggestions.length ? "Another name" : "Name"}</span>
         <Input value={typed} maxLength={100} placeholder="e.g. Kitchen Physics" aria-label="Channel name"
           className="h-8 min-w-40 flex-1"

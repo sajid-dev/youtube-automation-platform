@@ -180,7 +180,7 @@
       ]
     }
   },
-  "description": "Authorization health check (FR-207, FR-205). Verifies the Drive credential, then each non-system channel's YouTube adapter (authenticated channel must equal the stored YouTube channel ID). Records last_auth_check_at / last_auth_ok; an active channel that fails becomes auth_failed; an onboarding or auth_failed channel that passes becomes active when its niche and channel link are approved. Notifies with re-authorization steps on failure. Input: {channel_id?} (all channels when omitted). Also runs daily at 05:00 while settings.scheduler_enabled is true (Milestone 7).",
+  "description": "Authorization health check (FR-207, FR-205). Verifies the Drive credential, then each non-system channel's YouTube adapter (authenticated channel must equal the stored YouTube channel ID). Records last_auth_check_at / last_auth_ok; an active channel that fails becomes auth_failed; an onboarding or auth_failed channel that passes becomes active when its niche and channel link are approved. Notifies with re-authorization steps on failure. Input: {channel_id?} (all channels when omitted). Also runs once a day at 05:00 in settings.timezone while settings.scheduler_enabled is true (a 5-minute tick claims the day with claim_daily_run; Milestone 7).",
   "id": "OpsAuthHealth001",
   "name": "ops-auth-health",
   "nodeGroups": [],
@@ -462,8 +462,8 @@
         "rule": {
           "interval": [
             {
-              "expression": "0 5 * * *",
-              "field": "cronExpression"
+              "field": "minutes",
+              "minutesInterval": 5
             }
           ]
         }
@@ -487,7 +487,7 @@
       "parameters": {
         "operation": "executeQuery",
         "options": {},
-        "query": "SELECT coalesce((setting('scheduler_enabled') #>> '{}')::boolean, false) AS enabled;"
+        "query": "-- n8n runs in UTC; 05:00 is local time in settings.timezone (one time zone, 2026-12-06): the 5-minute\n-- tick claims the day once with claim_daily_run, only while scheduled production is on.\nSELECT CASE WHEN coalesce((setting('scheduler_enabled') #>> '{}')::boolean, false)\n            THEN claim_daily_run('auth_health', '05:00') ELSE false END AS enabled;"
       },
       "position": [
         240,

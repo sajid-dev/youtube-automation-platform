@@ -58,7 +58,9 @@ video format, so the mock reads `script/write--short` or `--long`).
 
 ## `cap-web-research`
 
-Input: `prompt_name`, `variables`, `max_searches`, optional `allowed_domains` / `blocked_domains`.
+Input: `prompt_name`, `variables`, `max_searches`, optional `allowed_domains` / `blocked_domains`,
+optional `known_sources` (2026-12-07, FR-112: at most 20 `{url, title}` pages of earlier research
+that the prompt offers for reuse).
 Result:
 
 ```json
@@ -81,7 +83,12 @@ config's `params.max_uses`, else 5; at most 20) becomes `max_uses`; up to 5 `pau
 continuations; source domains have `www.` removed; search errors become `warnings` and only fail the
 call when no source was found. Optional extraction: `extract_prompt` (with `extract_variables`, plus
 `notes` and `sources`) runs `cap-llm` on the notes and returns `result.extracted`. Result also has
-`warnings` and `extracted`. Units include `web_search_1k`. Mock fixtures:
+`warnings` and `extracted`. Known sources are numbered `k1`.. and added to the extraction's source
+list; `result.sources` then also holds the ones the extraction cites (any `k<n>` string in its
+JSON), marked `reused: true` (uncited ones are left out, and without an extraction none is kept); a
+call with known sources does not fail for finding no new source. The extraction runs on
+`extract_route` (`extract`: Claude Haiku 5.5, low effort, 8,000 output tokens, FR-1410). The
+default route's model is Claude Sonnet 5.5 (migration `20261207000023`). Units include `web_search_1k`. Mock fixtures:
 `fixtures/web_research/<area>/<name>[--<variant>].json` (`{stop_reason, usage, notes, results}` or
 `{turns: [...]}`; `settings.mock_web_research` names a variant per prompt). The live call has not
 been exercised.

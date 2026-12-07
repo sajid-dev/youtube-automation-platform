@@ -1,0 +1,404 @@
+{
+  "connections": {
+    "Failure": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Log failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Log failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Failed result",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Failed result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Failure",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Suggest",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Failure",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Save": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Suggest": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Suggest ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Suggest ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Save",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Failure",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "More channel names for one niche (FR-209). Started without waiting by ui-review-decision for the web action suggest_channel_names, after start_niche_channel_names() checked the niche (recommended, or approved without a channel) and logged niche_channel_names_started. Input {niche_id, run_key, dry_run?}. Asks cap-llm (route default, prompt niche/channel_names) for 5 names that avoid the niche's earlier suggestions and names used by other channels or niches; the cost goes to channel _global and stops at settings.niche_discovery_cap_usd. save_niche_channel_names() keeps the new free names (at most 10 suggestions per niche, newest first) and logs niche_channel_names_suggested; any failure is logged as niche_channel_names_failed. The web page shows either.",
+  "id": "MainNicheNames01",
+  "name": "main-niche-names",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "83286b81-0cbe-5c87-bd76-79ae0d03f597",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "2c23572b-39a2-5de5-bb85-26279e70223e",
+      "name": "Load",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j),\nn AS (SELECT t.* FROM niches t, i WHERE t.id = (i.j ->> 'niche_id')::bigint)\nSELECT i.j AS input, n.id AS niche_id, n.name, n.status::text AS status, n.content_pillars, n.example_topics,\n       n.channel_name_suggestions || coalesce(ARRAY[n.channel_name], '{}') AS existing,\n       (SELECT coalesce(array_agg(x ORDER BY x), '{}') FROM (\n          SELECT display_name AS x FROM channels WHERE status <> 'system'\n          UNION SELECT o.channel_name FROM niches o WHERE o.channel_name IS NOT NULL AND o.id IS DISTINCT FROM n.id) t) AS taken,\n       (SELECT id FROM channels WHERE slug = '_global') AS global_id,\n       (setting('niche_discovery_cap_usd') #>> '{}')::numeric AS cap_usd\n  FROM i LEFT JOIN n ON true;"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "cc5a7543-e9a0-562b-a3e3-e2ff98136099",
+      "name": "Plan",
+      "parameters": {
+        "jsCode": "const b = $json, j = b.input || {};\nconst stop = (code, message) => [{ json: { stop: { retryable: false, code, message } } }];\nif (!b.niche_id) return stop('invalid_input', `no niche with ID ${j.niche_id}`);\nif (!['recommended', 'approved'].includes(b.status)) return stop('not_pending', `the niche is ${b.status}`);\nconst list = (a) => (a && a.length ? a.map(x => `- ${x}`).join('\\n') : '- none');\nconst pillars = (b.content_pillars || []).map(p => `- ${p.name}${p.description ? `: ${p.description}` : ''}`).join('\\n') || '- none';\nreturn [{ json: { niche_id: Number(b.niche_id), run_key: j.run_key || null,\n  channel_id: Number(b.global_id), video_id: null, stage_run_id: null, route: 'default', dry_run: !!j.dry_run,\n  prompt_name: 'niche/channel_names', limit_usd: Number(b.cap_usd), max_output_tokens: 4000,\n  variables: { count: '5', niche: b.name, pillars, example_topics: list(b.example_topics), existing: list(b.existing), taken: list(b.taken) } } }];"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "47086ae4-e5b4-5dba-a75f-d4dc963e5866",
+      "name": "Plan ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "279e2252-d6aa-5db0-b361-69ed78263a80",
+              "leftValue": "={{ $json.stop === undefined }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "3384a7f0-451b-5313-9a19-ef8304448ec8",
+      "name": "Suggest",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CapLlm0000000001"
+        }
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "a8f9e581-23bf-5280-ac98-989261b00e56",
+      "name": "Suggest ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8a86fb24-fab4-50fe-baa3-a1be4484c44d",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "10ba9004-2084-5453-a45c-26041bff9328",
+      "name": "Save",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ niche_id: $('Plan').first().json.niche_id, run_key: $('Plan').first().json.run_key, names: (($json.result || {}).json || {}).channel_names || [], cost_usd: Number(($json.cost || {}).actual_usd || 0) }) ] }}"
+        },
+        "query": "SELECT save_niche_channel_names((j ->> 'niche_id')::bigint, j -> 'names', j ->> 'run_key', (j ->> 'cost_usd')::numeric) AS r\n  FROM (SELECT $1::jsonb AS j) i;"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "6f3aab0d-f23a-541d-99e1-6f65d3deb179",
+      "name": "Result",
+      "parameters": {
+        "jsCode": "const r = $json.r || {};\nreturn [{ json: { ok: true, niche_id: $('Plan').first().json.niche_id, added: r.added || [], suggestions: r.suggestions || [], error: null } }];"
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "5658d409-a374-52c8-bbd9-48a47f68f2b0",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "2c72649b-3530-5358-b067-9131843a7a19",
+      "name": "Failure",
+      "parameters": {
+        "jsCode": "// Every failure after the start event is logged as niche_channel_names_failed; the niche page shows it.\nconst j = $json, e = j.stop || j.error || { retryable: true, code: 'names_failed', message: 'the channel name request failed' };\nlet input = {};\ntry { input = $('Start').first().json || {}; } catch (x) { input = {}; }\nreturn [{ json: { niche_id: Number(input.niche_id) || null, run_key: input.run_key || null,\n  error: { retryable: !!e.retryable, code: e.code, message: String(e.message || '').slice(0, 500), provider: e.provider || null, http_status: e.http_status ?? null } } }];"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "f687adcd-946a-5b35-8ca4-b9a32312b9a7",
+      "name": "Log failed",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "SELECT log_event('error', 'niche_channel_names_failed', NULL, NULL, NULL,\n                 format('Channel names for niche %s failed: %s', j ->> 'niche_id', j #>> '{error,message}'),\n                 jsonb_build_object('run_key', j ->> 'run_key', 'niche_id', (j ->> 'niche_id')::bigint, 'error', j -> 'error')) AS event_id\n  FROM (SELECT $1::jsonb AS j) i;"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "96d0598a-b18d-5d8a-ae66-1360dbe92400",
+      "name": "Failed result",
+      "parameters": {
+        "jsCode": "const f = $('Failure').first().json;\nreturn [{ json: { ok: false, niche_id: f.niche_id, added: [], suggestions: [], error: f.error } }];"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

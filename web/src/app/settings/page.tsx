@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { ProviderConfigs, ProviderPrices, ProviderQuotas } from "@/components/provider-settings";
+import { ProviderPrices, ProviderQuotas, providerTabs } from "@/components/provider-settings";
 import { SettingsForm, type SettingsField } from "@/components/settings-form";
 import { SettingsTabs, type SettingsTab } from "@/components/settings-tabs";
 import { Card } from "@/components/ui/card";
@@ -55,7 +55,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
   const allocated = channels.reduce((sum, c) => sum + Number(c.daily_budget_usd ?? 0), 0);
   const tabs: SettingsTab[] = [
     ...SETTING_GROUPS.map((g) => ({
-      id: g.id, title: g.title,
+      id: g.id, title: g.title, group: "Operation",
       content: (
         <Section title={g.title} description={g.description}>
           <Card className="gap-0 divide-y py-0">
@@ -73,7 +73,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
       ),
     })),
     {
-      id: "channel-budgets", title: "Channel budgets",
+      id: "channel-budgets", title: "Channel budgets", group: "Operation",
       content: (
         <Section title="Channel budgets"
           description={<>A daily budget per channel. Empty means no allocation of its own. Together they cannot exceed the
@@ -97,9 +97,9 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
         </Section>
       ),
     },
-    { id: "providers", title: "Providers", content: <ProviderConfigs configs={configs} /> },
-    { id: "prices", title: "Prices", content: <ProviderPrices prices={prices} /> },
-    { id: "quotas", title: "Quotas", content: <ProviderQuotas quotas={quotas} /> },
+    ...providerTabs(configs),
+    { id: "prices", title: "Prices", group: "Providers", content: <ProviderPrices prices={prices} /> },
+    { id: "quotas", title: "Quotas", group: "Providers", content: <ProviderQuotas quotas={quotas} /> },
   ];
   return (
     <Page>

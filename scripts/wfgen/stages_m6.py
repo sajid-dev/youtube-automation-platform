@@ -413,14 +413,16 @@ w.call("Update privacy", YOUTUBE, onError="continueRegularOutput")
 w.if_("Updated?", "={{ $json.ok === true }}")
 w.pg("Complete", """
 SELECT publication_complete(($1::jsonb ->> 'video_id')::bigint, $1::jsonb ->> 'target', ($1::jsonb ->> 'publish_at')::timestamptz) AS publication,
-       v.title, v.channel_id, to_char(v.production_date, 'YYYY-MM-DD') AS production_date, c.display_name
-  FROM videos v JOIN channels c ON c.id = v.channel_id WHERE v.id = ($1::jsonb ->> 'video_id')::bigint;""",
+       v.title, v.channel_id, to_char(v.production_date, 'YYYY-MM-DD') AS production_date, c.display_name,
+       to_char(($1::jsonb ->> 'publish_at')::timestamptz AT TIME ZONE z.tz, 'FMDD Mon YYYY, HH24:MI') || ' (' || z.tz || ')' AS publish_at_local
+  FROM videos v JOIN channels c ON c.id = v.channel_id, (SELECT setting('timezone') #>> '{}' AS tz) z
+ WHERE v.id = ($1::jsonb ->> 'video_id')::bigint;""",
      replacement="={{ [ JSON.stringify($('Apply').first().json) ] }}")
 w.code("Manifest input", "return [{ json: { channel_id: $json.channel_id, date: $json.production_date } }];")
 w.call("Manifest", MANIFEST, onError="continueRegularOutput", alwaysOutputData=True)
 w.code("Notify input", r"""
 const r = $('Complete').first().json, p = r.publication, v = $('Validate input').first().json;
-const what = p.status === 'public' ? 'is public' : p.status === 'scheduled' ? `is scheduled for ${p.publish_at}` : 'is uploaded and kept private';
+const what = p.status === 'public' ? 'is public' : p.status === 'scheduled' ? `is scheduled for ${r.publish_at_local || p.publish_at}` : 'is uploaded and kept private';
 return [{ json: { kind: 'published', channel_id: v.channel_id, video_id: v.video_id, subject: `${r.display_name}: "${r.title}" ${what}`,
   body_text: `"${r.title}" on ${r.display_name} ${what}.\n\nYouTube: ${p.youtube_url}` } }];
 """)

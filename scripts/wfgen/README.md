@@ -15,6 +15,7 @@ to keep consistent in one place.
 | `stages_m6.py` | `stage-upload`, `stage-publish`, `int-local-asset`, `int-youtube-find-upload`, `int-youtube-extras` |
 | `stages_m7.py` | `ui-settings`, `ops-housekeeping`, `int-brand-file`, `ui-operations` |
 | `stages_m8.py` | `cap-embed` |
+| `niche_names.py` | `main-niche-names` |
 
 `wfgen.py` is the builder (stable node IDs: uuid5 of the workflow ID and node name, so a rerun changes
 nothing unless the generator changed); `stage_common.py` holds the shared stage pieces.

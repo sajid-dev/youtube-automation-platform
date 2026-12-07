@@ -66,7 +66,18 @@ file disagree, that file wins; contradictions found while writing this spec are 
   for every recommended niche. The Operator picks one of them, or types another, when approving the
   niche, and may change it until a channel is registered for the niche. Channel onboarding uses the
   chosen name as the channel's display name and derives the slug from it unless the Operator types
-  other values in the onboarding form (FR-209).
+  other values in the onboarding form (FR-209). Later the same day: the Operator can ask the AI for
+  more names for a recommended niche, or an approved one without a channel, with a button on the
+  niche's page; new names are added to the earlier ones (at most 10 kept).
+
+### Operator decision 2026-12-06 (one time zone)
+
+- Approved decision (not a clarification question): the `timezone` setting on the web Settings page
+  (General) is the one place the time zone is set. Planning, the budget day, the daily start time,
+  scheduled jobs (authorization check 05:00, daily summary 23:55), the daily backup time and the times
+  shown on the web pages all follow it, and changing it needs no restart. `.env` no longer has `TZ` or
+  `GENERIC_TIMEZONE`; the containers, n8n, the database and the logs run in UTC, and a time written
+  in a notification (such as when a video is scheduled to go public) is shown in the setting (FR-1718).
 
 ### Operator decision 2026-12-06 (setup guide in the web application)
 
@@ -77,6 +88,19 @@ file disagree, that file wins; contradictions found while writing this spec are 
   shown unchanged. Each tab adds the checks the stack can see for itself, each linking to the page
   where that step is done. Steps outside the stack (Google Cloud, n8n credentials, Docker) are still
   done by following the runbook (FR-1717).
+
+### Operator decision 2026-12-07 (lower AI cost)
+
+- Approved decision (not a clarification question): one niche discovery run cost $0.78, $0.62 of it
+  one web research call whose search results are read back as input tokens. To lower the cost
+  without changing the outcome: web research runs on Claude Sonnet 5.5 and extraction (research
+  notes to structured data) on Claude Haiku 5.5 at low effort, each through its own model route;
+  evaluation, scripts and checks stay on Claude Opus 5.5. Discovery makes at most 3 searches and
+  drops candidates that mean the same as a known niche before evaluating them (FR-111). A video's
+  research reuses the channel's earlier research on a topic of similar meaning and then searches
+  less (FR-112). Calls with short answers reserve a smaller output budget (FR-1410). The meaning
+  checks use the vector database and need an active embedding provider; without one, discovery and
+  research work as before.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -412,6 +436,15 @@ suggested channel names, and evidence; per-video selected topic with collected r
   published, in-progress, or rejected topics (similarity above a configured threshold).
 - **FR-110**: Research MUST stay within YouTube's daily query quota; when the quota is reached,
   research pauses until it resets and reports partial results as partial.
+- **FR-111**: Discovery MUST make at most 3 web searches per run and MUST NOT evaluate a candidate
+  that means the same as a niche already known (cosine similarity of the name embeddings at or
+  above `semantic_similarity_threshold`), except a recommended niche of the same name, which a run
+  refreshes; the run lists each dropped candidate with the niche it matched.
+- **FR-112**: A video's research MUST offer the channel's earlier research (last 365 days) on topics
+  of similar meaning (topic embeddings, cosine similarity at least 0.75, at most 3 videos) to the
+  model with the pages behind each fact, and then make at most 2 web searches; a reused page counts
+  as a source only when the new research cites it, and niches flagged `fast_changing` always
+  research afresh.
 
 **Business rules**
 
@@ -468,6 +501,10 @@ tree, and settings; eligibility status.
   registered for the niche, refuse a name whose slug or Drive folder name is already used by a
   channel or by another niche's chosen name, and use the chosen name as the display name (and the
   source of the slug) of the channel onboarded for the niche unless the Operator types other values.
+  On the Operator's request the system MUST suggest up to 5 more names for a recommended niche or an
+  approved niche without a channel, avoiding the niche's earlier suggestions and names in use, run at
+  most one such request per niche at a time, count its cost against the niche discovery budget, and
+  keep at most 10 suggestions per niche, newest first.
 
 **Business rules**
 
@@ -910,6 +947,10 @@ budget-blocked statuses and notifications.
   and include costs in the daily summary.
 - **FR-1409**: System MUST warn the Operator when the average cost per video over 7 days is above
   the target range.
+- **FR-1410**: Each AI step MUST use the model route set for it (web research on Claude Sonnet 5.5,
+  extraction on Claude Haiku 5.5 at low effort, everything else unchanged), and steps whose answers
+  are short MUST reserve a correspondingly small output budget (extraction 8,000 tokens, channel
+  names 4,000, duplicate judging 2,000), retrying once with twice the budget if an answer is cut off.
 
 **Business rules**
 
@@ -1075,6 +1116,13 @@ requests passed to the orchestrator.
   paid model, production, disk space, backups, stopped videos, recent errors, undelivered
   notifications and channel authorizations), each linking to the page where the step is done.
   Links between runbooks open their tab; the page changes nothing.
+- **FR-1718**: The time zone MUST be set in one place only, the `timezone` setting (web Settings,
+  General). Planning, the budget day, the daily start time, jobs that run at a local time of day
+  (each at most once per local day), the daily backup time and every time shown in the web
+  application MUST use it, as MUST a local time written in a notification (the time a video is
+  scheduled to go public); a change MUST take effect without a restart, and no service may depend
+  on the time zone of its container or of the database session (both UTC). The YouTube quota day
+  keeps Google's own reset time zone (`provider_quotas.reset_timezone`).
 
 **Business rules**
 
@@ -1180,7 +1228,7 @@ version); repeated failed sign-ins (slowed down and logged).
 - Default caps are $5 per Short, $10 per long-form video, and $30 per day until the Operator
   changes them.
 - Budget day and daily start time use the Operator's local timezone, set explicitly in
-  configuration.
+  configuration: the `timezone` setting on the web Settings page, the only place it is set (FR-1718).
 - Intermediate files are kept in Drive until the Operator decides a cleanup policy.
 - Reviews require the Operator to be at the local computer; approving from a phone is not
   supported in the first version.
@@ -1237,13 +1285,13 @@ These have working defaults in this spec; confirm or change them with `/speckit-
 | ------------------------------- | ---------- |
 | 1. Objective (end-to-end, local Docker, maintainable, cost control) | F1–F16, US1–US7 |
 | 2. Approved configuration | Approved Configuration table; FR-301–302, FR-401–402, FR-701, FR-1402 |
-| 3A. Niche discovery and research | F1 (FR-101–110), FR-1201 |
+| 3A. Niche discovery and research | F1 (FR-101–112), FR-1201 |
 | 3B. Multiple channels | F2 (FR-201–209), BR-201 |
 | 3C. Daily production | F3 (FR-301–307), FR-109 |
 | 3D. Pipeline stages 1–17 | FR-404; F1, F5–F10, F12, F13 |
 | 3D. Replaceable providers, ElevenLabs first | FR-605, FR-701–702 |
 | 3E. Google Drive organization, manifest, summary | F11 (FR-1101–1106) |
-| 3F. Budget and cost controls | F14 (FR-1401–1409), BR-302 |
+| 3F. Budget and cost controls | F14 (FR-1401–1410), BR-302 |
 | 3G. Local Docker infrastructure | F15 (FR-1501–1508) |
 | 3H. Reliability, security, quality | F10, F15, F16, FR-205, FR-207, FR-1204, BR-1301 |
 | 4. Workflow principles | Approved Configuration; FR-901, FR-1105, BR-1101, F12 |

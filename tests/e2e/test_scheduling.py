@@ -159,15 +159,12 @@ def test_daily_plan_without_eligible_channels_notifies(h):
     assert len(ev) == 1 and ev[0]["notified"] is True, ev
 
 
-def test_daily_plan_refused_on_timezone_mismatch(h):
+def test_daily_plan_follows_the_timezone_setting_whatever_n8n_runs_in(h):
+    """settings.timezone is the one time zone (2026-12-06): n8n runs in UTC and plans the setting's day."""
     day = free_date(h)
     with h.setting("timezone", "Europe/Paris"):
         out = h.one(PLAN, {"date": day})
-    assert_error(out, "timezone_mismatch", retryable=False)
-    assert h.val(f"SELECT count(*) FROM daily_plans WHERE plan_date = '{day}'") == 0
-    ev = h.q("SELECT message, notified_at IS NOT NULL AS notified FROM events WHERE type = 'daily_plan_refused' "
-             "ORDER BY id DESC LIMIT 1")[0]
-    assert "Europe/Paris" in ev["message"] and ev["notified"] is True
+    assert out["ok"] is True, out
 
 
 def test_daily_plan_refuses_a_bad_date(h):

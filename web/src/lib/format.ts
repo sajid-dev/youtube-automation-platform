@@ -1,5 +1,25 @@
-// Display helpers. Times use the container's TZ (the Operator's timezone from .env).
-const dateTime = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
+// Display helpers. Times are shown in the one time zone, settings.timezone (2026-12-06), which the
+// database layer passes to setDisplayTimeZone; UTC until it is known or when it is not a valid zone.
+let displayZone = "UTC";
+let dateTime = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: displayZone });
+
+/** Sets the zone times are shown in; returns the zone in use (an unknown name keeps UTC). */
+export function setDisplayTimeZone(zone: string | null | undefined): string {
+  const next = zone && zone.trim() ? zone.trim() : "UTC";
+  if (next === displayZone) return displayZone;
+  try {
+    dateTime = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: next });
+    displayZone = next;
+  } catch {
+    dateTime = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
+    displayZone = "UTC";
+  }
+  return displayZone;
+}
+
+export function displayTimeZone(): string {
+  return displayZone;
+}
 
 export function formatDateTime(value: Date | string | null | undefined): string {
   if (!value) return "—";

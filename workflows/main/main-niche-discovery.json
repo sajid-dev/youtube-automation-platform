@@ -233,9 +233,9 @@
       "main": [
         [
           {
-            "index": 0,
-            "node": "Queries",
-            "type": "main"
+            "node": "Embed input",
+            "type": "main",
+            "index": 0
           }
         ],
         [
@@ -319,9 +319,96 @@
           }
         ]
       ]
+    },
+    "Embed input": {
+      "main": [
+        [
+          {
+            "node": "Embed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embed?": {
+      "main": [
+        [
+          {
+            "node": "Embed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embed": {
+      "main": [
+        [
+          {
+            "node": "Embedded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embedded?": {
+      "main": [
+        [
+          {
+            "node": "Same meaning",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Same meaning": {
+      "main": [
+        [
+          {
+            "node": "Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Normalize db error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Candidates": {
+      "main": [
+        [
+          {
+            "node": "Queries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "description": "Niche discovery and evaluation (FR-101-106, AC-101; T045). Started by the web application's run_niche_discovery action (ui-review-decision, without waiting) or by the weekly schedule, which is disabled by default (FR-106: enable the Schedule node in the editor). Input {run_key?, count? (3-8, default 5), language?, dry_run?, source?}. Refuses to start while another run has started in the last 60 minutes without finishing (discovery_running); a run started by the web action arrives with its run_key and its start event already logged. Steps: cap-web-research niche/candidates with extraction niche/candidates_extract -> int-youtube-research for the first search query of each candidate (sources y1..) -> cap-llm niche/evaluate. Saves as recommended only niches the evaluation recommends that have >= 3 known evidence sources and >= 3 example topics, under one discovery_run_key; an existing recommended niche of the same name is refreshed, approved, rejected and retired niches are never changed. All costs go to channel _global and stop at settings.niche_discovery_cap_usd (budget_exceeded_run). Missing YouTube statistics (quota) mark the run partial. Logs niche_discovery_started / _completed / _failed and notifies the Operator.",
+  "description": "Niche discovery and evaluation (FR-101-106, AC-101; T045). Started by the web application's run_niche_discovery action (ui-review-decision, without waiting) or by the weekly schedule, which is disabled by default (FR-106: enable the Schedule node in the editor). Input {run_key?, count? (3-8, default 5), language?, dry_run?, source?}. Refuses to start while another run has started in the last 60 minutes without finishing (discovery_running); a run started by the web action arrives with its run_key and its start event already logged. Steps: cap-web-research niche/candidates (at most 3 searches) with extraction niche/candidates_extract (route extract) -> cap-embed of the candidate names (and of known niches without a vector of the active model); a candidate that means the same as a known niche (cosine >= settings.semantic_similarity_threshold) is dropped unless it is a recommended niche of the same name (FR-111; skipped without an embedding provider) -> int-youtube-research for the first search query of each candidate (sources y1..) -> cap-llm niche/evaluate. Saves as recommended only niches the evaluation recommends that have >= 3 known evidence sources and >= 3 example topics, under one discovery_run_key; an existing recommended niche of the same name is refreshed, approved, rejected and retired niches are never changed. All costs go to channel _global and stop at settings.niche_discovery_cap_usd (budget_exceeded_run). Missing YouTube statistics (quota) mark the run partial. Logs niche_discovery_started / _completed / _failed and notifies the Operator.",
   "id": "MainNicheDiscovr",
   "name": "main-niche-discovery",
   "nodeGroups": [],
@@ -391,7 +478,7 @@
         "options": {
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
         },
-        "query": "WITH i AS (SELECT $1::jsonb AS j),\ng AS (SELECT id FROM channels WHERE slug = '_global'),\nrunning AS (\n  SELECT s.data ->> 'run_key' AS run_key FROM events s\n   WHERE s.type = 'niche_discovery_started' AND s.created_at > now() - interval '60 minutes'\n     AND s.data ->> 'run_key' IS DISTINCT FROM (SELECT nullif(j ->> 'run_key', '') FROM i)\n     AND NOT EXISTS (SELECT 1 FROM events f WHERE f.type IN ('niche_discovery_completed', 'niche_discovery_failed')\n                       AND f.data ->> 'run_key' = s.data ->> 'run_key')\n   LIMIT 1),\nk AS (SELECT coalesce(nullif(j ->> 'run_key', ''),\n             'nd-' || to_char(now() AT TIME ZONE 'UTC', 'YYYYMMDD-HH24MISS') || '-' || substr(md5(random()::text), 1, 6)) AS run_key\n        FROM i),\nstarted AS (\n  SELECT log_event('info', 'niche_discovery_started', NULL, NULL, NULL, 'Niche discovery started',\n                   jsonb_build_object('run_key', k.run_key, 'source', coalesce(j ->> 'source', 'manual')))\n    FROM k, i WHERE NOT EXISTS (SELECT 1 FROM running)\n     AND NOT EXISTS (SELECT 1 FROM events e WHERE e.type = 'niche_discovery_started' AND e.data ->> 'run_key' = k.run_key))\nSELECT j AS input, k.run_key, (SELECT id FROM g) AS global_id, (SELECT run_key FROM running) AS running_key,\n       (setting('niche_discovery_cap_usd') #>> '{}')::numeric AS cap_usd,\n       (SELECT coalesce(string_agg(name, '; ' ORDER BY name), 'none') FROM niches) AS known_niches,\n       (SELECT count(*) FROM started) AS started\n  FROM i, k;"
+        "query": "WITH i AS (SELECT $1::jsonb AS j),\ng AS (SELECT id FROM channels WHERE slug = '_global'),\nrunning AS (\n  SELECT s.data ->> 'run_key' AS run_key FROM events s\n   WHERE s.type = 'niche_discovery_started' AND s.created_at > now() - interval '60 minutes'\n     AND s.data ->> 'run_key' IS DISTINCT FROM (SELECT nullif(j ->> 'run_key', '') FROM i)\n     AND NOT EXISTS (SELECT 1 FROM events f WHERE f.type IN ('niche_discovery_completed', 'niche_discovery_failed')\n                       AND f.data ->> 'run_key' = s.data ->> 'run_key')\n   LIMIT 1),\nk AS (SELECT coalesce(nullif(j ->> 'run_key', ''),\n             'nd-' || to_char(now() AT TIME ZONE 'UTC', 'YYYYMMDD-HH24MISS') || '-' || substr(md5(random()::text), 1, 6)) AS run_key\n        FROM i),\nstarted AS (\n  SELECT log_event('info', 'niche_discovery_started', NULL, NULL, NULL, 'Niche discovery started',\n                   jsonb_build_object('run_key', k.run_key, 'source', coalesce(j ->> 'source', 'manual')))\n    FROM k, i WHERE NOT EXISTS (SELECT 1 FROM running)\n     AND NOT EXISTS (SELECT 1 FROM events e WHERE e.type = 'niche_discovery_started' AND e.data ->> 'run_key' = k.run_key))\nSELECT j AS input, k.run_key, (SELECT id FROM g) AS global_id, (SELECT run_key FROM running) AS running_key,\n       (setting('niche_discovery_cap_usd') #>> '{}')::numeric AS cap_usd,\n       (SELECT coalesce(string_agg(name, '; ' ORDER BY name), 'none') FROM niches) AS known_niches,\n       (SELECT coalesce(jsonb_agg(jsonb_build_object('id', b.id, 'name', b.name) ORDER BY b.id), '[]') FROM (\n          SELECT n.id, n.name FROM niches n\n           WHERE n.embedding_model IS DISTINCT FROM (provider_config_for('embedding', jsonb_build_object('route', 'default',\n                   'channel_id', (SELECT id FROM g), 'dry_run', coalesce((j ->> 'dry_run')::boolean, false))) ->> 'model')\n           ORDER BY n.id LIMIT 50) b) AS backfill,\n       (SELECT count(*) FROM started) AS started\n  FROM i, k;"
       },
       "position": [
         720,
@@ -404,7 +491,7 @@
       "id": "2b083a96-c1aa-50e9-ba89-5cb966994ba3",
       "name": "Plan",
       "parameters": {
-        "jsCode": "const b = $json, j = b.input || {};\nif (b.running_key) return [{ json: { stop: { retryable: true, code: 'discovery_running', message: `discovery run ${b.running_key} is still running` }, log: false } }];\nconst count = j.count === undefined ? 5 : Number(j.count);\nif (!Number.isInteger(count) || count < 3 || count > 8) return [{ json: { stop: { retryable: false, code: 'invalid_input', message: 'count must be 3-8' }, log: true } }];\nif (j.language != null && !/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(j.language)) return [{ json: { stop: { retryable: false, code: 'invalid_input', message: 'language must be a language code' }, log: true } }];\nreturn [{ json: { channel_id: Number(b.global_id), video_id: null, stage_run_id: null, route: 'default', dry_run: !!j.dry_run,\n  prompt_name: 'niche/candidates', variables: { count, language: j.language || 'en', known_niches: b.known_niches },\n  extract_prompt: 'niche/candidates_extract', extract_variables: {}, limit_usd: Number(b.cap_usd) } }];"
+        "jsCode": "const b = $json, j = b.input || {};\nif (b.running_key) return [{ json: { stop: { retryable: true, code: 'discovery_running', message: `discovery run ${b.running_key} is still running` }, log: false } }];\nconst count = j.count === undefined ? 5 : Number(j.count);\nif (!Number.isInteger(count) || count < 3 || count > 8) return [{ json: { stop: { retryable: false, code: 'invalid_input', message: 'count must be 3-8' }, log: true } }];\nif (j.language != null && !/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(j.language)) return [{ json: { stop: { retryable: false, code: 'invalid_input', message: 'language must be a language code' }, log: true } }];\nreturn [{ json: { channel_id: Number(b.global_id), video_id: null, stage_run_id: null, route: 'default', dry_run: !!j.dry_run,\n  prompt_name: 'niche/candidates', variables: { count, language: j.language || 'en', known_niches: b.known_niches },\n  max_searches: 3, extract_prompt: 'niche/candidates_extract', extract_route: 'extract', extract_variables: {}, limit_usd: Number(b.cap_usd) } }];"
       },
       "position": [
         960,
@@ -510,7 +597,7 @@
       "id": "68d6b9e3-5c49-51cd-9d92-c948b4e7c5b3",
       "name": "Queries",
       "parameters": {
-        "jsCode": "// One YouTube search per candidate (its first query); search.list costs 100 quota units each.\nconst cands = (($json.result.extracted || {}).candidates || []).filter(c => c && c.name && Array.isArray(c.search_queries) && c.search_queries.length);\nif (!cands.length) return [{ json: { stop: { retryable: true, code: 'invalid_output', message: 'the research produced no candidates' } } }];\nreturn cands.slice(0, 8).map((c, i) => ({ json: { query: String(c.search_queries[0]).slice(0, 200), max_results: 5, candidate: i,\n  relevance_language: $('Plan').first().json.variables.language.split('-')[0] } }));"
+        "jsCode": "// One YouTube search per candidate (its first query); search.list costs 100 quota units each.\nconst cands = $json.candidates;\nif (!cands.length) return [{ json: { stop: $json.dropped.length\n  ? { retryable: true, code: 'no_new_candidates', message: 'every candidate means the same as a known niche' }\n  : { retryable: true, code: 'invalid_output', message: 'the research produced no candidates' } } }];\nreturn cands.slice(0, 8).map((c, i) => ({ json: { query: String(c.search_queries[0]).slice(0, 200), max_results: 5, candidate: i,\n  relevance_language: $('Plan').first().json.variables.language.split('-')[0] } }));"
       },
       "position": [
         1920,
@@ -581,7 +668,7 @@
       "id": "49f47414-86cb-59dc-9d28-a04a6b6f5d5c",
       "name": "Evaluate input",
       "parameters": {
-        "jsCode": "// Web sources keep their s-ids; YouTube videos become y1..; the evaluation must cite them by ID.\nconst research = $('Research').first().json, plan = $('Plan').first().json;\nconst cands = research.result.extracted.candidates;\nconst sources = research.result.sources.map(s => ({ id: s.id, kind: 'web', title: s.title, url: s.url, metrics: {} }));\nlet partial = false, n = 0;\n$input.all().forEach((it, idx) => {\n  const r = it.json, q = $('Queries').all()[idx].json;\n  if (!r.ok) { partial = true; return; }\n  if (r.result.partial) partial = true;\n  for (const v of r.result.items) {\n    n += 1;\n    sources.push({ id: `y${n}`, kind: 'youtube_video', title: v.title, url: `https://www.youtube.com/watch?v=${v.video_id}`,\n      metrics: { query: q.query, candidate: cands[q.candidate].name, view_count: v.view_count, like_count: v.like_count,\n        comment_count: v.comment_count, channel_title: v.channel_title, channel_subscriber_count: v.channel_subscriber_count, published_at: v.published_at } });\n  }\n});\nconst limit = Math.max(plan.limit_usd - Number(research.cost.actual_usd || 0), 0);\nreturn [{ json: { channel_id: plan.channel_id, video_id: null, stage_run_id: null, route: 'default', dry_run: plan.dry_run,\n  prompt_name: 'niche/evaluate', limit_usd: limit, sources, partial,\n  variables: { candidates: JSON.stringify(cands.map(c => ({ name: c.name, summary: c.summary, search_queries: c.search_queries, source_ids: c.source_ids }))),\n    sources: JSON.stringify(sources.map(s => ({ id: s.id, kind: s.kind, title: s.title, url: s.url, metrics: s.metrics }))) } } }];"
+        "jsCode": "// Web sources keep their s-ids; YouTube videos become y1..; the evaluation must cite them by ID.\nconst research = $('Research').first().json, plan = $('Plan').first().json;\nconst cands = $('Candidates').first().json.candidates;\nconst sources = research.result.sources.map(s => ({ id: s.id, kind: 'web', title: s.title, url: s.url, metrics: {} }));\nlet partial = false, n = 0;\n$input.all().forEach((it, idx) => {\n  const r = it.json, q = $('Queries').all()[idx].json;\n  if (!r.ok) { partial = true; return; }\n  if (r.result.partial) partial = true;\n  for (const v of r.result.items) {\n    n += 1;\n    sources.push({ id: `y${n}`, kind: 'youtube_video', title: v.title, url: `https://www.youtube.com/watch?v=${v.video_id}`,\n      metrics: { query: q.query, candidate: cands[q.candidate].name, view_count: v.view_count, like_count: v.like_count,\n        comment_count: v.comment_count, channel_title: v.channel_title, channel_subscriber_count: v.channel_subscriber_count, published_at: v.published_at } });\n  }\n});\nconst limit = Math.max(plan.limit_usd - Number(research.cost.actual_usd || 0), 0);\nreturn [{ json: { channel_id: plan.channel_id, video_id: null, stage_run_id: null, route: 'default', dry_run: plan.dry_run,\n  prompt_name: 'niche/evaluate', limit_usd: limit, sources, partial,\n  variables: { candidates: JSON.stringify(cands.map(c => ({ name: c.name, summary: c.summary, search_queries: c.search_queries, source_ids: c.source_ids }))),\n    sources: JSON.stringify(sources.map(s => ({ id: s.id, kind: s.kind, title: s.title, url: s.url, metrics: s.metrics }))) } } }];"
       },
       "position": [
         2640,
@@ -652,7 +739,7 @@
       "id": "9ec490a4-1110-5337-80d9-8c5b067054bb",
       "name": "Select niches",
       "parameters": {
-        "jsCode": "// AC-101: a niche is saved only when recommended, with >= 3 known evidence sources and >= 3 example topics.\nconst ev = $('Evaluate input').first().json, byId = Object.fromEntries(ev.sources.map(s => [s.id, s]));\nconst saved = [], dropped = [];\nconst keys = ['demand', 'competition', 'opportunity', 'feasibility', 'monetization'];\nfor (const n of ($json.result.json || {}).niches || []) {\n  const evidence = [...new Set(n.evidence_source_ids || [])].filter(id => byId[id]).map(id => byId[id]);\n  const examples = (n.example_topics || []).filter(t => typeof t === 'string' && t.trim());\n  const pillars = (n.content_pillars || []).filter(p => p && /^[a-z0-9_-]+$/.test(p.key || '') && p.name);\n  const scoresOk = keys.every(k => n.scores && n.scores[k] && typeof n.scores[k].score === 'number' && n.scores[k].score >= 0 && n.scores[k].score <= 10 && n.scores[k].rationale);\n  let reason = null;\n  if (!n.recommended) reason = `not recommended (${(n.risk_flags || []).join(', ') || 'evaluation'})`;\n  else if (evidence.length < 3) reason = `only ${evidence.length} evidence sources`;\n  else if (examples.length < 3) reason = `only ${examples.length} example topics`;\n  else if (!scoresOk || !(n.overall_score >= 0 && n.overall_score <= 10)) reason = 'invalid scores';\n  else if (pillars.length < 3 || pillars.length > 7) reason = `${pillars.length} valid content pillars`;\n  if (reason) { dropped.push({ name: n.name, reason }); continue; }\n  // FR-209: up to 5 distinct suggested channel names, 1-100 characters each (none is not a reason to drop).\n  const channelNames = [...new Set((n.channel_names || []).filter(c => typeof c === 'string').map(c => c.trim()).filter(c => c && c.length <= 100))].slice(0, 5);\n  saved.push({ name: String(n.name).trim().slice(0, 200), channel_names: channelNames, scores: n.scores, overall_score: n.overall_score, risk_flags: n.risk_flags || [],\n    content_pillars: pillars, example_topics: examples,\n    evidence: evidence.map(s => ({ url: s.url, title: s.title, source_type: s.kind, metrics: s.metrics })) });\n}\nsaved.sort((a, b) => b.overall_score - a.overall_score);\nconst research = $('Research').first().json, cost = Number(research.cost.actual_usd || 0) + Number($json.cost.actual_usd || 0);\nreturn [{ json: { run_key: $('Begin').first().json.run_key, saved, dropped, partial: ev.partial, cost_usd: Math.round(cost * 10000) / 10000 } }];"
+        "jsCode": "// AC-101: a niche is saved only when recommended, with >= 3 known evidence sources and >= 3 example topics.\nconst ev = $('Evaluate input').first().json, byId = Object.fromEntries(ev.sources.map(s => [s.id, s]));\nconst cn = $('Candidates').first().json;\nconst saved = [], dropped = [...cn.dropped];\nconst keys = ['demand', 'competition', 'opportunity', 'feasibility', 'monetization'];\nfor (const n of ($json.result.json || {}).niches || []) {\n  const evidence = [...new Set(n.evidence_source_ids || [])].filter(id => byId[id]).map(id => byId[id]);\n  const examples = (n.example_topics || []).filter(t => typeof t === 'string' && t.trim());\n  const pillars = (n.content_pillars || []).filter(p => p && /^[a-z0-9_-]+$/.test(p.key || '') && p.name);\n  const scoresOk = keys.every(k => n.scores && n.scores[k] && typeof n.scores[k].score === 'number' && n.scores[k].score >= 0 && n.scores[k].score <= 10 && n.scores[k].rationale);\n  let reason = null;\n  if (!n.recommended) reason = `not recommended (${(n.risk_flags || []).join(', ') || 'evaluation'})`;\n  else if (evidence.length < 3) reason = `only ${evidence.length} evidence sources`;\n  else if (examples.length < 3) reason = `only ${examples.length} example topics`;\n  else if (!scoresOk || !(n.overall_score >= 0 && n.overall_score <= 10)) reason = 'invalid scores';\n  else if (pillars.length < 3 || pillars.length > 7) reason = `${pillars.length} valid content pillars`;\n  if (reason) { dropped.push({ name: n.name, reason }); continue; }\n  // FR-209: up to 5 distinct suggested channel names, 1-100 characters each (none is not a reason to drop).\n  const channelNames = [...new Set((n.channel_names || []).filter(c => typeof c === 'string').map(c => c.trim()).filter(c => c && c.length <= 100))].slice(0, 5);\n  saved.push({ name: String(n.name).trim().slice(0, 200), embedding: cn.vectors[n.name] || cn.vectors[String(n.name).trim()] || null, channel_names: channelNames, scores: n.scores, overall_score: n.overall_score, risk_flags: n.risk_flags || [],\n    content_pillars: pillars, example_topics: examples,\n    evidence: evidence.map(s => ({ url: s.url, title: s.title, source_type: s.kind, metrics: s.metrics })) });\n}\nsaved.sort((a, b) => b.overall_score - a.overall_score);\nconst research = $('Research').first().json, cost = Number(research.cost.actual_usd || 0) + Number($json.cost.actual_usd || 0) + cn.embed_cost_usd;\nreturn [{ json: { run_key: $('Begin').first().json.run_key, saved, dropped, partial: ev.partial, cost_usd: Math.round(cost * 10000) / 10000,\n  embedding_model: cn.embedding_model, semantic_check: cn.semantic_check } }];"
       },
       "position": [
         480,
@@ -676,7 +763,7 @@
         "options": {
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
         },
-        "query": "WITH i AS (SELECT $1::jsonb AS j),\nn AS (SELECT x FROM i, jsonb_array_elements(j -> 'saved') AS x),\nup AS (\n  INSERT INTO niches AS t (name, status, scores, overall_score, risk_flags, content_pillars, example_topics, discovery_run_key,\n                           channel_name_suggestions)\n  SELECT x ->> 'name', 'recommended', x -> 'scores', round((x ->> 'overall_score')::numeric, 2),\n         ARRAY(SELECT jsonb_array_elements_text(x -> 'risk_flags')), x -> 'content_pillars',\n         ARRAY(SELECT jsonb_array_elements_text(x -> 'example_topics')), (SELECT j ->> 'run_key' FROM i),\n         ARRAY(SELECT jsonb_array_elements_text(coalesce(x -> 'channel_names', '[]')))\n    FROM n\n  ON CONFLICT (name) DO UPDATE SET scores = EXCLUDED.scores, overall_score = EXCLUDED.overall_score,\n     risk_flags = EXCLUDED.risk_flags, content_pillars = EXCLUDED.content_pillars,\n     example_topics = EXCLUDED.example_topics, discovery_run_key = EXCLUDED.discovery_run_key,\n     channel_name_suggestions = EXCLUDED.channel_name_suggestions\n   WHERE t.status = 'recommended'\n  RETURNING t.id, t.name),\nev AS (\n  INSERT INTO niche_evidence AS e (niche_id, url, title, source_type, metrics, retrieved_at)\n  SELECT up.id, s ->> 'url', s ->> 'title', s ->> 'source_type', coalesce(s -> 'metrics', '{}'), now()\n    FROM up JOIN n ON n.x ->> 'name' = up.name, jsonb_array_elements(n.x -> 'evidence') AS s\n  ON CONFLICT (niche_id, url) DO UPDATE SET title = EXCLUDED.title, metrics = EXCLUDED.metrics, retrieved_at = EXCLUDED.retrieved_at\n  RETURNING 1),\ndone AS (\n  SELECT log_event('info', 'niche_discovery_completed', NULL, NULL, NULL,\n           format('Niche discovery %s: %s recommended, %s dropped%s', j ->> 'run_key', (SELECT count(*) FROM up),\n                  jsonb_array_length(j -> 'dropped'), CASE WHEN (j ->> 'partial')::boolean THEN ' (partial: YouTube statistics missing)' ELSE '' END),\n           jsonb_build_object('run_key', j ->> 'run_key', 'saved', (SELECT coalesce(jsonb_agg(up.name), '[]') FROM up),\n             'unchanged', (SELECT coalesce(jsonb_agg(x ->> 'name'), '[]') FROM n WHERE x ->> 'name' NOT IN (SELECT name FROM up)),\n             'dropped', j -> 'dropped', 'partial', (j ->> 'partial')::boolean, 'cost_usd', (j ->> 'cost_usd')::numeric,\n             'evidence_rows', (SELECT count(*) FROM ev))) AS event_id\n    FROM i)\nSELECT (SELECT event_id FROM done) AS event_id, (SELECT coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', name)), '[]') FROM up) AS saved;"
+        "query": "WITH i AS (SELECT $1::jsonb AS j),\nn AS (SELECT x FROM i, jsonb_array_elements(j -> 'saved') AS x),\nup AS (\n  INSERT INTO niches AS t (name, status, scores, overall_score, risk_flags, content_pillars, example_topics, discovery_run_key,\n                           channel_name_suggestions, embedding, embedding_model)\n  SELECT x ->> 'name', 'recommended', x -> 'scores', round((x ->> 'overall_score')::numeric, 2),\n         ARRAY(SELECT jsonb_array_elements_text(x -> 'risk_flags')), x -> 'content_pillars',\n         ARRAY(SELECT jsonb_array_elements_text(x -> 'example_topics')), (SELECT j ->> 'run_key' FROM i),\n         ARRAY(SELECT jsonb_array_elements_text(coalesce(x -> 'channel_names', '[]'))),\n         CASE WHEN jsonb_typeof(x -> 'embedding') = 'array' THEN (x ->> 'embedding')::vector END,\n         CASE WHEN jsonb_typeof(x -> 'embedding') = 'array' THEN (SELECT j ->> 'embedding_model' FROM i) END\n    FROM n\n  ON CONFLICT (name) DO UPDATE SET scores = EXCLUDED.scores, overall_score = EXCLUDED.overall_score,\n     risk_flags = EXCLUDED.risk_flags, content_pillars = EXCLUDED.content_pillars,\n     example_topics = EXCLUDED.example_topics, discovery_run_key = EXCLUDED.discovery_run_key,\n     channel_name_suggestions = EXCLUDED.channel_name_suggestions,\n     embedding = coalesce(EXCLUDED.embedding, t.embedding),\n     embedding_model = CASE WHEN EXCLUDED.embedding IS NOT NULL THEN EXCLUDED.embedding_model ELSE t.embedding_model END\n   WHERE t.status = 'recommended'\n  RETURNING t.id, t.name),\nev AS (\n  INSERT INTO niche_evidence AS e (niche_id, url, title, source_type, metrics, retrieved_at)\n  SELECT up.id, s ->> 'url', s ->> 'title', s ->> 'source_type', coalesce(s -> 'metrics', '{}'), now()\n    FROM up JOIN n ON n.x ->> 'name' = up.name, jsonb_array_elements(n.x -> 'evidence') AS s\n  ON CONFLICT (niche_id, url) DO UPDATE SET title = EXCLUDED.title, metrics = EXCLUDED.metrics, retrieved_at = EXCLUDED.retrieved_at\n  RETURNING 1),\ndone AS (\n  SELECT log_event('info', 'niche_discovery_completed', NULL, NULL, NULL,\n           format('Niche discovery %s: %s recommended, %s dropped%s', j ->> 'run_key', (SELECT count(*) FROM up),\n                  jsonb_array_length(j -> 'dropped'), CASE WHEN (j ->> 'partial')::boolean THEN ' (partial: YouTube statistics missing)' ELSE '' END),\n           jsonb_build_object('run_key', j ->> 'run_key', 'saved', (SELECT coalesce(jsonb_agg(up.name), '[]') FROM up),\n             'unchanged', (SELECT coalesce(jsonb_agg(x ->> 'name'), '[]') FROM n WHERE x ->> 'name' NOT IN (SELECT name FROM up)),\n             'dropped', j -> 'dropped', 'partial', (j ->> 'partial')::boolean, 'cost_usd', (j ->> 'cost_usd')::numeric, 'semantic_check', j ->> 'semantic_check',\n             'evidence_rows', (SELECT count(*) FROM ev))) AS event_id\n    FROM i)\nSELECT (SELECT event_id FROM done) AS event_id, (SELECT coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', name)), '[]') FROM up) AS saved;"
       },
       "position": [
         720,
@@ -867,6 +954,149 @@
       ],
       "type": "n8n-nodes-base.code",
       "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "// FR-111: the candidate names, and the known niches without a vector of the active embedding model, in one call.\nconst r = $json, b = $('Begin').first().json, plan = $('Plan').first().json;\nconst cands = ((r.result.extracted || {}).candidates || []).filter(c => c && c.name && Array.isArray(c.search_queries) && c.search_queries.length).slice(0, 8);\nconst backfill = cands.length ? (b.backfill || []).slice(0, 64 - cands.length) : [];\nreturn [{ json: { channel_id: plan.channel_id, video_id: null, stage_run_id: null, dry_run: plan.dry_run, input_type: 'document',\n  texts: [...cands, ...backfill].map(x => String(x.name).slice(0, 8000)), candidates: cands, backfill } }];"
+      },
+      "name": "Embed input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        400
+      ],
+      "id": "34e1eaa7-18dd-5ca9-ae8a-6d4f8570fc6b"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b4c70a20-ec17-5add-b2f5-888dd75f267d",
+              "leftValue": "={{ $json.texts.length > 0 }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "name": "Embed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        400
+      ],
+      "id": "27b495bb-e866-59cc-adf9-28738613204f"
+    },
+    {
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CapEmbed00000001"
+        }
+      },
+      "name": "Embed",
+      "onError": "continueRegularOutput",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        400
+      ],
+      "id": "7dafca86-b158-5c10-8b62-705a80cebad0"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cc42d9f9-67f6-589b-8cc9-cfcea3cafc8e",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "name": "Embedded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        400
+      ],
+      "id": "f01ad64a-5093-57ea-b556-7b2e60ff6f89"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- FR-111: stores the vectors of known niches that had none of this model, then finds the nearest known niche for\n-- every candidate (cosine similarity of name embeddings; only vectors of the same model are compared).\nWITH i AS (SELECT $1::jsonb AS j),\nbf AS (SELECT (b ->> 'id')::bigint AS id, (b ->> 'embedding')::vector AS emb FROM i, jsonb_array_elements(j -> 'backfill') b),\nstored AS (UPDATE niches n SET embedding = bf.emb, embedding_model = (SELECT j ->> 'model' FROM i) FROM bf WHERE n.id = bf.id RETURNING n.id),\nknown AS (\n  SELECT n.name, n.status::text AS status,\n         coalesce(bf.emb, CASE WHEN n.embedding_model = (SELECT j ->> 'model' FROM i) THEN n.embedding END) AS emb\n    FROM niches n LEFT JOIN bf ON bf.id = n.id),\nc AS (SELECT (ord - 1)::int AS idx, e::text::vector AS emb FROM i, jsonb_array_elements(j -> 'candidates') WITH ORDINALITY AS x(e, ord))\nSELECT (SELECT count(*) FROM stored) AS backfilled, (setting('semantic_similarity_threshold') #>> '{}')::numeric AS threshold,\n       coalesce(jsonb_agg(jsonb_build_object('idx', c.idx, 'niche', m.name, 'status', m.status, 'similarity', round(m.sim::numeric, 3))\n                ORDER BY c.idx) FILTER (WHERE m.name IS NOT NULL), '[]') AS matches\n  FROM c LEFT JOIN LATERAL (\n    SELECT k.name, k.status, 1 - (k.emb <=> c.emb) AS sim FROM known k WHERE k.emb IS NOT NULL ORDER BY k.emb <=> c.emb LIMIT 1) m ON true;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ model: $json.model, candidates: $json.result.embeddings.slice(0, $('Embed input').first().json.candidates.length), backfill: $('Embed input').first().json.backfill.map((b, k) => ({ id: b.id, embedding: $json.result.embeddings[$('Embed input').first().json.candidates.length + k] })) }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "name": "Same meaning",
+      "onError": "continueErrorOutput",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1440,
+        400
+      ],
+      "id": "b793c060-ea85-5a5d-aa0b-66a7b1b0dcc1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// FR-111: a candidate that means the same as a known niche (cosine similarity of the name embeddings >=\n// settings.semantic_similarity_threshold) is dropped before the YouTube searches and the evaluation, unless it is a\n// recommended niche of the same name, which discovery refreshes. Without an embedding provider nothing is dropped.\nconst ei = $('Embed input').first().json, cands = ei.candidates;\nlet emb = null, sem = null;\ntry { emb = $('Embed').first().json; } catch (e) { emb = null; }\nif (emb && emb.ok) { try { sem = $('Same meaning').first().json; } catch (e) { sem = null; } }\nconst kept = [], dropped = [], vectors = {};\ncands.forEach((c, i) => {\n  const m = sem ? (sem.matches || []).find(x => x.idx === i) : null;\n  const refresh = m && m.status === 'recommended' && m.niche.trim().toLowerCase() === String(c.name).trim().toLowerCase();\n  if (m && m.similarity >= Number(sem.threshold) && !refresh) {\n    dropped.push({ name: c.name, reason: `means the same as the known niche \"${m.niche}\" (similarity ${m.similarity})` });\n    return;\n  }\n  if (sem) vectors[c.name] = emb.result.embeddings[i];\n  kept.push(c);\n});\nconst check = sem ? 'done' : !cands.length ? 'skipped: no candidates' : `skipped: ${(emb && emb.error && emb.error.code) || 'not_embedded'}`;\nreturn [{ json: { candidates: kept, dropped, semantic_check: check, vectors, embedding_model: sem ? emb.model : null,\n  embed_cost_usd: emb && emb.cost ? Number(emb.cost.actual_usd || 0) : 0 } }];"
+      },
+      "name": "Candidates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        400
+      ],
+      "id": "6deae82f-2438-5778-a234-b1b391529420"
     }
   ],
   "settings": {

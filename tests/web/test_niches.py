@@ -12,6 +12,7 @@ import json
 import re
 import urllib.error
 import urllib.request
+import time
 import uuid
 
 import pytest
@@ -256,3 +257,56 @@ def test_recommended_niche_page_offers_the_suggested_names(h, client):
     h.exec(f"UPDATE niches SET channel_name_suggestions = '{{\"Kitchen Physics\",\"Why Food Works\"}}' WHERE id = {n};")
     html = client.get(f"/niches/{n}").text
     assert 'data-testid="channel-name-suggestions"' in html and "Why Food Works" in html
+
+
+def test_approved_niche_page_shows_only_the_approved_channel_name(h, client):
+    """Once a name is approved the facts show it alone; the other suggestions are only in the folded change form."""
+    n = recommended(h)
+    tag = uuid.uuid4().hex[:6]
+    h.exec(f"UPDATE niches SET channel_name_suggestions = '{{\"Kitchen Physics {tag}\",\"Why Food Works {tag}\"}}' WHERE id = {n};")
+    assert web_decision(client, {"subject_type": "niche", "subject_id": n, "decision": "approve",
+                                 "channel_name": f"Kitchen Physics {tag}"})[0] == 200
+    html = client.get(f"/niches/{n}").text
+    assert 'data-testid="channel-name-suggestions"' not in html
+    assert 'data-testid="approved-channel-name"' in html and f"Kitchen Physics {tag}" in html
+    assert 'data-testid="change-channel-name"' in html and 'data-testid="change-channel-name" open' not in html
+
+# ---- more channel names on request (FR-209) ----------------------------------------------------
+def name_request_event(h: Harness, run_key: str, timeout: float = 60) -> dict | None:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        rows = h.q(f"""SELECT type, data FROM events WHERE type IN ('niche_channel_names_suggested', 'niche_channel_names_failed')
+                          AND data ->> 'run_key' = '{run_key}'""")
+        if rows:
+            return rows[0]
+        time.sleep(1)
+    return None
+
+
+def test_more_channel_names_are_suggested_on_request(h, client):
+    n = recommended(h)
+    h.exec(f"UPDATE niches SET channel_name_suggestions = '{{\"Mock Lore Lab\"}}' WHERE id = {n};")
+    r = client.post("/api/actions", {"action": "suggest_channel_names", "subject_id": n})
+    assert r.status == 202 and r.json()["ok"] is True, r.text
+    ev = name_request_event(h, r.json()["run_key"])
+    assert ev and ev["type"] == "niche_channel_names_suggested", ev
+    suggestions = h.q(f"SELECT channel_name_suggestions AS s FROM niches WHERE id = {n}")[0]["s"]
+    assert "Mock Lore Lab" not in ev["data"]["added"] and len(ev["data"]["added"]) == 4  # the fixture's repeat is dropped
+    assert suggestions[:4] == ev["data"]["added"] and suggestions[-1] == "Mock Lore Lab"
+    assert 'data-state="done"' in client.get(f"/niches/{n}").text
+
+
+def test_one_name_request_per_niche_at_a_time(h, client):
+    n = recommended(h)
+    h.exec(f"""SELECT log_event('info', 'niche_channel_names_started', NULL, NULL, NULL, 'test',
+                                jsonb_build_object('run_key', 'cn-test-{n}', 'niche_id', {n}));""")
+    r = client.post("/api/actions", {"action": "suggest_channel_names", "subject_id": n})
+    assert r.status == 409 and r.json()["code"] == "names_running", r.text
+    assert 'data-state="running"' in client.get(f"/niches/{n}").text
+
+
+def test_names_are_not_requested_for_a_decided_niche(h, client):
+    n = recommended(h)
+    h.exec(f"UPDATE niches SET status = 'rejected' WHERE id = {n};")
+    r = client.post("/api/actions", {"action": "suggest_channel_names", "subject_id": n})
+    assert r.status == 409 and r.json()["code"] == "not_pending", r.text

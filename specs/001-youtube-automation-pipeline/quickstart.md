@@ -22,7 +22,8 @@ cp .env.example .env
 ```
 
 Edit `.env`: set `N8N_ENCRYPTION_KEY` (long random value, also saved in a password manager),
-database passwords, and `TZ`/`GENERIC_TIMEZONE` to the Operator's timezone.
+and database passwords. The time zone is not set here: after the first start set `timezone` on the
+web Settings page (General); everything follows it.
 
 ```bash
 docker compose up -d

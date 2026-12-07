@@ -692,7 +692,7 @@
       "id": "2a92946a-b08a-5d4d-84ce-dd71a23155db",
       "name": "Judge input",
       "parameters": {
-        "jsCode": "const v = $('Validate input').first().json;\nconst pillars = new Set(($('Load').first().json.content_pillars || []).map(p => p.key));\nconst rows = $input.all().map(i => i.json).filter(r => r.candidate);\nconst judge = rows.filter(r => r.verdict === 'judge' && pillars.has(r.candidate.pillar_key)).slice(0, 3);\nif (!judge.length) return [{ json: { none: true } }];\nreturn judge.map(r => ({ json: { channel_id: v.channel_id, video_id: v.video_id, stage_run_id: v.stage_run_id, route: 'topic_select',\n  dry_run: v.dry_run, prompt_name: 'topic/duplicate_judge', ord: r.ord,\n  variables: { candidate: `${r.candidate.title}\\n${r.candidate.summary}`, existing: `- ${r.nearest}` } } }));"
+        "jsCode": "const v = $('Validate input').first().json;\nconst pillars = new Set(($('Load').first().json.content_pillars || []).map(p => p.key));\nconst rows = $input.all().map(i => i.json).filter(r => r.candidate);\nconst judge = rows.filter(r => r.verdict === 'judge' && pillars.has(r.candidate.pillar_key)).slice(0, 3);\nif (!judge.length) return [{ json: { none: true } }];\nreturn judge.map(r => ({ json: { channel_id: v.channel_id, video_id: v.video_id, stage_run_id: v.stage_run_id, route: 'topic_select',\n  dry_run: v.dry_run, prompt_name: 'topic/duplicate_judge', max_output_tokens: 2000, ord: r.ord,\n  variables: { candidate: `${r.candidate.title}\\n${r.candidate.summary}`, existing: `- ${r.nearest}` } } }));"
       },
       "position": [
         2160,

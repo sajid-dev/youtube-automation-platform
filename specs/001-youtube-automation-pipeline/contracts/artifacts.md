@@ -17,7 +17,8 @@ Every file below lives in the video's folder unless stated. JSON files carry `sc
 }
 ```
 
-Rule: `independent_domains` ≥ 2 (BR-104).
+Rule: `independent_domains` ≥ 2 (BR-104). A source reused from the channel's earlier research
+(FR-112) has `"reused": true`; it is listed only when the new research cites it.
 
 ## `script.md`
 

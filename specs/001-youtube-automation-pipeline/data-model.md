@@ -74,7 +74,8 @@ page) or seeds.
 | `value` | jsonb not null | validated by a CHECK per known key (e.g. caps > 0; per-video caps ≤ 10 and daily cap ≤ 30, the approved maximums) |
 | `updated_at` | timestamptz | |
 
-Seeded keys (defaults): `timezone` (Operator's, required at install), `operator_name` (reviewer
+Seeded keys (defaults): `timezone` (Operator's, required at install; the one time zone, set on the web
+Settings page, FR-1718), `operator_name` (reviewer
 name recorded on approvals, set at install), `notify_email` (notification recipient and sender, set
 at install), `daily_start_time`
 `"06:00"`, `daily_total` 3, `daily_mix` `{"short":2,"long":1}`, `cap_per_video_usd`
@@ -188,7 +189,7 @@ together).
 | `example_topics` | text[] not null | ≥ 3 |
 | `discovery_run_key` | text not null | groups one discovery run |
 | `approved_at` | timestamptz null | set from approval |
-| `channel_name_suggestions` | text[] not null default `{}` | 0–5 names from discovery (`niche/evaluate.v2`); FR-209 |
+| `channel_name_suggestions` | text[] not null default `{}` | 0–10 names, newest first: from discovery (`niche/evaluate.v2`) and from requests for more (`niche/channel_names.v1`, `save_niche_channel_names()`); FR-209 |
 | `channel_name` | text null | 1–100 characters; set when the niche is approved (or later with `set_niche_channel_name()`); the onboarded channel's default display name (FR-209) |
 
 Channel names (migration `20261206000020`): `channel_slug(name)` gives the slug a name produces
@@ -198,6 +199,11 @@ the onboarding form use the same rule). `niche_channel_name_problem(niche, name)
 channel, the name 1–100 characters with a letter or digit, and neither its slug nor its Drive folder
 name (`drive_name`) may belong to a channel or another niche's `channel_name` (`409 name_taken`).
 `set_niche_channel_name(niche, name, execution_id)` applies it and logs an `operator_action` event.
+
+Niche embeddings (migration `20261207000023`, FR-111): `embedding vector(1024)` and `embedding_model`,
+the vector of the niche's name. `main-niche-discovery` fills them for saved niches and for known
+niches without a vector of the active embedding model, and compares candidates only with vectors of
+the same model.
 
 ### `niche_evidence`
 
@@ -565,6 +571,19 @@ Setting `backup_requested_at` (timestamp string or null). Function
 `scheduler_enabled`; bulk retry and abandon call `operator_recover()` per video) and the event for
 each. The backup service logs `backup_done` and `backup_failed` events.
 
+## One time zone (2026-12-06)
+
+`settings.timezone` is the only time zone (FR-1718); the containers and the database sessions run in UTC
+(Postgres starts with `timezone=UTC`), so a timestamp written as text without `AT TIME ZONE` is in UTC.
+The YouTube quota day keeps Google's reset zone (`provider_quotas.reset_timezone`, America/Los_Angeles).
+
+- `local_now()` → timestamp: the current time in `settings.timezone` (`timezone_missing` while unset).
+- `schedule_runs` (`job` text matching `^[a-z0-9_]+$`, `local_day` date, `claimed_at` timestamptz;
+  primary key `(job, local_day)`): the local days on which a daily job ran.
+- `claim_daily_run(job, at time)` → boolean: true once per local day, the first time it is asked at
+  or after `at` local time; false before, after the claim, and while the time zone is unset. Used by
+  `ops-auth-health` (`auth_health`, 05:00) and `ops-daily-summary` (`daily_summary`, 23:55).
+
 ## Topic embeddings (2026-12-06)
 
 Migration `20261206000017_topic_embeddings.sql`; tests in `tests/db/test_embeddings.py`. Extension
@@ -574,6 +593,24 @@ otherwise). `topics` gains `embedding vector(1024)` and `embedding_model`, with 
 `provider_configs.capability` gains `embedding` (mock, `voyage` and — migration `20261206000018` — `openai` rows, inactive);
 `provider_pricing.unit` gains `embed_mtok` (USD per million tokens). Setting
 `semantic_similarity_threshold` 0.88 (0.5–0.99).
+
+## Lower AI cost (2026-12-07)
+
+Migration `20261207000023_cost_routes_research_memory.sql` (Operator decision 2026-12-07; FR-111,
+FR-112, FR-1410); tests in `tests/db/test_research_memory.py`.
+
+- Prices for `claude-sonnet-5-5` ($2 / $10 per million tokens, cache read $0.10, cache write $2.50,
+  web search $10 per 1,000) and `claude-haiku-5-5` ($0.10 / $0.50; no cache price, as these calls set
+  no cache breakpoint).
+- `provider_configs`: the default `web_research` route uses `claude-sonnet-5-5`; a new `llm` route
+  `extract` uses `claude-haiku-5-5` with `{"effort": "low", "max_tokens": 8000}` (routes without
+  their own row fall back to `default`, so the test seed's mock rows still answer).
+- `niches.embedding`, `niches.embedding_model` (see `niches`).
+- `research_memory(video)` → jsonb array of at most 3 `{video_id, title, similarity, summary,
+  key_facts, sources}`: succeeded `research` stage runs of the same channel in the last 365 days
+  whose topic embedding (same model) has cosine similarity ≥ 0.75 with the video's topic, most
+  similar first; empty when the topic has no embedding or the niche is flagged `fast_changing`.
+- `settings.prompt_versions` `research/notes` → 2 (adds `{{prior_research}}`).
 
 ## Validation rules from the spec (where enforced)
 
