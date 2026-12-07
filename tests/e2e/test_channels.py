@@ -197,6 +197,34 @@ def test_onboard_wrong_youtube_id_is_not_activated(h):
     assert status(h, ch) == {"status": "onboarding", "last_auth_ok": False, "checked": True}
 
 
+def test_onboard_uses_the_niche_channel_name(h):
+    """FR-209: empty display name and slug come from the niche's chosen channel name."""
+    n = h.niche()
+    tag = uuid.uuid4().hex[:8]
+    h.exec(f"UPDATE niches SET channel_name = 'Myth Tellers {tag}' WHERE id = {n};")
+    r = onboard(h, n, display_name="", slug="")
+    out = r["out"]
+    assert out["ok"] is True and out["slug"] == f"myth-tellers-{tag}", out
+    row = h.q(f"SELECT display_name, credential_ref FROM channels WHERE id = {out['channel_id']}")[0]
+    assert row == {"display_name": f"Myth Tellers {tag}", "credential_ref": f"youtube-myth-tellers-{tag}"}
+    assert f"Channels/Myth-Tellers-{tag}" in out["drive_folders"]
+
+
+def test_onboard_typed_name_overrides_the_niche_channel_name(h):
+    n = h.niche()
+    tag = uuid.uuid4().hex[:8]
+    h.exec(f"UPDATE niches SET channel_name = 'Chosen {tag}' WHERE id = {n};")
+    out = onboard(h, n, display_name=f"Typed {tag}", slug="")["out"]
+    assert out["ok"] is True and out["slug"] == f"typed-{tag}", out
+
+
+def test_onboard_without_any_channel_name_is_refused(h):
+    n = h.niche()
+    r = onboard(h, n, display_name="", slug="")
+    assert_error(r["out"], "invalid_input", retryable=False)
+    assert h.val(f"SELECT count(*) FROM channels WHERE niche_id = {n}") == 0
+
+
 def test_onboard_unapproved_niche_is_refused(h):
     n = h.niche(approved=False)
     r = onboard(h, n)

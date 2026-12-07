@@ -18,7 +18,7 @@ const { Nav, NAV_ITEMS, isCurrent, visibleNavItems } = await import("@/component
 describe("navigation", () => {
   it("lists every section in the agreed order", () => {
     expect(NAV_ITEMS.map((i) => i.label)).toEqual([
-      "Overview", "Review", "Videos", "Monitor", "Channels", "Niches", "Topics", "Trends", "Events", "Operations", "Settings",
+      "Overview", "Review", "Videos", "Monitor", "Channels", "Niches", "Topics", "Trends", "Events", "Setup", "Operations", "Settings",
     ]);
   });
 

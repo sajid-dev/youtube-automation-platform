@@ -21,6 +21,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/topics", label: "Topics", built: true, icon: "topics", tone: "teal", group: "Content" },
   { href: "/trends", label: "Trends", built: true, icon: "trends", tone: "blue", group: "Insights" },
   { href: "/events", label: "Events", built: true, icon: "events", tone: "amber", group: "Insights" },
+  { href: "/setup", label: "Setup", built: true, icon: "setup", tone: "green", group: "System" },
   { href: "/operations", label: "Operations", built: true, icon: "operations", tone: "purple", group: "System" },
   { href: "/settings", label: "Settings", built: true, icon: "settings", tone: "teal", group: "System" },
 ];

@@ -11,6 +11,7 @@ describe("decision body (review-webhooks.md)", () => {
     expect(DecisionBody.safeParse({ ...video, decision: "approve_publish_at", publish_at: "2026-12-05T18:00" }).success).toBe(true);
     expect(DecisionBody.safeParse({ ...video, decision: "reject", reason: "Wrong facts" }).success).toBe(true);
     expect(DecisionBody.safeParse({ subject_type: "niche", subject_id: 3, decision: "approve" }).success).toBe(true);
+    expect(DecisionBody.safeParse({ subject_type: "niche", subject_id: 3, decision: "approve", channel_name: "Kitchen Physics" }).success).toBe(true);
   });
 
   it.each<[unknown, string]>([
@@ -24,6 +25,10 @@ describe("decision body (review-webhooks.md)", () => {
     [{ ...video, decision: "approve_publish_now", extra: 1 }, "unknown field"],
     [{ subject_type: "niche", subject_id: 3, decision: "reject" }, "niche reject without reason"],
     [{ subject_type: "user", subject_id: 3, decision: "approve" }, "unknown subject"],
+    [{ subject_type: "niche", subject_id: 3, decision: "reject", reason: "not now", channel_name: "X" }, "channel name on a rejection"],
+    [{ subject_type: "channel_link", subject_id: 3, decision: "approve", channel_name: "X" }, "channel name on a link"],
+    [{ subject_type: "niche", subject_id: 3, decision: "approve", channel_name: "!!!" }, "channel name without letters"],
+    [{ subject_type: "niche", subject_id: 3, decision: "approve", channel_name: "x".repeat(101) }, "channel name too long"],
   ])("rejects %j (%s)", (body: unknown) => {
     expect(DecisionBody.safeParse(body).success).toBe(false);
   });
@@ -36,11 +41,13 @@ describe("action body", () => {
       { action: "run_niche_discovery" }, { action: "verify_channel", subject_id: 2 },
       { action: "pause_channel", subject_id: 2 }, { action: "resume_channel", subject_id: 2 },
       { action: "produce_now", subject_id: 2, format: "short" },
+      { action: "set_channel_name", subject_id: 4, channel_name: "Kitchen Physics" },
     ]) expect(ActionBody.safeParse(body).success).toBe(true);
   });
   it("rejects unknown actions and missing fields", () => {
     for (const body of [{ action: "delete_everything" }, { action: "produce_now", subject_id: 2 },
-      { action: "retry_video" }, { action: "run_niche_discovery", subject_id: 1 }, null, "x"]) {
+      { action: "retry_video" }, { action: "run_niche_discovery", subject_id: 1 },
+      { action: "set_channel_name", subject_id: 4 }, { action: "set_channel_name", subject_id: 4, channel_name: " " }, null, "x"]) {
       expect(ActionBody.safeParse(body).success).toBe(false);
     }
   });

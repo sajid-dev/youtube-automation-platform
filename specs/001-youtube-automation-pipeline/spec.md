@@ -60,6 +60,24 @@ file disagree, that file wins; contradictions found while writing this spec are 
   and quotas. Provider API keys and OAuth tokens are still entered only in n8n credentials, never
   in the web application.
 
+### Operator decision 2026-12-06 (channel names per niche)
+
+- Approved decision (not a clarification question): niche discovery suggests 3 to 5 channel names
+  for every recommended niche. The Operator picks one of them, or types another, when approving the
+  niche, and may change it until a channel is registered for the niche. Channel onboarding uses the
+  chosen name as the channel's display name and derives the slug from it unless the Operator types
+  other values in the onboarding form (FR-209).
+
+### Operator decision 2026-12-06 (setup guide in the web application)
+
+- Approved decision (not a clarification question): the web application gets a Setup page that
+  shows the nine runbooks of `docs/runbooks` as tabs in the order an installation needs them
+  (installation, web application, Google and channels, provider keys, prices and quotas, start and
+  stop, backups, failure recovery, credential rotation). The runbook files stay the source and are
+  shown unchanged. Each tab adds the checks the stack can see for itself, each linking to the page
+  where that step is done. Steps outside the stack (Google Cloud, n8n credentials, Docker) are still
+  done by following the runbook (FR-1717).
+
 ## User Scenarios & Testing *(mandatory)*
 
 **Actor**: the **Operator** — the single person who installs and runs the system, approves niches
@@ -241,6 +259,10 @@ production.
 3. **Given** an approved niche needs a new channel, **When** the Operator follows the onboarding
    procedure, **Then** the channel is registered with its YouTube channel ID, its own credential
    reference, and its own Drive folder tree, and becomes eligible after authorization is verified.
+4. **Given** a recommended niche with suggested channel names, **When** the Operator approves it
+   with one of the names or a typed one, **Then** the niche keeps that channel name, the name can
+   change until a channel is registered for the niche, and onboarding without a typed display name
+   registers the channel under that name and its slug.
 
 ---
 
@@ -365,7 +387,7 @@ feature 1, and so on). Business rules are BR-xxx and acceptance criteria AC-xxx.
 **Inputs**: discovery request (on demand or scheduled); available research sources; existing
 niches, channels, and content history; approved budget.
 **Outputs**: ranked niche recommendations with scores, rationale, content pillars, example topics,
-and evidence; per-video selected topic with collected research sources (`research_sources.json`).
+suggested channel names, and evidence; per-video selected topic with collected research sources (`research_sources.json`).
 
 **Functional requirements**
 
@@ -441,6 +463,11 @@ tree, and settings; eligibility status.
   each daily plan; an expired or revoked authorization makes the channel ineligible and notifies
   the Operator with the re-authorization steps.
 - **FR-208**: The Operator MUST be able to pause and resume a channel.
+- **FR-209**: System MUST suggest 3 to 5 channel names for each recommended niche, let the Operator
+  choose one of them or type another when approving the niche and change it until a channel is
+  registered for the niche, refuse a name whose slug or Drive folder name is already used by a
+  channel or by another niche's chosen name, and use the chosen name as the display name (and the
+  source of the slug) of the channel onboarded for the niche unless the Operator types other values.
 
 **Business rules**
 
@@ -1041,6 +1068,13 @@ requests passed to the orchestrator.
 - **FR-1716**: The web application MUST provide sidebar navigation, a light and a dark theme,
   automatic refresh of live pages that the Operator can pause, and search and paging on the video,
   topic and event lists, including an event log filtered by type, level and channel.
+- **FR-1717**: A Setup page MUST show the runbooks of `docs/runbooks`, unchanged and read only, one
+  tab per runbook in installation order, and per tab the live checks the stack can see (services
+  answering, general settings, YouTube quotas confirmed, approved niches with a channel name,
+  channels registered and verified, an active provider per capability, a price for every active
+  paid model, production, disk space, backups, stopped videos, recent errors, undelivered
+  notifications and channel authorizations), each linking to the page where the step is done.
+  Links between runbooks open their tab; the page changes nothing.
 
 **Business rules**
 
@@ -1075,7 +1109,7 @@ version); repeated failed sign-ins (slowed down and logged).
 ### Key Entities *(include if feature involves data)*
 
 - **Niche**: a content area; status (recommended, approved, rejected, retired), scores, rationale,
-  content pillars, evidence.
+  content pillars, evidence, suggested channel names and the chosen channel name.
 - **Niche Evidence**: a source reference supporting a niche recommendation (link, summary,
   retrieval date).
 - **Channel**: a YouTube channel; YouTube channel ID, credential reference, linked niche, settings,
@@ -1204,7 +1238,7 @@ These have working defaults in this spec; confirm or change them with `/speckit-
 | 1. Objective (end-to-end, local Docker, maintainable, cost control) | F1–F16, US1–US7 |
 | 2. Approved configuration | Approved Configuration table; FR-301–302, FR-401–402, FR-701, FR-1402 |
 | 3A. Niche discovery and research | F1 (FR-101–110), FR-1201 |
-| 3B. Multiple channels | F2 (FR-201–208), BR-201 |
+| 3B. Multiple channels | F2 (FR-201–209), BR-201 |
 | 3C. Daily production | F3 (FR-301–307), FR-109 |
 | 3D. Pipeline stages 1–17 | FR-404; F1, F5–F10, F12, F13 |
 | 3D. Replaceable providers, ElevenLabs first | FR-605, FR-701–702 |
@@ -1214,4 +1248,4 @@ These have working defaults in this spec; confirm or change them with `/speckit-
 | 3H. Reliability, security, quality | F10, F15, F16, FR-205, FR-207, FR-1204, BR-1301 |
 | 4. Workflow principles | Approved Configuration; FR-901, FR-1105, BR-1101, F12 |
 | 5. Scope boundaries | Out of Scope; Assumptions |
-| Next.js Web Application — Approved Architecture Update | Architecture update 2026-12-02; US8; F17 (FR-1701–1711); FR-1203; FR-1505 |
+| Next.js Web Application — Approved Architecture Update | Architecture update 2026-12-02; US8; F17 (FR-1701–1711, FR-1717); FR-1203; FR-1505 |

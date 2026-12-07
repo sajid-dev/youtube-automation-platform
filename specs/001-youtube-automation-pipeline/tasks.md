@@ -1291,6 +1291,41 @@ when its wording differs, and topic selection still works without an embedding p
 
 ---
 
+## Phase 10: Channel names per niche (Operator decision 2026-12-06)
+
+**Checkpoint**: discovery stores suggested channel names; approving a niche on the web stores the
+chosen name; onboarding without a typed display name registers the channel under that name.
+
+- [ ] T142 Add the channel name columns and functions in db/migrations/20261206000020_niche_channel_names.sql
+  - Do: data-model.md `niches` (FR-209); `niche/evaluate` version 2 in `settings.prompt_versions`.
+  - Verify: tests/web/test_niches.py, tests/e2e/test_channels.py, tests/db/test_migrations.py.
+- [ ] T143 Suggest channel names in niche discovery: prompts/niche/evaluate.v2.md and its schema, fixtures/llm/niche/evaluate.json, workflows/main/main-niche-discovery.json
+  - Verify: tests/e2e/test_niche_discovery.py, tests/lint.
+- [ ] T144 Take the channel name with a niche approval and add the `set_channel_name` action in workflows/ui/ui-review-decision.json; use the niche's name in workflows/ui/ui-channel-onboarding.json
+  - Do: contracts/review-webhooks.md; onboarding fields Display name and Channel slug become optional.
+  - Verify: tests/web/test_niches.py, tests/e2e/test_channels.py.
+- [ ] T145 Choose and change the channel name in the web application: web/src/components/channel-name-picker.tsx, channel-name-form.tsx, decision-buttons.tsx, web/src/app/niches/, web/src/app/review/page.tsx, web/src/server/schemas.ts
+  - Do: contracts/web-app.md `/niches`; slug preview matches `channel_slug()` (web/src/lib/channel-name.ts).
+  - Verify: web/tests/schemas.test.ts, web/tests/channel-name.test.ts, tests/web/test_niches.py.
+
+---
+
+## Phase 11: Setup guide in the web application (Operator decision 2026-12-06)
+
+**Checkpoint**: /setup shows the nine runbooks as tabs in installation order, unchanged, each with
+live checks that link to the page doing the step.
+
+- [ ] T146 Add the Setup page: web/src/app/setup/page.tsx, web/src/lib/setup-docs.ts, web/src/server/queries/setup.ts, web/src/components/markdown.tsx, code-block.tsx, the Setup nav item; `DOCS_DIR` in web/src/server/config.ts and the read-only `./docs/runbooks` mount in docker-compose.yml
+  - Do: FR-1717; contracts/web-app.md `/setup` and `DOCS_DIR`; plan.md web mounts; react-markdown and remark-gfm in web/package.json. The runbook files are not changed.
+  - Verify: web/tests/setup.test.tsx, web/tests/nav.test.tsx, tests/web/test_setup.py.
+  - Evidence (2026-12-06): web unit tests passed (107), typecheck and lint clean; on the running stack every tab answered 200 with its runbook and checks, heading anchors and links between runbooks worked, no overflow at 375 px. tests/web/test_setup.py not run yet.
+- [ ] T147 Show providers, prices and quotas as tabs of the settings page (web/src/components/provider-settings.tsx, web/src/app/settings/page.tsx; `/settings/providers` redirects to `?section=providers`); explain an empty channel budgets tab with the daily cap and the sum allocated; side tab labels wrap instead of overflowing
+  - Do: contracts/web-app.md `/settings`.
+  - Verify: tests/web/test_settings.py, web unit tests.
+  - Evidence (2026-12-06): typecheck, lint and web unit tests clean; on the running stack no element overflowed at 1024 px or 375 px on the settings and setup pages, and `/settings/providers` opened the Providers tab. tests/web/test_settings.py not run yet.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Milestone dependencies
@@ -1411,7 +1446,7 @@ deletion policy beyond `/work` cleanup, and additional languages beyond per-chan
 | Spec feature | Tasks |
 | ------------ | ----- |
 | F1 Niche discovery and topic research (FR-101–110) | T041, T043–T045, T048, T052–T054 |
-| F2 Multiple channels (FR-201–208) | T018, T032–T037, T055 |
+| F2 Multiple channels (FR-201–209) | T018, T032–T037, T055, T142–T145 |
 | F3 Daily scheduling (FR-301–307) | T049, T051, T053, T055, T056 |
 | F4 Shorts and long-form (FR-401–404) | T019, T050, T067, T079, T083 |
 | F5 Script and storyboard (FR-501–506) | T028, T067–T070 |
@@ -1426,7 +1461,7 @@ deletion policy beyond `/work` cleanup, and additional languages beyond per-chan
 | F14 Budget and cost (FR-1401–1409) | T021, T022, T039, T084, T085, T094–T097 |
 | F15 Local Docker (FR-1501–1508) | T001–T015, T103–T105, T108 |
 | F16 Failure handling (FR-1601–1607) | T024, T026, T050, T051, T098–T102 |
-| F17 Web application (FR-1701–1716) | T111–T137, T046, T047, T088, T089, T092, T095 |
+| F17 Web application (FR-1701–1717) | T111–T137, T146, T147, T046, T047, T088, T089, T092, T095 |
 | Success criteria SC-001–SC-012 | T014, T066, T085, T093, T096, T101, T102, T106, T109 |
 
 ## Notes

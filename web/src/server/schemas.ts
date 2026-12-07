@@ -31,17 +31,24 @@ const VideoDecision = z
     }
   });
 
+// A niche's channel name (FR-209): 1-100 characters with at least one letter or digit.
+const channelName = z.string().trim().min(1).max(100).regex(/[A-Za-z0-9]/, "needs at least one letter or digit");
+
 const OtherDecision = z
   .object({
     subject_type: z.enum(["niche", "channel_link"]),
     subject_id: id,
     decision: z.enum(["approve", "reject"]),
     reason: reason.nullish(),
+    channel_name: channelName.nullish(),
   })
   .strict()
   .superRefine((v, ctx) => {
     if (v.decision === "reject" && !v.reason) {
       ctx.addIssue({ code: "custom", path: ["reason"], message: "required when rejecting" });
+    }
+    if (v.channel_name && (v.subject_type !== "niche" || v.decision !== "approve")) {
+      ctx.addIssue({ code: "custom", path: ["channel_name"], message: "only when approving a niche" });
     }
   });
 
@@ -52,6 +59,7 @@ export const ActionBody = z.union([
   z.object({ action: z.literal("run_niche_discovery") }).strict(),
   z.object({ action: z.enum(["verify_channel", "pause_channel", "resume_channel"]), subject_id: id }).strict(),
   z.object({ action: z.literal("produce_now"), subject_id: id, format: z.enum(["short", "long"]) }).strict(),
+  z.object({ action: z.literal("set_channel_name"), subject_id: id, channel_name: channelName }).strict(),
 ]);
 
 // FR-1707: no field accepts an API key, token, password or secret.

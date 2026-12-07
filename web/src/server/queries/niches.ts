@@ -16,6 +16,10 @@ export type Pillar = { key: string; name: string; description?: string };
 export type NicheRow = {
   id: number; name: string; status: string; overall_score: number; scores: Record<string, Score>;
   risk_flags: string[]; discovery_run_key: string; evidence_count: number; channel_count: number;
+  /** FR-209: names suggested by discovery, the chosen one and its slug (null until chosen). */
+  channel_name_suggestions: string[]; channel_name: string | null; channel_slug: string | null;
+  /** The niche's channel, once registered. */
+  channel: { id: number; display_name: string; slug: string; status: string } | null;
   created_at: Date; updated_at: Date;
 };
 
@@ -41,6 +45,9 @@ const NICHE_COLUMNS = `
   n.id, n.name, n.status::text AS status, n.overall_score, n.scores, n.risk_flags, n.discovery_run_key,
   (SELECT count(*) FROM niche_evidence e WHERE e.niche_id = n.id) AS evidence_count,
   (SELECT count(*) FROM channels c WHERE c.niche_id = n.id AND c.status <> 'system') AS channel_count,
+  n.channel_name_suggestions, n.channel_name, nullif(channel_slug(n.channel_name), '') AS channel_slug,
+  (SELECT jsonb_build_object('id', c.id, 'display_name', c.display_name, 'slug', c.slug, 'status', c.status)
+     FROM channels c WHERE c.niche_id = n.id AND c.status <> 'system') AS channel,
   n.created_at, n.updated_at`;
 
 export async function listNiches(status?: string): Promise<NicheRow[]> {

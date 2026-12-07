@@ -23,7 +23,7 @@ mounted read-only into n8n at `/data/prompts`.
 | ------ | ------- | ------ |
 | `niche/candidates` | `main-niche-discovery` → `cap-web-research` (free-text research notes) | — |
 | `niche/candidates_extract` | `cap-web-research` extraction: candidates from the notes | yes |
-| `niche/evaluate` | `main-niche-discovery` → `cap-llm`: five scores with rationale, pillars, example topics, risk flags | yes |
+| `niche/evaluate` | `main-niche-discovery` → `cap-llm`: five scores with rationale, pillars, example topics, risk flags; version 2 adds 3–5 suggested channel names (FR-209) | yes |
 | `topic/candidates` | `stage-topic-select` → `cap-llm` (route `topic_select`) | yes |
 | `topic/duplicate_judge` | `stage-topic-select`: candidates between 0.30 and the similarity threshold | yes |
 | `research/notes` | `stage-research` → `cap-web-research` (cited notes; no individualized medical, legal or financial advice, BR-501) | — |

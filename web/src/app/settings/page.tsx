@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { ProviderConfigs, ProviderPrices, ProviderQuotas } from "@/components/provider-settings";
 import { SettingsForm, type SettingsField } from "@/components/settings-form";
 import { SettingsTabs, type SettingsTab } from "@/components/settings-tabs";
-import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Empty, Page, PageHeader, Section } from "@/components/ui/page";
-import { EDITABLE_SETTINGS, SETTING_GROUPS, settingsPage } from "@/server/queries/settings";
+import { EDITABLE_SETTINGS, providersPage, SETTING_GROUPS, settingsPage } from "@/server/queries/settings";
 
 export const metadata: Metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
@@ -50,7 +50,9 @@ function Row({ title, keyName, hint, children, ...props }: { title: string; keyN
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function SettingsPage({ searchParams }: { searchParams: Search }) {
-  const [{ values, channels }, sp] = await Promise.all([settingsPage(), searchParams]);
+  const [{ values, channels }, { configs, prices, quotas }, sp] = await Promise.all([settingsPage(), providersPage(), searchParams]);
+  const cap = values.get("daily_cap_usd");
+  const allocated = channels.reduce((sum, c) => sum + Number(c.daily_budget_usd ?? 0), 0);
   const tabs: SettingsTab[] = [
     ...SETTING_GROUPS.map((g) => ({
       id: g.id, title: g.title,
@@ -74,8 +76,14 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
       id: "channel-budgets", title: "Channel budgets",
       content: (
         <Section title="Channel budgets"
-          description="A daily budget per channel. Empty means no allocation of its own. Together they cannot exceed the daily cap.">
-          {channels.length === 0 ? <Empty>No channels yet.</Empty> : (
+          description={<>A daily budget per channel. Empty means no allocation of its own. Together they cannot exceed the
+            daily cap{typeof cap === "number" ? <> ({cap} USD; {allocated} USD allocated)</> : null}.</>}>
+          {channels.length === 0 ? (
+            <Empty data-testid="allocations-empty">
+              No channel is registered yet. A channel appears here once it is registered for an approved niche
+              (<Link href="/setup?doc=channel-onboarding">Setup → Google &amp; channels</Link>, then <Link href="/channels">Channels</Link>).
+            </Empty>
+          ) : (
             <Card className="gap-0 divide-y py-0" data-testid="allocations">
               {channels.map((c) => (
                 <Row key={c.id} title={c.display_name} keyName={c.slug} data-channel={c.slug}>
@@ -89,14 +97,9 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
         </Section>
       ),
     },
-    {
-      id: "providers", title: "Providers",
-      content: (
-        <Section title="Providers"
-          description="Which provider and model each capability uses, their prices and the YouTube quotas."
-          actions={<Link className={buttonVariants({ variant: "outline" })} href="/settings/providers">Providers, prices and quotas</Link>} />
-      ),
-    },
+    { id: "providers", title: "Providers", content: <ProviderConfigs configs={configs} /> },
+    { id: "prices", title: "Prices", content: <ProviderPrices prices={prices} /> },
+    { id: "quotas", title: "Quotas", content: <ProviderQuotas quotas={quotas} /> },
   ];
   return (
     <Page>

@@ -197,3 +197,62 @@ def test_channel_without_niche_has_no_link_to_decide(h, client):
     ch = h.channel()
     status, body = web_decision(client, {"subject_type": "channel_link", "subject_id": ch["id"], "decision": "approve"})
     assert status == 400 and body["code"] == "invalid_input", body
+
+
+# ---- channel names (FR-209) ----------------------------------------------------------------------
+def channel_name(h: Harness, n: int) -> str | None:
+    return h.val(f"SELECT channel_name FROM niches WHERE id = {n}")
+
+
+def test_niche_approval_sets_the_channel_name(h, client, stack):
+    tag = uuid.uuid4().hex[:6]
+    a, b = recommended(h), recommended(h)
+    via_web = web_decision(client, {"subject_type": "niche", "subject_id": a, "decision": "approve",
+                                    "channel_name": f"  Kitchen Physics {tag} "})
+    direct = n8n_decision(stack, {"subject_type": "niche", "subject_id": b, "decision": "approve",
+                                  "channel_name": f"Why Food Works {tag}"})
+    assert via_web[0] == direct[0] == 200, (via_web, direct)
+    assert channel_name(h, a) == f"Kitchen Physics {tag}" and channel_name(h, b) == f"Why Food Works {tag}"
+    assert h.val(f"SELECT data ->> 'channel_name' FROM events WHERE type = 'operator_action' "
+                 f"AND data ->> 'subject_id' = '{a}'") == f"Kitchen Physics {tag}"
+
+
+def test_a_taken_channel_name_refuses_the_approval(h, client):
+    tag = uuid.uuid4().hex[:6]
+    first, second = recommended(h), recommended(h)
+    assert web_decision(client, {"subject_type": "niche", "subject_id": first, "decision": "approve",
+                                 "channel_name": f"Orbit Basics {tag}"})[0] == 200
+    # same slug as the first niche's name: refused, nothing recorded
+    status, body = web_decision(client, {"subject_type": "niche", "subject_id": second, "decision": "approve",
+                                         "channel_name": f"orbit-basics {tag}!"})
+    assert status == 409 and body["code"] == "name_taken", body
+    assert niche_state(h, second)["status"] == "recommended" and niche_approvals(h, second) == []
+
+
+def test_channel_name_only_with_a_niche_approval(stack, h):
+    n = recommended(h)
+    status, body = n8n_decision(stack, {"subject_type": "niche", "subject_id": n, "decision": "reject",
+                                        "reason": "not now", "channel_name": "Something"})
+    assert status == 400 and body["code"] == "invalid_input", body
+
+
+def test_channel_name_can_change_until_a_channel_is_registered(h, client):
+    tag = uuid.uuid4().hex[:6]
+    n = recommended(h)
+    assert web_decision(client, {"subject_type": "niche", "subject_id": n, "decision": "approve",
+                                 "channel_name": f"Starter Cosmos {tag}"})[0] == 200
+    r = client.post("/api/actions", {"action": "set_channel_name", "subject_id": n, "channel_name": f"Space in a Minute {tag}"})
+    assert r.status == 200 and r.json()["channel_slug"] == f"space-in-a-minute-{tag}", r.text
+    assert channel_name(h, n) == f"Space in a Minute {tag}"
+    assert f"Space in a Minute {tag}" in client.get(f"/niches/{n}").text
+    h.channel(niche_id=n)
+    r = client.post("/api/actions", {"action": "set_channel_name", "subject_id": n, "channel_name": f"Too Late {tag}"})
+    assert r.status == 409 and r.json()["code"] == "channel_registered", r.text
+    assert channel_name(h, n) == f"Space in a Minute {tag}"
+
+
+def test_recommended_niche_page_offers_the_suggested_names(h, client):
+    n = recommended(h)
+    h.exec(f"UPDATE niches SET channel_name_suggestions = '{{\"Kitchen Physics\",\"Why Food Works\"}}' WHERE id = {n};")
+    html = client.get(f"/niches/{n}").text
+    assert 'data-testid="channel-name-suggestions"' in html and "Why Food Works" in html

@@ -56,6 +56,7 @@ Error body (the normalized error object, constitution II):
 | `publish_at` | for `approve_publish_at` | local date-time without offset, converted with `settings.timezone`; must be in the future |
 | `contains_synthetic_media` | videos, approvals | boolean |
 | `reason` | for `reject` | text, 3–500 characters |
+| `channel_name` | optional, only `niche` + `approve` | 1–100 characters; stored as the niche's channel name (FR-209), checked by `niche_channel_name_problem()` |
 | `video_sha256`, `metadata_sha256` | videos | the values the Operator was shown; must equal the current stored values |
 
 Behavior:
@@ -67,6 +68,9 @@ Behavior:
 - There is no default, timeout, or batch decision (BR-1201).
 - `niche`: only a `recommended` niche can be decided (else `409 not_pending`); approve sets the
   niche `approved` and `approved_at`, reject sets it `rejected`. Unknown niche → `400 invalid_input`.
+  With `channel_name` the approval also stores the niche's channel name; a name in use →
+  `409 name_taken`, an unusable name → `400 invalid_input`, and nothing is recorded. `channel_name`
+  on any other decision → `400 invalid_input`.
 - `channel_link` (`subject_id` = channel): the link between the channel and its current niche. It is
   pending while the channel (not system) has a niche and no non-void `channel_link` approval for that
   (niche, channel); otherwise `409 not_pending`. Approving needs an approved niche
@@ -93,6 +97,7 @@ tests written (`tests/db/test_publishing.py`, `tests/e2e/test_publishing.py`,
 | `run_niche_discovery` | — | Starts `main-niche-discovery` without waiting (logs `niche_discovery_started` with `source = "web"` first, under an advisory lock) | `202 {"run_key": "..."}` or `409 discovery_running` while a run started in the last 60 minutes has not completed or failed |
 | `verify_channel` | channel | Runs `ops-auth-health` for the channel (same as the `channel-verify` form); a paused channel stays paused | `200 {"ok": true, "status": "active", "youtube_ok": true, "drive_ok": true, "error": null, "message": "..."}` (`ok` false and `error` `{code, message}` when a check failed) |
 | `pause_channel` / `resume_channel` | channel | Pause: `active` or `auth_failed` → `paused`. Resume: `paused` → `active` only when eligible (`last_auth_ok`, niche approved, non-void approved link, adapter and Drive folder set), otherwise `422 channel_not_eligible` with the reason; repeating the current state is a no-op `200` (FR-208) | `200 {"ok": true, "status": "paused", "message": "..."}` |
+| `set_channel_name` | niche + `channel_name` (1–100 characters) | Changes the niche's chosen channel name (FR-209) with `set_niche_channel_name()`; only while the niche is `recommended` or `approved` and has no channel (`409 channel_registered`); a name in use → `409 name_taken` | `200 {"ok": true, "channel_name": "...", "channel_slug": "...", "message": "..."}` |
 | `produce_now` | channel + `format` (`short`, `long`) | Runs `produce_now()` for today (`settings.timezone`): uses an open slot of today for that format; refused when the day's mix for that format or the daily total is full (FR-307); the video starts on the next tick | `202 {"video_id": 51}`, `409 slot_unavailable`, or `422 channel_not_eligible` (channel not active or format not allowed) |
 
 Unknown or system channel → `400 invalid_input`. The webhook validates the body itself as well (it is

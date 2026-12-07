@@ -188,6 +188,16 @@ together).
 | `example_topics` | text[] not null | ≥ 3 |
 | `discovery_run_key` | text not null | groups one discovery run |
 | `approved_at` | timestamptz null | set from approval |
+| `channel_name_suggestions` | text[] not null default `{}` | 0–5 names from discovery (`niche/evaluate.v2`); FR-209 |
+| `channel_name` | text null | 1–100 characters; set when the niche is approved (or later with `set_niche_channel_name()`); the onboarded channel's default display name (FR-209) |
+
+Channel names (migration `20261206000020`): `channel_slug(name)` gives the slug a name produces
+(lowercase letters and digits, other runs one dash, at most 50 characters; the web application and
+the onboarding form use the same rule). `niche_channel_name_problem(niche, name)` returns
+`[http_status, code, message]` or null: the niche must be `recommended` or `approved` and have no
+channel, the name 1–100 characters with a letter or digit, and neither its slug nor its Drive folder
+name (`drive_name`) may belong to a channel or another niche's `channel_name` (`409 name_taken`).
+`set_niche_channel_name(niche, name, execution_id)` applies it and logs an `operator_action` event.
 
 ### `niche_evidence`
 

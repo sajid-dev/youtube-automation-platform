@@ -352,20 +352,20 @@
       "name": "Register channel",
       "parameters": {
         "authentication": "basicAuth",
-        "formDescription": "Creates the channel in status onboarding. It becomes active after you approve the niche-to-channel link on the review page and run Verify channel.",
+        "formDescription": "Creates the channel in status onboarding. It becomes active after you approve the niche-to-channel link on the review page and run Verify channel. Leave Display name and Channel slug empty to use the channel name chosen for the niche (shown on its niche page); the next page then lists only niches with a chosen name.",
         "formFields": {
           "values": [
             {
               "fieldLabel": "Display name",
               "fieldType": "text",
-              "placeholder": "e.g. Cooking Science",
-              "requiredField": true
+              "placeholder": "empty: the niche's channel name",
+              "requiredField": false
             },
             {
               "fieldLabel": "Channel slug",
               "fieldType": "text",
-              "placeholder": "lowercase letters, digits, dashes, e.g. cooking-science",
-              "requiredField": true
+              "placeholder": "empty: from the display name, e.g. cooking-science",
+              "requiredField": false
             },
             {
               "fieldLabel": "YouTube channel ID",
@@ -484,8 +484,10 @@
       "onError": "continueErrorOutput",
       "parameters": {
         "operation": "executeQuery",
-        "options": {},
-        "query": "SELECT coalesce(json_agg(json_build_object('id', n.id, 'label', n.id || ' - ' || n.name) ORDER BY n.name), '[]') AS niches\n  FROM niches n WHERE n.status = 'approved' AND NOT EXISTS (SELECT 1 FROM channels c WHERE c.niche_id = n.id);"
+        "options": {
+          "queryReplacement": "={{ [ String($json['Display name'] || '').trim() ] }}"
+        },
+        "query": "-- Approved niches without a channel. Without a typed display name only niches with a chosen channel name (FR-209).\nSELECT coalesce(json_agg(json_build_object('id', n.id, 'channel_name', n.channel_name, 'channel_slug', channel_slug(n.channel_name),\n         'label', n.id || ' - ' || n.name || coalesce(' → ' || n.channel_name || ' (' || channel_slug(n.channel_name) || ')', ''))\n         ORDER BY n.name), '[]') AS niches\n  FROM niches n WHERE n.status = 'approved' AND NOT EXISTS (SELECT 1 FROM channels c WHERE c.niche_id = n.id)\n   AND ($1 <> '' OR n.channel_name IS NOT NULL);"
       },
       "position": [
         240,
@@ -552,7 +554,7 @@
       "id": "13646783-0416-5d54-86d6-de93c90db6bc",
       "name": "No approved niche",
       "parameters": {
-        "completionMessage": "Approve a niche on the review page first; nothing was recorded.",
+        "completionMessage": "No approved niche without a channel can be used: approve a niche on the review page, and choose its channel name on the niche page or type a display name on the first page. Nothing was recorded.",
         "completionTitle": "No approved niche",
         "operation": "completion",
         "options": {},
@@ -569,7 +571,7 @@
       "id": "548248e8-432e-508f-bee9-0d9eba12aeab",
       "name": "From form",
       "parameters": {
-        "jsCode": "const f = $('Register channel').first();\nconst j = f.json, bin = f.binary || {};\nconst num = (v) => (v === '' || v === null || v === undefined) ? null : Number(v);\nconst pickBin = (word) => Object.keys(bin).find(k => k.toLowerCase().includes(word));\nconst nicheLabel = String($input.first().json.Niche || '');\nlet voice = {};\ntry { voice = JSON.parse(j['Voice settings (JSON)'] || '{}'); } catch (e) { voice = { invalid_json: true }; }\nconst formats = Array.isArray(j['Allowed formats']) ? j['Allowed formats'] : [j['Allowed formats']].filter(Boolean);\nconst out = {\n  source: 'form', display_name: j['Display name'], slug: j['Channel slug'], youtube_channel_id: j['YouTube channel ID'],\n  language: j['Language'], voice: { ...(j['Voice ID'] ? { voice_id: j['Voice ID'] } : {}), ...voice },\n  made_for_kids: j['Made for kids'] === 'Yes', allowed_formats: formats,\n  allocation_weight: num(j['Allocation weight']) ?? 1, daily_budget_usd: num(j['Daily budget USD (optional)']),\n  adapter_workflow_id: j['Adapter workflow ID'], niche_id: Number(nicheLabel.split(' - ')[0]),\n  logo_key: pickBin('logo') || null, font_key: pickBin('font') || null,\n};\nreturn [{ json: out, binary: bin }];"
+        "jsCode": "const f = $('Register channel').first();\nconst j = f.json, bin = f.binary || {};\nconst num = (v) => (v === '' || v === null || v === undefined) ? null : Number(v);\nconst pickBin = (word) => Object.keys(bin).find(k => k.toLowerCase().includes(word));\nconst nicheLabel = String($input.first().json.Niche || '');\nconst nicheId = Number(nicheLabel.split(' - ')[0]);\nconst niche = ($('Approved niches').first().json.niches || []).find(n => n.id === nicheId) || {};\n// FR-209: empty display name -> the niche's channel name; empty slug -> derived like channel_slug() in SQL.\nconst slugOf = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50).replace(/^-+|-+$/g, '');\nconst displayName = String(j['Display name'] || '').trim() || niche.channel_name || '';\nconst slug = String(j['Channel slug'] || '').trim() || slugOf(displayName);\nlet voice = {};\ntry { voice = JSON.parse(j['Voice settings (JSON)'] || '{}'); } catch (e) { voice = { invalid_json: true }; }\nconst formats = Array.isArray(j['Allowed formats']) ? j['Allowed formats'] : [j['Allowed formats']].filter(Boolean);\nconst out = {\n  source: 'form', display_name: displayName, slug, youtube_channel_id: j['YouTube channel ID'],\n  language: j['Language'], voice: { ...(j['Voice ID'] ? { voice_id: j['Voice ID'] } : {}), ...voice },\n  made_for_kids: j['Made for kids'] === 'Yes', allowed_formats: formats,\n  allocation_weight: num(j['Allocation weight']) ?? 1, daily_budget_usd: num(j['Daily budget USD (optional)']),\n  adapter_workflow_id: j['Adapter workflow ID'], niche_id: nicheId,\n  logo_key: pickBin('logo') || null, font_key: pickBin('font') || null,\n};\nreturn [{ json: out, binary: bin }];"
       },
       "position": [
         960,
@@ -607,7 +609,7 @@
         "options": {
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
         },
-        "query": "WITH i AS (SELECT $1::jsonb AS j),\nins AS (\n  INSERT INTO channels (slug, display_name, status, niche_id, youtube_channel_id, adapter_workflow_id,\n                        credential_ref, language, voice, made_for_kids, allowed_formats, allocation_weight,\n                        daily_budget_usd)\n  SELECT j->>'slug', j->>'display_name', 'onboarding',\n         (SELECT n.id FROM niches n WHERE n.id = (j->>'niche_id')::bigint AND n.status = 'approved'),\n         j->>'youtube_channel_id', j->>'adapter_workflow_id', 'youtube-' || (j->>'slug'),\n         coalesce(nullif(j->>'language', ''), 'en'), coalesce(j->'voice', '{}'::jsonb),\n         coalesce((j->>'made_for_kids')::boolean, false),\n         coalesce(ARRAY(SELECT jsonb_array_elements_text(j->'allowed_formats'))::video_format[], '{short,long}'),\n         coalesce((j->>'allocation_weight')::numeric, 1), (j->>'daily_budget_usd')::numeric\n    FROM i\n   WHERE (j->>'niche_id') IS NOT NULL\n     AND EXISTS (SELECT 1 FROM niches n WHERE n.id = (j->>'niche_id')::bigint AND n.status = 'approved')\n     AND (j->'voice') IS DISTINCT FROM '{\"invalid_json\": true}'::jsonb\n  -- channel_drive_path() cannot see the row inserted by this statement\n  RETURNING id, slug, display_name, niche_id, 'Channels/' || drive_name(display_name) AS root_path),\nev AS (\n  INSERT INTO events (level, type, channel_id, message, data)\n  SELECT 'info', 'channel_link_requested', ins.id,\n         'niche-to-channel link awaiting approval on the review page',\n         jsonb_build_object('niche_id', ins.niche_id) FROM ins\n  RETURNING id)\nSELECT ins.id AS channel_id, ins.slug, ins.display_name, ins.root_path, (SELECT id FROM ev) AS event_id\n  FROM ins;"
+        "query": "WITH i0 AS (SELECT $1::jsonb AS j),\n-- FR-209: an empty display name is the niche's chosen channel name; an empty slug is derived from the display name.\nnn AS (SELECT n.id, n.channel_name FROM niches n, i0 WHERE n.id = (i0.j->>'niche_id')::bigint AND n.status = 'approved'),\ni AS (SELECT i0.j || jsonb_build_object('display_name', x.display_name,\n                                        'slug', coalesce(nullif(btrim(i0.j->>'slug'), ''), nullif(channel_slug(x.display_name), ''))) AS j\n        FROM i0, LATERAL (SELECT coalesce(nullif(btrim(i0.j->>'display_name'), ''), (SELECT channel_name FROM nn)) AS display_name) x),\nins AS (\n  INSERT INTO channels (slug, display_name, status, niche_id, youtube_channel_id, adapter_workflow_id,\n                        credential_ref, language, voice, made_for_kids, allowed_formats, allocation_weight,\n                        daily_budget_usd)\n  SELECT j->>'slug', j->>'display_name', 'onboarding',\n         (SELECT n.id FROM niches n WHERE n.id = (j->>'niche_id')::bigint AND n.status = 'approved'),\n         j->>'youtube_channel_id', j->>'adapter_workflow_id', 'youtube-' || (j->>'slug'),\n         coalesce(nullif(j->>'language', ''), 'en'), coalesce(j->'voice', '{}'::jsonb),\n         coalesce((j->>'made_for_kids')::boolean, false),\n         coalesce(ARRAY(SELECT jsonb_array_elements_text(j->'allowed_formats'))::video_format[], '{short,long}'),\n         coalesce((j->>'allocation_weight')::numeric, 1), (j->>'daily_budget_usd')::numeric\n    FROM i\n   WHERE (j->>'niche_id') IS NOT NULL AND (j->>'display_name') IS NOT NULL AND (j->>'slug') IS NOT NULL\n     AND EXISTS (SELECT 1 FROM niches n WHERE n.id = (j->>'niche_id')::bigint AND n.status = 'approved')\n     AND (j->'voice') IS DISTINCT FROM '{\"invalid_json\": true}'::jsonb\n  -- channel_drive_path() cannot see the row inserted by this statement\n  RETURNING id, slug, display_name, niche_id, 'Channels/' || drive_name(display_name) AS root_path),\nev AS (\n  INSERT INTO events (level, type, channel_id, message, data)\n  SELECT 'info', 'channel_link_requested', ins.id,\n         'niche-to-channel link awaiting approval on the review page',\n         jsonb_build_object('niche_id', ins.niche_id) FROM ins\n  RETURNING id)\nSELECT ins.id AS channel_id, ins.slug, ins.display_name, ins.root_path, (SELECT id FROM ev) AS event_id\n  FROM ins;"
       },
       "position": [
         1200,
@@ -800,7 +802,7 @@
       "id": "3bbfa49a-a00c-5092-bee2-774c0b4386fe",
       "name": "Refused",
       "parameters": {
-        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nconst j = $input.first().json;\nconst msg = j.channel_id === undefined && !j.error ? 'niche is not approved, or the voice settings are not valid JSON' : errText(j);\nreturn [{ json: { ok: false, channel_id: null, source: $('Register channel').isExecuted ? 'form' : 'json',\n  error: { retryable: false, code: 'invalid_input', message: String(msg).slice(0, 500), provider: null, http_status: null } } }];"
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nconst j = $input.first().json;\nconst msg = j.channel_id === undefined && !j.error ? 'niche is not approved, it has no channel name and none was given, or the voice settings are not valid JSON' : errText(j);\nreturn [{ json: { ok: false, channel_id: null, source: $('Register channel').isExecuted ? 'form' : 'json',\n  error: { retryable: false, code: 'invalid_input', message: String(msg).slice(0, 500), provider: null, http_status: null } } }];"
       },
       "position": [
         1680,

@@ -18,6 +18,7 @@ origin, and forward to the n8n webhooks in [review-webhooks.md](review-webhooks.
 | `WEB_OPERATOR_PASSWORD_HASH` | scrypt hash of the Operator password (`scrypt:17:8:1:<salt>:<hash>`, written by `scripts/set-web-password.sh`); empty = sign-in refused with `503 operator_password_not_set` |
 | `WEB_ENABLE_TEST_ROUTES` | `1` only in the test stack: enables `POST /api/test/echo` (below); absent or `0` everywhere else |
 | `WORK_ROOT` | `/work` (read-only mount) |
+| `DOCS_DIR` | `/docs/runbooks` (read-only mount of `./docs/runbooks`; the Setup page, FR-1717) |
 | `RENDERER_HEALTH_URL` | `http://renderer:8080/health` (health probe only, constitution XII) |
 | `NEXT_TELEMETRY_DISABLED` | `1` |
 
@@ -31,7 +32,7 @@ No variable starts with `NEXT_PUBLIC_`.
 | `/` | today's plan, videos by status, spend vs caps (`budget_status`), awaiting review, needs attention, recent publications, recent events | run niche discovery |
 | `/channels` | channels with status, last auth check, allocation, today's videos, spend | link "Register channel" → n8n onboarding form |
 | `/channels/[id]` | channel detail, niche, Drive folder, recent videos | verify, pause, resume, produce now (format) |
-| `/niches`, `/niches/[id]` | recommended / approved / rejected niches with five scores, rationale, pillars, example topics, evidence links, risk flags; pending channel links | approve / reject niche or link |
+| `/niches`, `/niches/[id]` | recommended / approved / rejected niches with five scores, rationale, pillars, example topics, evidence links, risk flags, suggested and chosen channel names (FR-209); pending channel links | approve (choosing the channel name: a suggestion or a typed one) / reject niche or link; change the channel name of an approved niche without a channel (`set_channel_name`) |
 | `/topics` | topics per channel with status, similarity, rejection reasons | — |
 | `/videos` | all videos, filter by channel, date, status, format | — |
 | `/videos/[id]` | status, stage timeline (each `stage_runs` attempt: status, times, error, cost, n8n execution link), events, cost entries, approvals, publication | retry, abandon (when failed / quality_failed / budget_blocked) |
@@ -41,8 +42,9 @@ No variable starts with `NEXT_PUBLIC_`.
 | `/operations` | service health (database, n8n, renderer, backups), production paused or disk low, held leases, last operator actions | pause / resume production, run today's plan, run housekeeping, check all channels, request a backup |
 | `/trends` | for 7, 30 or 90 days: spend per day by provider and by channel, videos to review and failed per day, per-channel spend, output and approval rate | — |
 | `/events` | event log filtered by type, level, channel and text, 50 per page | — |
-| `/settings` | schedule, mix, caps, thresholds, timezone, operator name, notify email | save |
-| `/settings/providers` | provider configs per capability and route, prices, quotas (with `confirmed`) | save one row |
+| `/settings` | tabs (`?section=`): general, schedule, budget, content, topics, retries, housekeeping; channel budgets (with the daily cap and the sum allocated); providers (configs per capability and route), prices, quotas (with `confirmed`) | save one value or row |
+| `/settings/providers` | redirects to `/settings?section=providers` | — |
+| `/setup` | the nine runbooks of `docs/runbooks` as numbered tabs (`?doc=<runbook>`, default `installation`), rendered unchanged (HTML in them shown as text; links to another runbook open its tab); per tab the live checks the stack can see, each linking to the page that does the step (FR-1717) | — |
 
 ## API routes (route handlers)
 

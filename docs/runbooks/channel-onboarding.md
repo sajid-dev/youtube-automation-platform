@@ -146,19 +146,31 @@ YouTube quotas do not follow this setting: Google resets them at midnight Pacifi
 ## Add a channel
 
 Prerequisites: the channel exists on YouTube (create it by hand at <https://www.youtube.com/>), and
-its niche is **approved** in the web application (niches arrive in Milestone 3).
+its niche is **approved** in the web application with a **channel name**.
+
+### 0. Channel name
+
+Niche discovery suggests 3 to 5 channel names for every niche. When you press **Approve** on a niche
+(Review page or the niche's page) you pick one of them or type another; the page shows the slug it
+gives. Until a channel is registered for the niche you can change the name on the niche's page
+(**Channel** section). A niche approved before channel names existed has no name yet: set one
+there. Create the YouTube channel under the same name.
+
+The slug is the name in lowercase, with every run of other characters replaced by one dash (at most
+50 characters): "Kitchen Physics" → `kitchen-physics`. A name whose slug or Drive folder name is
+already used by a channel or by another niche is refused.
 
 ### 1. Adapter workflow and credential
 
 ```bash
-scripts/new-channel-adapter.sh cooking-science
+scripts/new-channel-adapter.sh kitchen-physics
 ```
 
-Use the slug you will give the channel (lowercase letters, digits, dashes). The script:
+Use the slug shown on the niche's page (lowercase letters, digits, dashes). The script:
 
-- creates an empty YouTube credential **youtube-cooking-science** limited to the scopes
+- creates an empty YouTube credential **youtube-kitchen-physics** limited to the scopes
   `youtube.upload` and `youtube.force-ssl`;
-- writes `workflows/int/int-youtube-adapter--cooking-science.json` from the template and imports
+- writes `workflows/int/int-youtube-adapter--kitchen-physics.json` from the template and imports
   and publishes it;
 - prints `adapter_workflow_id=...`. Keep that value for the form.
 
@@ -170,7 +182,7 @@ reproducibly and binds the copy to exactly one credential.)
 
 ### 2. Sign the credential in to the right channel
 
-1. n8n editor → **Credentials → youtube-cooking-science**: paste the client ID and secret.
+1. n8n editor → **Credentials → youtube-kitchen-physics**: paste the client ID and secret.
 2. **Sign in with Google**. On Google's account chooser pick the **brand account / channel** you are
    onboarding (not just the Google account), accept the unverified-app warning, allow access.
 
@@ -185,15 +197,16 @@ Open <http://localhost:5678/form/channel-onboarding> (user `operator` and the pa
 
 | Field | Value |
 | ----- | ----- |
-| Display name | Shown in Drive as `Channels/<Display-Name>` (letters and digits; other characters become dashes). Must be unique |
-| Channel slug | The slug used in step 1 |
+| Display name | Leave empty to use the niche's channel name (step 0). A typed name replaces it. Shown in Drive as `Channels/<Display-Name>` (letters and digits; other characters become dashes). Must be unique |
+| Channel slug | Leave empty to derive it from the display name, which gives the slug used in step 1 |
 | YouTube channel ID | `UC...` from YouTube Studio → Settings → Channel → Advanced settings |
 | Language, voice | Channel language (e.g. `en`) and the TTS voice ID (Milestone 4) |
 | Made for kids, allowed formats, allocation weight, daily budget | Channel production settings |
 | Adapter workflow ID | Printed in step 1 |
 | Brand logo, brand font | Optional; PNG or JPEG logo, TTF or OTF font; stored in Drive `Brand/` and used in thumbnails and renders |
 
-The second page lists only approved niches that have no channel yet. Submitting creates the channel
+The second page lists only approved niches that have no channel yet, each with its channel name and
+slug; with Display name left empty it lists only niches that have a channel name. Submitting creates the channel
 in status **onboarding**, creates `Channels/<Name>/{Brand,Content-Calendar,Daily-Production}` in
 Drive, stores the brand files, and records a **niche-to-channel link** waiting for approval.
 

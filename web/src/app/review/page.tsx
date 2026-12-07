@@ -43,7 +43,7 @@ export default async function ReviewPage() {
                   <td className="font-medium"><Link href={`/niches/${n.id}`}>{n.name}</Link></td><td className="num">{n.overall_score.toFixed(1)}</td>
                   <td>{n.risk_flags.length ? n.risk_flags.map(label).join(", ") : "none"}</td><td className="num">{n.evidence_count}</td>
                   <td><DecisionButtons subjectType="niche" subjectId={n.id}
-                    approveConfirm="Approve this niche? Channels can then be linked to it and produce content." /></td>
+                    channelNames={{ suggestions: n.channel_name_suggestions, current: n.channel_name }} /></td>
                 </tr>
               ))}
             </tbody>

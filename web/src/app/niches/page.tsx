@@ -33,7 +33,7 @@ export default async function NichesPage({ searchParams }: { searchParams: Promi
         <Table data-testid="niches">
           <thead>
             <tr><th>Niche</th><th>Status</th><th className="num">Overall</th><th>Scores (D / C / O / F / M)</th><th>Risk flags</th>
-              <th className="num">Evidence</th><th className="num">Channels</th><th>Updated</th></tr>
+              <th>Channel name</th><th className="num">Evidence</th><th className="num">Channels</th><th>Updated</th></tr>
           </thead>
           <tbody>
             {niches.map((n) => (
@@ -43,6 +43,7 @@ export default async function NichesPage({ searchParams }: { searchParams: Promi
                 <td className="num">{n.overall_score.toFixed(1)}</td>
                 <td className="whitespace-nowrap">{scoreList(n.scores).map((s) => s.score ?? "—").join(" / ")}</td>
                 <td>{n.risk_flags.length ? n.risk_flags.map(label).join(", ") : "none"}</td>
+                <td>{n.channel?.display_name ?? n.channel_name ?? <span className="text-muted-foreground">—</span>}</td>
                 <td className="num">{n.evidence_count}</td><td className="num">{n.channel_count}</td>
                 <td className="whitespace-nowrap">{formatDateTime(n.updated_at)}</td>
               </tr>

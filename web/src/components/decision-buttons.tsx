@@ -3,24 +3,36 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { ChannelNamePicker, firstChannelName } from "@/components/channel-name-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { channelNameProblem } from "@/lib/channel-name";
 
 // Approve / reject one niche or niche-to-channel link through POST /api/decisions (forwarded to n8n
 // ui-review-decision, which records the approval and the status change). A rejection needs a reason.
-export function DecisionButtons({ subjectType, subjectId, approveLabel = "Approve", approveConfirm }: {
+// With `channelNames` (niches, FR-209) Approve first asks for the channel name and sends it along.
+export function DecisionButtons({ subjectType, subjectId, approveLabel = "Approve", approveConfirm, channelNames }: {
   subjectType: "niche" | "channel_link"; subjectId: number; approveLabel?: string; approveConfirm?: string;
+  channelNames?: { suggestions: string[]; current: string | null };
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
+  const [naming, setNaming] = useState(false);
+  const [channelName, setChannelName] = useState(firstChannelName(channelNames?.suggestions ?? [], channelNames?.current));
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   async function decide(decision: "approve" | "reject") {
-    if (decision === "approve" && approveConfirm && !window.confirm(approveConfirm)) return;
+    if (decision === "approve" && channelNames && !naming) {
+      setRejecting(false);
+      setNaming(true);
+      return;
+    }
+    if (decision === "approve" && !channelNames && approveConfirm && !window.confirm(approveConfirm)) return;
     const body: Record<string, unknown> = { subject_type: subjectType, subject_id: subjectId, decision };
     if (decision === "reject") body.reason = reason.trim();
+    if (decision === "approve" && channelNames) body.channel_name = channelName.trim();
     setBusy(true);
     setMessage(null);
     try {
@@ -34,6 +46,7 @@ export function DecisionButtons({ subjectType, subjectId, approveLabel = "Approv
       setMessage({ ok, text: data.message ?? (ok ? `Recorded: ${data.status ?? decision}.` : `Failed (${res.status}).`) });
       if (ok) {
         setRejecting(false);
+        setNaming(false);
         router.refresh();
       }
     } catch {
@@ -43,6 +56,23 @@ export function DecisionButtons({ subjectType, subjectId, approveLabel = "Approv
   }
 
   const reasonOk = reason.trim().length >= 3 && reason.trim().length <= 500;
+  const nameProblem = channelNameProblem(channelName);
+  if (naming) {
+    return (
+      <span className="inline-flex max-w-md flex-col gap-2 rounded-lg border bg-card p-3" data-decision={`${subjectType}-${subjectId}`}>
+        <ChannelNamePicker suggestions={channelNames?.suggestions ?? []} initial={channelNames?.current} onChange={setChannelName} />
+        <span className="text-xs text-muted-foreground">You can change the name until a channel is registered for the niche.</span>
+        <span className="flex flex-wrap items-center gap-2">
+          <Button size="sm" onClick={() => decide("approve")} disabled={busy || nameProblem !== null}>
+            {busy ? "Working…" : "Approve with this name"}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => { setNaming(false); setMessage(null); }} disabled={busy}>Cancel</Button>
+          {nameProblem && channelName.trim() ? <span className="text-sm text-destructive">{nameProblem}</span> : null}
+        </span>
+        {message ? <span role="status" className={message.ok ? "text-sm text-success" : "text-sm text-destructive"}>{message.text}</span> : null}
+      </span>
+    );
+  }
   return (
     <span className="inline-flex flex-wrap items-center gap-2" data-decision={`${subjectType}-${subjectId}`}>
       <Button size="sm" onClick={() => decide("approve")} disabled={busy}>{busy ? "Working…" : approveLabel}</Button>

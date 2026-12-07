@@ -175,11 +175,14 @@ services:
       # Empty until scripts/set-web-password.sh runs; sign-in is refused while it is empty.
       WEB_OPERATOR_USERNAME: ${WEB_OPERATOR_USERNAME:-}
       WORK_ROOT: /work
+      # The runbooks the Setup page shows, read from the mount below (FR-1717).
+      DOCS_DIR: /docs/runbooks
       # Health probe only (constitution XII): the operations page shows whether the renderer answers.
       RENDERER_HEALTH_URL: http://renderer:8080/health
       NEXT_TELEMETRY_DISABLED: "1"
     volumes:
       - work:/work:ro
+      - ./docs/runbooks:/docs/runbooks:ro
     # backend reaches postgres and n8n; egress only exists so the port can be published
     # (an internal network cannot publish ports).
     networks: [backend, egress]

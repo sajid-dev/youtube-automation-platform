@@ -14,6 +14,8 @@ const Schema = z.object({
   // The single Operator's sign-in name (not secret). Empty: sign-in refused until set-web-password.sh sets it.
   WEB_OPERATOR_USERNAME: z.string().trim().default(""),
   WORK_ROOT: z.string().startsWith("/").default("/work"),
+  // The runbooks the Setup page shows (docs/runbooks, mounted read only; FR-1717).
+  DOCS_DIR: z.string().startsWith("/").default("/docs/runbooks"),
   // Health probe of the renderer only (constitution XII); no other renderer endpoint is called.
   RENDERER_HEALTH_URL: z.url().default("http://renderer:8080/health"),
   // Test stack only: enables POST /api/test/echo (contracts/web-app.md "Test stack").

@@ -23,7 +23,7 @@
         [
           {
             "index": 0,
-            "node": "Recover?",
+            "node": "Name?",
             "type": "main"
           }
         ]
@@ -191,6 +191,35 @@
           {
             "index": 0,
             "node": "Error answer",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Name answer": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Name?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Set channel name",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Recover?",
             "type": "main"
           }
         ]
@@ -366,6 +395,24 @@
         ]
       ]
     },
+    "Set channel name": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Name answer",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Error answer",
+            "type": "main"
+          }
+        ]
+      ]
+    },
     "Start discovery": {
       "main": [
         [
@@ -505,7 +552,7 @@
       "id": "61022da2-f163-5561-b8ab-cd33835b9da5",
       "name": "Check action",
       "parameters": {
-        "jsCode": "// Validates the request body of POST /webhook/ui/action (contracts/review-webhooks.md).\n// route: answer (refused: answered at once), recover (retry/abandon a video), verify, status (pause/resume),\n// discovery (run_niche_discovery), produce (produce_now).\nconst b = $json.body;\nconst answer = (http_status, code, message) =>\n  [{ json: { route: 'answer', http_status, body: { ok: false, retryable: false, code, message } } }];\nif (b === null || typeof b !== 'object' || Array.isArray(b)) return answer(400, 'invalid_input', 'The body must be a JSON object.');\nconst ALLOWED = { retry_video: ['action', 'subject_id'], abandon_video: ['action', 'subject_id'],\n  run_niche_discovery: ['action'], produce_now: ['action', 'subject_id', 'format'],\n  verify_channel: ['action', 'subject_id'], pause_channel: ['action', 'subject_id'], resume_channel: ['action', 'subject_id'] };\nif (!ALLOWED[b.action]) return answer(400, 'invalid_input', 'Unknown action.');\nconst extra = Object.keys(b).filter(k => !ALLOWED[b.action].includes(k));\nif (extra.length) return answer(400, 'invalid_input', `Unexpected field: ${extra[0]}.`);\nif (b.action === 'run_niche_discovery') return [{ json: { route: 'discovery', action: b.action } }];\nif (!Number.isSafeInteger(b.subject_id) || b.subject_id < 1) {\n  return answer(400, 'invalid_input', 'subject_id must be a positive integer ID.');\n}\nif (b.action === 'retry_video' || b.action === 'abandon_video') return [{ json: { route: 'recover', action: b.action, video_id: b.subject_id } }];\nif (b.action === 'produce_now') {\n  if (!['short', 'long'].includes(b.format)) return answer(400, 'invalid_input', 'format must be short or long.');\n  return [{ json: { route: 'produce', action: b.action, channel_id: b.subject_id, format: b.format } }];\n}\nreturn [{ json: { route: b.action === 'verify_channel' ? 'verify' : 'status', action: b.action, channel_id: b.subject_id } }];"
+        "jsCode": "// Validates the request body of POST /webhook/ui/action (contracts/review-webhooks.md).\n// route: answer (refused: answered at once), recover (retry/abandon a video), verify, status (pause/resume),\n// discovery (run_niche_discovery), produce (produce_now), name (set_channel_name: a niche's channel name, FR-209).\nconst b = $json.body;\nconst answer = (http_status, code, message) =>\n  [{ json: { route: 'answer', http_status, body: { ok: false, retryable: false, code, message } } }];\nif (b === null || typeof b !== 'object' || Array.isArray(b)) return answer(400, 'invalid_input', 'The body must be a JSON object.');\nconst ALLOWED = { retry_video: ['action', 'subject_id'], abandon_video: ['action', 'subject_id'],\n  run_niche_discovery: ['action'], produce_now: ['action', 'subject_id', 'format'],\n  verify_channel: ['action', 'subject_id'], pause_channel: ['action', 'subject_id'], resume_channel: ['action', 'subject_id'],\n  set_channel_name: ['action', 'subject_id', 'channel_name'] };\nif (!ALLOWED[b.action]) return answer(400, 'invalid_input', 'Unknown action.');\nconst extra = Object.keys(b).filter(k => !ALLOWED[b.action].includes(k));\nif (extra.length) return answer(400, 'invalid_input', `Unexpected field: ${extra[0]}.`);\nif (b.action === 'run_niche_discovery') return [{ json: { route: 'discovery', action: b.action } }];\nif (!Number.isSafeInteger(b.subject_id) || b.subject_id < 1) {\n  return answer(400, 'invalid_input', 'subject_id must be a positive integer ID.');\n}\nif (b.action === 'set_channel_name') {\n  if (typeof b.channel_name !== 'string' || !b.channel_name.trim() || b.channel_name.trim().length > 100) return answer(400, 'invalid_input', 'channel_name must be 1 to 100 characters.');\n  return [{ json: { route: 'name', action: b.action, niche_id: b.subject_id, channel_name: b.channel_name.trim() } }];\n}\nif (b.action === 'retry_video' || b.action === 'abandon_video') return [{ json: { route: 'recover', action: b.action, video_id: b.subject_id } }];\nif (b.action === 'produce_now') {\n  if (!['short', 'long'].includes(b.format)) return answer(400, 'invalid_input', 'format must be short or long.');\n  return [{ json: { route: 'produce', action: b.action, channel_id: b.subject_id, format: b.format } }];\n}\nreturn [{ json: { route: b.action === 'verify_channel' ? 'verify' : 'status', action: b.action, channel_id: b.subject_id } }];"
       },
       "position": [
         240,
@@ -1010,7 +1057,7 @@
       "id": "a5972e66-0564-5938-ba40-2a7faee28e0d",
       "name": "Check decision",
       "parameters": {
-        "jsCode": "// Validates POST /webhook/ui/decision (contracts/review-webhooks.md). Videos are checked again in the\n// database (record_video_decision), including the shown hashes.\nconst b = $json.body;\nconst answer = (http_status, code, message) =>\n  [{ json: { route: 'answer', http_status, body: { ok: false, retryable: false, code, message } } }];\nif (b === null || typeof b !== 'object' || Array.isArray(b)) return answer(400, 'invalid_input', 'The body must be a JSON object.');\nif (b.subject_type === 'video') {\n  const allowed = ['subject_type', 'subject_id', 'decision', 'publish_at', 'contains_synthetic_media', 'reason', 'video_sha256', 'metadata_sha256'];\n  const other = Object.keys(b).filter(k => !allowed.includes(k));\n  if (other.length) return answer(400, 'invalid_input', `Unexpected field: ${other[0]}.`);\n  if (!Number.isSafeInteger(b.subject_id) || b.subject_id < 1) return answer(400, 'invalid_input', 'subject_id must be a positive integer.');\n  if (!['approve_publish_now', 'approve_publish_at', 'approve_keep_private', 'reject'].includes(b.decision)) return answer(400, 'invalid_input', 'decision must be approve_publish_now, approve_publish_at, approve_keep_private or reject.');\n  const at = b.publish_at ?? null;\n  if (b.decision === 'approve_publish_at' && !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(at || '')) return answer(400, 'invalid_input', 'publish_at must be a local date and time, YYYY-MM-DDTHH:MM.');\n  if (b.decision !== 'approve_publish_at' && at !== null) return answer(400, 'invalid_input', 'publish_at belongs to approve_publish_at only.');\n  if (b.decision !== 'reject' && typeof b.contains_synthetic_media !== 'boolean') return answer(400, 'invalid_input', 'contains_synthetic_media must be true or false.');\n  if (b.contains_synthetic_media !== undefined && typeof b.contains_synthetic_media !== 'boolean') return answer(400, 'invalid_input', 'contains_synthetic_media must be true or false.');\n  const why = typeof b.reason === 'string' ? b.reason.trim() : (b.reason ?? null);\n  if (why !== null && (typeof why !== 'string' || why.length > 500)) return answer(400, 'invalid_input', 'reason must be text of at most 500 characters.');\n  if (b.decision === 'reject' && (!why || why.length < 3)) return answer(400, 'invalid_input', 'A rejection needs a reason of 3 to 500 characters.');\n  for (const k of ['video_sha256', 'metadata_sha256']) if (!/^[0-9a-f]{64}$/.test(b[k] || '')) return answer(400, 'invalid_input', `${k} must be the shown 64-character hash.`);\n  return [{ json: { route: 'video', subject_id: b.subject_id, decision: b.decision, publish_at: at, contains_synthetic_media: b.contains_synthetic_media ?? null, reason: why || null, video_sha256: b.video_sha256, metadata_sha256: b.metadata_sha256 } }];\n}\nif (!['niche', 'channel_link'].includes(b.subject_type)) return answer(400, 'invalid_input', 'subject_type must be video, niche or channel_link.');\nconst extra = Object.keys(b).filter(k => !['subject_type', 'subject_id', 'decision', 'reason'].includes(k));\nif (extra.length) return answer(400, 'invalid_input', `Unexpected field: ${extra[0]}.`);\nif (!Number.isSafeInteger(b.subject_id) || b.subject_id < 1) return answer(400, 'invalid_input', 'subject_id must be a positive integer.');\nif (!['approve', 'reject'].includes(b.decision)) return answer(400, 'invalid_input', 'decision must be approve or reject.');\nconst reason = b.reason === undefined || b.reason === null ? null : b.reason;\nif (reason !== null && typeof reason !== 'string') return answer(400, 'invalid_input', 'reason must be text.');\nconst r = reason === null ? null : reason.trim();\nif (b.decision === 'reject' && (!r || r.length < 3 || r.length > 500)) return answer(400, 'invalid_input', 'A rejection needs a reason of 3 to 500 characters.');\nif (r !== null && r.length > 500) return answer(400, 'invalid_input', 'reason must be at most 500 characters.');\nreturn [{ json: { route: 'record', subject_type: b.subject_type, subject_id: b.subject_id, decision: b.decision, reason: r || null } }];"
+        "jsCode": "// Validates POST /webhook/ui/decision (contracts/review-webhooks.md). Videos are checked again in the\n// database (record_video_decision), including the shown hashes.\nconst b = $json.body;\nconst answer = (http_status, code, message) =>\n  [{ json: { route: 'answer', http_status, body: { ok: false, retryable: false, code, message } } }];\nif (b === null || typeof b !== 'object' || Array.isArray(b)) return answer(400, 'invalid_input', 'The body must be a JSON object.');\nif (b.subject_type === 'video') {\n  const allowed = ['subject_type', 'subject_id', 'decision', 'publish_at', 'contains_synthetic_media', 'reason', 'video_sha256', 'metadata_sha256'];\n  const other = Object.keys(b).filter(k => !allowed.includes(k));\n  if (other.length) return answer(400, 'invalid_input', `Unexpected field: ${other[0]}.`);\n  if (!Number.isSafeInteger(b.subject_id) || b.subject_id < 1) return answer(400, 'invalid_input', 'subject_id must be a positive integer.');\n  if (!['approve_publish_now', 'approve_publish_at', 'approve_keep_private', 'reject'].includes(b.decision)) return answer(400, 'invalid_input', 'decision must be approve_publish_now, approve_publish_at, approve_keep_private or reject.');\n  const at = b.publish_at ?? null;\n  if (b.decision === 'approve_publish_at' && !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(at || '')) return answer(400, 'invalid_input', 'publish_at must be a local date and time, YYYY-MM-DDTHH:MM.');\n  if (b.decision !== 'approve_publish_at' && at !== null) return answer(400, 'invalid_input', 'publish_at belongs to approve_publish_at only.');\n  if (b.decision !== 'reject' && typeof b.contains_synthetic_media !== 'boolean') return answer(400, 'invalid_input', 'contains_synthetic_media must be true or false.');\n  if (b.contains_synthetic_media !== undefined && typeof b.contains_synthetic_media !== 'boolean') return answer(400, 'invalid_input', 'contains_synthetic_media must be true or false.');\n  const why = typeof b.reason === 'string' ? b.reason.trim() : (b.reason ?? null);\n  if (why !== null && (typeof why !== 'string' || why.length > 500)) return answer(400, 'invalid_input', 'reason must be text of at most 500 characters.');\n  if (b.decision === 'reject' && (!why || why.length < 3)) return answer(400, 'invalid_input', 'A rejection needs a reason of 3 to 500 characters.');\n  for (const k of ['video_sha256', 'metadata_sha256']) if (!/^[0-9a-f]{64}$/.test(b[k] || '')) return answer(400, 'invalid_input', `${k} must be the shown 64-character hash.`);\n  return [{ json: { route: 'video', subject_id: b.subject_id, decision: b.decision, publish_at: at, contains_synthetic_media: b.contains_synthetic_media ?? null, reason: why || null, video_sha256: b.video_sha256, metadata_sha256: b.metadata_sha256 } }];\n}\nif (!['niche', 'channel_link'].includes(b.subject_type)) return answer(400, 'invalid_input', 'subject_type must be video, niche or channel_link.');\nconst extra = Object.keys(b).filter(k => !['subject_type', 'subject_id', 'decision', 'reason', 'channel_name'].includes(k));\nif (extra.length) return answer(400, 'invalid_input', `Unexpected field: ${extra[0]}.`);\nif (!Number.isSafeInteger(b.subject_id) || b.subject_id < 1) return answer(400, 'invalid_input', 'subject_id must be a positive integer.');\nif (!['approve', 'reject'].includes(b.decision)) return answer(400, 'invalid_input', 'decision must be approve or reject.');\nconst reason = b.reason === undefined || b.reason === null ? null : b.reason;\nif (reason !== null && typeof reason !== 'string') return answer(400, 'invalid_input', 'reason must be text.');\nconst r = reason === null ? null : reason.trim();\nif (b.decision === 'reject' && (!r || r.length < 3 || r.length > 500)) return answer(400, 'invalid_input', 'A rejection needs a reason of 3 to 500 characters.');\nif (r !== null && r.length > 500) return answer(400, 'invalid_input', 'reason must be at most 500 characters.');\n// FR-209: approving a niche may set its channel name (checked again in the database).\nconst cn = b.channel_name === undefined || b.channel_name === null ? null : b.channel_name;\nif (cn !== null && (b.subject_type !== 'niche' || b.decision !== 'approve')) return answer(400, 'invalid_input', 'channel_name belongs to approving a niche only.');\nif (cn !== null && (typeof cn !== 'string' || !cn.trim() || cn.trim().length > 100)) return answer(400, 'invalid_input', 'channel_name must be 1 to 100 characters.');\nreturn [{ json: { route: 'record', subject_type: b.subject_type, subject_id: b.subject_id, decision: b.decision, reason: r || null, channel_name: cn === null ? null : cn.trim() } }];"
       },
       "position": [
         240,
@@ -1069,7 +1116,7 @@
         "options": {
           "queryReplacement": "={{ [ JSON.stringify($json), String($execution.id) ] }}"
         },
-        "query": "-- Niche: only a recommended niche can be decided (approval on channel _global). Channel link: the link\n-- between a channel and its niche; approving needs an approved niche; the channel stays as it is until\n-- Verify / resume. Approval row, status change and event in one statement (one transaction).\nWITH req AS (SELECT $1::jsonb AS j),\nop AS (SELECT nullif(setting('operator_name') #>> '{}', '') AS reviewer),\ng AS (SELECT id FROM channels WHERE slug = '_global'),\nn AS (SELECT t.* FROM niches t, req WHERE j ->> 'subject_type' = 'niche' AND t.id = (j ->> 'subject_id')::bigint FOR UPDATE OF t),\nc AS (SELECT ch.id, ch.niche_id, ch.display_name, nn.status AS niche_status, nn.name AS niche_name\n        FROM channels ch LEFT JOIN niches nn ON nn.id = ch.niche_id, req\n       WHERE j ->> 'subject_type' = 'channel_link' AND ch.id = (j ->> 'subject_id')::bigint AND ch.status <> 'system'\n         FOR UPDATE OF ch),\npending_link AS (\n  SELECT c.* FROM c WHERE c.niche_id IS NOT NULL AND NOT EXISTS (\n    SELECT 1 FROM approvals a WHERE a.subject_type = 'channel_link' AND a.niche_id = c.niche_id\n       AND a.channel_id = c.id AND NOT a.is_void)),\nv AS (\n  SELECT CASE\n    WHEN (SELECT reviewer FROM op) IS NULL THEN jsonb_build_array(422, 'operator_name_missing', 'Set the reviewer name in Settings first.')\n    WHEN j ->> 'subject_type' = 'niche' AND NOT EXISTS (SELECT 1 FROM n) THEN jsonb_build_array(400, 'invalid_input', 'No niche with ID ' || (j ->> 'subject_id') || '.')\n    WHEN j ->> 'subject_type' = 'niche' AND (SELECT status FROM n) <> 'recommended'\n      THEN jsonb_build_array(409, 'not_pending', 'This niche was already decided; it is ' || (SELECT status FROM n) || '.')\n    WHEN j ->> 'subject_type' = 'channel_link' AND NOT EXISTS (SELECT 1 FROM c) THEN jsonb_build_array(400, 'invalid_input', 'No channel with ID ' || (j ->> 'subject_id') || '.')\n    WHEN j ->> 'subject_type' = 'channel_link' AND (SELECT niche_id FROM c) IS NULL THEN jsonb_build_array(400, 'invalid_input', 'This channel has no niche to link.')\n    WHEN j ->> 'subject_type' = 'channel_link' AND NOT EXISTS (SELECT 1 FROM pending_link)\n      THEN jsonb_build_array(409, 'not_pending', 'This niche-to-channel link was already decided.')\n    WHEN j ->> 'subject_type' = 'channel_link' AND j ->> 'decision' = 'approve' AND (SELECT niche_status FROM c) <> 'approved'\n      THEN jsonb_build_array(422, 'niche_not_approved', 'Approve the niche before linking a channel to it; it is ' || (SELECT niche_status FROM c) || '.')\n  END AS refuse FROM req),\nins AS (\n  INSERT INTO approvals (subject_type, niche_id, channel_id, decision, reviewer, reason, decided_at)\n  SELECT (j ->> 'subject_type')::approval_subject,\n         CASE WHEN j ->> 'subject_type' = 'niche' THEN (SELECT id FROM n) ELSE (SELECT niche_id FROM c) END,\n         CASE WHEN j ->> 'subject_type' = 'niche' THEN (SELECT id FROM g) ELSE (SELECT id FROM c) END,\n         (j ->> 'decision')::approval_decision, (SELECT reviewer FROM op), j ->> 'reason', now()\n    FROM req, v WHERE v.refuse IS NULL\n  RETURNING id, niche_id, channel_id),\nupd AS (\n  UPDATE niches t SET status = CASE WHEN req.j ->> 'decision' = 'approve' THEN 'approved' ELSE 'rejected' END::niche_status,\n                      approved_at = CASE WHEN req.j ->> 'decision' = 'approve' THEN now() ELSE t.approved_at END\n    FROM req, ins WHERE req.j ->> 'subject_type' = 'niche' AND t.id = ins.niche_id\n  RETURNING t.status::text AS status),\nev AS (\n  SELECT log_event('info', 'operator_action', CASE WHEN j ->> 'subject_type' = 'niche' THEN NULL ELSE ins.channel_id END, NULL, NULL,\n           format('%s %s %s', initcap(replace(j ->> 'subject_type', '_', ' ')), j ->> 'subject_id', CASE WHEN j ->> 'decision' = 'approve' THEN 'approved' ELSE 'rejected' END),\n           jsonb_build_object('source', 'web', 'decision', j ->> 'decision', 'subject_type', j ->> 'subject_type',\n                              'subject_id', (j ->> 'subject_id')::bigint, 'niche_id', ins.niche_id, 'approval_id', ins.id,\n                              'reviewer', (SELECT reviewer FROM op), 'reason', j ->> 'reason', 'n8n_execution_id', $2::text)) AS event_id\n    FROM req, ins)\nSELECT v.refuse, (SELECT id FROM ins) AS approval_id, (SELECT event_id FROM ev) AS event_id,\n       coalesce((SELECT status FROM upd), CASE WHEN req.j ->> 'decision' = 'approve' THEN 'approved' ELSE 'rejected' END) AS status\n  FROM req, v;"
+        "query": "-- Niche: only a recommended niche can be decided (approval on channel _global). Channel link: the link\n-- between a channel and its niche; approving needs an approved niche; the channel stays as it is until\n-- Verify / resume. Approval row, status change and event in one statement (one transaction).\nWITH req AS (SELECT $1::jsonb AS j),\nop AS (SELECT nullif(setting('operator_name') #>> '{}', '') AS reviewer),\ng AS (SELECT id FROM channels WHERE slug = '_global'),\nn AS (SELECT t.* FROM niches t, req WHERE j ->> 'subject_type' = 'niche' AND t.id = (j ->> 'subject_id')::bigint FOR UPDATE OF t),\nc AS (SELECT ch.id, ch.niche_id, ch.display_name, nn.status AS niche_status, nn.name AS niche_name\n        FROM channels ch LEFT JOIN niches nn ON nn.id = ch.niche_id, req\n       WHERE j ->> 'subject_type' = 'channel_link' AND ch.id = (j ->> 'subject_id')::bigint AND ch.status <> 'system'\n         FOR UPDATE OF ch),\npending_link AS (\n  SELECT c.* FROM c WHERE c.niche_id IS NOT NULL AND NOT EXISTS (\n    SELECT 1 FROM approvals a WHERE a.subject_type = 'channel_link' AND a.niche_id = c.niche_id\n       AND a.channel_id = c.id AND NOT a.is_void)),\nv AS (\n  SELECT CASE\n    WHEN (SELECT reviewer FROM op) IS NULL THEN jsonb_build_array(422, 'operator_name_missing', 'Set the reviewer name in Settings first.')\n    WHEN j ->> 'subject_type' = 'niche' AND NOT EXISTS (SELECT 1 FROM n) THEN jsonb_build_array(400, 'invalid_input', 'No niche with ID ' || (j ->> 'subject_id') || '.')\n    WHEN j ->> 'subject_type' = 'niche' AND (SELECT status FROM n) <> 'recommended'\n      THEN jsonb_build_array(409, 'not_pending', 'This niche was already decided; it is ' || (SELECT status FROM n) || '.')\n    WHEN j ->> 'subject_type' = 'niche' AND j ->> 'channel_name' IS NOT NULL\n         AND niche_channel_name_problem((SELECT id FROM n), j ->> 'channel_name') IS NOT NULL\n      THEN niche_channel_name_problem((SELECT id FROM n), j ->> 'channel_name')\n    WHEN j ->> 'subject_type' = 'channel_link' AND NOT EXISTS (SELECT 1 FROM c) THEN jsonb_build_array(400, 'invalid_input', 'No channel with ID ' || (j ->> 'subject_id') || '.')\n    WHEN j ->> 'subject_type' = 'channel_link' AND (SELECT niche_id FROM c) IS NULL THEN jsonb_build_array(400, 'invalid_input', 'This channel has no niche to link.')\n    WHEN j ->> 'subject_type' = 'channel_link' AND NOT EXISTS (SELECT 1 FROM pending_link)\n      THEN jsonb_build_array(409, 'not_pending', 'This niche-to-channel link was already decided.')\n    WHEN j ->> 'subject_type' = 'channel_link' AND j ->> 'decision' = 'approve' AND (SELECT niche_status FROM c) <> 'approved'\n      THEN jsonb_build_array(422, 'niche_not_approved', 'Approve the niche before linking a channel to it; it is ' || (SELECT niche_status FROM c) || '.')\n  END AS refuse FROM req),\nins AS (\n  INSERT INTO approvals (subject_type, niche_id, channel_id, decision, reviewer, reason, decided_at)\n  SELECT (j ->> 'subject_type')::approval_subject,\n         CASE WHEN j ->> 'subject_type' = 'niche' THEN (SELECT id FROM n) ELSE (SELECT niche_id FROM c) END,\n         CASE WHEN j ->> 'subject_type' = 'niche' THEN (SELECT id FROM g) ELSE (SELECT id FROM c) END,\n         (j ->> 'decision')::approval_decision, (SELECT reviewer FROM op), j ->> 'reason', now()\n    FROM req, v WHERE v.refuse IS NULL\n  RETURNING id, niche_id, channel_id),\nupd AS (\n  UPDATE niches t SET status = CASE WHEN req.j ->> 'decision' = 'approve' THEN 'approved' ELSE 'rejected' END::niche_status,\n                      approved_at = CASE WHEN req.j ->> 'decision' = 'approve' THEN now() ELSE t.approved_at END,\n                      channel_name = coalesce(req.j ->> 'channel_name', t.channel_name)\n    FROM req, ins WHERE req.j ->> 'subject_type' = 'niche' AND t.id = ins.niche_id\n  RETURNING t.status::text AS status),\nev AS (\n  SELECT log_event('info', 'operator_action', CASE WHEN j ->> 'subject_type' = 'niche' THEN NULL ELSE ins.channel_id END, NULL, NULL,\n           format('%s %s %s', initcap(replace(j ->> 'subject_type', '_', ' ')), j ->> 'subject_id', CASE WHEN j ->> 'decision' = 'approve' THEN 'approved' ELSE 'rejected' END),\n           jsonb_build_object('source', 'web', 'decision', j ->> 'decision', 'subject_type', j ->> 'subject_type',\n                              'subject_id', (j ->> 'subject_id')::bigint, 'niche_id', ins.niche_id, 'approval_id', ins.id,\n                              'reviewer', (SELECT reviewer FROM op), 'reason', j ->> 'reason', 'channel_name', j ->> 'channel_name',\n                              'n8n_execution_id', $2::text)) AS event_id\n    FROM req, ins)\nSELECT v.refuse, (SELECT id FROM ins) AS approval_id, (SELECT event_id FROM ev) AS event_id,\n       coalesce((SELECT status FROM upd), CASE WHEN req.j ->> 'decision' = 'approve' THEN 'approved' ELSE 'rejected' END) AS status\n  FROM req, v;"
       },
       "position": [
         720,
@@ -1235,6 +1282,78 @@
       "position": [
         1200,
         -320
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "8d486016-342d-5a26-8afb-13d1e9f120cd",
+      "name": "Name?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "99aeecf7-8370-502b-8609-c674c8f7aa84",
+              "leftValue": "={{ $json.route === 'name' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        600,
+        -560
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "e7ad68f5-8aac-5bf5-a4cb-4d529ec3333f",
+      "name": "Set channel name",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ $json.niche_id, $json.channel_name, String($execution.id) ] }}"
+        },
+        "query": "-- A niche's chosen channel name (FR-209): recommended or approved niche without a channel, name free.\nSELECT x.r -> 'refuse' AS refuse, x.r ->> 'channel_name' AS channel_name, x.r ->> 'channel_slug' AS channel_slug\n  FROM (SELECT set_niche_channel_name($1::bigint, $2::text, $3::text) AS r) x;"
+      },
+      "position": [
+        960,
+        -560
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "23250301-6fff-5617-a260-1190c481c4b2",
+      "name": "Name answer",
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nif (r.refuse) return [{ json: { http_status: r.refuse[0], body: { ok: false, retryable: false, code: r.refuse[1], message: r.refuse[2] } } }];\nreturn [{ json: { http_status: 200, body: { ok: true, channel_name: r.channel_name, channel_slug: r.channel_slug,\n  message: `Channel name set to ${r.channel_name} (slug ${r.channel_slug}).` } } }];"
+      },
+      "position": [
+        1200,
+        -560
       ],
       "type": "n8n-nodes-base.code",
       "typeVersion": 2

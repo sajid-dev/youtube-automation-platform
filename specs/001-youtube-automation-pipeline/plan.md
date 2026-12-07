@@ -478,7 +478,7 @@ de-duplication, housekeeping, settings, backups and restore are implemented and 
 | `migrate` | `dbmate` (pinned), one-shot | `./db/migrations:ro` | backend | none | exits 0 | — |
 | `n8n` | `n8nio/n8n:<pinned>` | `n8n_data`, `work`, `./prompts:ro`, `./fixtures:ro` | backend, egress | `127.0.0.1:5678` | `/healthz` | 2 GB |
 | `renderer` | built from `./renderer` | `work` | backend | none | `/health` | 3 CPUs, 4 GB |
-| `web` | built from `./web` (pinned `node:24.x-alpine` base, Next.js standalone output) | `work:/work:ro` | backend, egress | `127.0.0.1:3000` | `GET /api/health` (no auth, no data) | 512 MB |
+| `web` | built from `./web` (pinned `node:24.x-alpine` base, Next.js standalone output) | `work:/work:ro`, `./docs/runbooks:/docs/runbooks:ro` | backend, egress | `127.0.0.1:3000` | `GET /api/health` (no auth, no data) | 512 MB |
 | `backup` | `postgres:17.x` (same tag) | `./backups` (host bind), `./scripts/backup-loop.sh:ro` | backend | none | last dump < 26 h | 256 MB |
 
 - All long-running services: `restart: unless-stopped`; `json-file` logging with 10 MB × 5 files.

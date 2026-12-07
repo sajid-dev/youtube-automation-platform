@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ChannelNameForm } from "@/components/channel-name-form";
 import { DecisionButtons } from "@/components/decision-buttons";
 import { StatusBadge } from "@/components/status-badge";
 import { formatDateTime, intParam, label } from "@/lib/format";
@@ -34,6 +35,15 @@ export default async function NichePage({ params }: { params: Promise<{ id: stri
         <dt>Status</dt><dd data-status={n.status}><StatusBadge value={n.status} /></dd>
         <dt>Overall score</dt><dd>{n.overall_score.toFixed(1)} of 10</dd>
         <dt>Risk flags</dt><dd>{n.risk_flags.length ? n.risk_flags.map(label).join(", ") : "none"}</dd>
+        <dt>Channel name</dt>
+        <dd data-channel-name={n.channel?.display_name ?? n.channel_name ?? ""}>
+          {n.channel ? <><Link href={`/channels/${n.channel.id}`}>{n.channel.display_name}</Link> (<code>{n.channel.slug}</code>, {label(n.channel.status)})</>
+            : n.channel_name ? <>{n.channel_name} (<code>{n.channel_slug}</code>)</>
+            : n.status === "recommended" ? "chosen when you approve the niche" : "not chosen"}
+        </dd>
+        {!n.channel && n.channel_name_suggestions.length ? (
+          <><dt>Suggested names</dt><dd data-testid="channel-name-suggestions">{n.channel_name_suggestions.join(" · ")}</dd></>
+        ) : null}
         <dt>Discovery run</dt><dd><code>{n.discovery_run_key}</code>, {formatDateTime(n.created_at)}</dd>
         <dt>Decision</dt>
         <dd data-decision={n.decision?.decision ?? "none"}>
@@ -44,9 +54,23 @@ export default async function NichePage({ params }: { params: Promise<{ id: stri
       {n.status === "recommended" ? (
         <Toolbar data-testid="niche-actions">
           <DecisionButtons subjectType="niche" subjectId={n.id}
-            approveConfirm="Approve this niche? Channels can then be linked to it and produce content." />
+            channelNames={{ suggestions: n.channel_name_suggestions, current: n.channel_name }} />
         </Toolbar>
       ) : null}
+      {n.status === "approved" && !n.channel ? (
+        <Section title="Channel" data-testid="niche-channel"
+          description="The name the niche's channel gets. You can change it until the channel is registered.">
+          <ChannelNameForm nicheId={n.id} suggestions={n.channel_name_suggestions} current={n.channel_name} />
+          {n.channel_slug ? (
+            <p className="text-sm text-muted-foreground">
+              Next: <code>scripts/new-channel-adapter.sh {n.channel_slug}</code>, sign in its credential, then register the
+              channel in the onboarding form and leave Display name and Channel slug empty
+              (docs/runbooks/channel-onboarding.md, &quot;Add a channel&quot;).
+            </p>
+          ) : null}
+        </Section>
+      ) : null}
+
       <Section title="Scores">
       <Table data-testid="niche-scores">
           <thead><tr><th>Criterion</th><th>Score</th><th>Rationale</th></tr></thead>

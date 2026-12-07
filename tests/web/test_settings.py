@@ -15,12 +15,15 @@ def h(db) -> Harness:
 
 
 def test_pages_show_configuration_and_no_secret(client, stack):
-    for path in ("/settings", "/settings/providers"):
+    for path in ("/settings", "/settings?section=providers"):
         page = client.get(path)
         assert page.status == 200, path
         for key in ("WEB_N8N_API_KEY", "WEB_SESSION_SECRET", "WEB_DB_PASSWORD", "N8N_ENCRYPTION_KEY"):
             assert stack.env[key] not in page.text, (path, key)
-    assert 'data-testid="setting-daily_cap_usd"' in client.get("/settings").text
+    page = client.get("/settings").text
+    for testid in ("setting-daily_cap_usd", "provider-configs", "prices", "quotas"):  # providers, prices and quotas are tabs
+        assert f'data-testid="{testid}"' in page, testid
+    assert "/settings?section=providers" in client.get("/settings/providers").headers.get("location", "")
 
 
 def test_cap_above_the_maximum_is_refused_and_the_old_value_stays(h, client):
@@ -35,7 +38,7 @@ def test_new_price_row_appears_and_is_used(h, client):
     r = client.post("/api/settings", {"kind": "provider_pricing", "changes": {
         "provider": "mock", "model": model, "unit": "image", "usd_per_unit": 0.2, "effective_from": "2026-01-01"}})
     assert r.status == 200 and r.json()["ok"] is True, r.text
-    assert model in client.get("/settings/providers").text
+    assert model in client.get("/settings?section=prices").text
     assert float(h.val(f"SELECT budget_price('mock', '{model}', '{{\"image\": 3}}', current_date)")) == pytest.approx(0.6)
 
 

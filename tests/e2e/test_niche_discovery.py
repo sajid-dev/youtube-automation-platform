@@ -56,7 +56,7 @@ def test_discovery_saves_ranked_evidenced_recommendations(h, run):
     assert {n["name"] if isinstance(n, dict) else n for n in out["saved"]} == SAVED, out
     assert out["dropped"] == [{"name": "Space facts for beginners", "reason": "only 2 evidence sources"}]
     rows = h.q(f"""SELECT n.name, n.status::text, n.scores, n.overall_score::float AS overall, n.content_pillars,
-                          n.example_topics, n.discovery_run_key,
+                          n.example_topics, n.discovery_run_key, n.channel_name_suggestions, n.channel_name,
                           (SELECT count(*) FROM niche_evidence e WHERE e.niche_id = n.id) AS evidence
                      FROM niches n WHERE n.discovery_run_key = '{run['key']}' ORDER BY n.overall_score DESC""")
     assert {r["name"] for r in rows} == SAVED
@@ -68,6 +68,8 @@ def test_discovery_saves_ranked_evidenced_recommendations(h, run):
         assert 3 <= len(r["content_pillars"]) <= 7 and all(p["key"] and p["name"] for p in r["content_pillars"])
         assert len(r["example_topics"]) >= 3
         assert r["evidence"] >= 3
+        # FR-209: discovery suggests channel names; the Operator chooses one when approving
+        assert 3 <= len(r["channel_name_suggestions"]) <= 5 and r["channel_name"] is None
     assert [r["overall"] for r in rows] == sorted((r["overall"] for r in rows), reverse=True)
 
 
