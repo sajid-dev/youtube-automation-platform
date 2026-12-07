@@ -55,7 +55,7 @@ if (route === 'voyage') {
   request = { input: texts, model: cfg.model };
 }
 const plan = { provider: cfg.provider, model: cfg.model, mock, route, url, tokens, count: texts.length, request };
-return [{ json: { operation: 'reserve', channel_id: j.channel_id, video_id: j.video_id ?? null, stage_run_id: j.stage_run_id ?? null,
+return [{ json: { operation: 'reserve', channel_id: j.channel_id, video_id: j.video_id ?? null, stage_run_id: j.stage_run_id ?? null, run_key: j.run_key ?? null, route: j.route ?? null, step: j.step ?? j.prompt_name ?? null,
   capability: 'embedding', provider: cfg.provider, model: cfg.model, units: { embed_mtok: tokens / 1e6 }, plan } }];
 """.replace("DIM", str(DIM)))
 w.if_("Input ok?", "={{ !$json.error }}")

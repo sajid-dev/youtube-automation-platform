@@ -1363,6 +1363,51 @@ channel's earlier research on similar topics; short answers reserve a small outp
   - Do: FR-209; contracts/review-webhooks.md (Forms kept in n8n), contracts/web-app.md (/niches/[id]).
   - Verify: web/tests/channels.test.ts; tests/web/test_niches.py (test_approved_niche_page_shows_only_the_approved_channel_name, link); the form opened from the link shows the name and slug and registers the channel without the niche page.
 
+- [ ] T153 n8n form pages in the web theme (2026-12-07): workflows/ui/form-theme.css (black primary on white cards, Geist fallbacks, the red YouTube Automation mark, dark with the system; long forms in three columns from 900px so Register a channel fits a 1024×768 screen without scrolling) copied into every Form Trigger and Form node by scripts/apply-form-theme.py (options.customCss)
+  - Do: contracts/review-webhooks.md (Forms kept in n8n); edit the CSS file, never a node's CSS.
+  - Verify: tests/lint/test_scripts.py (test_every_form_page_uses_the_form_theme); the live forms at /form/channel-onboarding and /form/channel-verify.
+  - Evidence (2026-12-07): the pages rendered with n8n 3.4.2's own templates and sanitizer at 1280×800, 1024×768 (no scrolling), 375 px and in dark mode; workflow imported and published on the stack; tests/lint passed.
+  - Not yet verified: the live form pages in a browser (they need the form login).
+
+- [ ] T154 Channel budgets per day, month or year (FR-1406, FR-1411; Operator decision 2026-12-07): db/migrations/20261207000024_channel_budget_period.sql (`channels.budget_usd` + `budget_period`, `channel_budget_start()`, `channel_budget_per_day()`, allocation triggers, `budget_reserve()`, `budget_status()`, `apply_settings()` kind `channel_allocation`); workflows/ui/ui-channel-onboarding.json (Channel budget USD and Budget period fields); web/src/lib/format.ts (`formatBudget`, `budgetPerDay`), web/src/server/schemas.ts, web/src/server/queries/{settings,channels,overview}.ts, web/src/app/settings/page.tsx, web/src/app/channels/page.tsx, web/src/app/channels/[id]/page.tsx, web/src/app/page.tsx
+  - Do: data-model.md (`channels`, budget functions), contracts/review-webhooks.md (`channel_allocation`, onboarding form), contracts/web-app.md (/, /channels, /channels/[id], /settings).
+  - Verify: tests/db/test_constraints.py (month and year averages against the daily cap, period needs an amount); tests/db/test_budget_functions.py (month counts charges since the first, ignores last month, budget_status period keys); tests/db/test_reliability.py (refused year and week); tests/e2e/test_budget.py; tests/web/test_channels.py; web/tests/schemas.test.ts, web/tests/format.test.ts.
+  - Evidence (2026-12-07): migration up and down run on the stack database inside a rolled-back transaction (300 a month accepted, spend on the 1st counted for the month and not for today, 20,000 a year and period week refused, cleared budget back to day, down restores daily_budget_usd); web typecheck and web/tests passed.
+  - Stack (2026-12-07): migration applied and ui-channel-onboarding imported and published; web rebuilt.
+  - Not yet verified: the database, e2e and Python web tests above (not run); the onboarding form and Settings page with a month or year budget.
+
+- [ ] T155 Model usage per run (FR-1412; Operator decision 2026-12-07): db/migrations/20261207000025_model_usage.sql (`cost_entries.run_key`, `route`, `step` set by `budget_call()`; earlier entries linked to their run by its events; view `model_usage`); workflows/cap/cap-llm.json, cap-web-research.json (also passes `run_key` to its extraction), cap-image.json, cap-tts.json, cap-video-clip.json, cap-embed.json (scripts/wfgen/stages_m8.py) pass `run_key`, `route`, `step` (cap-llm: `prompt_name`) with the reservation; workflows/main/main-niche-discovery.json passes its run key to research, evaluation and embedding (main-niche-names already did); web/src/lib/usage.ts, web/src/server/queries/usage.ts, web/src/app/usage/page.tsx, web/src/app/usage/[run]/page.tsx, web/src/components/usage-tables.tsx, navigation item Model usage (Insights)
+  - Do: data-model.md (`cost_entries`, view `model_usage`), contracts/capabilities.md (common input `run_key`, `step`), contracts/web-app.md (/usage, /usage/[run]), plan.md (read models).
+  - Verify: tests/db/test_model_usage.py; tests/web/test_usage.py; web/tests/usage.test.ts, web/tests/nav.test.tsx; a live niche discovery after import shows its research, extraction, evaluation and embedding calls under its run with steps.
+  - Evidence (2026-12-07): migration up and down run on the stack database inside a rolled-back transaction: the four existing entries linked to nd-20261206-202930-05de5f and cn-1-20261207-052347-7f5835, a reservation through budget_call() recorded run, route and step; the page queries run on those records (discovery run: 3 calls, 128,444 input and 10,788 output tokens, 5 web searches, $0.7796); web typecheck, lint and web/tests passed; workflow lint passed.
+  - Stack (2026-12-07): migration applied (after a backup), the eight changed workflows imported and published, web rebuilt; /usage and /usage/nd-20261206-202930-05de5f show the discovery run ($0.78).
+  - Not yet verified: tests/db/test_model_usage.py and tests/web/test_usage.py (not run); a live niche discovery after the import.
+
+- [ ] T156 Periods up to three years and date and time ranges (FR-1702, FR-1714, FR-1716, FR-1412; Operator decisions 2026-12-07): web/src/lib/charts.ts (`RANGES` 7, 30, 90, 365, 1095; `rangeLabel`, `rangePhrase`, `rangeParam`; grains hour, day, week, month: `grainFor`, `bucketStart`, `bucketRange`, `bucketTick`, `bucketName`), web/src/lib/period.ts (`dateTimeParam`, `periodChoice`, `periodQuery`, `periodGrain`, `withQuery`; at most 1,097 days), web/src/server/queries/period.ts (`resolvePeriod` in the production timezone, `bucketSql`), web/src/components/range-picker.tsx (presets and Custom tabs; From / To only for Custom), web/src/components/filter-form.tsx (`PeriodField`: Period dropdown with Custom range…), web/src/components/charts.tsx (axis, readout and table by bucket), web/src/server/queries/trends.ts (by timestamps; `periodSummary` shared with the Overview), web/src/app/trends/page.tsx, web/src/app/page.tsx (period totals), web/src/server/queries/usage.ts, web/src/app/usage/page.tsx, web/src/server/queries/events.ts, web/src/app/events/page.tsx (Period, From, To)
+  - Do: contracts/web-app.md (/, /trends, /usage, /events; Periods), docs/runbooks/web-app.md.
+  - Verify: web/tests/charts.test.ts, web/tests/period.test.ts; tests/web/test_admin.py (`test_trends_reach_back_three_years_by_month`, `test_overview_totals_follow_the_period`, `test_event_log_period_filter`, `test_a_date_and_time_range_filters_trends_overview_and_events`, `test_an_unusable_range_says_why`); tests/web/test_usage.py (`test_usage_ranges_reach_three_years`).
+  - Evidence (2026-12-07): web typecheck, lint and web/tests (131) passed; the week and month bucket queries run on the stack database (weeks start Monday, as in `bucketStart`); every stored cost entry's budget day equals its reservation date in the production timezone, so presets by timestamp count the same entries as by budget day.
+  - Stack (2026-12-07, web rebuilt): /trends with From/To over 3 days charts per hour, over 37 days per day, 3 years per month; 2026-12-06 14:00–14:59 (America/Chicago) on /trends and /usage shows the discovery run, $0.78; /?from=&to= shows period totals; a start after the end, a missing end and a 7-year range are refused with the reason.
+  - Not yet verified: the Python web tests above (not run).
+
+- [ ] T157 Numbered pages and filter forms (FR-1716; Operator decision 2026-12-07): web/src/components/filter-form.tsx (`FilterForm` keyed by the query string, so Clear empties every field), web/src/components/ui/filters.tsx, web/src/components/pager.tsx (first, previous, page numbers, next, last; rows X–Y of N), web/src/lib/format.ts (`pageWindow`; `pageParam` up to 100,000), list queries returning rows and a total: web/src/server/queries/events.ts, status.ts (`listVideos`, which also no longer skips the 51st video of each page), content.ts (`listTopics`), niches.ts (`listNiches`, `reviewQueue` totals), usage.ts (runs, 50 per page); pages web/src/app/{events,videos,topics,niches,review,usage}/page.tsx
+  - Do: contracts/web-app.md (Pages, /review, /videos, /topics), docs/runbooks/web-app.md.
+  - Verify: web/tests/period.test.ts (`pageWindow`, `pageParam`); tests/web/test_admin.py (`test_events_pages_are_numbered_with_a_total`, `test_event_log_filters_and_pages`).
+  - Evidence (2026-12-07): web typecheck, lint and web/tests passed.
+  - Stack (2026-12-07): /events shows "1–50 of 366 events" over 8 numbered pages, page 3 "101–150"; /events with From/To for 2026-12-07 lists 5 events; /videos, /topics, /niches, /review and /usage answer 200.
+  - Stack (2026-12-07, after the layout pass): Clear on /events (after a custom range, level and text) and on /videos (status, format, stopped only) leaves every field empty and the full list; /events Period → Custom range… shows From and To and filters by them; the Overview Custom tab opens From / To with the period shown; the Overview totals are one row of figures and Run niche discovery sits in the header.
+  - Not yet verified: the Python web tests above (not run).
+
+- [ ] T159 One per-channel table on the Overview (FR-1702, FR-1714, FR-1406; Operator decision 2026-12-07): web/src/app/page.tsx (Spend by channel removed; the Totals for the period table lists every channel with status, period figures, its own budget and what is left of it now), web/src/server/queries/trends.ts (`periodSummary` rows carry id, slug, status), web/src/server/queries/overview.ts (channel budgets without the day's video count)
+- [ ] T161 Overview redesign (FR-1702; Operator decision 2026-12-07): web/src/app/page.tsx (no Run niche discovery button; headline cards for awaiting review, needing attention, pending decisions and active channels; today's production with a status bar beside the daily budget meter; recent publications beside the 10 latest events), web/src/components/overview.tsx (Panel, StatusBar, BudgetMeter), web/src/components/status-badge.tsx (`statusTone`), web/src/server/queries/overview.ts (system channel not named on events); tests/web/test_pages.py, web/tests/overview.test.tsx
+  - Do: contracts/web-app.md (/), spec.md (FR-1714), docs/runbooks/web-app.md.
+  - Verify: tests/web/test_pages.py (`test_overview_counts_equal_direct_sql`).
+  - Not yet verified: tests/web/test_pages.py (not run).
+
+- [x] T158 Links to n8n open in a new tab (FR-1716; Operator request 2026-12-07): web/src/app/channels/page.tsx (Register channel), web/src/app/niches/[id]/page.tsx (Register the channel); execution links (web/src/components/execution-link.tsx) and the Setup n8n check already did.
+  - Do: contracts/web-app.md (Links to n8n).
+  - Evidence (2026-12-07): on the stack both register buttons carry `target="_blank"` and `rel="noreferrer noopener"`; web typecheck and lint passed.
+
 ## Dependencies & Execution Order
 
 ### Milestone dependencies
@@ -1483,7 +1528,7 @@ deletion policy beyond `/work` cleanup, and additional languages beyond per-chan
 | Spec feature | Tasks |
 | ------------ | ----- |
 | F1 Niche discovery and topic research (FR-101–112) | T041, T043–T045, T048, T052–T054, T151 |
-| F2 Multiple channels (FR-201–209) | T018, T032–T037, T055, T142–T145, T148 |
+| F2 Multiple channels (FR-201–209) | T018, T032–T037, T055, T142–T145, T148, T152, T153 |
 | F3 Daily scheduling (FR-301–307) | T049, T051, T053, T055, T056 |
 | F4 Shorts and long-form (FR-401–404) | T019, T050, T067, T079, T083 |
 | F5 Script and storyboard (FR-501–506) | T028, T067–T070 |
@@ -1495,10 +1540,10 @@ deletion policy beyond `/work` cleanup, and additional languages beyond per-chan
 | F11 Drive organization (FR-1101–1106) | T029–T031, T035, T084, T085 |
 | F12 Human approval (FR-1201–1207) | T046, T047, T086–T089, T091, T093, T100, T124 |
 | F13 Upload and publishing (FR-1301–1307) | T033, T090–T093, T102 |
-| F14 Budget and cost (FR-1401–1410) | T021, T022, T039, T084, T085, T094–T097, T151 |
+| F14 Budget and cost (FR-1401–1412) | T021, T022, T039, T084, T085, T094–T097, T151, T154, T155, T156 |
 | F15 Local Docker (FR-1501–1508) | T001–T015, T103–T105, T108 |
 | F16 Failure handling (FR-1601–1607) | T024, T026, T050, T051, T098–T102 |
-| F17 Web application (FR-1701–1718) | T111–T137, T146, T147, T149, T046, T047, T088, T089, T092, T095 |
+| F17 Web application (FR-1701–1718) | T111–T137, T146, T147, T149, T046, T047, T088, T089, T092, T095, T154, T155, T156, T157 |
 | Success criteria SC-001–SC-012 | T014, T066, T085, T093, T096, T101, T102, T106, T109 |
 
 ## Notes

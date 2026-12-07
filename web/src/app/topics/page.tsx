@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { StatusBadge } from "@/components/status-badge";
 import { Pager } from "@/components/pager";
 import { enumParam, formatDateTime, intParam, label, pageParam, textParam } from "@/lib/format";
-import { listTopics, TOPIC_STATUSES } from "@/server/queries/content";
+import { listTopics, TOPIC_PAGE_SIZE, TOPIC_STATUSES } from "@/server/queries/content";
 import { channelOptions } from "@/server/queries/status";
 import { FilterBar, FilterField } from "@/components/ui/filters";
 import { Empty, Page, PageHeader } from "@/components/ui/page";
@@ -19,8 +19,7 @@ export default async function TopicsPage({ searchParams }: { searchParams: Promi
   const status = enumParam(sp.status, TOPIC_STATUSES);
   const q = textParam(sp.q);
   const page = pageParam(sp.page);
-  const [rows, channels] = await Promise.all([listTopics(channelId, status, 51, q, page), channelOptions()]);
-  const topics = rows.slice(0, 50);
+  const [{ rows: topics, total }, channels] = await Promise.all([listTopics(channelId, status, q, page), channelOptions()]);
   return (
     <Page>
       <PageHeader title="Topics" description="Topic candidates per channel and pillar, with their selection score." />
@@ -55,7 +54,7 @@ export default async function TopicsPage({ searchParams }: { searchParams: Promi
             </tbody>
           </Table>
         )}
-        <Pager path="/topics" params={{ q, channel: channelId?.toString(), status }} page={page} more={rows.length > 50} />
+        <Pager path="/topics" params={{ q, channel: channelId?.toString(), status }} page={page} pageSize={TOPIC_PAGE_SIZE} total={total} noun="topics" />
       </div>
     </Page>
   );

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { BUDGET_PERIOD_DAYS, BUDGET_PERIODS } from "@/lib/format";
+
 // Request bodies of the write routes, mirroring contracts/review-webhooks.md. Validated before any
 // call to n8n; n8n validates again against the database (this is only the first gate).
 const id = z.number().int().positive();
@@ -88,7 +90,12 @@ export const SettingsBody = z
     }).strict(),
     z.object({
       kind: z.literal("channel_allocation"),
-      changes: z.object({ channel_id: id, daily_budget_usd: z.number().positive().max(30).nullable() }).strict(),
+      changes: z.object({
+        channel_id: id,
+        budget_usd: z.number().positive().nullable(),
+        budget_period: z.enum(BUDGET_PERIODS).default("day"),
+      }).strict().refine((c) => c.budget_usd === null || c.budget_usd <= 30 * BUDGET_PERIOD_DAYS[c.budget_period],
+        "A channel budget is at most 30 USD a day on average (900 a month, 10,950 a year)."),
     }).strict(),
     z.object({
       kind: z.literal("provider_config"),

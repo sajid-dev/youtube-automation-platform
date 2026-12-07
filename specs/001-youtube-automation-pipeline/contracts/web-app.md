@@ -29,20 +29,22 @@ No variable starts with `NEXT_PUBLIC_`.
 | Path | Shows | Actions (route) |
 | ---- | ----- | --------------- |
 | `/login` | username and password fields (show/hide password) | `POST /api/login` |
-| `/` | today's plan, videos by status, spend vs caps (`budget_status`), awaiting review, needs attention, recent publications, recent events | run niche discovery |
-| `/channels` | channels with status, last auth check, allocation, today's videos, spend | link "Register channel" → n8n onboarding form |
-| `/channels/[id]` | channel detail, niche, Drive folder, recent videos | verify, pause, resume, produce now (format) |
-| `/niches`, `/niches/[id]` | recommended / approved / rejected niches with five scores, rationale, pillars, example topics, evidence links, risk flags, suggested and chosen channel names (FR-209); pending channel links | approve (choosing the channel name: a suggestion or a typed one) / reject niche or link; change the channel name of an approved niche without a channel (`set_channel_name`); "Suggest more names" for a recommended niche or an approved one without a channel (`suggest_channel_names`; the page re-reads itself every 3 s while the request runs and shows its result or failure); "Register the channel (n8n form)" for an approved niche with a chosen name opens the onboarding form with that niche, name and slug filled in |
-| `/topics` | topics per channel with status, similarity, rejection reasons | — |
-| `/videos` | all videos, filter by channel, date, status, format | — |
+| `/` | cards for awaiting review, needs attention, pending decisions (niches and channel links) and active channels; today's plan with today's videos as one bar by status and the first 8 videos; spend, reserved and left against the daily cap as a meter (`budget_status`); recent publications; the 10 most recent events (the system channel is not named); totals for a period (`?days=` 1, 7, 30, 90, 365 or 1095, default 30; or `?from=&to=`, see Periods): spend, reached review, failed, approval rate, published, and one table per channel (every channel but the system one) with status, spend, reached review, failed and approval rate for the period, and the channel's own budget with its period and what is left of it now (`budget_status`) | — (niche discovery runs from `/niches`) |
+| `/channels` | channels with status, last auth check, allocation (weight and channel budget with its period), today's videos, today's spend | link "Register channel" → n8n onboarding form |
+| `/channels/[id]` | channel detail, niche, Drive folder, recent videos; channel budget with its period and the amounts spent and left in the current period | verify, pause, resume, produce now (format) |
+| `/niches`, `/niches/[id]` | recommended / approved / rejected niches with five scores, rationale, pillars, example topics, evidence links, risk flags, suggested and chosen channel names (FR-209); pending channel links | approve (choosing the channel name: a suggestion or a typed one) / reject niche or link; change the channel name of an approved niche without a channel (`set_channel_name`); "Suggest more names" for a recommended niche or an approved one without a channel (`suggest_channel_names`; the page re-reads itself every 3 s while the request runs and shows its result or failure); "Register the channel (n8n form)" for an approved niche with a chosen name opens the onboarding form, in a new tab, with that niche, name and slug filled in |
+| `/topics` | topics per channel with status, similarity, rejection reasons; numbered pages | — |
+| `/videos` | all videos, filter by channel, date, status, format; numbered pages | — |
 | `/videos/[id]` | status, stage timeline (each `stage_runs` attempt: status, times, error, cost, n8n execution link), events, cost entries, approvals, publication | retry, abandon (when failed / quality_failed / budget_blocked) |
 | `/videos/[id]/content` | research sources, script, storyboard scenes, captions, metadata (read only) | — |
-| `/review` | videos `ready_for_review`, pending niches and links | approve a niche choosing its channel name, decide links |
+| `/review` | videos `ready_for_review` (the 100 waiting longest) and recommended niches (the 50 best scored), each with how many wait in all and a link to the full list when more wait; pending links | approve a niche choosing its channel name, decide links |
 | `/review/videos/[id]` | preview player with captions track, thumbnail, title, description, tags, duration, quality report, cost report vs cap, Drive links, synthetic-content toggle (default on) | decision form (carries shown hashes) |
 | `/operations` | service health (database, n8n, renderer, backups), production paused or disk low, held leases, last operator actions | pause / resume production, run today's plan, run housekeeping, check all channels, request a backup |
-| `/trends` | for 7, 30 or 90 days: spend per day by provider and by channel, videos to review and failed per day, per-channel spend, output and approval rate | — |
-| `/events` | event log filtered by type, level, channel and text, 50 per page | — |
-| `/settings` | tabs (`?section=`) in two groups. Operation: general, schedule, budget, content, topics, retries, housekeeping; channel budgets (with the daily cap and the sum allocated). Providers: one tab per capability (`providers` language models, `providers-web-research`, `providers-embedding`, `providers-media` images and video clips, `providers-voice`), each with its configurations by route (active first, the mock provider folded away) and a form to add one; prices, quotas (with `confirmed`) | save one value or row |
+| `/usage` | model usage for 7, 30 or 90 days, 1 year or 3 years (`?days=` 7, 30, 90, 365, 1095, default 7; or `?from=&to=`, see Periods), filtered by kind of run (`?kind=`): totals (calls, input and output tokens, other units, cost), runs newest first, 50 per numbered page (`?page=`), with their models, calls, tokens and cost, and sums per model (`model_usage` view, FR-1412) | — |
+| `/usage/[run]` | one run (run key, `video-<id>` or `day-<date>`; anything else 404): its calls in order with time, step, capability and route, provider and model, attempt, status, input and output tokens (estimates marked), other units, estimated and actual cost; sums per model; the run's events | — |
+| `/trends` | for 7, 30 or 90 days, 1 year or 3 years (`?days=` 7, 30, 90, 365, 1095, default 30; or `?from=&to=`, see Periods): spend by provider and by channel, videos to review and failed (per hour up to 3 days, per day up to 92 days, per week up to 367 days, Monday first, per month beyond; the first bucket counts from the range start), per-channel spend, output and approval rate | — |
+| `/events` | event log filtered by type, level, channel, text and period (`?days=` 7, 30, 90, 365 or 1095, or `?from=&to=`, which wins; none for any time), 50 per numbered page | — |
+| `/settings` | tabs (`?section=`) in two groups. Operation: general, schedule, budget, content, topics, retries, housekeeping; channel budgets (amount and period day, month or year per channel, with the daily cap and the sum allocated as an average per day). Providers: one tab per capability (`providers` language models, `providers-web-research`, `providers-embedding`, `providers-media` images and video clips, `providers-voice`), each with its configurations by route (active first, the mock provider folded away) and a form to add one; prices, quotas (with `confirmed`) | save one value or row |
 | `/settings/providers` | redirects to `/settings?section=providers` | — |
 | `/setup` | the nine runbooks of `docs/runbooks` as numbered tabs (`?doc=<runbook>`, default `installation`), rendered unchanged (HTML in them shown as text; links to another runbook open its tab); per tab the live checks the stack can see, each linking to the page that does the step (FR-1717) | — |
 
@@ -97,3 +99,26 @@ system setting, with a toggle kept in the browser's local storage; live pages (`
 `/operations`) refresh every 20 seconds while visible, with a pause control. The `/videos`,
 `/topics` and `/events` lists take `q` (text search) and `page` (50 rows per page). On `/videos`,
 stopped videos can be selected for bulk retry or abandon.
+
+**Pages.** `/videos`, `/topics`, `/niches`, `/events` and the runs of `/usage` show 50 rows a page
+with numbered pages (first, previous, two either side of the current page, next, last) and "rows
+X–Y of N"; `page` is 1 to 100,000 and every other parameter is kept. Nothing is drawn when one page
+holds everything.
+
+**Periods.** `/`, `/trends`, `/usage` and `/events` take either `days` (a preset: the whole budget
+days from N - 1 days ago to the end of today) or `from` and `to` (a date and time range,
+`YYYY-MM-DDTHH:MM`, a date alone meaning 00:00 for `from` and 23:59 for `to`, both read in the
+production timezone, `to` included to the minute, at most three years: 1,097 days). When both are
+given, `from` and `to` win. A range that cannot be used (an end missing, start after end, too long)
+is refused with the reason, and the page shows its default period (`/events`: any time). Costs
+count by when they were reserved (`cost_entries.created_at`), events, decisions and publications by
+when they happened. The range picker (`/`, `/trends`, `/usage`) has the presets and **Custom** as tabs; Custom
+opens From and To, filled with the period shown, and Apply. On `/events` the Period dropdown has Any time,
+the presets and *Custom range…*, which shows From and To.
+
+**Links to n8n.** Every link or button that leaves for n8n (the channel registration form on `/channels`
+and `/niches/[id]`, execution links on `/monitor` and `/videos/[id]`, the n8n check on `/setup`) opens in a
+new tab (`target="_blank"`, `rel="noreferrer noopener"`), marked ↗, so the web app stays open.
+
+**Filter forms.** Filter submits the fields as query parameters; Clear goes to the bare page and every
+field is drawn empty again (the form is drawn afresh for each query string).

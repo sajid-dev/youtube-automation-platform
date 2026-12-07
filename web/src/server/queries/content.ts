@@ -12,14 +12,23 @@ export type TopicRow = {
 };
 export const TOPIC_STATUSES = ["candidate", "selected", "used", "rejected", "discarded"] as const;
 
-export async function listTopics(channelId?: number, status?: string, limit = 51, q?: string, page = 1): Promise<TopicRow[]> {
-  return query<TopicRow>(
-    `SELECT t.id, c.slug AS channel_slug, c.display_name AS channel_name, t.pillar_key, t.title, t.summary,
-            t.status::text AS status, t.selection_score, t.rejection_reason, t.updated_at
-       FROM topics t JOIN channels c ON c.id = t.channel_id
+export const TOPIC_PAGE_SIZE = 50;
+
+const TOPIC_WHERE = `
       WHERE ($1::bigint IS NULL OR t.channel_id = $1::bigint) AND ($2::text IS NULL OR t.status::text = $2::text)
-        AND ($4::text IS NULL OR t.title ILIKE '%' || $4 || '%')
-      ORDER BY t.updated_at DESC, t.id DESC LIMIT $3 OFFSET $5`, [channelId ?? null, status ?? null, limit, q ?? null, (page - 1) * (limit - 1)]);
+        AND ($3::text IS NULL OR t.title ILIKE '%' || $3 || '%')`;
+
+export async function listTopics(channelId?: number, status?: string, q?: string, page = 1): Promise<{ rows: TopicRow[]; total: number }> {
+  const params = [channelId ?? null, status ?? null, q ?? null];
+  const [rows, count] = await Promise.all([
+    query<TopicRow>(
+      `SELECT t.id, c.slug AS channel_slug, c.display_name AS channel_name, t.pillar_key, t.title, t.summary,
+              t.status::text AS status, t.selection_score, t.rejection_reason, t.updated_at
+         FROM topics t JOIN channels c ON c.id = t.channel_id ${TOPIC_WHERE}
+        ORDER BY t.updated_at DESC, t.id DESC LIMIT $4 OFFSET $5`, [...params, TOPIC_PAGE_SIZE, (page - 1) * TOPIC_PAGE_SIZE]),
+    queryOne<{ total: number }>(`SELECT count(*) AS total FROM topics t ${TOPIC_WHERE}`, params),
+  ]);
+  return { rows, total: count!.total };
 }
 
 export type SceneRow = {

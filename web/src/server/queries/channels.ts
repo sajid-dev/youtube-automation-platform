@@ -1,23 +1,24 @@
 import "server-only";
 
+import type { BudgetPeriod } from "@/lib/format";
 import { query, queryOne } from "@/server/db";
 
 // Channel management read model (T121, contracts/web-app.md /channels). Reads existing records only;
-// today's spend comes from budget_status(), the function n8n uses to enforce the caps. Changes go
+// today's and the budget period's spend come from budget_status(), the function n8n uses to enforce the caps. Changes go
 // through POST /api/actions -> n8n ui-review-decision.
 
 export const CHANNEL_STATUSES = ["onboarding", "active", "paused", "auth_failed"] as const;
 
 export type ChannelListRow = {
   id: number; slug: string; display_name: string; status: string; niche_id: number | null; niche_name: string | null;
-  allocation_weight: number; daily_budget_usd: number | null; last_auth_check_at: Date | null;
-  last_auth_ok: boolean | null; videos_today: number; spent_today_usd: number;
+  allocation_weight: number; budget_usd: number | null; budget_period: BudgetPeriod; last_auth_check_at: Date | null;
+  last_auth_ok: boolean | null; videos_today: number; spent_today_usd: number; spent_period_usd: number;
 };
 
 export type ChannelDetail = ChannelListRow & {
   youtube_channel_id: string | null; niche_status: string | null; adapter_workflow_id: string | null;
   language: string; made_for_kids: boolean; allowed_formats: string[]; drive_root_folder_id: string | null;
-  link_decision: string | null; link_decided_at: Date | null; remaining_today_usd: number | null;
+  link_decision: string | null; link_decided_at: Date | null; remaining_period_usd: number | null;
 };
 
 export type ChannelVideo = {
@@ -31,9 +32,10 @@ export type ChannelEvent = {
 // Shared columns: $1 is the production day (budget_today()).
 const CHANNEL_COLUMNS = `
   c.id, c.slug, c.display_name, c.status::text AS status, c.niche_id, n.name AS niche_name,
-  c.allocation_weight, c.daily_budget_usd, c.last_auth_check_at, c.last_auth_ok,
+  c.allocation_weight, c.budget_usd, c.budget_period::text AS budget_period, c.last_auth_check_at, c.last_auth_ok,
   (SELECT count(*) FROM videos v WHERE v.channel_id = c.id AND v.production_date = $1::date) AS videos_today,
-  (b.s ->> 'channel_charged_usd')::numeric AS spent_today_usd`;
+  (b.s ->> 'channel_charged_today_usd')::numeric AS spent_today_usd,
+  (b.s ->> 'channel_charged_usd')::numeric AS spent_period_usd`;
 
 const CHANNEL_FROM = `
   FROM channels c
@@ -52,7 +54,7 @@ export async function channelDetail(id: number, day: string) {
     `SELECT ${CHANNEL_COLUMNS},
             c.youtube_channel_id, n.status::text AS niche_status, c.adapter_workflow_id, c.language, c.made_for_kids,
             c.allowed_formats::text[] AS allowed_formats, c.drive_root_folder_id,
-            (b.s ->> 'channel_remaining_usd')::numeric AS remaining_today_usd,
+            (b.s ->> 'channel_remaining_usd')::numeric AS remaining_period_usd,
             l.decision::text AS link_decision, l.decided_at AS link_decided_at
        ${CHANNEL_FROM}
        LEFT JOIN LATERAL (

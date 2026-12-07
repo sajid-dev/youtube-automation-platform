@@ -84,8 +84,40 @@ def test_cap_change_applies_to_next_reserve(db):
 
 
 def test_channel_allocation_enforced(db):
-    db.expect_error(PRICES + "UPDATE channels SET daily_budget_usd = 2 WHERE id = :ch;"
+    db.expect_error(PRICES + "UPDATE channels SET budget_usd = 2 WHERE id = :ch;"
                     + reserve('{"image": 1.5}') + reserve('{"image": 1}'), "budget_exceeded_channel")
+
+
+def charge_on(day_sql: str, usd: float) -> str:
+    """A settled channel charge (no video) on another budget day."""
+    return (f"INSERT INTO budget_days (budget_date, daily_cap_usd) VALUES ({day_sql}, 30) ON CONFLICT DO NOTHING;\n"
+            "INSERT INTO cost_entries (budget_date, channel_id, capability, provider, model, estimated_usd, actual_usd,"
+            f" status, settled_at) VALUES ({day_sql}, :ch, 'image', 'testprov', 'm1', {usd}, {usd}, 'settled', now());\n")
+
+
+MONTH_START = "date_trunc('month', budget_today())::date"
+
+
+# FR-1411: a month budget counts every charge since the first of the month, and only those.
+def test_month_budget_counts_charges_since_the_first(db):
+    db.expect_error(PRICES + "UPDATE channels SET budget_usd = 3, budget_period = 'month' WHERE id = :ch;"
+                    + charge_on(MONTH_START, 2.5) + reserve('{"image": 1}'), "budget_exceeded_channel")
+
+
+def test_month_budget_ignores_last_months_charges(db):
+    out = db.tx_json(PRICES + "UPDATE channels SET budget_usd = 3, budget_period = 'month' WHERE id = :ch;"
+                     + charge_on(f"{MONTH_START} - 1", 2.5) + reserve('{"image": 1}'),
+                     "SELECT status FROM cost_entries WHERE id = :e")
+    assert out == [{"status": "reserved"}]
+
+
+def test_status_reports_the_channel_period(db):
+    out = db.tx_json(PRICES + "UPDATE channels SET budget_usd = 300, budget_period = 'month' WHERE id = :ch;"
+                     + charge_on(MONTH_START, 2.5),
+                     f"SELECT s ->> 'channel_budget_period' AS period, (s ->> 'channel_period_start')::date = {MONTH_START} AS starts,"
+                     " (s ->> 'channel_charged_usd')::numeric AS charged, (s ->> 'channel_remaining_usd')::numeric AS remaining"
+                     " FROM budget_status(:ch, NULL) s")
+    assert out == [{"period": "month", "starts": True, "charged": 2.5, "remaining": 297.5}]
 
 
 def test_missing_price_raises(db):

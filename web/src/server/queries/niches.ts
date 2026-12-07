@@ -66,12 +66,18 @@ const NICHE_COLUMNS = `
     ORDER BY e.id DESC LIMIT 1) AS name_request,
   n.created_at, n.updated_at`;
 
-export async function listNiches(status?: string): Promise<NicheRow[]> {
-  return query<NicheRow>(
-    `SELECT ${NICHE_COLUMNS} FROM niches n
-      WHERE ($1::text IS NULL OR n.status::text = $1)
-      ORDER BY (n.status = 'recommended') DESC, n.overall_score DESC, n.id DESC
-      LIMIT 200`, [status ?? null]);
+export const NICHE_PAGE_SIZE = 50;
+
+export async function listNiches(status?: string, page = 1): Promise<{ rows: NicheRow[]; total: number }> {
+  const [rows, count] = await Promise.all([
+    query<NicheRow>(
+      `SELECT ${NICHE_COLUMNS} FROM niches n
+        WHERE ($1::text IS NULL OR n.status::text = $1)
+        ORDER BY (n.status = 'recommended') DESC, n.overall_score DESC, n.id DESC
+        LIMIT $2 OFFSET $3`, [status ?? null, NICHE_PAGE_SIZE, (page - 1) * NICHE_PAGE_SIZE]),
+    queryOne<{ total: number }>(`SELECT count(*) AS total FROM niches n WHERE ($1::text IS NULL OR n.status::text = $1)`, [status ?? null]),
+  ]);
+  return { rows, total: count!.total };
 }
 
 export async function nicheDetail(id: number) {
@@ -105,7 +111,7 @@ export async function pendingLinks(nicheId?: number): Promise<PendingLink[]> {
 }
 
 export async function reviewQueue() {
-  const [niches, links, videos] = await Promise.all([
+  const [{ rows: niches, total: nicheTotal }, links, videos, videoCount] = await Promise.all([
     listNiches("recommended"),
     pendingLinks(),
     query<ReviewVideo>(
@@ -114,8 +120,10 @@ export async function reviewQueue() {
          FROM videos v JOIN channels c ON c.id = v.channel_id LEFT JOIN topics t ON t.id = v.topic_id
         WHERE v.status = 'ready_for_review'
         ORDER BY v.updated_at, v.id LIMIT 100`),
+    queryOne<{ total: number }>(`SELECT count(*) AS total FROM videos WHERE status = 'ready_for_review'`),
   ]);
-  return { niches, links, videos };
+  // The queue shows the first 50 niches and 100 videos; the totals say how many wait in all.
+  return { niches, nicheTotal, links, videos, videoTotal: videoCount!.total };
 }
 
 // Evidence links: only http(s) URLs become links (the column is checked, this is a second gate).

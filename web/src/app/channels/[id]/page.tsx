@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/action-button";
 import { StatusBadge } from "@/components/status-badge";
 import { Alert, AlertTitle } from "@/components/ui/alert";
-import { formatDateTime, formatUsd, intParam, label } from "@/lib/format";
+import { formatBudget, formatDateTime, formatUsd, intParam, label, periodNow } from "@/lib/format";
 import { channelActions, channelDetail, driveFolderLink } from "@/server/queries/channels";
 import { productionDay, TimezoneMissing } from "@/server/queries/overview";
 import { Empty, Facts, Page, PageHeader, Section, Toolbar } from "@/components/ui/page";
@@ -60,12 +60,19 @@ export default async function ChannelPage({ params }: { params: Promise<{ id: st
           {c.link_decision ? <>{label(c.link_decision)}, {formatDateTime(c.link_decided_at)}</> : "not decided"}
         </dd>
         <dt>Allocation</dt>
-        <dd>weight {c.allocation_weight}{c.daily_budget_usd === null ? ", no channel budget" : `, ${formatUsd(c.daily_budget_usd)} a day`}</dd>
+        <dd data-budget-period={c.budget_period}>weight {c.allocation_weight}{c.budget_usd === null ? ", no channel budget" : `, ${formatBudget(c.budget_usd, c.budget_period)}`}</dd>
         <dt>Today ({day})</dt>
         <dd data-videos-today={c.videos_today} data-spent-today={c.spent_today_usd}>
           {c.videos_today} video{c.videos_today === 1 ? "" : "s"}, spent {formatUsd(c.spent_today_usd)}
-          {c.remaining_today_usd === null ? "" : `, ${formatUsd(c.remaining_today_usd)} left of the channel budget`}
         </dd>
+        {c.budget_usd === null ? null : (
+          <>
+            <dt>Channel budget {periodNow(c.budget_period)}</dt>
+            <dd data-spent-period={c.spent_period_usd}>
+              spent {formatUsd(c.spent_period_usd)} of {formatUsd(c.budget_usd)}, {formatUsd(c.remaining_period_usd)} left
+            </dd>
+          </>
+        )}
         <dt>Formats</dt><dd>{c.allowed_formats.map((f) => FORMAT_LABEL[f] ?? f).join(", ")}</dd>
         <dt>Language</dt><dd>{c.language}{c.made_for_kids ? ", made for kids" : ""}</dd>
         <dt>Drive folder</dt>

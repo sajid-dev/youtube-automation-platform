@@ -104,6 +104,55 @@ file disagree, that file wins; contradictions found while writing this spec are 
   checks use the vector database and need an active embedding provider; without one, discovery and
   research work as before.
 
+### Operator decision 2026-12-07 (channel budgets per day, month or year)
+
+- Approved decision (not a clarification question): a channel's own budget is set for a day, a month
+  or a year, chosen per channel (default: day). The period is the calendar day, month or year in the
+  configured time zone; charges since its first day count, retries included. The global daily cap
+  and the per-video caps are unchanged and still apply to every channel. To keep the daily cap
+  meaningful, each channel budget counts as its average per day (a month as 30 days, a year as 365)
+  and together they may not exceed the daily cap (FR-1406, FR-1411).
+
+### Operator decision 2026-12-07 (model usage per run)
+
+- Approved decision (not a clarification question): the web application gets a Model usage page that
+  lists every run that used a paid model (a niche discovery, a channel-name request, or one video's
+  production) with its calls, and for each call the step, model, attempt, input and output tokens,
+  other units (web searches, embedding tokens, voice characters, images, video seconds), and the
+  estimated and actual cost. Every paid call records the run it belongs to, its configuration route
+  and its step, so the page reads stored records only; calls made before this change are linked to a
+  run by its recorded start and end (FR-1412).
+
+### Operator decision 2026-12-07 (periods up to three years)
+
+- Approved decision (not a clarification question): the Overview, Trends, Model usage and Events
+  pages can be filtered over the last 7, 30 or 90 days, 1 year or 3 years (the Overview also today).
+  Past 90 days the trend charts add up weeks (Monday first), past a year calendar months, so a chart
+  stays readable; totals always count every day of the period (FR-1702, FR-1714, FR-1716, FR-1412).
+- Approved decision, same day: besides the preset ranges, the Operator can choose Custom and enter a
+  date and time range (From and To, shown only for Custom, to the minute, in the production timezone, at most three years: a date to the same
+  date three years on). A range of up to 3 days charts per hour, up to 92 days per day, up to 367
+  days per week, beyond that per month. A preset of N days covers the whole budget days, today
+  included. A range that cannot be used (start after end, one end missing, longer than three years)
+  is refused with the reason and the page shows its default period.
+- Approved decision, same day: the Overview keeps one per-channel table, the one that follows the
+  chosen period; it also shows each channel's own budget (per day, month or year) and what is left of
+  it now. The separate today-only "Spend by channel" table is removed.
+- Approved decision, same day: the Overview has no action buttons; "Run niche discovery" is only on
+  the Niches page. The Overview is laid out as four headline cards (awaiting review, needing
+  attention, pending decisions, active channels), today's production (one bar of today's videos by
+  status and the first videos) beside the daily budget meter, the period totals, and recent
+  publications beside recent events (FR-1702).
+
+### Operator decision 2026-12-07 (numbered pages)
+
+- Approved decision (not a clarification question): long lists are paged 50 rows at a time with
+  numbered pages (first, previous, the pages around the current one, next, last) and say which rows
+  of how many are shown, keeping every filter: the event log, videos, topics, niches and the runs
+  of Model usage. The Review page says how many niches and videos wait in all and links to the full
+  lists when it shows only the first ones (FR-1716). Clear on a filter form empties every field,
+  dropdowns and the custom range included, and shows the unfiltered list.
+
 ## User Scenarios & Testing *(mandatory)*
 
 **Actor**: the **Operator** — the single person who installs and runs the system, approves niches
@@ -208,6 +257,9 @@ notified; confirm the cost report matches the recorded costs.
    recorded and counted toward the caps.
 3. **Given** a completed day, **When** the daily summary is produced, **Then** it shows spend by
    provider, model, channel, and video, compared with the caps.
+4. **Given** a channel with a monthly budget whose charges since the first of the month leave less
+   than the next step's estimated cost, **When** that step is due, **Then** it does not run, the video
+   is marked budget-blocked, and the Operator is notified; charges of earlier months do not count.
 
 ---
 
@@ -486,7 +538,8 @@ tree, and settings; eligibility status.
   exactly one active niche.
 - **FR-203**: System MUST store per-channel settings: name, YouTube channel ID, credential
   reference, branding (logo, colors, fonts, intro/outro if any), voice settings, language, content
-  preferences, audience setting (made for kids or not), allowed formats, and allocation weight.
+  preferences, audience setting (made for kids or not), allowed formats, allocation weight, and an
+  optional channel budget for a day, month or year (FR-1411).
 - **FR-204**: System MUST create and record the channel's Drive folder tree on onboarding (see F11).
 - **FR-205**: System MUST verify, before marking a channel eligible and before every upload, that
   the authorized account is the channel's stored YouTube channel ID.
@@ -926,7 +979,7 @@ authorization expired (stop, notify to re-authorize).
 **Purpose**: keep spending predictable and visible.
 
 **Inputs**: configured pricing per provider and model; per-video cap; global daily cap; channel
-allocations; usage reported by providers.
+budgets (each for a day, month or year); usage reported by providers.
 **Outputs**: cost records; `cost_report.json` per video; budget status in the daily summary;
 budget-blocked statuses and notifications.
 
@@ -942,7 +995,8 @@ budget-blocked statuses and notifications.
 - **FR-1404**: System MUST record estimated and actual cost for every paid call by provider, model,
   channel, video, stage, and attempt.
 - **FR-1405**: Retries MUST be recorded and counted toward caps.
-- **FR-1406**: System MUST reject channel allocations whose total exceeds the global daily cap.
+- **FR-1406**: System MUST reject channel budgets whose total exceeds the global daily cap, each
+  counted as its average per day (a month as 30 days, a year as 365).
 - **FR-1407**: When a limit would be exceeded, System MUST stop the step (marking the video
   budget-blocked) or use a pre-approved cheaper alternative, and notify the Operator.
 - **FR-1408**: System MUST produce a per-video `cost_report.json` that matches its recorded costs,
@@ -953,6 +1007,18 @@ budget-blocked statuses and notifications.
   extraction on Claude Haiku 5.5 at low effort, everything else unchanged), and steps whose answers
   are short MUST reserve a correspondingly small output budget (extraction 8,000 tokens, channel
   names 4,000, duplicate judging 2,000), retrying once with twice the budget if an answer is cut off.
+- **FR-1411**: The Operator MAY give each channel its own budget for a day, a month or a year (calendar
+  periods in the configured time zone). Before every paid step of that channel, System MUST check
+  that the step's estimated cost fits within what remains of the channel's budget for the current
+  period (charges since the period's first day, including amounts reserved by steps in progress), in
+  addition to the checks of FR-1403. The channel pages show the budget, its period, and what was spent
+  and remains in the current period.
+- **FR-1412**: System MUST record with every paid call the run it belongs to (a video's production, a
+  niche discovery, a channel-name request), its configuration route and its step (for text, the
+  prompt), and the web application MUST show, for a chosen period, each such run with its calls and
+  per call: time, step, provider and model, attempt, status, input and output tokens, other units, and
+  estimated and actual cost, with totals per run and per model. Tokens are the provider's reported
+  usage; a call still in progress shows its reservation estimate, marked as such.
 
 **Business rules**
 
@@ -1100,17 +1166,25 @@ requests passed to the orchestrator.
 - **FR-1713**: The operations page MUST show the health of the database, the orchestrator, the
   renderer and the backups (newest backup and whether the last one failed), whether production is
   paused or stopped for low disk space, and held leases.
-- **FR-1714**: A trends page MUST chart, for the last 7, 30 or 90 days: spend per day by provider and
-  by channel, videos that reached review and videos that failed per day, and per channel the spend,
-  videos produced and approval rate. Figures MUST be computed from the existing tables at request
-  time (FR-1704).
+- **FR-1714**: A trends page MUST chart, for the last 7, 30 or 90 days, 1 year or 3 years, or a date
+  and time range the Operator enters (to the minute, production timezone, at most three years):
+  spend by provider and by channel, videos that reached review and videos that failed, and per
+  channel the spend, videos produced and approval rate. The charts MUST add up hours for a range of
+  up to 3 days, days up to 92 days, weeks (Monday first) up to 367 days and calendar months beyond.
+  Figures MUST be computed from the existing tables at request time (FR-1704); costs count by when
+  they were reserved. The production overview MUST show the same totals and per-channel figures for a
+  period the Operator picks the same way, or today, in one table per channel that also shows the
+  channel's own budget (per day, month or year) and what is left of it now. A range that cannot be
+  used MUST be refused with the reason.
 - **FR-1715**: The Operator MUST be able to retry or abandon up to 50 stopped videos (failed,
   quality-failed or budget-blocked) in one request; each video MUST get exactly the result of the
   single action, and the answer MUST list the outcome per video. Approvals and rejections stay one
   video per request (BR-1201).
 - **FR-1716**: The web application MUST provide sidebar navigation, a light and a dark theme,
-  automatic refresh of live pages that the Operator can pause, and search and paging on the video,
-  topic and event lists, including an event log filtered by type, level and channel.
+  automatic refresh of live pages that the Operator can pause, and search and numbered paging (50
+  rows a page, with the total) on the video, topic, niche, event and model-usage run lists, including
+  an event log filtered by type, level, channel and period (the last 7, 30 or 90 days, 1 year or 3
+  years, or a date and time range).
 - **FR-1717**: A Setup page MUST show the runbooks of `docs/runbooks`, unchanged and read only, one
   tab per runbook in installation order, and per tab the live checks the stack can see (services
   answering, general settings, YouTube quotas confirmed, approved niches with a channel name,
@@ -1177,10 +1251,11 @@ version); repeated failed sign-ins (slowed down and logged).
   time, reason, reviewed version.
 - **Upload**: the YouTube delivery of a video; YouTube video ID, URL, privacy, schedule, status
   history.
-- **Cost Entry**: one paid call; provider, model, channel, video, stage, attempt, estimated and
-  actual cost.
+- **Cost Entry**: one paid call; provider, model, channel, video, stage, attempt, run, route, step,
+  units used (tokens and others), estimated and actual cost.
 - **Budget Settings and Provider Pricing**: per-format video caps, global daily cap, channel
-  allocations, approved alternatives, prices per provider and model.
+  budgets (amount and period: day, month or year), approved alternatives, prices per provider and
+  model.
 - **Provider Settings**: which provider and model is active for each capability, optionally per
   channel.
 - **Daily Manifest / Daily Summary**: per-channel and global records of each day's production,

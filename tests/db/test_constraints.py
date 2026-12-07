@@ -96,20 +96,34 @@ def test_active_channel_requires_niche_youtube_id_and_adapter(db, missing, code)
 
 
 def test_allocation_sum_over_daily_cap_rejected(db):
-    db.expect_error("UPDATE channels SET daily_budget_usd = 20 WHERE id = :ch;"
-                    "UPDATE channels SET daily_budget_usd = 11 WHERE id = :other;",
+    db.expect_error("UPDATE channels SET budget_usd = 20 WHERE id = :ch;"
+                    "UPDATE channels SET budget_usd = 11 WHERE id = :other;",
                     "allocation_exceeds_daily_cap")
 
 
 def test_lowering_daily_cap_below_allocations_rejected(db):
-    db.expect_error("UPDATE channels SET daily_budget_usd = 20 WHERE id = :ch;"
+    db.expect_error("UPDATE channels SET budget_usd = 20 WHERE id = :ch;"
                     "UPDATE settings SET value = '15' WHERE key = 'daily_cap_usd';",
                     "allocation_exceeds_daily_cap")
 
 
 def test_allocations_within_cap_accepted(db):
-    db.tx("UPDATE channels SET daily_budget_usd = 20 WHERE id = :ch;"
-          "UPDATE channels SET daily_budget_usd = 10 WHERE id = :other;")
+    db.tx("UPDATE channels SET budget_usd = 20 WHERE id = :ch;"
+          "UPDATE channels SET budget_usd = 10 WHERE id = :other;")
+
+
+# FR-1406/FR-1411: a month counts as 30 days and a year as 365 against the daily cap.
+def test_month_and_year_budgets_count_as_their_average_per_day(db):
+    db.tx("UPDATE channels SET budget_usd = 600, budget_period = 'month' WHERE id = :ch;"   # 20 a day
+          "UPDATE channels SET budget_usd = 3650, budget_period = 'year' WHERE id = :other;")  # 10 a day
+    db.expect_error("UPDATE channels SET budget_usd = 600, budget_period = 'month' WHERE id = :ch;"
+                    "UPDATE channels SET budget_usd = 11, budget_period = 'day' WHERE id = :other;",
+                    "allocation_exceeds_daily_cap")
+
+
+def test_budget_period_needs_an_amount(db):
+    db.expect_error("UPDATE channels SET budget_usd = NULL, budget_period = 'month' WHERE id = :ch;",
+                    "channels_budget_period_needs_amount")
 
 
 def test_global_channel_cannot_become_active_or_be_duplicated(db):

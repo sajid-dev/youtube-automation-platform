@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { label } from "@/lib/format";
 
-type Tone = "neutral" | "ok" | "warn" | "bad" | "busy" | "attention";
+export type Tone = "neutral" | "ok" | "warn" | "bad" | "busy" | "attention";
 
 const TONE: Record<string, Tone> = {
   failed: "bad", quality_failed: "bad", budget_blocked: "warn", auth_failed: "bad", error: "bad",
@@ -9,6 +9,11 @@ const TONE: Record<string, Tone> = {
   publishing: "busy", paused: "warn", succeeded: "ok", published: "ok", approved: "ok", active: "ok", public: "ok",
 };
 
+/** The colour group of a status (also used by the Overview's status bar). */
+export function statusTone(value: string | null | undefined): Tone {
+  return (value && TONE[value]) || "neutral";
+}
+
 export function StatusBadge({ value }: { value: string | null | undefined }) {
-  return <Badge tone={(value && TONE[value]) || "neutral"}>{label(value)}</Badge>;
+  return <Badge tone={statusTone(value)}>{label(value)}</Badge>;
 }

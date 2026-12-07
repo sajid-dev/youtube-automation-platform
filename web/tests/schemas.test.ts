@@ -77,9 +77,17 @@ describe("settings body", () => {
     expect(SettingsBody.safeParse({ kind: "provider_quota", changes: { provider: "youtube", bucket: "youtube_default", method: "videos.insert", unit_cost: 1600, daily_limit: 10000, confirmed: true } }).success).toBe(true);
   });
   it("accepts channel allocations and model token limits", () => {
-    expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, daily_budget_usd: 12 } }).success).toBe(true);
-    expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, daily_budget_usd: null } }).success).toBe(true);
+    expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, budget_usd: 12, budget_period: "day" } }).success).toBe(true);
+    expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, budget_usd: 300, budget_period: "month" } }).success).toBe(true);
+    expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, budget_usd: 2000, budget_period: "year" } }).success).toBe(true);
+    expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, budget_usd: null } }).success).toBe(true);
     expect(SettingsBody.safeParse({ kind: "provider_config", changes: { capability: "llm", route: "default", provider: "anthropic", model: "m", params: { max_tokens: 4000 }, is_active: true } }).success).toBe(true);
+  });
+  it("refuses channel budgets above 30 USD a day on average, unknown periods and the old field (FR-1411)", () => {
+    expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, budget_usd: 31, budget_period: "day" } }).success).toBe(false);
+    expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, budget_usd: 901, budget_period: "month" } }).success).toBe(false);
+    expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, budget_usd: 5, budget_period: "week" } }).success).toBe(false);
+    expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, daily_budget_usd: 12 } }).success).toBe(false);
   });
   it("refuses any secret-looking field (FR-1707)", () => {
     expect(SettingsBody.safeParse({ kind: "settings", changes: { anthropic_api_key: "sk-x" } }).success).toBe(false);

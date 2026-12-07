@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 
 import { Table } from "@/components/ui/table";
-import { formatTick, niceScale, shortDay, stackTotals, type Matrix } from "@/lib/charts";
+import { aGrain, bucketName, bucketTick, formatTick, niceScale, stackTotals, type Grain, type Matrix } from "@/lib/charts";
 
 // SVG charts drawn from server data. Colours are CSS classes (.sN fills, .lN strokes) so the light and
 // dark themes swap them; no inline style is used (CSP style-src 'self'). The readout above each plot is
@@ -51,10 +51,10 @@ function Legend({ matrix, kind }: { matrix: Matrix; kind: "rect" | "line" }) {
 
 function Readout({ matrix, index, money }: { matrix: Matrix; index: number | null; money: boolean }) {
   const fmt = (v: number) => (money ? `$${v.toFixed(2)}` : String(v));
-  if (index === null) return <p className="readout flex min-h-6 items-center text-xs text-muted-foreground">Point at or focus a day to read its values.</p>;
+  if (index === null) return <p className="readout flex min-h-6 items-center text-xs text-muted-foreground">Point at or focus {aGrain(matrix.grain)} to read its values.</p>;
   return (
     <p className="readout flex min-h-6 flex-wrap items-center gap-x-4 gap-y-1 text-xs tabular-nums" aria-live="polite">
-      <strong>{matrix.days[index] ?? ""}</strong>
+      <strong>{bucketName(matrix.days[index] ?? "", matrix.grain)}</strong>
       {matrix.series.map((s) => (
         <span key={s.key} className="inline-flex items-center gap-1.5 text-muted-foreground">
           <svg width="12" height="4" aria-hidden="true"><line className={`l${s.slot}`} x1="0" y1="2" x2="12" y2="2" /></svg>
@@ -70,10 +70,10 @@ function TableView({ matrix, money }: { matrix: Matrix; money: boolean }) {
     <details className="group">
       <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">Table view</summary>
       <Table className="mt-2">
-          <thead><tr><th>Day</th>{matrix.series.map((s) => <th key={s.key}>{s.key}</th>)}</tr></thead>
+          <thead><tr><th>{matrix.grain === "month" ? "Month" : matrix.grain === "week" ? "Week of" : matrix.grain === "hour" ? "Hour" : "Day"}</th>{matrix.series.map((s) => <th key={s.key}>{s.key}</th>)}</tr></thead>
           <tbody>
             {matrix.days.map((d, i) => (
-              <tr key={d}><td className="whitespace-nowrap">{d}</td>
+              <tr key={d}><td className="whitespace-nowrap">{matrix.grain === "month" || matrix.grain === "hour" ? bucketName(d, matrix.grain) : d}</td>
                 {matrix.series.map((s) => <td key={s.key} className="num">{money ? (s.values[i] ?? 0).toFixed(2) : (s.values[i] ?? 0)}</td>)}</tr>
             ))}
           </tbody>
@@ -82,7 +82,7 @@ function TableView({ matrix, money }: { matrix: Matrix; money: boolean }) {
   );
 }
 
-function Axes({ ticks, max, days, money, w }: { ticks: number[]; max: number; days: string[]; money: boolean; w: number }) {
+function Axes({ ticks, max, days, grain, money, w }: { ticks: number[]; max: number; days: string[]; grain?: Grain; money: boolean; w: number }) {
   const every = Math.max(1, Math.ceil(days.length / Math.max(4, Math.floor(plotW(w) / 70))));
   const step = plotW(w) / Math.max(days.length, 1);
   return (
@@ -97,7 +97,7 @@ function Axes({ ticks, max, days, money, w }: { ticks: number[]; max: number; da
         );
       })}
       {days.map((d, i) => (i % every === 0 ? (
-        <text key={d} className="tick" x={PAD.left + step * (i + 0.5)} y={H - 8} textAnchor="middle">{shortDay(d)}</text>
+        <text key={d} className="tick" x={PAD.left + step * (i + 0.5)} y={H - 8} textAnchor="middle">{bucketTick(d, grain)}</text>
       ) : null))}
     </g>
   );
@@ -131,7 +131,7 @@ export function StackedColumns({ title, matrix, money = false, testId }: Props) 
       <Readout matrix={matrix} index={hover} money={money} />
       <div ref={box} className="w-full">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title} onPointerLeave={() => setHover(null)}>
-        <Axes ticks={ticks} max={max} days={matrix.days} money={money} w={W} />
+        <Axes ticks={ticks} max={max} days={matrix.days} grain={matrix.grain} money={money} w={W} />
         {matrix.days.map((d, i) => {
           let base = PAD.top + PLOT_H;
           const x = PAD.left + step * i + (step - bar) / 2;
@@ -178,7 +178,7 @@ export function LineChart({ title, matrix, money = false, testId }: Props) {
       <Readout matrix={matrix} index={hover} money={money} />
       <div ref={box} className="w-full">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title} onPointerLeave={() => setHover(null)}>
-        <Axes ticks={ticks} max={max} days={matrix.days} money={money} w={W} />
+        <Axes ticks={ticks} max={max} days={matrix.days} grain={matrix.grain} money={money} w={W} />
         {hover !== null ? <line className="crosshair" x1={px(hover)} x2={px(hover)} y1={PAD.top} y2={PAD.top + PLOT_H} /> : null}
         {matrix.series.map((s) => (
           <g key={s.key}>

@@ -24,8 +24,11 @@ def test_overview_counts_equal_direct_sql(client, db, fixture):
     expected = dict(line.split("|") for line in db.run(
         "SELECT status, count(*) FROM videos WHERE production_date = budget_today() GROUP BY 1").splitlines())
     assert by_status == expected
-    assert f'data-channel="web-{fixture["tag"]}"' in html
-    assert "Run niche discovery" in html
+    row = re.search(rf'<tr data-channel="web-{fixture["tag"]}".*?</tr>', html, re.S).group(0)  # Totals for the period
+    assert 'data-testid="period-channels"' in html and "Spend by channel" not in html
+    assert row.count("<td") == 8  # channel, status, spend, reached review, failed, approval rate, budget, left
+    assert "Run niche discovery" not in html  # on the Niches page only (operator request 2026-12-07)
+    assert 'data-testid="day-budget"' in html and 'data-testid="recent-events"' in html
 
 
 def test_layout_navigation_and_headers(client):

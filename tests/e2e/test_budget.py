@@ -74,7 +74,7 @@ def test_parallel_reservations_never_overspend(h):
     ch = food_channel(h)
     priced_voice(h, ch)
     model = h.val(f"SELECT model FROM provider_configs WHERE channel_id = {ch['id']} AND capability = 'tts'")
-    h.exec(f"UPDATE channels SET daily_budget_usd = 1 WHERE id = {ch['id']};")
+    h.exec(f"UPDATE channels SET budget_usd = 1 WHERE id = {ch['id']};")
     request = json.dumps({"operation": "reserve", "channel_id": ch["id"], "capability": "tts", "provider": "mock_alt",
                           "model": model, "units": {"tts_1k_chars": 1.2}})  # 0.60 USD each
     with ThreadPoolExecutor(4) as pool:

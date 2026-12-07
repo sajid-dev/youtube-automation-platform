@@ -63,19 +63,25 @@ export async function statusSummary(date: string, channelId?: number) {
 export type VideoFilters = { channelId?: number; date?: string; status?: string; format?: string; q?: string; page?: number; stopped?: boolean };
 export const VIDEO_PAGE_SIZE = 50;
 
-export async function listVideos(filters: VideoFilters, limit = VIDEO_PAGE_SIZE): Promise<VideoSummary[]> {
-  return query<VideoSummary>(
-    `SELECT ${VIDEO_COLUMNS} ${VIDEO_FROM}
+const VIDEO_WHERE = `
       WHERE ($1::bigint IS NULL OR v.channel_id = $1::bigint)
         AND ($2::date IS NULL OR v.production_date = $2::date)
         AND ($3::text IS NULL OR v.status::text = $3::text)
         AND ($4::text IS NULL OR v.format::text = $4::text)
-        AND ($6::text IS NULL OR coalesce(v.title, t.title, '') ILIKE '%' || $6 || '%' OR v.id::text = $6)
-        AND (NOT $8::boolean OR v.status::text IN ('failed', 'quality_failed', 'budget_blocked'))
-      ORDER BY v.production_date DESC, v.slot_number, v.id
-      LIMIT $5 OFFSET $7`,
-    [filters.channelId ?? null, filters.date ?? null, filters.status ?? null, filters.format ?? null, limit,
-      filters.q ?? null, ((filters.page ?? 1) - 1) * limit, filters.stopped === true]);
+        AND ($5::text IS NULL OR coalesce(v.title, t.title, '') ILIKE '%' || $5 || '%' OR v.id::text = $5)
+        AND (NOT $6::boolean OR v.status::text IN ('failed', 'quality_failed', 'budget_blocked'))`;
+
+export async function listVideos(filters: VideoFilters): Promise<{ rows: VideoSummary[]; total: number }> {
+  const params = [filters.channelId ?? null, filters.date ?? null, filters.status ?? null, filters.format ?? null,
+    filters.q ?? null, filters.stopped === true];
+  const [rows, count] = await Promise.all([
+    query<VideoSummary>(
+      `SELECT ${VIDEO_COLUMNS} ${VIDEO_FROM} ${VIDEO_WHERE}
+        ORDER BY v.production_date DESC, v.slot_number, v.id
+        LIMIT $7 OFFSET $8`, [...params, VIDEO_PAGE_SIZE, ((filters.page ?? 1) - 1) * VIDEO_PAGE_SIZE]),
+    queryOne<{ total: number }>(`SELECT count(*) AS total ${VIDEO_FROM} ${VIDEO_WHERE}`, params),
+  ]);
+  return { rows, total: count!.total };
 }
 
 export type RunningStage = {

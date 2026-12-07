@@ -94,10 +94,11 @@ export default async function NichePage({ params }: { params: Promise<{ id: stri
                 &quot;Add a channel&quot;).
               </p>
               {/* Registration stays in n8n (brand uploads, Drive folders); the form asks for its own sign-in. */}
-              <a className={buttonVariants({ className: "self-start" })} rel="noreferrer" data-testid="register-niche-channel-link"
+              <a className={buttonVariants({ className: "self-start" })} target="_blank" rel="noreferrer noopener" data-testid="register-niche-channel-link"
+                title="Opens the n8n form in a new tab"
                 href={onboardingFormUrl(config().N8N_EDITOR_URL,
                   { id: n.id, channel_name: n.channel_name, channel_slug: n.channel_slug })}>
-                Register the channel (n8n form)
+                Register the channel (n8n form) ↗
               </a>
             </div>
           ) : null}

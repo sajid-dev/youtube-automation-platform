@@ -14,6 +14,11 @@ appear in stage inputs.
 | `stage_run_id` | int or null | links cost entries to the attempt |
 | `route` | string | configuration route, e.g. `script_write` |
 | `dry_run` | boolean | forces the `mock` provider |
+| `run_key` | string or null | the run outside a video (`nd-…`, `cn-…`); recorded on the cost entry (FR-1412) |
+| `step` | string or null | what the call is for, recorded on the cost entry; cap-llm uses `prompt_name` when not given |
+
+Each capability passes `run_key`, `route` and `step` with its `int-budget` reservation; `cap-web-research`
+passes `run_key` on to its extraction call.
 
 ## Common output envelope
 

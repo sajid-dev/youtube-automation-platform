@@ -24,8 +24,7 @@ export default async function VideosPage({ searchParams }: { searchParams: Searc
     page: pageParam(sp.page),
     stopped: sp.stopped === "1",
   };
-  const [rows, channels] = await Promise.all([listVideos(filters, VIDEO_PAGE_SIZE + 1), channelOptions()]);
-  const videos = rows.slice(0, VIDEO_PAGE_SIZE);
+  const [{ rows: videos, total }, channels] = await Promise.all([listVideos(filters), channelOptions()]);
 
   return (
     <Page>
@@ -60,7 +59,7 @@ export default async function VideosPage({ searchParams }: { searchParams: Searc
             spent_usd: v.spent_usd }))} />
         )}
         <Pager path="/videos" params={{ q: filters.q, channel: filters.channelId?.toString(), date: filters.date, status: filters.status,
-          format: filters.format, stopped: filters.stopped ? "1" : undefined }} page={filters.page} more={rows.length > VIDEO_PAGE_SIZE} />
+          format: filters.format, stopped: filters.stopped ? "1" : undefined }} page={filters.page} pageSize={VIDEO_PAGE_SIZE} total={total} noun="videos" />
       </div>
     </Page>
   );

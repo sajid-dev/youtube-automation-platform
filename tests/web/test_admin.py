@@ -106,6 +106,69 @@ def test_trends_match_the_records(h, client):
     assert client.get("/trends?days=7&by=channel").status == 200
 
 
+def test_trends_reach_back_three_years_by_month(h, client):
+    html = client.get("/trends?days=1095&by=channel").text
+    assert "Spend per month by channel" in html and 'aria-current="true"' in html and ">3 years<" in html
+    total = h.val("""SELECT coalesce(sum(coalesce(actual_usd, estimated_usd)), 0) FROM cost_entries
+                      WHERE budget_date BETWEEN budget_today() - 1094 AND budget_today() AND status <> 'released'""")
+    shown = re.search(r'data-testid="total-spend">\$([0-9,.]+)<', html).group(1)
+    assert abs(float(shown.replace(",", "")) - float(total)) < 0.01
+    assert "Spend per week by provider" in client.get("/trends?days=365").text
+    assert "Spend per day by provider" in client.get("/trends?days=400").text  # not offered: the default range
+
+
+def test_overview_totals_follow_the_period(h, client):
+    for days in (1, 7, 30, 90, 365, 1095):
+        html = client.get(f"/?days={days}").text
+        total = h.val(f"""SELECT coalesce(sum(coalesce(actual_usd, estimated_usd)), 0) FROM cost_entries
+                           WHERE budget_date BETWEEN budget_today() - {days - 1} AND budget_today() AND status <> 'released'""")
+        shown = re.search(r'data-testid="period-spend">\$([0-9,.]+)<', html).group(1)
+        assert abs(float(shown.replace(",", "")) - float(total)) < 0.01, days
+
+
+def test_event_log_period_filter(h, client):
+    marker = f"admin-period-{time.time_ns()}"
+    h.exec(f"SELECT log_event('info', 'admin_probe', NULL, NULL, NULL, '{marker}', '{{}}');")
+    h.exec(f"UPDATE events SET occurred_at = now() - interval '400 days' WHERE message = '{marker}';")
+    assert marker not in client.get(f"/events?q={marker}&days=365").text
+    assert marker in client.get(f"/events?q={marker}&days=1095").text
+
+
+def test_a_date_and_time_range_filters_trends_overview_and_events(h, client):
+    marker = f"admin-range-{time.time_ns()}"
+    h.exec(f"SELECT log_event('info', 'admin_probe', NULL, NULL, NULL, '{marker}', '{{}}');")
+    h.exec(f"""UPDATE events SET occurred_at = ('2026-03-04 10:30'::timestamp AT TIME ZONE coalesce(setting('timezone') #>> '{{}}', 'UTC'))
+                WHERE message = '{marker}';""")
+    inside = client.get(f"/events?q={marker}&from=2026-03-04T10:00&to=2026-03-04T11:00").text
+    assert marker in inside and 'value="2026-03-04T10:00"' in inside
+    assert marker not in client.get(f"/events?q={marker}&from=2026-03-04T10:31&to=2026-03-04T11:00").text
+    html = client.get("/trends?from=2026-12-01T00:00&to=2026-12-02T23:59&by=channel").text
+    assert "Spend per hour by channel" in html and 'value="2026-12-01T00:00"' in html
+    total = h.val("""SELECT coalesce(sum(coalesce(actual_usd, estimated_usd)), 0) FROM cost_entries WHERE status <> 'released'
+                      AND created_at >= ('2026-12-01 00:00'::timestamp AT TIME ZONE coalesce(setting('timezone') #>> '{}', 'UTC'))
+                      AND created_at < ('2026-12-03 00:00'::timestamp AT TIME ZONE coalesce(setting('timezone') #>> '{}', 'UTC'))""")
+    shown = re.search(r'data-testid="total-spend">\$([0-9,.]+)<', html).group(1)
+    assert abs(float(shown.replace(",", "")) - float(total)) < 0.01
+    assert 'data-testid="period-totals"' in client.get("/?from=2026-12-01T00:00&to=2026-12-07T23:59").text
+
+
+def test_an_unusable_range_says_why(client):
+    assert "must not be after" in client.get("/trends?from=2026-12-07T10:00&to=2026-12-01T10:00").text
+    assert "at most 3 years" in client.get("/usage?from=2020-01-01T00:00&to=2026-12-07T00:00").text
+    assert "both a start and an end" in client.get("/events?from=2026-12-01T00:00").text
+
+
+def test_events_pages_are_numbered_with_a_total(h, client):
+    for i in range(51):
+        h.exec(f"SELECT log_event('info', 'admin_pager_probe', NULL, NULL, NULL, 'pager probe {i}', '{{}}');")
+    html = client.get("/events?type=admin_pager_probe").text
+    pages = int(re.search(r'data-pages="(\d+)"', html).group(1))
+    total = h.val("SELECT count(*) FROM events WHERE type = 'admin_pager_probe'")
+    assert pages == -(-int(total) // 50) and f"1–50 of {int(total):,} events" in html
+    last = client.get(f"/events?type=admin_pager_probe&page={pages}").text
+    assert f'data-page="{pages}"' in last and 'aria-current="page"' in last
+
+
 def test_event_log_filters_and_pages(h, client):
     marker = f"admin-probe-{time.time_ns()}"
     h.exec(f"SELECT log_event('warning', 'admin_probe', NULL, NULL, NULL, '{marker}', '{{}}');")

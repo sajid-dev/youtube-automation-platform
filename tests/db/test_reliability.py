@@ -150,8 +150,12 @@ def test_unknown_settings_and_secrets_are_refused(db):
 
 
 def test_allocations_cannot_exceed_the_daily_cap(db):
-    body = "SELECT apply_settings(jsonb_build_object('kind', 'channel_allocation', 'changes', jsonb_build_object('channel_id', :ch, 'daily_budget_usd', 500))) AS r \\gset\n"
+    body = "SELECT apply_settings(jsonb_build_object('kind', 'channel_allocation', 'changes', jsonb_build_object('channel_id', :ch, 'budget_usd', 500, 'budget_period', 'day'))) AS r \\gset\n"
     assert one(db, body, ANSWER)["refused"] == "settings_invalid"
+    year = "SELECT apply_settings(jsonb_build_object('kind', 'channel_allocation', 'changes', jsonb_build_object('channel_id', :ch, 'budget_usd', 20000, 'budget_period', 'year'))) AS r \\gset\n"
+    assert one(db, year, ANSWER)["refused"] == "settings_invalid"
+    week = "SELECT apply_settings(jsonb_build_object('kind', 'channel_allocation', 'changes', jsonb_build_object('channel_id', :ch, 'budget_usd', 5, 'budget_period', 'week'))) AS r \\gset\n"
+    assert one(db, week, ANSWER)["refused"] == "settings_invalid"
 
 
 def test_a_new_price_is_used_by_the_next_reservation(db):

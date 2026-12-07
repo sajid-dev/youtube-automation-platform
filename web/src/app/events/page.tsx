@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PeriodField } from "@/components/filter-form";
 import { Pager } from "@/components/pager";
 import { StatusBadge } from "@/components/status-badge";
+import { rangeLabel, RANGES } from "@/lib/charts";
+import { periodChoice, periodQuery } from "@/lib/period";
+import { resolvePeriod } from "@/server/queries/period";
 import { enumParam, formatDateTime, intParam, label, pageParam, textParam } from "@/lib/format";
-import { EVENT_LEVELS, eventTypes, listEvents } from "@/server/queries/events";
+import { EVENT_LEVELS, eventTypes, listEvents, PAGE_SIZE } from "@/server/queries/events";
 import { channelOptions } from "@/server/queries/status";
 import { FilterBar, FilterField } from "@/components/ui/filters";
 import { Empty, Page, PageHeader } from "@/components/ui/page";
 import { Input, NativeSelect } from "@/components/ui/input";
+import { Alert } from "@/components/ui/alert";
 import { Table } from "@/components/ui/table";
 
 export const metadata: Metadata = { title: "Events" };
@@ -19,12 +24,20 @@ type Search = Promise<Record<string, string | string[] | undefined>>;
 export default async function EventsPage({ searchParams }: { searchParams: Search }) {
   const sp = await searchParams;
   const types = await eventTypes();
+  // Period: a preset (?days=), or From / To (?from=&to=, a date and time range, which wins); none for any time.
+  const picked = periodChoice(sp, RANGES, 0);
+  const choice = picked.choice.kind === "preset" && picked.choice.days === 0 ? undefined : picked.choice;
+  const period = choice ? await resolvePeriod(choice) : undefined;
   const f = { type: enumParam(sp.type, types), level: enumParam(sp.level, EVENT_LEVELS), channelId: intParam(sp.channel),
-    q: textParam(sp.q), page: pageParam(sp.page) };
-  const [{ rows, more }, channels] = await Promise.all([listEvents(f), channelOptions()]);
+    q: textParam(sp.q), start: period?.start, end: period?.end, page: pageParam(sp.page) };
+  const custom = choice?.kind === "custom" ? choice : undefined;
+  const [{ rows, total }, channels] = await Promise.all([listEvents(f), channelOptions()]);
   return (
     <Page>
-      <PageHeader title="Events" description="Everything the pipeline and the operator did, newest first." />
+      <PageHeader title="Events" description={<>Everything the pipeline and the operator did, newest first.{period
+        ? <> Showing {period.from.replace("T", " ")} to {period.to.replace("T", " ")} (production timezone).</> : null}
+        </>} />
+      {picked.error ? <Alert variant="warning"><p data-testid="range-error">{picked.error} Showing any time.</p></Alert> : null}
       <FilterBar label="Filter events" clearHref="/events">
         <FilterField label="Search" className="min-w-44 max-w-72 flex-[1.5]"><Input type="search" name="q" defaultValue={f.q ?? ""} placeholder="Message text" /></FilterField>
         <FilterField label="Type" className="max-w-64">
@@ -36,6 +49,8 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
         <FilterField label="Channel">
           <NativeSelect name="channel" defaultValue={f.channelId ?? ""}><option value="">All</option>{channels.map((c) => <option key={c.id} value={c.id}>{c.display_name}</option>)}</NativeSelect>
         </FilterField>
+        <PeriodField presets={RANGES.map((d) => ({ value: String(d), label: d === 365 ? "Last year" : `Last ${rangeLabel(d)}` }))}
+          initial={custom ? "custom" : choice?.kind === "preset" ? String(choice.days) : ""} from={custom?.from} to={custom?.to} />
       </FilterBar>
       <div className="flex flex-col gap-3">
         {rows.length === 0 ? <Empty>No events match.</Empty> : (
@@ -50,7 +65,8 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
             ))}</tbody>
           </Table>
         )}
-        <Pager path="/events" params={{ q: f.q, type: f.type, level: f.level, channel: f.channelId?.toString() }} page={f.page} more={more} />
+        <Pager path="/events" params={{ q: f.q, type: f.type, level: f.level, channel: f.channelId?.toString(), ...(choice ? periodQuery(choice) : {}) }}
+          page={f.page} pageSize={PAGE_SIZE} total={total} noun="events" />
       </div>
     </Page>
   );

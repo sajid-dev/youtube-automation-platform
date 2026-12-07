@@ -6,7 +6,7 @@ import { Alert, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Empty, Page, PageHeader } from "@/components/ui/page";
 import { Table } from "@/components/ui/table";
-import { formatDateTime, formatUsd } from "@/lib/format";
+import { formatBudget, formatDateTime, formatUsd } from "@/lib/format";
 import { config } from "@/server/config";
 import { listChannels, onboardingFormUrl } from "@/server/queries/channels";
 import { productionDay, TimezoneMissing } from "@/server/queries/overview";
@@ -39,7 +39,8 @@ export default async function ChannelsPage() {
     <Page>
       {/* Registration stays in n8n (brand file uploads, Drive folders); the form asks for its own sign-in. */}
       <PageHeader title="Channels" description={<>YouTube channels, their niche and today&apos;s spend ({day}).</>}
-        actions={<a className={buttonVariants()} href={registerUrl} data-testid="register-channel" rel="noreferrer">Register channel (n8n form)</a>} />
+        actions={<a className={buttonVariants()} href={registerUrl} data-testid="register-channel" target="_blank" rel="noreferrer noopener"
+          title="Opens the n8n form in a new tab">Register channel (n8n form) ↗</a>} />
       {channels.length === 0 ? <Empty>No channel yet. Register one with the n8n form.</Empty> : (
         <Table data-testid="channels">
             <thead>
@@ -55,7 +56,7 @@ export default async function ChannelsPage() {
                   <td className="whitespace-nowrap" data-auth-ok={c.last_auth_ok === null ? "unknown" : String(c.last_auth_ok)}>
                     {c.last_auth_check_at ? <>{formatDateTime(c.last_auth_check_at)}, {c.last_auth_ok ? "ok" : "failed"}</> : "never"}
                   </td>
-                  <td>weight {c.allocation_weight}{c.daily_budget_usd === null ? "" : `, ${formatUsd(c.daily_budget_usd)} a day`}</td>
+                  <td>weight {c.allocation_weight}{c.budget_usd === null ? "" : `, ${formatBudget(c.budget_usd, c.budget_period)}`}</td>
                   <td className="num" data-videos-today={c.videos_today}>{c.videos_today}</td>
                   <td className="num" data-spent-today={c.spent_today_usd}>{formatUsd(c.spent_today_usd)}</td>
                 </tr>

@@ -121,7 +121,7 @@ tested. Milestone 7 (2026-12-05): `retry_video` and `abandon_video` are recorded
 | `provider_config` | `{id?, capability, route, channel_id?, provider, model, params, is_active, fallback_for?}` for one `provider_configs` row (one active row per capability, route and channel stays enforced by the existing unique index) |
 | `provider_pricing` | a new `provider_pricing` row `{provider, model, unit, usd_per_unit, effective_from}` (prices are added, never edited, so past cost entries keep their price) |
 | `provider_quota` | `{provider, bucket, method, unit_cost, daily_limit, confirmed}` for one `provider_quotas` row |
-| `channel_allocation` | `{channel_id, daily_budget_usd}` (null removes the allocation); refused when the allocations would exceed the daily cap |
+| `channel_allocation` | `{channel_id, budget_usd, budget_period}` with `budget_period` `day`, `month` or `year` (default `day`); `budget_usd` null removes the channel budget (the period goes back to `day`); refused when the channel budgets, each as its average per day (month ÷ 30, year ÷ 365), would exceed the daily cap (FR-1406, FR-1411) |
 
 Behavior: all changes of one request in one transaction; applies to steps not started yet (FR-304,
 FR-1402); logs `settings_changed` with old and new values (never secret values; none exist in these
@@ -155,7 +155,7 @@ fields or more than 50 IDs → `400 invalid_input`.
 
 - `ui-channel-onboarding` (n8n Form, Basic Auth `review-basic-auth`):
   display name, slug, YouTube channel ID, niche (approved niches only), language, voice ID and
-  settings, made-for-kids, allowed formats, allocation weight, optional daily budget, brand logo
+  settings, made-for-kids, allowed formats, allocation weight, optional channel budget with its period (day, month or year), brand logo
   and font uploads, adapter workflow ID. The web channel page links to
   `http://localhost:5678/form/channel-onboarding`. The page of an approved niche with a chosen name
   and no channel links to it with `?niche=<id>&Display%20name=<name>&Channel%20slug=<slug>` (n8n fills

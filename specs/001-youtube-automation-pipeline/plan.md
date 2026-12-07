@@ -408,8 +408,9 @@ flowchart LR
 - **Before** each paid request, the capability calls `budget_reserve(channel, video, stage_run,
   capability, provider, model, units_estimate)`, which in one transaction: finds the price (none →
   error, fail closed), computes the estimate, locks the `budget_days` row, checks
-  `video_spent + video_reserved + estimate ≤ format cap` and `day_spent + day_reserved + estimate ≤ daily cap` (and
-  the channel allocation if set), and inserts a `reserved` cost entry.
+  `video_spent + video_reserved + estimate ≤ format cap` and `day_spent + day_reserved + estimate ≤ daily cap` (and,
+  when the channel has a budget, channel charges since the start of its day, month or year + estimate ≤
+  channel budget, FR-1411), and inserts a `reserved` cost entry.
 - **After**, `budget_settle(entry, units_actual, usd_actual)` records the actual cost (or keeps
   the estimate marked `estimated`); `budget_release(entry)` zeroes a reservation for a request
   that was never sent. Failed attempts that the provider charged stay as charged rows.
@@ -561,6 +562,7 @@ webhooks it calls).
 | Content `/topics`, `/videos/[id]/content` | `topics`, `scenes`, `assets` (script, research sources, storyboard, captions) |
 | Review `/review`, `/review/videos/[id]` | `videos` in `ready_for_review` with `assets` (final video, thumbnail, captions, metadata, quality and cost reports), current `video_sha256` / `metadata_sha256` |
 | History `/videos`, `/videos/[id]` | `videos`, `stage_runs` (attempts, status, error, times, `n8n_execution_id`), `events`, `cost_entries`, `publications`, `approvals` |
+| Model usage `/usage`, `/usage/[run]` | `model_usage` view (`cost_entries` with `run_key`, `route`, `step`, `stage_runs`, `channels`), `videos` (title), `events` of the run key |
 | Settings `/settings`, `/settings/providers` | `settings`, `provider_configs`, `provider_pricing`, `provider_quotas`, `quota_usage` |
 
 Workflow status and history come from these tables only. The n8n execution link is built as

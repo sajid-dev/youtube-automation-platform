@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { BudgetPeriod } from "@/lib/format";
 import { query } from "@/server/db";
 
 // Configuration as the settings pages show it (FR-1705). Read only: changes go through
@@ -55,7 +56,9 @@ export const EDITABLE_SETTINGS: readonly { key: string; hint: string; group: Set
   { key: "min_free_disk_gb", hint: "Production stops below this", group: "housekeeping" },
 ];
 
-export type AllocationRow = { id: number; slug: string; display_name: string; daily_budget_usd: number | null };
+export type AllocationRow = {
+  id: number; slug: string; display_name: string; budget_usd: number | null; budget_period: BudgetPeriod;
+};
 export type ProviderConfigRow = {
   id: number; capability: string; route: string; channel_id: number | null; channel_slug: string | null;
   provider: string; model: string; params: Record<string, unknown>; is_active: boolean; fallback_for: number | null;
@@ -70,7 +73,7 @@ export async function settingsPage() {
     query<{ key: string; value: unknown }>(`SELECT key, value FROM settings WHERE key = ANY($1::text[])`,
       [EDITABLE_SETTINGS.map((s) => s.key)]),
     query<AllocationRow>(
-      `SELECT id, slug, display_name, daily_budget_usd FROM channels WHERE status <> 'system' ORDER BY display_name, id`),
+      `SELECT id, slug, display_name, budget_usd, budget_period::text AS budget_period FROM channels WHERE status <> 'system' ORDER BY display_name, id`),
   ]);
   return { values: new Map(rows.map((r) => [r.key, r.value])), channels };
 }

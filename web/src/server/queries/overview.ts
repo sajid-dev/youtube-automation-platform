@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { BudgetPeriod } from "@/lib/format";
 import { query, queryOne } from "@/server/db";
 import { ATTENTION_STATUSES, statusSummary } from "@/server/queries/status";
 
@@ -11,7 +12,8 @@ export type DayBudget = {
 };
 export type ChannelSpend = {
   id: number; slug: string; display_name: string; status: string; channel_allocation_usd: number | null;
-  channel_charged_usd: number | null; channel_remaining_usd: number | null; videos_today: number;
+  channel_budget_period: BudgetPeriod; channel_charged_today_usd: number | null; channel_charged_usd: number | null;
+  channel_remaining_usd: number | null;
 };
 export type EventSummary = {
   id: number; occurred_at: Date; level: string; type: string; channel_slug: string | null; video_id: number | null;
@@ -43,12 +45,13 @@ export async function overview() {
     query<ChannelSpend>(
       `SELECT c.id, c.slug, c.display_name, c.status::text AS status,
               (b.s ->> 'channel_allocation_usd')::numeric AS channel_allocation_usd,
+              b.s ->> 'channel_budget_period' AS channel_budget_period,
+              (b.s ->> 'channel_charged_today_usd')::numeric AS channel_charged_today_usd,
               (b.s ->> 'channel_charged_usd')::numeric AS channel_charged_usd,
-              (b.s ->> 'channel_remaining_usd')::numeric AS channel_remaining_usd,
-              (SELECT count(*) FROM videos v WHERE v.channel_id = c.id AND v.production_date = $1::date) AS videos_today
+              (b.s ->> 'channel_remaining_usd')::numeric AS channel_remaining_usd
          FROM channels c CROSS JOIN LATERAL (SELECT budget_status(c.id, NULL) AS s) b
         WHERE c.status IN ('active', 'paused', 'auth_failed')
-        ORDER BY c.display_name, c.id`, [day]),
+        ORDER BY c.display_name, c.id`),
     queryOne<{ awaiting_review: number; needs_attention: number; pending_niches: number; pending_links: number }>(
       `SELECT (SELECT count(*) FROM videos WHERE status = 'ready_for_review') AS awaiting_review,
               (SELECT count(*) FROM videos WHERE status::text = ANY($1::text[])) AS needs_attention,
@@ -58,10 +61,11 @@ export async function overview() {
                                   AND a.channel_id = c.id AND NOT a.is_void)) AS pending_links`,
       [[...ATTENTION_STATUSES]]),
     query<EventSummary>(
-      `SELECT e.id, e.occurred_at, e.level::text AS level, e.type, c.slug AS channel_slug, e.video_id,
+      `SELECT e.id, e.occurred_at, e.level::text AS level, e.type,
+              CASE WHEN c.status <> 'system' THEN c.slug END AS channel_slug, e.video_id,
               e.stage::text AS stage, e.message
          FROM events e LEFT JOIN channels c ON c.id = e.channel_id
-        ORDER BY e.occurred_at DESC, e.id DESC LIMIT 15`),
+        ORDER BY e.occurred_at DESC, e.id DESC LIMIT 10`),
     query<RecentPublication>(
       `SELECT p.video_id, c.slug AS channel_slug, coalesce(v.title, t.title) AS title, p.status::text AS status,
               p.youtube_url, p.publish_at, p.published_at

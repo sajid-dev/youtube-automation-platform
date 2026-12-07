@@ -95,7 +95,7 @@ def test_channel_page_matches_its_records(client, db, fixture):
     html = client.get(f"/channels/{fixture['channel']}").text
     today = h.q(f"""SELECT (SELECT count(*) FROM videos WHERE channel_id = {fixture['channel']}
                               AND production_date = budget_today()) AS videos,
-                           (budget_status({fixture['channel']}, NULL) ->> 'channel_charged_usd')::numeric AS spent""")[0]
+                           (budget_status({fixture['channel']}, NULL) ->> 'channel_charged_today_usd')::numeric AS spent""")[0]
     assert today["videos"] == 3 and float(today["spent"]) == pytest.approx(0.08)
     assert f'data-videos-today="{today["videos"]}"' in html
     assert 'data-spent-today="0.08"' in html

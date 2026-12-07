@@ -20,6 +20,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/niches", label: "Niches", built: true, icon: "niches", tone: "green", group: "Content" },
   { href: "/topics", label: "Topics", built: true, icon: "topics", tone: "teal", group: "Content" },
   { href: "/trends", label: "Trends", built: true, icon: "trends", tone: "blue", group: "Insights" },
+  { href: "/usage", label: "Model usage", built: true, icon: "usage", tone: "purple", group: "Insights" },
   { href: "/events", label: "Events", built: true, icon: "events", tone: "amber", group: "Insights" },
   { href: "/setup", label: "Setup", built: true, icon: "setup", tone: "green", group: "System" },
   { href: "/operations", label: "Operations", built: true, icon: "operations", tone: "purple", group: "System" },

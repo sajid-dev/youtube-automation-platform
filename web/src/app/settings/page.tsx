@@ -7,6 +7,7 @@ import { SettingsForm, type SettingsField } from "@/components/settings-form";
 import { SettingsTabs, type SettingsTab } from "@/components/settings-tabs";
 import { Card } from "@/components/ui/card";
 import { Empty, Page, PageHeader, Section } from "@/components/ui/page";
+import { BUDGET_PERIODS, budgetPerDay } from "@/lib/format";
 import { EDITABLE_SETTINGS, providersPage, SETTING_GROUPS, settingsPage } from "@/server/queries/settings";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -52,7 +53,8 @@ type Search = Promise<Record<string, string | string[] | undefined>>;
 export default async function SettingsPage({ searchParams }: { searchParams: Search }) {
   const [{ values, channels }, { configs, prices, quotas }, sp] = await Promise.all([settingsPage(), providersPage(), searchParams]);
   const cap = values.get("daily_cap_usd");
-  const allocated = channels.reduce((sum, c) => sum + Number(c.daily_budget_usd ?? 0), 0);
+  // As the database compares them with the daily cap: each budget as its average per day.
+  const allocated = Math.round(channels.reduce((sum, c) => sum + budgetPerDay(c.budget_usd, c.budget_period), 0) * 100) / 100;
   const tabs: SettingsTab[] = [
     ...SETTING_GROUPS.map((g) => ({
       id: g.id, title: g.title, group: "Operation",
@@ -76,8 +78,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
       id: "channel-budgets", title: "Channel budgets", group: "Operation",
       content: (
         <Section title="Channel budgets"
-          description={<>A daily budget per channel. Empty means no allocation of its own. Together they cannot exceed the
-            daily cap{typeof cap === "number" ? <> ({cap} USD; {allocated} USD allocated)</> : null}.</>}>
+          description={<>A budget per channel for each day, month or year (calendar periods in the configured time zone).
+            Empty means no budget of its own. Each counts as its average per day (a month as 30 days, a year as 365), and
+            together they cannot exceed the daily cap{typeof cap === "number" ? <> ({cap} USD; {allocated} USD a day allocated)</> : null}.
+            The daily cap and the per-video caps still apply to every channel.</>}>
           {channels.length === 0 ? (
             <Empty data-testid="allocations-empty">
               No channel is registered yet. A channel appears here once it is registered for an approved niche
@@ -88,8 +92,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
               {channels.map((c) => (
                 <Row key={c.id} title={c.display_name} keyName={c.slug} data-channel={c.slug}>
                   <SettingsForm kind="channel_allocation" testId={`allocation-${c.id}`} fixed={{ channel_id: c.id }}
-                    fields={[{ name: "daily_budget_usd", label: `Daily budget of ${c.display_name}`, type: "number", optional: true }]}
-                    initial={{ daily_budget_usd: c.daily_budget_usd }} />
+                    fields={[
+                      { name: "budget_usd", label: `Budget of ${c.display_name} (USD)`, type: "number", optional: true },
+                      { name: "budget_period", label: `Budget period of ${c.display_name}`, type: "select", options: [...BUDGET_PERIODS] },
+                    ]}
+                    initial={{ budget_usd: c.budget_usd, budget_period: c.budget_period }} />
                 </Row>
               ))}
             </Card>

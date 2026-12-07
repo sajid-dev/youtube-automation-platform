@@ -12,11 +12,12 @@ export const metadata: Metadata = { title: "Review" };
 export const dynamic = "force-dynamic";
 
 export default async function ReviewPage() {
-  const { niches, links, videos } = await reviewQueue();
+  const { niches, nicheTotal, links, videos, videoTotal } = await reviewQueue();
   return (
     <Page>
       <PageHeader title="Review" description="Nothing here is decided automatically: every niche, channel link and video waits for you." />
-      <Section title={<>Videos ready for review ({videos.length})</>}>
+      <Section title={<>Videos ready for review ({videoTotal})</>}
+        description={videoTotal > videos.length ? <>The {videos.length} waiting longest. <Link href="/videos?status=ready_for_review">All {videoTotal} on the Videos page</Link>.</> : undefined}>
       {videos.length === 0 ? <Empty>No video is waiting for review.</Empty> : (
         <Table data-testid="review-videos">
             <thead><tr><th>Channel</th><th>Day</th><th>Format</th><th>Title</th><th>Waiting since</th></tr></thead>
@@ -33,7 +34,8 @@ export default async function ReviewPage() {
       )}
       </Section>
 
-      <Section title={<>Recommended niches ({niches.length})</>}>
+      <Section title={<>Recommended niches ({nicheTotal})</>}
+        description={nicheTotal > niches.length ? <>The {niches.length} best scored. <Link href="/niches?status=recommended">All {nicheTotal} on the Niches page</Link>.</> : undefined}>
       {niches.length === 0 ? <Empty>No niche is waiting for a decision.</Empty> : (
         <Table data-testid="review-niches">
             <thead><tr><th>Niche</th><th className="num">Overall</th><th>Risk flags</th><th className="num">Evidence</th><th>Decision</th></tr></thead>

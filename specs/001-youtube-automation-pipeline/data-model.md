@@ -230,12 +230,13 @@ niche (checked by the discovery workflow before saving).
 | `made_for_kids` | boolean not null default false | |
 | `allowed_formats` | `video_format`[] not null default `{short,long}` | |
 | `allocation_weight` | numeric(5,2) not null default 1, > 0 | |
-| `daily_budget_usd` | numeric(10,4) null | optional channel allocation |
+| `budget_usd` | numeric(10,4) null, > 0 | optional channel budget for its period (was `daily_budget_usd`) |
+| `budget_period` | `budget_period` not null default `day` | `day`, `month` or `year`: calendar period in `settings.timezone`; `day` when `budget_usd` is null (CHECK) |
 | `drive_root_folder_id` | text null | set by onboarding |
 | `last_auth_check_at`, `last_auth_ok` | timestamptz, boolean | from `ops-auth-health` |
 
-Trigger: sum of `daily_budget_usd` over non-system channels must not exceed `settings.daily_cap_usd`
-(FR-1406). Eligible channel = `status = active` and `last_auth_ok` and `niche_id` not null.
+Trigger: sum over non-system channels of `channel_budget_per_day(budget_usd, budget_period)` (the budget,
+a month divided by 30, a year by 365) must not exceed `settings.daily_cap_usd` (FR-1406, FR-1411). Eligible channel = `status = active` and `last_auth_ok` and `niche_id` not null.
 A second trigger (created with `approvals`) allows `status = active` only when the channel's niche
 has `status = approved` and a non-void `channel_link` approval with decision `approve` exists for
 that niche and channel (FR-1201).
@@ -474,17 +475,29 @@ functions.
 | `is_estimated_actual` | boolean not null default false | provider gave no price; actual = estimate |
 | `status` | `cost_status` not null | |
 | `settled_at` | timestamptz null | |
+| `run_key` | text null, indexed | the run outside a video (`nd-…` niche discovery, `cn-…` channel names), from the caller through the capability and `budget_call()` (FR-1412) |
+| `route`, `step` | text null | the configuration route and the step of the call (cap-llm: the prompt name) |
 
 Charged amount = `actual_usd` when settled, else `estimated_usd` when reserved, else 0.
+
+**View `model_usage`** (FR-1412, the web page `/usage`): one row per cost entry with `run_id` (the run key,
+else `video-<id>`, else `day-<budget date>`), `run_kind` (`niche_discovery`, `channel_names`, `video`,
+`other`, `unlinked`), the stage of its stage run, `step` (else the stage), `units` (reported when settled,
+the estimate while reserved, none when released) and whole counts from them: `input_tokens`,
+`output_tokens`, `embed_tokens` (units in millions), `web_searches`, `tts_chars` (units in thousands),
+`images`, `video_seconds`; plus the estimated, actual and charged cost. Entries recorded before
+`run_key` existed were linked once to the run whose events (same `run_key`) span their creation, when
+exactly one did.
 
 **Budget functions** (signatures; bodies written in migrations):
 
 | Function | Behavior |
 | -------- | -------- |
-| `budget_reserve(channel_id, video_id, stage_run_id, capability, provider, model, units jsonb) → cost_entry_id` | Prices units (raises `pricing_missing` if any unit has no price); locks the day row; raises `budget_exceeded_video` (video spent + video reserved + estimate > format cap), `budget_exceeded_day` (day spent + day reserved + estimate > daily cap), or `budget_exceeded_channel` when the estimate does not fit; caps read from current `settings` on every call; inserts a `reserved` entry; updates `reserved_usd` |
+| `budget_reserve(channel_id, video_id, stage_run_id, capability, provider, model, units jsonb) → cost_entry_id` | Prices units (raises `pricing_missing` if any unit has no price); locks the day row; raises `budget_exceeded_video` (video spent + video reserved + estimate > format cap), `budget_exceeded_day` (day spent + day reserved + estimate > daily cap), or `budget_exceeded_channel` (channel charges since `channel_budget_start(budget_period, budget day)` + estimate > `budget_usd`, FR-1411); caps read from current `settings` on every call; inserts a `reserved` entry; updates `reserved_usd` |
 | `budget_settle(cost_entry_id, units_actual jsonb, actual_usd numeric null) → void` | Moves amount from reserved to spent; updates `videos.spent_usd` |
 | `budget_release(cost_entry_id) → void` | Marks a never-sent reservation `released` with zero cost |
-| `budget_status(channel_id, video_id) → jsonb` | Remaining per-video, per-channel, and daily amounts |
+| `budget_status(channel_id, video_id) → jsonb` | Remaining per-video, per-channel, and daily amounts; channel keys `channel_allocation_usd`, `channel_budget_period`, `channel_period_start`, `channel_charged_usd` and `channel_remaining_usd` (over the period; today for a channel without a budget) and `channel_charged_today_usd` |
+| `channel_budget_start(period, date) → date`, `channel_budget_per_day(amount, period) → numeric` | First day of the period containing the date; the budget as its average per day (FR-1406) |
 
 ### `events`
 

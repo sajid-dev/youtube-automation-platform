@@ -32,6 +32,29 @@ export function formatUsd(value: number | null | undefined): string {
   return `$${value.toFixed(2)}`;
 }
 
+// Channel budgets cover a calendar day, month or year (channels.budget_period, FR-1411).
+export const BUDGET_PERIODS = ["day", "month", "year"] as const;
+export type BudgetPeriod = (typeof BUDGET_PERIODS)[number];
+// Days a period counts for, as the database compares channel budgets with the daily cap (channel_budget_per_day()).
+export const BUDGET_PERIOD_DAYS: Record<BudgetPeriod, number> = { day: 1, month: 30, year: 365 };
+const PERIOD_NOW: Record<BudgetPeriod, string> = { day: "today", month: "this month", year: "this year" };
+
+/** A channel budget such as "$300.00 a month"; "—" when the channel has none. */
+export function formatBudget(amount: number | null | undefined, period: BudgetPeriod | null | undefined): string {
+  if (amount === null || amount === undefined) return "—";
+  return `${formatUsd(Number(amount))} a ${period ?? "day"}`;
+}
+
+/** The current period in words: "today", "this month" or "this year". */
+export function periodNow(period: BudgetPeriod | null | undefined): string {
+  return PERIOD_NOW[period ?? "day"];
+}
+
+/** A budget as its average per day (a month as 30 days, a year as 365). */
+export function budgetPerDay(amount: number | null | undefined, period: BudgetPeriod | null | undefined): number {
+  return amount === null || amount === undefined ? 0 : Number(amount) / BUDGET_PERIOD_DAYS[period ?? "day"];
+}
+
 export function formatDuration(from: Date | null, to: Date | null): string {
   if (!from || !to) return "—";
   const s = Math.max(0, Math.round((to.getTime() - from.getTime()) / 1000));
@@ -62,6 +85,22 @@ export function textParam(value: unknown): string | undefined {
 
 /** Page number from the query string (1 when absent or invalid; at most 1000). */
 export function pageParam(value: unknown): number {
-  const n = typeof value === "string" && /^\d{1,4}$/.test(value) ? Number(value) : 1;
-  return Math.min(Math.max(n, 1), 1000);
+  const n = typeof value === "string" && /^\d{1,6}$/.test(value) ? Number(value) : 1;
+  return Math.min(Math.max(n, 1), 100_000);
+}
+
+/** The page numbers a pager shows: the first, the last, and two either side of the current one, with
+ * null where pages are left out ([1, null, 6, 7, 8, 9, 10, null, 40]). */
+export function pageWindow(page: number, pages: number): (number | null)[] {
+  const keep = new Set([1, pages]);
+  for (let p = page - 2; p <= page + 2; p++) if (p >= 1 && p <= pages) keep.add(p);
+  const out: (number | null)[] = [];
+  let prev = 0;
+  for (const p of [...keep].sort((x, y) => x - y)) {
+    if (p - prev === 2) out.push(p - 1);
+    else if (p - prev > 2) out.push(null);
+    out.push(p);
+    prev = p;
+  }
+  return out;
 }

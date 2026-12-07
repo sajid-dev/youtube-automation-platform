@@ -1,19 +1,21 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { FilterForm } from "@/components/filter-form";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-// A GET filter form: fields in one row of equal height, then Filter and Clear.
+// A GET filter form: fields in rows of equal height, then Filter and Clear at the end. Clear goes to the
+// bare page and empties the fields (FilterForm draws the form afresh for each query string).
 export function FilterBar({ label, clearHref, children }: { label: string; clearHref: string; children: ReactNode }) {
   return (
-    <form className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4 shadow-xs" method="get" role="search" aria-label={label}>
+    <FilterForm className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4 shadow-xs" label={label}>
       {children}
-      <div className="flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-2">
         <Button type="submit">Filter</Button>
         <Link className={buttonVariants({ variant: "ghost" })} href={clearHref}>Clear</Link>
       </div>
-    </form>
+    </FilterForm>
   );
 }
 

@@ -80,6 +80,23 @@ export function Stat({ label, value, detail, href, testId, icon, tone = "blue" }
     : <div className={box}>{body}</div>;
 }
 
+/** Several figures side by side in one card: lighter than a row of Stat cards, for secondary totals. */
+export function Figures({ items, className }: {
+  items: { label: ReactNode; value: ReactNode; detail?: ReactNode; testId?: string }[]; className?: string;
+}) {
+  return (
+    <dl className={cn("flex flex-wrap gap-px overflow-hidden rounded-xl border bg-border shadow-xs", className)}>
+      {items.map((f, i) => (
+        <div key={i} className="flex min-w-32 flex-1 basis-32 flex-col gap-0.5 bg-card px-4 py-3">
+          <dt className="text-xs font-medium text-muted-foreground">{f.label}</dt>
+          <dd className="text-xl font-semibold tabular-nums tracking-tight" data-testid={f.testId}>{f.value}</dd>
+          {f.detail ? <dd className="text-xs text-muted-foreground">{f.detail}</dd> : null}
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export function Stats({ className, ...props }: ComponentProps<"div">) {
   return <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4", className)} {...props} />;
 }

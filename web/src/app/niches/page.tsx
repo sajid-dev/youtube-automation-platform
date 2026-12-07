@@ -3,8 +3,9 @@ import Link from "next/link";
 
 import { ActionButton } from "@/components/action-button";
 import { StatusBadge } from "@/components/status-badge";
-import { enumParam, formatDateTime, label } from "@/lib/format";
-import { listNiches, NICHE_STATUSES, scoreList } from "@/server/queries/niches";
+import { enumParam, formatDateTime, label, pageParam } from "@/lib/format";
+import { listNiches, NICHE_PAGE_SIZE, NICHE_STATUSES, scoreList } from "@/server/queries/niches";
+import { Pager } from "@/components/pager";
 import { FilterBar, FilterField } from "@/components/ui/filters";
 import { NativeSelect } from "@/components/ui/input";
 import { Empty, Page, PageHeader } from "@/components/ui/page";
@@ -14,8 +15,10 @@ export const metadata: Metadata = { title: "Niches" };
 export const dynamic = "force-dynamic";
 
 export default async function NichesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const status = enumParam((await searchParams).status, NICHE_STATUSES);
-  const niches = await listNiches(status);
+  const sp = await searchParams;
+  const status = enumParam(sp.status, NICHE_STATUSES);
+  const page = pageParam(sp.page);
+  const { rows: niches, total } = await listNiches(status, page);
   return (
     <Page>
       <PageHeader title="Niches" description="Recommended niches and their scores. Approve one before channels can be linked to it."
@@ -51,6 +54,7 @@ export default async function NichesPage({ searchParams }: { searchParams: Promi
           </tbody>
         </Table>
       )}
+      <Pager path="/niches" params={{ status }} page={page} pageSize={NICHE_PAGE_SIZE} total={total} noun="niches" />
     </Page>
   );
 }

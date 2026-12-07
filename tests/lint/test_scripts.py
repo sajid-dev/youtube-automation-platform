@@ -80,3 +80,10 @@ def test_every_referenced_credential_is_created_and_documented():
     for cred_id, name in creds.items():
         assert re.search(rf"stage_credential {cred_id} {re.escape(name)} ", setup), (cred_id, name)
         assert f"| `{name}` |" in guide, name
+
+
+def test_every_form_page_uses_the_form_theme():
+    # n8n styles each form page from its own node; scripts/apply-form-theme.py copies workflows/ui/form-theme.css
+    # into all of them, and --check fails when one was edited apart from the file.
+    out = subprocess.run(["python3", str(ROOT / "scripts" / "apply-form-theme.py"), "--check"], capture_output=True, text=True)
+    assert out.returncode == 0, out.stdout
