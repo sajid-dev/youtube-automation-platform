@@ -3,6 +3,7 @@ Run: .venv/bin/python scripts/wfgen/stages_m7.py"""
 import uuid
 
 from stage_common import Wf, RENDERER  # noqa: F401
+from wfgen import actor_from
 
 NOTIFY = "IntNotify0000001"
 
@@ -10,8 +11,8 @@ NOTIFY = "IntNotify0000001"
 w = Wf("UiSettings000001", "ui-settings",
        "Configuration changes from the web application (FR-304, FR-1402, FR-1406, FR-1707; T095; contracts/review-webhooks.md). "
        "Webhook POST /webhook/ui/settings with Header Auth credential web-api-auth; JSON {kind: settings | channel_allocation "
-       "| provider_config | provider_pricing | provider_quota, changes}. apply_settings() applies all changes of one request in "
-       "one transaction or none: caps above 10 USD per video or 30 USD per day and allocations over the daily cap are refused "
+       "| channel_voice | provider_config | provider_pricing | provider_quota, changes}. apply_settings() applies all changes of one request in "
+       "one transaction or none (the signed-in web account from X-Ytauto-Actor is stamped on its events, FR-1720): caps above 10 USD per video or 30 USD per day and allocations over the daily cap are refused "
        "(422 settings_invalid), low caps are accepted with warnings, no field accepts a key or token, and settings_changed "
        "records old and new values. 200 {ok, warnings}.")
 w.add("Settings", "n8n-nodes-base.webhook", 2,
@@ -24,7 +25,7 @@ const answer = (message) => [{ json: { route: 'answer', http_status: 400, body: 
 if (b === null || typeof b !== 'object' || Array.isArray(b)) return answer('The body must be a JSON object.');
 const extra = Object.keys(b).filter(k => !['kind', 'changes'].includes(k));
 if (extra.length) return answer(`Unexpected field: ${extra[0]}.`);
-if (!['settings', 'channel_allocation', 'provider_config', 'provider_pricing', 'provider_quota'].includes(b.kind)) return answer('Unknown kind of change.');
+if (!['settings', 'channel_allocation', 'channel_voice', 'provider_config', 'provider_pricing', 'provider_quota'].includes(b.kind)) return answer('Unknown kind of change.');
 const c = b.changes;
 if (c === null || typeof c !== 'object' || Array.isArray(c) || !Object.keys(c).length || Object.keys(c).length > 30) return answer('changes must be an object with 1 to 30 entries.');
 return [{ json: { route: 'apply', kind: b.kind, changes: c } }];
@@ -34,7 +35,7 @@ w.pg("Apply", """
 -- All changes of the request in one transaction, or none (apply_settings).
 SELECT x.r -> 'refuse' AS refuse, x.r -> 'warnings' AS warnings
   FROM (SELECT apply_settings($1::jsonb || jsonb_build_object('execution_id', $2::text)) AS r) x;""",
-     replacement="={{ [ JSON.stringify($json), String($execution.id) ] }}")
+     replacement="={{ [ JSON.stringify($json), String($execution.id) ] }}", actor=actor_from("Settings"))
 w.code("Answer", r"""
 const r = $input.first().json;
 if (r.refuse) return [{ json: { http_status: r.refuse[0], body: { ok: false, retryable: false, code: r.refuse[1], message: r.refuse[2] } } }];
@@ -197,7 +198,8 @@ w.write("workflows/int/int-brand-file.json")
 w = Wf("UiOperations0001", "ui-operations",
        "Operator admin dashboard controls (FR-1712, FR-1715; T132; contracts/review-webhooks.md /webhook/ui/operations). "
        "Webhook POST /webhook/ui/operations with Header Auth credential web-api-auth; JSON in and out. operator_operation() "
-       "records every control as an operator_action event (data.source = web) and applies pause_production / "
+       "records every control as an operator_action event (data.source = web, data.actor = the signed-in web account "
+       "from X-Ytauto-Actor, FR-1720) and applies pause_production / "
        "resume_production (settings.scheduler_enabled), request_backup (settings.backup_requested_at) and retry_videos / "
        "abandon_videos (operator_recover per video, at most 50). run_daily_plan then runs main-daily-plan for today and "
        "waits; run_housekeeping and check_all_channels start ops-housekeeping and ops-auth-health without waiting (202).")
@@ -226,7 +228,7 @@ w.if_("Valid?", "={{ $json.route === 'apply' }}")
 w.pg("Record", """
 -- The control's change and its event in one transaction (operator_operation).
 SELECT operator_operation($1::jsonb || jsonb_build_object('execution_id', $2::text)) AS r;""",
-     replacement="={{ [ JSON.stringify({ action: $json.action, subject_ids: $json.subject_ids }), String($execution.id) ] }}")
+     replacement="={{ [ JSON.stringify({ action: $json.action, subject_ids: $json.subject_ids }), String($execution.id) ] }}", actor=actor_from("Operations"))
 w.code("Recorded", r"""
 const r = $json.r, action = $('Check body').first().json.action;
 if (r.refuse) return [{ json: { route: 'answer', http_status: r.refuse[0], body: { ok: false, retryable: false, code: r.refuse[1], message: r.refuse[2] } } }];

@@ -51,7 +51,7 @@ function Row({ title, keyName, hint, children, ...props }: { title: string; keyN
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function SettingsPage({ searchParams }: { searchParams: Search }) {
-  const [{ values, channels }, { configs, prices, quotas }, sp] = await Promise.all([settingsPage(), providersPage(), searchParams]);
+  const [{ values, channels }, { configs, prices, quotas, voices }, sp] = await Promise.all([settingsPage(), providersPage(), searchParams]);
   const cap = values.get("daily_cap_usd");
   // As the database compares them with the daily cap: each budget as its average per day.
   const allocated = Math.round(channels.reduce((sum, c) => sum + budgetPerDay(c.budget_usd, c.budget_period), 0) * 100) / 100;
@@ -104,7 +104,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
         </Section>
       ),
     },
-    ...providerTabs(configs),
+    ...providerTabs(configs, voices),
     { id: "prices", title: "Prices", group: "Providers", content: <ProviderPrices prices={prices} /> },
     { id: "quotas", title: "Quotas", group: "Providers", content: <ProviderQuotas quotas={quotas} /> },
   ];

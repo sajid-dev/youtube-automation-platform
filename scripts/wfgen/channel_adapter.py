@@ -24,7 +24,10 @@ w = Wf("UiChannelAdapter", "ui-channel-adapter",
        "to it, and publishes it. record_channel_workflow() stores it on the niche (and, when forced, renames the niche's "
        "channel: display name, slug, workflow) and logs channel_workflow_created or channel_renamed. A replaced "
        "workflow is archived (which unpublishes it). On any failure the new workflow is archived, a new credential "
-       "deleted, and channel_workflow_failed logged. Answers {http_status, body}.")
+       "deleted, and channel_workflow_failed logged. Input field actor (the signed-in web account) is stamped on the "
+       "events (FR-1720). Answers {http_status, body}.")
+# FR-1720: ui-review-decision passes the signed-in web account (the X-Ytauto-Actor header) as input field actor.
+ACTOR = "($('Start').first().json.actor ?? '')"
 w.start()
 w.pg("Plan", """
 SELECT channel_workflow_plan(j ->> 'mode', (j ->> 'niche_id')::bigint, j ->> 'channel_name') AS p
@@ -60,7 +63,8 @@ SELECT record_channel_workflow(j ->> 'mode', (j ->> 'niche_id')::bigint, j ->> '
   FROM (SELECT $1::jsonb AS j) i;""",
      replacement="={{ [ JSON.stringify({ mode: $('Plan').first().json.p.mode, niche_id: $('Plan').first().json.p.niche_id, "
                  "channel_name: $('Plan').first().json.p.channel_name, workflow_id: $('Create workflow').first().json.id, "
-                 "credential_id: $('Build workflow').first().json.credential_id, execution_id: String($execution.id) }) ] }}")
+                 "credential_id: $('Build workflow').first().json.credential_id, execution_id: String($execution.id) }) ] }}",
+     actor=ACTOR)
 w.if_("Recorded?", "={{ $json.r.ok === true }}")
 w.if_("Old workflow?", "={{ !!$json.r.old_workflow_id }}")
 w.http("Archive old", "POST", f"={API}/workflows/{{{{ $json.r.old_workflow_id }}}}/archive", N8N_API,
@@ -108,7 +112,7 @@ SELECT log_event('error', 'channel_workflow_failed', NULL, NULL, NULL,
                                     'error', j -> 'error', 'n8n_execution_id', j ->> 'execution_id')) AS event_id
   FROM (SELECT $1::jsonb AS j) i;""",
      replacement="={{ [ JSON.stringify({ niche_id: $('Start').first().json.niche_id, mode: $('Start').first().json.mode, "
-                 "error: $('Undo').first().json.error, execution_id: String($execution.id) }) ] }}",
+                 "error: $('Undo').first().json.error, execution_id: String($execution.id) }) ] }}", actor=ACTOR,
      errors=False, onError="continueRegularOutput")
 w.code("Failed", r"""
 const e = $('Undo').first().json.error;

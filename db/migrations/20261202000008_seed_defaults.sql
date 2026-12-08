@@ -80,8 +80,9 @@ ON CONFLICT (provider, model, unit, effective_from) DO NOTHING;
 -- YouTube Data API quota costs per method. confirmed = false: the Operator confirms each number in
 -- the Google Cloud Console during channel onboarding (research R5; documentation was inconsistent
 -- about upload costs in late 2026).
+-- One row per method: 20261206000019 moves two of them to other buckets, so the check ignores the bucket.
 INSERT INTO provider_quotas (provider, bucket, method, unit_cost, daily_limit, reset_timezone, confirmed)
-VALUES
+SELECT v.* FROM (VALUES
   ('youtube', 'youtube_default', 'channels.list',      1,    10000, 'America/Los_Angeles', false),
   ('youtube', 'youtube_default', 'videos.list',        1,    10000, 'America/Los_Angeles', false),
   ('youtube', 'youtube_default', 'playlistItems.list', 1,    10000, 'America/Los_Angeles', false),
@@ -90,7 +91,8 @@ VALUES
   ('youtube', 'youtube_default', 'captions.insert',    400,  10000, 'America/Los_Angeles', false),
   ('youtube', 'youtube_default', 'thumbnails.set',     50,   10000, 'America/Los_Angeles', false),
   ('youtube', 'youtube_default', 'search.list',        100,  10000, 'America/Los_Angeles', false)
-ON CONFLICT (provider, bucket, method) DO NOTHING;
+) AS v (provider, bucket, method, unit_cost, daily_limit, reset_timezone, confirmed)
+ WHERE NOT EXISTS (SELECT 1 FROM provider_quotas q WHERE q.provider = v.provider AND q.method = v.method);
 
 -- migrate:down
 DELETE FROM provider_quotas WHERE provider = 'youtube' AND NOT confirmed;

@@ -130,8 +130,9 @@ def test_event_log_period_filter(h, client):
     marker = f"admin-period-{time.time_ns()}"
     h.exec(f"SELECT log_event('info', 'admin_probe', NULL, NULL, NULL, '{marker}', '{{}}');")
     h.exec(f"UPDATE events SET occurred_at = now() - interval '400 days' WHERE message = '{marker}';")
-    assert marker not in client.get(f"/events?q={marker}&days=365").text
-    assert marker in client.get(f"/events?q={marker}&days=1095").text
+    # Count event rows: the search box echoes `q`, so the marker is on the page either way.
+    assert client.get(f"/events?q={marker}&days=365").text.count("data-event-id=") == 0
+    assert client.get(f"/events?q={marker}&days=1095").text.count("data-event-id=") == 1
 
 
 def test_a_date_and_time_range_filters_trends_overview_and_events(h, client):
@@ -140,8 +141,8 @@ def test_a_date_and_time_range_filters_trends_overview_and_events(h, client):
     h.exec(f"""UPDATE events SET occurred_at = ('2026-03-04 10:30'::timestamp AT TIME ZONE coalesce(setting('timezone') #>> '{{}}', 'UTC'))
                 WHERE message = '{marker}';""")
     inside = client.get(f"/events?q={marker}&from=2026-03-04T10:00&to=2026-03-04T11:00").text
-    assert marker in inside and 'value="2026-03-04T10:00"' in inside
-    assert marker not in client.get(f"/events?q={marker}&from=2026-03-04T10:31&to=2026-03-04T11:00").text
+    assert inside.count("data-event-id=") == 1 and 'value="2026-03-04T10:00"' in inside
+    assert client.get(f"/events?q={marker}&from=2026-03-04T10:31&to=2026-03-04T11:00").text.count("data-event-id=") == 0
     html = client.get("/trends?from=2026-12-01T00:00&to=2026-12-02T23:59&by=channel").text
     assert "Spend per hour by channel" in html and 'value="2026-12-01T00:00"' in html
     total = h.val("""SELECT coalesce(sum(coalesce(actual_usd, estimated_usd)), 0) FROM cost_entries WHERE status <> 'released'

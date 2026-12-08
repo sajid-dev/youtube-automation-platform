@@ -1,5 +1,6 @@
 import "server-only";
 
+import { parseActor, type Actor } from "@/lib/actor";
 import { query, queryOne } from "@/server/db";
 
 // Production history of one video (FR-1607, AC-1704): everything comes from the application tables,
@@ -19,14 +20,15 @@ export type StageRun = {
 };
 export type EventRow = {
   id: number; occurred_at: Date; level: string; type: string; stage: string | null; n8n_execution_id: string | null;
-  message: string | null;
+  message: string | null; actor: Actor | null;
 };
 export type CostEntry = {
   id: number; budget_date: string; stage_run_id: number | null; capability: string; provider: string; model: string;
   attempt: number | null; status: string; estimated_usd: number | null; actual_usd: number | null; settled_at: Date | null;
 };
 export type ApprovalRow = {
-  id: number; decision: string; reviewer: string | null; reason: string | null; publish_at: Date | null;
+  id: number; decision: string; reviewer: string | null; decided_by: string | null; decided_by_name: string | null;
+  reason: string | null; publish_at: Date | null;
   contains_synthetic_media: boolean | null; is_void: boolean; decided_at: Date | null;
 };
 export type PublicationRow = {
@@ -54,15 +56,16 @@ export async function videoHistory(videoId: number) {
                          WHERE ce.stage_run_id = sr.id AND ce.status <> 'released'), 0) AS cost_usd
          FROM stage_runs sr WHERE sr.video_id = $1
         ORDER BY array_position(enum_range(NULL::stage_name), sr.stage), sr.attempt, sr.id`, [videoId]),
-    query<EventRow>(
-      `SELECT id, occurred_at, level::text AS level, type, stage::text AS stage, n8n_execution_id, message
-         FROM events WHERE video_id = $1 ORDER BY occurred_at DESC, id DESC LIMIT 500`, [videoId]),
+    query<Omit<EventRow, "actor"> & { actor: unknown }>(
+      `SELECT id, occurred_at, level::text AS level, type, stage::text AS stage, n8n_execution_id, message, data -> 'actor' AS actor
+         FROM events WHERE video_id = $1 ORDER BY occurred_at DESC, id DESC LIMIT 500`, [videoId])
+      .then((rows) => rows.map((r) => ({ ...r, actor: parseActor(r.actor) }))),
     query<CostEntry>(
       `SELECT id, to_char(budget_date, 'YYYY-MM-DD') AS budget_date, stage_run_id, capability, provider, model,
               attempt, status::text AS status, estimated_usd, actual_usd, settled_at
          FROM cost_entries WHERE video_id = $1 ORDER BY created_at, id`, [videoId]),
     query<ApprovalRow>(
-      `SELECT id, decision::text AS decision, reviewer, reason, publish_at, contains_synthetic_media, is_void, decided_at
+      `SELECT id, decision::text AS decision, reviewer, decided_by, decided_by_name, reason, publish_at, contains_synthetic_media, is_void, decided_at
          FROM approvals WHERE video_id = $1 AND subject_type = 'video' ORDER BY decided_at NULLS LAST, id`, [videoId]),
     queryOne<PublicationRow>(
       `SELECT status::text AS status, youtube_video_id, youtube_url, privacy, publish_at, processed_at, published_at,

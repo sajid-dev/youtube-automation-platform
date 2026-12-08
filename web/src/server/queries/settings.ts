@@ -59,6 +59,7 @@ export const EDITABLE_SETTINGS: readonly { key: string; hint: string; group: Set
 export type AllocationRow = {
   id: number; slug: string; display_name: string; budget_usd: number | null; budget_period: BudgetPeriod;
 };
+export type VoiceRow = { id: number; slug: string; display_name: string; voice_id: string | null };
 export type ProviderConfigRow = {
   id: number; capability: string; route: string; channel_id: number | null; channel_slug: string | null;
   provider: string; model: string; params: Record<string, unknown>; is_active: boolean; fallback_for: number | null;
@@ -79,7 +80,7 @@ export async function settingsPage() {
 }
 
 export async function providersPage() {
-  const [configs, prices, quotas] = await Promise.all([
+  const [configs, prices, quotas, voices] = await Promise.all([
     query<ProviderConfigRow>(
       `SELECT p.id, p.capability, p.route, p.channel_id, c.slug AS channel_slug, p.provider, p.model, p.params,
               p.is_active, p.fallback_for
@@ -91,6 +92,8 @@ export async function providersPage() {
     query<QuotaRow>(
       `SELECT id, provider, bucket, method, unit_cost, daily_limit, confirmed FROM provider_quotas
         ORDER BY provider, bucket, method`),
+    query<VoiceRow>(
+      `SELECT id, slug, display_name, voice ->> 'voice_id' AS voice_id FROM channels WHERE status <> 'system' ORDER BY display_name, id`),
   ]);
-  return { configs, prices, quotas };
+  return { configs, prices, quotas, voices };
 }

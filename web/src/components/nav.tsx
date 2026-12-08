@@ -28,6 +28,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/operations", label: "Operations", built: true, icon: "operations", tone: "purple", group: "System" },
   { href: "/settings", label: "Settings", built: true, icon: "settings", tone: "teal", group: "System" },
   { href: "/users", label: "Users", built: true, icon: "user", tone: "pink", group: "System", adminOnly: true },
+  // Every signed-in account's own details (FR-1721).
+  { href: "/profile", label: "Profile", built: true, icon: "profile", tone: "blue", group: "Account" },
 ];
 
 export function visibleNavItems(items: readonly NavItem[] = NAV_ITEMS, admin = true): NavItem[] {

@@ -20,7 +20,7 @@
 #                      Placeholder: the Operator pastes a Google Cloud API key in the n8n editor.
 #   fal-api            Header Auth (Authorization: "Key <key>") for fal.ai images and clips (cap-image,
 #                      cap-video-clip). Placeholder: the Operator enters "Key " followed by the key.
-#   elevenlabs-api     Header Auth (xi-api-key) for ElevenLabs text-to-speech (cap-tts).
+#   elevenlabs-api     Header Auth (xi-api-key) for ElevenLabs text-to-speech (cap-tts) and, when chosen, images and clips (int-elevenlabs-flows).
 #   voyage-api         Header Auth (Authorization: "Bearer <key>") for Voyage AI embeddings (cap-embed).
 #                      Placeholder: the Operator enters "Bearer " followed by the key.
 #   openai-api         Header Auth (Authorization: "Bearer <key>") for OpenAI embeddings (cap-embed).

@@ -120,6 +120,7 @@ tested. Milestone 7 (2026-12-05): `retry_video` and `abandon_video` are recorded
 | `kind` | `changes` |
 | ------ | --------- |
 | `settings` | key → JSON value for keys documented in data-model.md `settings`; validated by `settings_value_valid()` plus the allocation and cap rules (FR-1406): non-positive caps and caps above $10 per video or $30 per day are refused; caps below $5 per video or $15 per day are accepted with a `warnings` entry |
+| `channel_voice` | `{channel_id, voice_id}`: the channel's voiceover voice (`channels.voice.voice_id`, letters and digits only; null removes it); other voice settings stay |
 | `provider_config` | `{id?, capability, route, channel_id?, provider, model, params, is_active, fallback_for?}` for one `provider_configs` row (one active row per capability, route and channel stays enforced by the existing unique index) |
 | `provider_pricing` | a new `provider_pricing` row `{provider, model, unit, usd_per_unit, effective_from}` (prices are added, never edited, so past cost entries keep their price) |
 | `provider_quota` | `{provider, bucket, method, unit_cost, daily_limit, confirmed}` for one `provider_quotas` row |
@@ -170,8 +171,17 @@ deleted when it ends and prunes it within about an hour (`EXECUTIONS_DATA_PRUNE`
 | `sign_up` | `web_user_sign_up()`: a new `web_users` row with no permissions (a viewer); event `web_user_signed_up` | `201 {ok, user_id, username, display_name, permissions: []}`; `409 username_taken`; `409 too_many_users` (500 accounts) |
 | `update` | `web_user_update()`: sets `permissions` (the 8 task names), `status` (`active` / `disabled`) and/or `display_name`; event `web_user_changed` with old and new values | `200 {ok, user_id, username, display_name, permissions, status}`; `404 not_found` |
 
+| `profile` | `web_profile_update()`: replaces the profile of `account` (`operator` or `user:<id>`) with the fields of `POST /api/profile`; event `web_profile_changed` with the changed field names only | `200 {ok, changed, profile}`; `404 not_found` |
+
 Other kinds, extra fields, a missing field or an unknown permission or status → `400 invalid_input`;
 the database not answering → `503 database_unavailable`.
+
+## Actor header (all `ui-` webhooks, FR-1720)
+
+`X-Ytauto-Actor`: base64 JSON of the signed-in web account. Each workflow's database statement starts
+with `web_actor_set(<header>)`, which holds for that transaction: new `events` rows get `data.actor`
+and new `approvals` rows `decided_by` / `decided_by_name`. An empty header records nothing; a malformed
+one fails the request (`503`, nothing changed).
 
 ## Forms kept in n8n
 

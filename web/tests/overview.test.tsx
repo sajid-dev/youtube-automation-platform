@@ -17,8 +17,9 @@ describe("Overview pieces", () => {
 
   it("splits the status bar by count and lists each status once", () => {
     const html = renderToStaticMarkup(<StatusBar items={[{ status: "planned", count: 3 }, { status: "failed", count: 1 }]} />);
-    expect(html).toContain("width:75%");
-    expect(html).toContain("width:25%");
+    expect(html).toContain('x="0%" width="75%"');
+    expect(html).toContain('x="75%" width="25%"');
+    expect(html).not.toContain("style="); // the CSP drops inline styles
     expect(html.match(/data-status="planned" data-count="3"/g)).toHaveLength(1);
     expect(html).toContain('data-status="failed" data-count="1"');
   });
@@ -31,9 +32,11 @@ describe("Overview pieces", () => {
     const html = renderToStaticMarkup(<BudgetMeter cap={30} spent={6} reserved={3} />);
     expect(html).toContain("30% used");
     expect(html).toContain('aria-valuenow="9"');
-    expect(html).toContain("width:20%");
+    expect(html).toContain('width="20%"');
+    expect(html).toContain('x="20%" width="10%"');
+    expect(html).not.toContain("style=");
     const over = renderToStaticMarkup(<BudgetMeter cap={10} spent={12} reserved={0} />);
     expect(over).toContain("100% used");
-    expect(over).toContain("bg-destructive");
+    expect(over).toContain("fill-destructive");
   });
 });

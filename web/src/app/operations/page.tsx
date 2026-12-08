@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ActorName } from "@/components/actor-name";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { OperationsControls } from "@/components/operations-controls";
 import { Badge } from "@/components/ui/badge";
@@ -51,9 +52,9 @@ export default async function OperationsPage() {
       <Section title="Recent operator actions" actions={<Link href="/events?type=operator_action">All operator actions</Link>}>
         {actions.length === 0 ? <Empty>None yet.</Empty> : (
           <Table data-testid="operator-actions">
-            <thead><tr><th>Time</th><th>Action</th><th>Message</th></tr></thead>
+            <thead><tr><th>Time</th><th>Action</th><th>By</th><th>Message</th></tr></thead>
             <tbody>{actions.map((a) => (
-              <tr key={a.id}><td className="whitespace-nowrap">{formatDateTime(a.occurred_at)}</td><td>{a.action ? <code>{a.action}</code> : "—"}</td><td>{a.message}</td></tr>
+              <tr key={a.id}><td className="whitespace-nowrap">{formatDateTime(a.occurred_at)}</td><td>{a.action ? <code>{a.action}</code> : "—"}</td><td><ActorName actor={a.actor} /></td><td>{a.message}</td></tr>
             ))}</tbody>
           </Table>
         )}

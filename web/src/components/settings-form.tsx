@@ -18,7 +18,7 @@ export type SettingsField = {
 // layout "inline" keeps the fields and the button on one wrapping line (a settings row); "grid" lays several
 // fields out in columns, a JSON field on a line of its own, with the button below (a provider configuration).
 export function SettingsForm({ kind, fields, initial = {}, fixed = {}, submitLabel = "Save", testId, layout = "inline" }: {
-  kind: "settings" | "channel_allocation" | "provider_config" | "provider_pricing" | "provider_quota";
+  kind: "settings" | "channel_allocation" | "channel_voice" | "provider_config" | "provider_pricing" | "provider_quota";
   fields: SettingsField[]; initial?: Record<string, unknown>; fixed?: Record<string, unknown>; submitLabel?: string;
   testId: string; layout?: "inline" | "grid";
 }) {

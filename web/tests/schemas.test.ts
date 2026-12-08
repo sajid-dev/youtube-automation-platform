@@ -82,6 +82,9 @@ describe("settings body", () => {
   });
   it("accepts channel allocations and model token limits", () => {
     expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, budget_usd: 12, budget_period: "day" } }).success).toBe(true);
+    expect(SettingsBody.safeParse({ kind: "channel_voice", changes: { channel_id: 3, voice_id: "21m00Tcm4TlvDq8ikWAM" } }).success).toBe(true);
+    expect(SettingsBody.safeParse({ kind: "channel_voice", changes: { channel_id: 3, voice_id: null } }).success).toBe(true);
+    expect(SettingsBody.safeParse({ kind: "channel_voice", changes: { channel_id: 3, voice_id: "sk_0123456789" } }).success).toBe(false);
     expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, budget_usd: 300, budget_period: "month" } }).success).toBe(true);
     expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, budget_usd: 2000, budget_period: "year" } }).success).toBe(true);
     expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, budget_usd: null } }).success).toBe(true);

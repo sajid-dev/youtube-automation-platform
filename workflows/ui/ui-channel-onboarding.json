@@ -449,7 +449,7 @@
             {
               "fieldLabel": "Allocation weight",
               "fieldType": "number",
-              "placeholder": "1",
+              "placeholder": "empty: 1 (must be more than 0)",
               "requiredField": false
             },
             {
@@ -846,7 +846,7 @@
       "id": "3bbfa49a-a00c-5092-bee2-774c0b4386fe",
       "name": "Refused",
       "parameters": {
-        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nconst j = $input.first().json;\nconst msg = j.channel_id === undefined && !j.error ? 'niche is not approved, it has no channel name and none was given, it has no channel workflow (Create workflow on the niche page) and no adapter workflow ID was given, or the voice settings are not valid JSON' : errText(j);\nreturn [{ json: { ok: false, channel_id: null, source: $('Register channel').isExecuted ? 'form' : 'json',\n  error: { retryable: false, code: 'invalid_input', message: String(msg).slice(0, 500), provider: null, http_status: null } } }];"
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nconst j = $input.first().json;\nlet msg = j.channel_id === undefined && !j.error ? 'niche is not approved, it has no channel name and none was given, it has no channel workflow (Create workflow on the niche page) and no adapter workflow ID was given, or the voice settings are not valid JSON' : errText(j);\n// Database checks refused by the channels table, in words an operator can act on.\nconst friendly = {\n  channels_allocation_weight_check: 'Allocation weight must be more than 0 (leave it empty for 1).',\n  channels_budget_usd_check: 'Channel budget must be more than 0, or left empty for no budget of its own.',\n};\nconst hit = Object.keys(friendly).find(k => String(msg).includes(k));\nif (hit) msg = friendly[hit];\nreturn [{ json: { ok: false, channel_id: null, source: $('Register channel').isExecuted ? 'form' : 'json',\n  error: { retryable: false, code: 'invalid_input', message: String(msg).slice(0, 500), provider: null, http_status: null } } }];"
       },
       "position": [
         1680,
@@ -920,7 +920,7 @@
       "id": "19f17743-b476-53d8-bed8-87f18677fd19",
       "name": "Form result",
       "parameters": {
-        "completionMessage": "={{ $json.ok ? `Channel ${$json.slug} is in status ${$json.status}. Next: approve the niche-to-channel link on the review page, then open /form/channel-verify.` : `Nothing was recorded: ${$json.error?.message}` }}",
+        "completionMessage": "={{ $json.ok ? `Channel ${$json.slug} is in status ${$json.status}. Next: approve the niche-to-channel link on the review page, then open /form/channel-verify.` : 'Nothing was recorded: ' + (($json.error || {}).message || 'unknown error') }}",
         "completionTitle": "={{ $json.ok ? 'Channel registered' : 'Channel not registered' }}",
         "operation": "completion",
         "options": {

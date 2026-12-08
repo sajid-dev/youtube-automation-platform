@@ -24,7 +24,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (isOperatorUsername(username)) return apiError(409, "username_taken", "That username is taken. Choose another one.");
 
   const password_hash = await hashPassword(password);
-  const answer = await callWebhook("users", { kind: "sign_up", username, display_name, password_hash });
+  const answer = await callWebhook("users", { kind: "sign_up", username, display_name, password_hash }, null); // nobody signed in yet
   if (answer.status !== 201 || typeof answer.body.user_id !== "number") {
     return NextResponse.json(answer.body, { status: answer.status === 201 ? 502 : answer.status, headers: { "Cache-Control": "no-store" } });
   }

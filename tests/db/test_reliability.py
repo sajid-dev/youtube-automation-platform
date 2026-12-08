@@ -149,6 +149,27 @@ def test_unknown_settings_and_secrets_are_refused(db):
     assert one(db, settings("provider_config", limit), ANSWER)["refused"] is None
 
 
+def test_turning_a_provider_on_turns_the_active_one_off(db):
+    """One save switches images from one provider to another (fal.ai, ElevenLabs, Nano Banana Pro on either)."""
+    body = """UPDATE provider_configs SET is_active = false WHERE capability = 'image' AND channel_id IS NULL;
+    UPDATE provider_configs SET is_active = true WHERE capability = 'image' AND channel_id IS NULL AND provider = 'fal' AND model = 'set-at-setup';
+    SELECT id AS el FROM provider_configs WHERE capability = 'image' AND provider = 'elevenlabs' AND model = 'gemini-3-pro-image' AND channel_id IS NULL \\gset
+    SELECT apply_settings(jsonb_build_object('kind', 'provider_config', 'changes', jsonb_build_object('id', :el, 'capability', 'image',
+      'route', 'default', 'channel_id', NULL, 'provider', 'elevenlabs', 'model', 'gemini-3-pro-image', 'params', '{}'::jsonb,
+      'is_active', true, 'fallback_for', NULL))) AS r \\gset
+    """
+    out = one(db, body, ANSWER + """, (SELECT string_agg(provider || '/' || model, ',') FROM provider_configs
+        WHERE capability = 'image' AND channel_id IS NULL AND is_active) AS active""")
+    assert out == {"refused": None, "warnings": 1, "active": "elevenlabs/gemini-3-pro-image"}
+    # A channel override is a separate slot: turning it on leaves the default alone.
+    override = body + """SELECT apply_settings(jsonb_build_object('kind', 'provider_config', 'changes', jsonb_build_object('capability', 'image',
+      'route', 'default', 'channel_id', :ch, 'provider', 'fal', 'model', 'fal-ai/nano-banana-pro', 'params', '{}'::jsonb,
+      'is_active', true, 'fallback_for', NULL))) AS r \\gset
+    """
+    out = one(db, override, ANSWER + """, (SELECT count(*) FROM provider_configs WHERE capability = 'image' AND is_active AND (channel_id IS NULL OR channel_id = :ch)) AS active""")
+    assert out == {"refused": None, "warnings": 0, "active": 2}
+
+
 def test_allocations_cannot_exceed_the_daily_cap(db):
     body = "SELECT apply_settings(jsonb_build_object('kind', 'channel_allocation', 'changes', jsonb_build_object('channel_id', :ch, 'budget_usd', 500, 'budget_period', 'day'))) AS r \\gset\n"
     assert one(db, body, ANSWER)["refused"] == "settings_invalid"
@@ -187,3 +208,16 @@ def test_daily_summary_lists_undelivered_notifications(db):
     out = one(db, body, """SELECT EXISTS (SELECT 1 FROM jsonb_array_elements(daily_summary(current_date) -> 'undelivered_notifications') x
         WHERE (x ->> 'event_id')::bigint = :u AND x ->> 'kind' = 'video_failed') AS listed""")
     assert out == {"listed": True}
+
+
+def test_a_channel_voice_is_set_and_removed_and_other_voice_settings_stay(db):
+    start = """UPDATE channels SET voice = '{"settings": {"stability": 0.5}}' WHERE id = :ch;\n"""
+    save = lambda v: f"SELECT apply_settings(jsonb_build_object('kind', 'channel_voice', 'changes', jsonb_build_object('channel_id', :ch, 'voice_id', {v}))) AS r \\gset\n"
+    voice = ", (SELECT voice FROM channels WHERE id = :ch) AS voice"
+    out = one(db, start + save("'21m00Tcm4TlvDq8ikWAM'"), ANSWER + voice)
+    assert out == {"refused": None, "warnings": 0, "voice": {"settings": {"stability": 0.5}, "voice_id": "21m00Tcm4TlvDq8ikWAM"}}
+    out = one(db, start + save("'abc123'") + save("NULL"), ANSWER + voice)
+    assert out["voice"] == {"settings": {"stability": 0.5}}
+    # An API key pasted by mistake is refused and nothing is stored.
+    out = one(db, start + save("'sk_0123456789'"), ANSWER + voice)
+    assert out["refused"] == "settings_invalid" and "voice_id" not in out["voice"]

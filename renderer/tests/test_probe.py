@@ -1,9 +1,10 @@
-"""T058: /probe and /image-check (contracts/renderer-api.yaml)."""
+"""T058: /probe, /image-check and /image-fit (contracts/renderer-api.yaml)."""
 
 import hashlib
 import os
 
 import pytest
+from PIL import Image
 
 from tests.conftest import clip, picture, tone
 
@@ -83,6 +84,33 @@ def test_image_check_reports_wrong_size_and_blank(client, work):
                                              "expected_width": 160, "expected_height": 90}).json()
     assert body["ok"] is False and len(body["issues"]) == 2
     assert any("160x90" in i for i in body["issues"]) and any("blank" in i for i in body["issues"])
+
+
+def test_image_fit_scales_and_crops_a_jpeg_to_png_of_the_exact_size(client, work):
+    # An aspect-ratio provider's picture: 16:9 but not 1920x1080, and a JPEG behind a .png name.
+    Image.open(picture(work / "src.png", 1376, 768)).save(work / "g.png", format="JPEG")
+    body = client.post("/image-fit", json={"path": str(work / "g.png"), "width": 1920, "height": 1080}).json()
+    assert body["changed"] is True and (body["source_width"], body["source_height"], body["source_format"]) == (1376, 768, "JPEG")
+    with Image.open(work / "g.png") as img:
+        assert img.format == "PNG" and img.size == (1920, 1080)
+    check = client.post("/image-check", json={"path": str(work / "g.png"), "expected_width": 1920, "expected_height": 1080}).json()
+    assert check == {"ok": True, "issues": []}
+
+
+def test_image_fit_crops_another_aspect_and_leaves_a_fitting_png_alone(client, work):
+    body = client.post("/image-fit", json={"path": picture(work / "sq.png", 400, 400), "width": 90, "height": 160}).json()
+    assert body["changed"] is True
+    with Image.open(work / "sq.png") as img:
+        assert img.size == (90, 160)
+    before = (work / "sq.png").read_bytes()
+    again = client.post("/image-fit", json={"path": str(work / "sq.png"), "width": 90, "height": 160}).json()
+    assert again["changed"] is False and (work / "sq.png").read_bytes() == before
+
+
+def test_image_fit_refuses_an_unreadable_file_and_paths_outside_work(client, work):
+    (work / "x.png").write_bytes(b"not an image")
+    assert client.post("/image-fit", json={"path": str(work / "x.png"), "width": 10, "height": 10}).json()["code"] == "invalid_input"
+    assert client.post("/image-fit", json={"path": "/etc/hosts", "width": 10, "height": 10}).json()["code"] == "invalid_path"
 
 
 def test_image_check_reports_an_unreadable_file(client, work):

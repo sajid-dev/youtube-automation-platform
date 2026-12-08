@@ -111,14 +111,9 @@ Used by `cap-tts`: `POST https://api.elevenlabs.io/v1/text-to-speech/<voice_id>/
     WHERE capability = 'tts' AND provider = 'elevenlabs' AND channel_id IS NULL;"
    ```
 
-4. Each channel needs its voice (the web application has no field for it yet):
-
-   ```bash
-   docker compose exec -T postgres psql -U ytauto -d ytauto -c "
-   UPDATE channels SET voice = '{\"voice_id\": \"<ID from the voice library>\",
-                                \"settings\": {\"stability\": 0.5, \"similarity_boost\": 0.75}}'
-    WHERE slug = '<channel slug>';"
-   ```
+4. Each channel needs its voice: web application → Settings → Providers → **Audio** → **Voice per channel**,
+   paste the voice ID from the ElevenLabs voice library and **Save**. Voice settings such as `stability` are
+   set at channel registration (field **Voice settings (JSON)**).
 
    Without `voice_id` the voiceover fails with `voice_not_configured`, before anything is charged.
 5. Price: unit `tts_1k_chars` (USD per 1,000 characters) for the model.
@@ -129,6 +124,58 @@ Used by `cap-tts`: `POST https://api.elevenlabs.io/v1/text-to-speech/<voice_id>/
 Brand logo and font: the files uploaded at onboarding (Drive `Brand/`) are used in thumbnails (logo
 and font) and renders (logo, top right). Logos must be PNG or JPEG, fonts TTF or OTF. Colours come
 from `branding.primary_color` / `accent_color` (hex `#RRGGBB`).
+
+## 5a. Images and clips through ElevenLabs, and Nano Banana Pro — either provider
+
+Scene images and AI clips can come from **fal.ai** (section 4) or **ElevenLabs** (its image and video API,
+"Flows"). Images and clips are chosen separately, and a channel can use another provider than the default.
+Google's **Nano Banana Pro** (Gemini 3 Pro Image) is offered by both. The migration adds these configurations,
+all **off**:
+
+| Capability | Provider | Model | Params |
+| ---------- | -------- | ----- | ------ |
+| image | `elevenlabs` | `gemini-3-pro-image` (Nano Banana Pro) | `{"request": {"resolution": "2K"}, "poll_seconds": 5, "timeout_ms": 180000}` |
+| image | `fal` | `fal-ai/nano-banana-pro` | `{"request": {"resolution": "2K"}}` |
+| video_clip | `elevenlabs` | `veo-3.1-fast-generate-001` | `{"request": {"generate_audio": false, "resolution": "720p"}, "durations": [4, 6, 8], "poll_after_seconds": 30}` |
+
+**Switch provider:** web application → Settings → Providers → **Images** or **Video**, tick **Active** on the
+configuration you want and **Save**. The configuration that was active for the same capability, route and
+channel is turned off in the same save. To use another model, change **Model** (and **Params**) on the row:
+
+- ElevenLabs image models: `gemini-3-pro-image` (Nano Banana Pro), `gemini-3.1-flash-image`,
+  `gemini-2.5-flash-image`, `gpt-image-2`, `gpt-image-2.5-flare`, … (ByteDance Seedream needs ElevenLabs'
+  approval for API use).
+- ElevenLabs video models: `veo-3.1-fast-generate-001`, `veo-3.1-generate-001` (4, 6 or 8 seconds, 16:9 or
+  9:16). Seedance needs ElevenLabs' approval for API use, and some models are not offered in every country.
+- For one channel only: **Add a configuration** with **Channel #** set, **Active** ticked.
+
+ElevenLabs set-up:
+
+1. Plan: generating images or video through the API needs **Pro or above**.
+2. The same `elevenlabs-api` credential is used. In ElevenLabs → Developers → API keys, give the key access to
+   **image and video generation** as well as **Text to Speech** (the docs do not name the permission; it is
+   the one for "Image & Video" / Flows), and keep its credit limit.
+3. Prices: ElevenLabs charges credits and publishes no fixed price per model. Enter your own estimate in USD in
+   Settings → Providers → Prices: unit `image` for the image model and `video_second` for the clip model (the
+   provider is `elevenlabs`). Without a price the call is refused (`pricing_missing`).
+4. Clip length: ElevenLabs makes whole model lengths, so a 5-second scene clip is ordered, reserved and
+   charged as 6 seconds (the next length in `durations`); the render uses the part it needs.
+5. Sound: clips are ordered without generated sound (`generate_audio: false`) because the voiceover is made
+   separately; this also costs fewer credits. Set `"generate_audio": true` in `params.request` to change it.
+6. Region: `params.base_url` may name a regional API host (`https://api.eu.residency.elevenlabs.io`, …); the
+   default is `https://api.elevenlabs.io`.
+
+How it works: `int-elevenlabs-flows` submits `POST /v1/flows/image` or `/v1/flows/video` (the clip's scene
+image goes as an inline base64 `start_frame`) and asks `GET /v1/flows/<kind>/<id>` until the generation is
+`completed` or `failed`; images are waited for inside `cap-image` (every `poll_seconds`, at most `timeout_ms`),
+clips are polled by the production tick like fal.ai's. A `moderated` generation is `provider_refused`;
+ElevenLabs charges nothing for failed generations, and the reservation is released.
+
+Picture size: ElevenLabs and Nano Banana Pro take an aspect ratio, not a size, and return their own size and
+format (for example 1376x768 JPEG at 16:9, 1K). `cap-image` therefore fits every new picture to the size the
+scene or thumbnail needs (1920x1080 or 1080x1920) as PNG with the renderer's `image_fit` (scale to cover,
+centre crop). fal.ai requests now also carry `aspect_ratio`, which aspect-ratio models such as
+`fal-ai/nano-banana-pro` need; check on the model page that your model accepts it.
 
 ## 5b. Embeddings: Voyage AI or OpenAI — optional
 

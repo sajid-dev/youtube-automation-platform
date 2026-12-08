@@ -31,6 +31,7 @@ No variable starts with `NEXT_PUBLIC_`.
 | `/login` | username and password fields (show/hide password); link to `/signup` | `POST /api/login` |
 | `/signup` | name, username, password and its repetition; says new accounts are view only (FR-1719) | `POST /api/signup` |
 | `/users` | Operator only (anyone else: 404): what each of the 8 task permissions allows (AI ones marked); every account with name, username, status, sign-up time, a checkbox per permission, "Select all", "View only", Disable / Enable (FR-1719) | `POST /api/users` |
+| `/profile` | every signed-in account: its own details, username read only (FR-1721) | `POST /api/profile` |
 | `/` | cards for awaiting review, needs attention, pending decisions (niches and channel links) and active channels; today's plan with today's videos as one bar by status and the first 8 videos; spend, reserved and left against the daily cap as a meter (`budget_status`); recent publications; the 10 most recent events (the system channel is not named); totals for a period (`?days=` 1, 7, 30, 90, 365 or 1095, default 30; or `?from=&to=`, see Periods): spend, reached review, failed, approval rate, published, and one table per channel (every channel but the system one) with status, spend, reached review, failed and approval rate for the period, and the channel's own budget with its period and what is left of it now (`budget_status`) | — (niche discovery runs from `/niches`) |
 | `/channels` | channels with status, last auth check, allocation (weight and channel budget with its period), today's videos, today's spend | link "Register channel" → n8n onboarding form |
 | `/channels/[id]` | channel detail, niche, Drive folder, recent videos; channel budget with its period and the amounts spent and left in the current period | verify, pause, resume, produce now (format) |
@@ -46,7 +47,7 @@ No variable starts with `NEXT_PUBLIC_`.
 | `/usage/[run]` | one run (run key, `video-<id>` or `day-<date>`; anything else 404): its calls in order with time, step, capability and route, provider and model, attempt, status, input and output tokens (estimates marked), other units, estimated and actual cost; sums per model; the run's events | — |
 | `/trends` | for 7, 30 or 90 days, 1 year or 3 years (`?days=` 7, 30, 90, 365, 1095, default 30; or `?from=&to=`, see Periods): spend by provider and by channel, videos to review and failed (per hour up to 3 days, per day up to 92 days, per week up to 367 days, Monday first, per month beyond; the first bucket counts from the range start), per-channel spend, output and approval rate | — |
 | `/events` | event log filtered by type, level, channel, text and period (`?days=` 7, 30, 90, 365 or 1095, or `?from=&to=`, which wins; none for any time), 50 per numbered page | — |
-| `/settings` | tabs (`?section=`) in two groups. Operation: general, schedule, budget, content, topics, retries, housekeeping; channel budgets (amount and period day, month or year per channel, with the daily cap and the sum allocated as an average per day). Providers: one tab per capability (`providers` language models, `providers-web-research`, `providers-embedding`, `providers-media` images and video clips, `providers-voice`), each with its configurations by route (active first, the mock provider folded away) and a form to add one; prices, quotas (with `confirmed`) | save one value or row |
+| `/settings` | tabs (`?section=`) in two groups. Operation: general, schedule, budget, content, topics, retries, housekeeping; channel budgets (amount and period day, month or year per channel, with the daily cap and the sum allocated as an average per day). Providers: one tab per capability (`providers` language models, `providers-web-research`, `providers-embedding`, `providers-images`, `providers-video`, `providers-audio`; the audio tab also sets each channel's voice ID), each with its configurations by route (active first, the mock provider folded away) and a form to add one; prices, quotas (with `confirmed`) | save one value or row |
 | `/settings/providers` | redirects to `/settings?section=providers` | — |
 | `/setup` | the nine runbooks of `docs/runbooks` as numbered tabs (`?doc=<runbook>`, default `installation`), rendered unchanged (HTML in them shown as text; links to another runbook open its tab); per tab the live checks the stack can see, each linking to the page that does the step (FR-1717) | — |
 
@@ -67,6 +68,13 @@ No variable starts with `NEXT_PUBLIC_`.
 | `POST /api/test/echo` | any JSON object | `test-ui-echo` (`/webhook/ui/echo`, test stack only) | `200 {ok, echo, key_header_present}`; `404` unless `WEB_ENABLE_TEST_ROUTES=1` |
 
 Rules for every route:
+
+- Actor (FR-1720): every write sends n8n the header `X-Ytauto-Actor`, base64 of
+  `{"kind": "operator" | "user", "username", "display_name", "user_id"}` built from the session.
+  Request bodies have no actor field (unknown fields are refused). Sign-up sends none.
+- `POST /api/profile` (FR-1721): any active account; body of optional text fields (`display_name`,
+  `first_name`, `last_name`, `date_of_birth`, `phone`, `address_line1`, `address_line2`, `city`,
+  `region`, `postal_code`, `country`); the account is taken from the session.
 
 - Accounts and permissions (FR-1719): the session cookie names the account (`operator` or
   `user:<id>`); a session of a disabled or deleted account counts as none (pages redirect to

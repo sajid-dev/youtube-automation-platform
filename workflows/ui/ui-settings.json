@@ -81,7 +81,7 @@
       ]
     }
   },
-  "description": "Configuration changes from the web application (FR-304, FR-1402, FR-1406, FR-1707; T095; contracts/review-webhooks.md). Webhook POST /webhook/ui/settings with Header Auth credential web-api-auth; JSON {kind: settings | channel_allocation | provider_config | provider_pricing | provider_quota, changes}. apply_settings() applies all changes of one request in one transaction or none: caps above 10 USD per video or 30 USD per day and allocations over the daily cap are refused (422 settings_invalid), low caps are accepted with warnings, no field accepts a key or token, and settings_changed records old and new values. 200 {ok, warnings}.",
+  "description": "Configuration changes from the web application (FR-304, FR-1402, FR-1406, FR-1707; T095; contracts/review-webhooks.md). Webhook POST /webhook/ui/settings with Header Auth credential web-api-auth; JSON {kind: settings | channel_allocation | channel_voice | provider_config | provider_pricing | provider_quota, changes}. apply_settings() applies all changes of one request in one transaction or none (the signed-in web account from X-Ytauto-Actor is stamped on its events, FR-1720): caps above 10 USD per video or 30 USD per day and allocations over the daily cap are refused (422 settings_invalid), low caps are accepted with warnings, no field accepts a key or token, and settings_changed records old and new values. 200 {ok, warnings}.",
   "id": "UiSettings000001",
   "name": "ui-settings",
   "nodeGroups": [],
@@ -114,7 +114,7 @@
       "id": "3ac18126-8c7d-50e0-b937-1083c0cdea9e",
       "name": "Check body",
       "parameters": {
-        "jsCode": "const b = $json.body;\nconst answer = (message) => [{ json: { route: 'answer', http_status: 400, body: { ok: false, retryable: false, code: 'invalid_input', message } } }];\nif (b === null || typeof b !== 'object' || Array.isArray(b)) return answer('The body must be a JSON object.');\nconst extra = Object.keys(b).filter(k => !['kind', 'changes'].includes(k));\nif (extra.length) return answer(`Unexpected field: ${extra[0]}.`);\nif (!['settings', 'channel_allocation', 'provider_config', 'provider_pricing', 'provider_quota'].includes(b.kind)) return answer('Unknown kind of change.');\nconst c = b.changes;\nif (c === null || typeof c !== 'object' || Array.isArray(c) || !Object.keys(c).length || Object.keys(c).length > 30) return answer('changes must be an object with 1 to 30 entries.');\nreturn [{ json: { route: 'apply', kind: b.kind, changes: c } }];"
+        "jsCode": "const b = $json.body;\nconst answer = (message) => [{ json: { route: 'answer', http_status: 400, body: { ok: false, retryable: false, code: 'invalid_input', message } } }];\nif (b === null || typeof b !== 'object' || Array.isArray(b)) return answer('The body must be a JSON object.');\nconst extra = Object.keys(b).filter(k => !['kind', 'changes'].includes(k));\nif (extra.length) return answer(`Unexpected field: ${extra[0]}.`);\nif (!['settings', 'channel_allocation', 'channel_voice', 'provider_config', 'provider_pricing', 'provider_quota'].includes(b.kind)) return answer('Unknown kind of change.');\nconst c = b.changes;\nif (c === null || typeof c !== 'object' || Array.isArray(c) || !Object.keys(c).length || Object.keys(c).length > 30) return answer('changes must be an object with 1 to 30 entries.');\nreturn [{ json: { route: 'apply', kind: b.kind, changes: c } }];"
       },
       "position": [
         240,
@@ -171,9 +171,9 @@
       "parameters": {
         "operation": "executeQuery",
         "options": {
-          "queryReplacement": "={{ [ JSON.stringify($json), String($execution.id) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify($json), String($execution.id), ($('Settings').first().json.headers['x-ytauto-actor'] ?? '') ] }}"
         },
-        "query": "-- All changes of the request in one transaction, or none (apply_settings).\nSELECT x.r -> 'refuse' AS refuse, x.r -> 'warnings' AS warnings\n  FROM (SELECT apply_settings($1::jsonb || jsonb_build_object('execution_id', $2::text)) AS r) x;"
+        "query": "-- The signed-in web account, for this transaction's events and approvals (web_actor_set, FR-1720).\nSELECT * FROM web_actor_set($3);\n-- All changes of the request in one transaction, or none (apply_settings).\nSELECT x.r -> 'refuse' AS refuse, x.r -> 'warnings' AS warnings\n  FROM (SELECT apply_settings($1::jsonb || jsonb_build_object('execution_id', $2::text)) AS r) x;"
       },
       "position": [
         720,

@@ -1,11 +1,13 @@
 import { Icon } from "@/components/icons";
+import { ProviderChoice } from "@/components/provider-choice";
 import { SettingsForm, type SettingsField } from "@/components/settings-form";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, Section } from "@/components/ui/page";
 import { Table } from "@/components/ui/table";
 import type { SettingsTab } from "@/components/settings-tabs";
-import type { PriceRow, ProviderConfigRow, QuotaRow } from "@/server/queries/settings";
+import { choiceOptions } from "@/lib/provider-choice";
+import type { PriceRow, ProviderConfigRow, QuotaRow, VoiceRow } from "@/server/queries/settings";
 
 // The provider tabs (one per capability), Prices and Quotas of the settings page (FR-1405, FR-1406). Saving goes through
 // POST /api/settings to n8n ui-settings like every other setting; no field accepts an API key (FR-1707).
@@ -39,7 +41,7 @@ const QUOTA_FIELDS: SettingsField[] = [
   { name: "confirmed", label: "Confirmed", type: "bool" },
 ];
 
-// What each capability does, in the order the tabs show them. Image and video clips share a tab.
+// What each capability does, in the order the tabs show them: pictures, video and audio each have their own tab.
 const CAPABILITY_TABS: { id: string; title: string; capabilities: string[]; description: string }[] = [
   { id: "providers", title: "Language models", capabilities: ["llm"],
     description: "Writes and checks scripts, plans storyboards, writes titles and thumbnail text, evaluates niches and pulls facts out of research notes. Each step uses its own route; a step whose route has no configuration uses the default route." },
@@ -47,13 +49,18 @@ const CAPABILITY_TABS: { id: string; title: string; capabilities: string[]; desc
     description: "Searches the web for niche discovery and for each video's research. Search results are read by the model as input, the largest part of the AI cost." },
   { id: "providers-embedding", title: "Embeddings", capabilities: ["embedding"],
     description: "Turns topic and niche names into vectors so the vector database can recognise the same meaning: duplicate topics and niches, and earlier research a video can reuse. Without an active provider these checks are skipped." },
-  { id: "providers-media", title: "Images & video", capabilities: ["image", "video_clip"],
-    description: "Scene pictures, thumbnail backgrounds and the short AI clips used for motion scenes." },
-  { id: "providers-voice", title: "Voice", capabilities: ["tts"], description: "The voiceover of every video." },
+  { id: "providers-images", title: "Images", capabilities: ["image"],
+    description: "Scene pictures and thumbnail backgrounds: fal.ai or ElevenLabs, each with its own models (Nano Banana Pro on either). A channel can have its own." },
+  { id: "providers-video", title: "Video", capabilities: ["video_clip"],
+    description: "The short AI clips used for motion scenes: fal.ai or ElevenLabs. A channel can have its own." },
+  { id: "providers-audio", title: "Audio", capabilities: ["tts"],
+    description: "The voiceover of every video: the provider and model in use, and the voice of each channel." },
 ];
 const CAPABILITY_NAMES: Record<string, string> = { llm: "Language model", web_research: "Web research", embedding: "Embeddings",
   image: "Images", video_clip: "Video clips", tts: "Voice" };
 const isMock = (c: ProviderConfigRow) => c.provider.startsWith("mock");
+// Capabilities with a "Provider in use" choice (images, clips, voice): one save switches every channel's default.
+const CHOICE_CAPABILITIES = new Set(["image", "video_clip", "tts"]);
 
 function ConfigRow({ c }: { c: ProviderConfigRow }) {
   return (
@@ -80,6 +87,9 @@ function CapabilityGroup({ capability, configs, showTitle }: { capability: strin
   return (
     <div className="flex flex-col gap-3" data-capability={capability}>
       {showTitle ? <h3 className="text-sm font-semibold">{CAPABILITY_NAMES[capability] ?? capability}</h3> : null}
+      {CHOICE_CAPABILITIES.has(capability) ? (
+        <ProviderChoice capability={capability} title={CAPABILITY_NAMES[capability] ?? capability} options={choiceOptions(configs, capability)} />
+      ) : null}
       {real.length === 0 ? <Empty>No provider configured.</Empty> : (
         <Card className="gap-0 divide-y py-0">
           {active === 0 ? (
@@ -101,8 +111,33 @@ function CapabilityGroup({ capability, configs, showTitle }: { capability: strin
   );
 }
 
+/** The ElevenLabs voice of each channel; the voiceover stage is refused for a channel without one. */
+function ChannelVoices({ voices }: { voices: VoiceRow[] }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <h3 className="text-sm font-semibold">Voice per channel</h3>
+      {voices.length === 0 ? <Empty>No channel is registered yet.</Empty> : (
+        <Card className="gap-0 divide-y py-0" data-testid="channel-voices">
+          {voices.map((v) => (
+            <div key={v.id} data-channel={v.slug} className="flex flex-col gap-3 px-5 py-4">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="font-medium">{v.display_name}</span>
+                {v.voice_id ? <Badge tone="ok">voice set</Badge> : <Badge tone="warn">no voice</Badge>}
+              </div>
+              <SettingsForm kind="channel_voice" testId={`voice-${v.id}`} fixed={{ channel_id: v.id }}
+                fields={[{ name: "voice_id", label: `ElevenLabs voice ID of ${v.display_name}`, type: "text", optional: true }]}
+                initial={{ voice_id: v.voice_id }} />
+            </div>
+          ))}
+        </Card>
+      )}
+      <p className="text-xs text-muted-foreground">Copy the ID from the voice library in ElevenLabs. It is not an API key.</p>
+    </div>
+  );
+}
+
 /** The provider tabs of the settings page, one per capability group (FR-1405): configurations, then a form to add one. */
-export function providerTabs(configs: ProviderConfigRow[]): SettingsTab[] {
+export function providerTabs(configs: ProviderConfigRow[], voices: VoiceRow[]): SettingsTab[] {
   return CAPABILITY_TABS.map((t) => ({
     id: t.id, title: t.title, group: "Providers",
     content: (
@@ -111,6 +146,7 @@ export function providerTabs(configs: ProviderConfigRow[]): SettingsTab[] {
         {t.capabilities.map((cap) => (
           <CapabilityGroup key={cap} capability={cap} configs={configs.filter((c) => c.capability === cap)} showTitle={t.capabilities.length > 1} />
         ))}
+        {t.capabilities.includes("tts") ? <ChannelVoices voices={voices} /> : null}
         <Card>
           <CardHeader>
             <CardTitle>Add a configuration</CardTitle>

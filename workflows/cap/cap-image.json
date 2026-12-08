@@ -74,7 +74,7 @@
         [
           {
             "index": 0,
-            "node": "Mock?",
+            "node": "Provider?",
             "type": "main"
           }
         ],
@@ -169,24 +169,6 @@
           {
             "index": 0,
             "node": "Release request",
-            "type": "main"
-          }
-        ]
-      ]
-    },
-    "Mock?": {
-      "main": [
-        [
-          {
-            "index": 0,
-            "node": "Read fixture",
-            "type": "main"
-          }
-        ],
-        [
-          {
-            "index": 0,
-            "node": "Call fal",
             "type": "main"
           }
         ]
@@ -354,7 +336,7 @@
         [
           {
             "index": 0,
-            "node": "Probe input",
+            "node": "Fit input",
             "type": "main"
           }
         ],
@@ -366,9 +348,129 @@
           }
         ]
       ]
+    },
+    "Provider?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read fixture",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Call fal",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "ElevenLabs input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "ElevenLabs input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "ElevenLabs submit",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "ElevenLabs submit": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "ElevenLabs state",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "ElevenLabs state": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Poll again?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Poll again?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Wait",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Has URL?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "ElevenLabs status",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "ElevenLabs status": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "ElevenLabs state",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Fit input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Fit",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Fit": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Probe input",
+            "type": "main"
+          }
+        ]
+      ]
     }
   },
-  "description": "Image capability (contracts/capabilities.md cap-image; research R7; T063). Input {channel_id, video_id, stage_run_id, route?, dry_run, prompt, negative_prompt?, style?, aspect_ratio (9:16|16:9), width, height, output_path (/work/...png|jpg), mock_variant?}. Provider from provider_configs (capability image; channel override, route, default; dry_run forces mock). Reserves 1 image unit with int-budget, then: fal.ai synchronous endpoint https://fal.run/<model> (credential fal-api, image_size {width, height}, params merged into the request; the result image is downloaded at once and a flagged NSFW result is provider_refused), or for a provider named mock* the fixture /data/fixtures/image/<9x16|16x9>[--blank].png (variant from mock_variant or settings.mock_media.image: blank, refuse). The file is written to output_path (folder created through int-renderer) and probed; cost settled as configured unit price x units (fal reports no price, so actual = estimate). Returns {ok, result {path, width, height, bytes, sha256}, provider, model, usage, cost, prompt_version, error}. The live fal.ai call is unverified.",
+  "description": "Image capability (contracts/capabilities.md cap-image; research R7; T063). Input {channel_id, video_id, stage_run_id, route?, dry_run, prompt, negative_prompt?, style?, aspect_ratio (9:16|16:9), width, height, output_path (/work/...png|jpg), mock_variant?}. Provider from provider_configs (capability image; channel override, route, default; dry_run forces mock). Reserves 1 image unit with int-budget, then: fal.ai synchronous endpoint https://fal.run/<model> (credential fal-api, image_size {width, height}, params merged into the request; the result image is downloaded at once and a flagged NSFW result is provider_refused), or ElevenLabs (provider elevenlabs, through int-elevenlabs-flows: POST /v1/flows/image with model_id, prompt, aspect_ratio and params.request, e.g. gemini-3-pro-image = Nano Banana Pro; then GET the generation every params.poll_seconds (default 5) until done, failed or params.timeout_ms (default 180000) -> provider_timeout; moderated -> provider_refused), or for a provider named mock* the fixture /data/fixtures/image/<9x16|16x9>[--blank].png (variant from mock_variant or settings.mock_media.image: blank, refuse). The file is written to output_path (folder created through int-renderer), fitted to width x height as PNG by int-renderer image_fit (aspect-ratio providers return their own size and format; an exact-size PNG is left as it is) and probed; cost settled as configured unit price x units (fal reports no price, so actual = estimate). Returns {ok, result {path, width, height, bytes, sha256}, provider, model, usage, cost, prompt_version, error}. fal.ai requests also carry aspect_ratio (for aspect-ratio models such as fal-ai/nano-banana-pro). The live fal.ai and ElevenLabs calls are unverified.",
   "id": "CapImage00000001",
   "name": "cap-image",
   "nodeGroups": [],
@@ -414,7 +516,7 @@
       "id": "9d97fca5-1392-574b-a670-f799b7016186",
       "name": "Check input",
       "parameters": {
-        "jsCode": "const { input: j, config: cfg, mock_setting } = $json;\nconst fail = (code, message) => [{ json: { error: { retryable: false, code, message, provider: cfg ? cfg.provider : null, http_status: null } } }];\nif (!Number.isSafeInteger(j.channel_id)) return fail('invalid_input', 'channel_id must be an integer');\nif (typeof j.prompt !== 'string' || !j.prompt.trim() || j.prompt.length > 2000) return fail('invalid_input', 'prompt must be 1-2000 characters');\nif (!['9:16', '16:9'].includes(j.aspect_ratio)) return fail('invalid_input', 'aspect_ratio must be 9:16 or 16:9');\nfor (const k of ['width', 'height']) if (!Number.isSafeInteger(j[k]) || j[k] < 256 || j[k] > 4096) return fail('invalid_input', `${k} must be 256-4096`);\nif (typeof j.output_path !== 'string' || !/^\\/work\\/[A-Za-z0-9._\\/-]+$/.test(j.output_path) || /(^|\\/)\\.\\.?(\\/|$)/.test(j.output_path) || !/\\.(png|jpe?g)$/.test(j.output_path)) return fail('invalid_path', 'output_path must be an image file under /work/');\nif (!cfg) return fail('provider_not_configured', 'no active image provider');\nconst mock = /^mock/.test(cfg.provider);\nconst variant = j.mock_variant || mock_setting || null;\nif (mock && variant === 'refuse') return [{ json: { error: { retryable: false, code: 'provider_refused', message: 'mock provider refused the prompt', provider: cfg.provider, http_status: null } } }];\nconst prompt = [j.style, j.prompt].filter(s => typeof s === 'string' && s.trim()).join('. ');\nconst request = { ...(cfg.params.request || {}), prompt, image_size: { width: j.width, height: j.height }, num_images: 1, output_format: 'png', enable_safety_checker: true };\nif (j.negative_prompt) request.negative_prompt = j.negative_prompt;\nconst plan = { provider: cfg.provider, model: cfg.model, mock, variant, output_path: j.output_path, dir: j.output_path.replace(/\\/[^/]+$/, ''),\n  fixture: `/data/fixtures/image/${j.aspect_ratio.replace(':', 'x')}${variant === 'blank' ? '--blank' : ''}.png`,\n  url: `https://fal.run/${cfg.model}`, request, timeout_ms: Number(cfg.params.timeout_ms) || 120000 };\nreturn [{ json: { operation: 'reserve', channel_id: j.channel_id, video_id: j.video_id ?? null, stage_run_id: j.stage_run_id ?? null, run_key: j.run_key ?? null, route: j.route ?? null, step: j.step ?? j.prompt_name ?? null,\n  capability: 'image', provider: cfg.provider, model: cfg.model, units: { image: 1 }, plan } }];"
+        "jsCode": "const { input: j, config: cfg, mock_setting } = $json;\nconst fail = (code, message) => [{ json: { error: { retryable: false, code, message, provider: cfg ? cfg.provider : null, http_status: null } } }];\nif (!Number.isSafeInteger(j.channel_id)) return fail('invalid_input', 'channel_id must be an integer');\nif (typeof j.prompt !== 'string' || !j.prompt.trim() || j.prompt.length > 2000) return fail('invalid_input', 'prompt must be 1-2000 characters');\nif (!['9:16', '16:9'].includes(j.aspect_ratio)) return fail('invalid_input', 'aspect_ratio must be 9:16 or 16:9');\nfor (const k of ['width', 'height']) if (!Number.isSafeInteger(j[k]) || j[k] < 256 || j[k] > 4096) return fail('invalid_input', `${k} must be 256-4096`);\nif (typeof j.output_path !== 'string' || !/^\\/work\\/[A-Za-z0-9._\\/-]+$/.test(j.output_path) || /(^|\\/)\\.\\.?(\\/|$)/.test(j.output_path) || !/\\.(png|jpe?g)$/.test(j.output_path)) return fail('invalid_path', 'output_path must be an image file under /work/');\nif (!cfg) return fail('provider_not_configured', 'no active image provider');\nconst mock = /^mock/.test(cfg.provider);\nconst variant = j.mock_variant || mock_setting || null;\nif (mock && variant === 'refuse') return [{ json: { error: { retryable: false, code: 'provider_refused', message: 'mock provider refused the prompt', provider: cfg.provider, http_status: null } } }];\nconst prompt = [j.style, j.prompt].filter(s => typeof s === 'string' && s.trim()).join('. ');\n// fal.ai: image_size for size-based models, aspect_ratio for aspect-ratio models such as fal-ai/nano-banana-pro.\nconst request = { ...(cfg.params.request || {}), prompt, image_size: { width: j.width, height: j.height }, aspect_ratio: j.aspect_ratio, num_images: 1, output_format: 'png', enable_safety_checker: true };\nif (j.negative_prompt) request.negative_prompt = j.negative_prompt;\nconst plan = { provider: cfg.provider, model: cfg.model, mock, variant, output_path: j.output_path, dir: j.output_path.replace(/\\/[^/]+$/, ''),\n  fixture: `/data/fixtures/image/${j.aspect_ratio.replace(':', 'x')}${variant === 'blank' ? '--blank' : ''}.png`,\n  url: `https://fal.run/${cfg.model}`, request, timeout_ms: Number(cfg.params.timeout_ms) || 120000, width: j.width, height: j.height };\nif (cfg.provider === 'elevenlabs') {\n  // ElevenLabs takes an aspect ratio, no negative prompt and no size: the picture is fitted to width x height afterwards.\n  const poll = Math.min(Math.max(Number(cfg.params.poll_seconds) || 5, 2), 30);\n  plan.el = { operation: 'submit', kind: 'image', base_url: cfg.params.base_url || 'https://api.elevenlabs.io',\n    body: { ...(cfg.params.request || {}), model_id: cfg.model, prompt: j.negative_prompt ? `${prompt}. Avoid: ${j.negative_prompt}` : prompt, aspect_ratio: j.aspect_ratio } };\n  plan.poll_seconds = poll; plan.max_polls = Math.max(1, Math.ceil((Number(cfg.params.timeout_ms) || 180000) / 1000 / poll));\n}\nreturn [{ json: { operation: 'reserve', channel_id: j.channel_id, video_id: j.video_id ?? null, stage_run_id: j.stage_run_id ?? null, run_key: j.run_key ?? null, route: j.route ?? null, step: j.step ?? j.prompt_name ?? null,\n  capability: 'image', provider: cfg.provider, model: cfg.model, units: { image: 1 }, plan } }];"
       },
       "position": [
         480,
@@ -582,41 +684,6 @@
       },
       "position": [
         1920,
-        0
-      ],
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2
-    },
-    {
-      "id": "e7998aed-07e8-535e-9a3f-edb49b6c91a6",
-      "name": "Mock?",
-      "parameters": {
-        "conditions": {
-          "combinator": "and",
-          "conditions": [
-            {
-              "id": "6b44c2eb-a4c4-5b15-a156-231a5c792664",
-              "leftValue": "={{ $('Check input').first().json.plan.mock === true }}",
-              "operator": {
-                "operation": "true",
-                "singleValue": true,
-                "type": "boolean"
-              },
-              "rightValue": ""
-            }
-          ],
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          }
-        },
-        "looseTypeValidation": true,
-        "options": {}
-      },
-      "position": [
-        2160,
         0
       ],
       "type": "n8n-nodes-base.if",
@@ -845,7 +912,7 @@
       "id": "35d970e6-3298-5e07-9dde-4979f13e0545",
       "name": "HTTP error",
       "parameters": {
-        "jsCode": "const e = $json.error || {};\nconst text = String(e.message || e.description || JSON.stringify(e));\nconst status = Number(e.httpCode || e.status || (text.match(/\\b(4\\d\\d|5\\d\\d)\\b/) || [])[1]) || null;\nconst retryable = status === null || status === 429 || status >= 500;\nconst code = status === null ? 'provider_timeout' : status === 429 ? 'provider_rate_limited' : status === 401 || status === 403 ? 'auth_failed'\n  : status === 422 && /safety|nsfw|content|policy/i.test(text) ? 'provider_refused' : status >= 500 ? 'provider_unavailable' : 'provider_error';\nreturn [{ json: { http_error: { retryable: code !== 'provider_refused' && retryable, code, message: text.slice(0, 500), provider: 'fal', http_status: status } } }];"
+        "jsCode": "const e = $json.error || {};\nconst text = String(e.message || e.description || JSON.stringify(e));\nconst status = Number(e.httpCode || e.status || (text.match(/\\b(4\\d\\d|5\\d\\d)\\b/) || [])[1]) || null;\nconst retryable = status === null || status === 429 || status >= 500;\nconst code = status === null ? 'provider_timeout' : status === 429 ? 'provider_rate_limited' : status === 401 || status === 403 ? 'auth_failed'\n  : status === 422 && /safety|nsfw|content|policy/i.test(text) ? 'provider_refused' : status >= 500 ? 'provider_unavailable' : 'provider_error';\nreturn [{ json: { http_error: { retryable: code !== 'provider_refused' && retryable, code, message: text.slice(0, 500), provider: $('Check input').first().json.plan.provider, http_status: status } } }];"
       },
       "position": [
         2160,
@@ -954,6 +1021,179 @@
       ],
       "type": "n8n-nodes-base.code",
       "typeVersion": 2
+    },
+    {
+      "id": "ff7dbae5-936b-5e6e-b913-5a7b91607f4f",
+      "name": "Provider?",
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 3,
+        "output": "={{ (p => p.mock ? 0 : p.provider === 'elevenlabs' ? 2 : 1)($('Check input').first().json.plan) }}"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2
+    },
+    {
+      "id": "20670e51-782a-5881-aa27-c1d0789951b8",
+      "name": "ElevenLabs input",
+      "parameters": {
+        "jsCode": "return [{ json: $('Check input').first().json.plan.el }];"
+      },
+      "position": [
+        0,
+        600
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "a39e917f-b593-5645-96e9-d49da593ec8f",
+      "name": "ElevenLabs submit",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntElevenFlows01"
+        }
+      },
+      "position": [
+        240,
+        600
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "a49ea286-1f00-5d27-8234-cd2dbd3e2a68",
+      "name": "ElevenLabs state",
+      "parameters": {
+        "jsCode": "// After the submit: the generation ID. After each status request: running (wait and ask again), done or failed.\nconst plan = $('Check input').first().json.plan, r = $json;\nconst fail = (e) => [{ json: { http_error: e || { retryable: true, code: 'provider_failed', message: 'the image generation failed', provider: 'elevenlabs', http_status: null } } }];\nif (r.ok === false) return fail(r.error);\nif (r.state === 'done') return [{ json: { image_url: r.content_url } }];\nif (r.state === 'failed') return fail(r.error);\nif ($runIndex >= plan.max_polls) return fail({ retryable: true, code: 'provider_timeout', message: `the image was not ready after ${plan.max_polls * plan.poll_seconds} s`, provider: 'elevenlabs', http_status: null });\nreturn [{ json: { wait: true, operation: 'status', kind: 'image', base_url: plan.el.base_url, id: $('ElevenLabs submit').first().json.id } }];"
+      },
+      "position": [
+        480,
+        600
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "57c8cf66-01b6-53c1-a331-1211453a665b",
+      "name": "Poll again?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1141d2b5-b495-59aa-b0c9-8290a0d5590f",
+              "leftValue": "={{ $json.wait === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        600
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "cf21210e-f67d-508e-abd7-6889edbacf13",
+      "name": "Wait",
+      "parameters": {
+        "amount": "={{ $('Check input').first().json.plan.poll_seconds }}",
+        "unit": "seconds"
+      },
+      "position": [
+        960,
+        600
+      ],
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "webhookId": "6d2b3815-4570-5aa3-b14c-0084a019c4af"
+    },
+    {
+      "id": "ef859bab-07d2-5c67-8ef3-4f30162c61d6",
+      "name": "ElevenLabs status",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntElevenFlows01"
+        }
+      },
+      "position": [
+        1200,
+        600
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "da7b1b92-aaaf-5b7c-a0c9-9d7feca4edee",
+      "name": "Fit input",
+      "parameters": {
+        "jsCode": "const plan = $('Check input').first().json.plan;\nreturn [{ json: { operation: 'image_fit', path: plan.output_path, width: plan.width, height: plan.height } }];"
+      },
+      "position": [
+        1440,
+        600
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "8d4be17b-8d46-5ac8-97de-a2b8cb317643",
+      "name": "Fit",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntRenderer00001"
+        }
+      },
+      "position": [
+        1680,
+        600
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput"
     }
   ],
   "settings": {

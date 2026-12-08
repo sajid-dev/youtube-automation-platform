@@ -1,4 +1,5 @@
-"""POST /probe (media facts and technical checks) and POST /image-check (generated image usability).
+"""POST /probe (media facts and technical checks), POST /image-check (generated image usability) and
+POST /image-fit (a generated image brought to the size a scene needs).
 
 Contract: specs/001-youtube-automation-pipeline/contracts/renderer-api.yaml (ProbeResult).
 """
@@ -11,7 +12,7 @@ import re
 
 from PIL import Image, ImageStat, UnidentifiedImageError
 
-from .common import RendererError, ffprobe, input_file, run, seconds_ms
+from .common import RendererError, ffprobe, input_file, output_file, run, seconds_ms
 
 # A frame counts as silent below -50 dBFS for at least 300 ms (same thresholds as validation, M5).
 SILENCE = "silencedetect=noise=-50dB:duration=0.3"
@@ -113,3 +114,41 @@ def image_check(path: str, expected_width: int, expected_height: int) -> dict:
     if stddev < UNIFORM_STDDEV:
         issues.append(f"the image is blank or nearly uniform (grey-level deviation {stddev:.1f})")
     return {"ok": not issues, "issues": issues}
+
+
+def image_fit(path: str, width: int, height: int, output_path: str | None = None) -> dict:
+    """Scale an image to cover width x height, centre-crop the rest and write it as PNG.
+
+    Providers that take an aspect ratio instead of a size (ElevenLabs, Nano Banana Pro) return pictures of
+    their own size and format (JPEG, WebP, PNG); the scene and thumbnail stages need exact sizes in PNG.
+    An image already at the size and in PNG is left as it is.
+    """
+    full = input_file(path)
+    target = output_file(output_path) if output_path else full
+    try:
+        with Image.open(full) as img:
+            img.load()
+            src_w, src_h = img.size
+            fmt = img.format
+            if (src_w, src_h) == (width, height) and fmt == "PNG" and target == full:
+                return {"path": path, "width": width, "height": height, "source_width": src_w,
+                        "source_height": src_h, "source_format": fmt, "changed": False}
+            rgb = img.convert("RGBA" if img.mode in ("RGBA", "LA", "P") else "RGB")
+    except (UnidentifiedImageError, OSError, SyntaxError) as exc:
+        raise RendererError("invalid_input", f"{path!r} is not a readable image ({exc.__class__.__name__})") from exc
+    scale = max(width / src_w, height / src_h)
+    cover_w, cover_h = max(width, round(src_w * scale)), max(height, round(src_h * scale))
+    resized = rgb.resize((cover_w, cover_h), Image.Resampling.LANCZOS)
+    left, top = (cover_w - width) // 2, (cover_h - height) // 2
+    fitted = resized.crop((left, top, left + width, top + height))
+    tmp = target + ".fit.tmp"
+    try:
+        fitted.save(tmp, format="PNG")
+        os.replace(tmp, target)
+    except OSError as exc:
+        raise RendererError("write_failed", f"could not write {output_path or path!r}: {exc}", retryable=True) from exc
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+    return {"path": output_path or path, "width": width, "height": height, "source_width": src_w,
+            "source_height": src_h, "source_format": fmt, "changed": True}

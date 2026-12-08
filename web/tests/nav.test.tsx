@@ -19,7 +19,7 @@ const { ViewerProvider } = await import("@/components/viewer");
 describe("navigation", () => {
   it("lists every section in the agreed order", () => {
     expect(NAV_ITEMS.map((i) => i.label)).toEqual([
-      "Overview", "Review", "Videos", "Monitor", "Channels", "Niches", "Topics", "Trends", "Model usage", "Events", "Setup", "Operations", "Settings", "Users",
+      "Overview", "Review", "Videos", "Monitor", "Channels", "Niches", "Topics", "Trends", "Model usage", "Events", "Setup", "Operations", "Settings", "Users", "Profile",
     ]);
   });
 

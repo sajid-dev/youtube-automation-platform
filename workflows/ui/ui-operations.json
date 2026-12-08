@@ -201,7 +201,7 @@
       ]
     }
   },
-  "description": "Operator admin dashboard controls (FR-1712, FR-1715; T132; contracts/review-webhooks.md /webhook/ui/operations). Webhook POST /webhook/ui/operations with Header Auth credential web-api-auth; JSON in and out. operator_operation() records every control as an operator_action event (data.source = web) and applies pause_production / resume_production (settings.scheduler_enabled), request_backup (settings.backup_requested_at) and retry_videos / abandon_videos (operator_recover per video, at most 50). run_daily_plan then runs main-daily-plan for today and waits; run_housekeeping and check_all_channels start ops-housekeeping and ops-auth-health without waiting (202).",
+  "description": "Operator admin dashboard controls (FR-1712, FR-1715; T132; contracts/review-webhooks.md /webhook/ui/operations). Webhook POST /webhook/ui/operations with Header Auth credential web-api-auth; JSON in and out. operator_operation() records every control as an operator_action event (data.source = web, data.actor = the signed-in web account from X-Ytauto-Actor, FR-1720) and applies pause_production / resume_production (settings.scheduler_enabled), request_backup (settings.backup_requested_at) and retry_videos / abandon_videos (operator_recover per video, at most 50). run_daily_plan then runs main-daily-plan for today and waits; run_housekeeping and check_all_channels start ops-housekeeping and ops-auth-health without waiting (202).",
   "id": "UiOperations0001",
   "name": "ui-operations",
   "nodeGroups": [],
@@ -291,9 +291,9 @@
       "parameters": {
         "operation": "executeQuery",
         "options": {
-          "queryReplacement": "={{ [ JSON.stringify({ action: $json.action, subject_ids: $json.subject_ids }), String($execution.id) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify({ action: $json.action, subject_ids: $json.subject_ids }), String($execution.id), ($('Operations').first().json.headers['x-ytauto-actor'] ?? '') ] }}"
         },
-        "query": "-- The control's change and its event in one transaction (operator_operation).\nSELECT operator_operation($1::jsonb || jsonb_build_object('execution_id', $2::text)) AS r;"
+        "query": "-- The signed-in web account, for this transaction's events and approvals (web_actor_set, FR-1720).\nSELECT * FROM web_actor_set($3);\n-- The control's change and its event in one transaction (operator_operation).\nSELECT operator_operation($1::jsonb || jsonb_build_object('execution_id', $2::text)) AS r;"
       },
       "position": [
         720,

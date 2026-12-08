@@ -21,6 +21,9 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1] / "fixtures"
 SIZES = {"9x16": (1080, 1920), "16x9": (1920, 1080)}
+# What an aspect-ratio provider (ElevenLabs, Nano Banana Pro at 1K) returns: its own size, JPEG. The mock
+# ElevenLabs API of the test stack serves these, so cap-image must fit them to the scene size.
+PROVIDER_SIZES = {"9x16": (768, 1376), "16x9": (1376, 768)}
 TTS_SECONDS = list(range(1, 21)) + list(range(22, 61, 2))
 
 
@@ -68,6 +71,8 @@ def main() -> None:
         image(ROOT / "image" / f"{name}.png", size, blank=False)
         image(ROOT / "image" / f"{name}--blank.png", size, blank=True)
         clip(ROOT / "video_clip" / f"{name}.mp4", size)
+    for name, size in PROVIDER_SIZES.items():
+        image(ROOT / "image" / f"provider-{name}.jpg", size, blank=False)
     index = []
     for s in TTS_SECONDS:
         p = ROOT / "tts" / f"tone-{s:02d}s.mp3"

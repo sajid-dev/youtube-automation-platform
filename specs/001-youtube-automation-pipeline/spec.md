@@ -1250,6 +1250,14 @@ requests passed to the orchestrator.
   disabled account MUST be signed out. Every account sees the same data; permissions decide only what
   it may do. The signed-in account's name and role MUST be shown in the sidebar. Accounts are stored
   through the orchestrator like every other change; no password reaches the orchestrator.
+- **FR-1720**: Every change made in the web application MUST record the account that made it
+  (username and display name) on its events and approval records, and the pages that list events or
+  decisions MUST show it. The account MUST come from the server-side session, never from anything the
+  browser sends. The orchestrator's own work carries no account.
+- **FR-1721**: Every signed-in account, viewers and the Operator included, MUST be able to view and
+  change its own first name, last name, date of birth, phone, postal address and display name, and
+  MUST NOT be able to change its username there or to see or change another account's details. The
+  values MUST be validated by the server and the database and MUST stay out of the event log.
 
 **Business rules**
 
@@ -1284,6 +1292,9 @@ version); repeated failed sign-ins (slowed down and logged).
 - **AC-1708**: A newly signed-up account can open every page and is refused (403) on every request
   that changes data or starts a run; after the Operator grants one task, exactly that task's requests
   are accepted; the Operator keeps full access.
+- **AC-1709**: A decision made by a signed-up account shows that account's name on the niche or video
+  page and in the event log; a request naming another person is refused; a profile saved by an
+  account changes only that account's details and never its username.
 
 ### Key Entities *(include if feature involves data)*
 

@@ -65,8 +65,9 @@ def channel_state(h: Harness, ch: dict) -> dict:
 
 
 def events_of(h: Harness, ch: dict) -> list[dict]:
-    """The channel's events without the fields that differ per run (ids, times, execution IDs)."""
-    return h.q(f"SELECT level::text, type, message, data FROM events WHERE channel_id = {ch['id']} ORDER BY id")
+    """The channel's events without the fields that differ per run (ids, times, execution IDs) and without the
+    web account that made the change (data.actor, only on changes made through the web application, FR-1720)."""
+    return h.q(f"SELECT level::text, type, message, data - 'actor' AS data FROM events WHERE channel_id = {ch['id']} ORDER BY id")
 
 
 def same_effect(h, client, stack, body_for, a: dict, b: dict) -> tuple[tuple, tuple]:

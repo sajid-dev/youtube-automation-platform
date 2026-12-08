@@ -673,6 +673,19 @@ only by n8n `ui-users`; read by the web application through `ytauto_web` (sign-i
   status); logs `web_user_changed` with old and new values. Neither function logs the hash.
 - Every account reads the same data; there is no per-account data scope.
 
+## Actor and profiles (2026-12-07)
+
+Migration `20261207000029_web_actor_profiles.sql` (FR-1720, FR-1721).
+
+- `web_actor_set(text)` / `web_actor()`: the signed-in web account for the current transaction.
+- Triggers `events_web_actor` (`data.actor = {kind, username, display_name, user_id}`; `web_user_signed_up`
+  gets the account it creates) and
+  `approvals_web_actor` (new columns `approvals.decided_by`, `decided_by_name`; `reviewer` is unchanged).
+- `web_profiles`: one row per account, keyed `operator` or `user:<id>` (cascades with `web_users`):
+  `display_name` (Operator only), `first_name`, `last_name`, `date_of_birth`, `phone`, `address_line1`,
+  `address_line2`, `city`, `region`, `postal_code`, `country` (ISO 3166-1 alpha-2). Written only by
+  `web_profile_update(p jsonb)` through n8n `ui-users`; CHECK constraints validate each field.
+
 ## Validation rules from the spec (where enforced)
 
 | Rule | Enforced by |

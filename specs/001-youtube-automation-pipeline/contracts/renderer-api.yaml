@@ -97,6 +97,43 @@ paths:
                 properties:
                   ok: { type: boolean }
                   issues: { type: array, items: { type: string } }
+  /image-fit:
+    post:
+      summary: Bring a generated image to an exact size as PNG (scale to cover, centre-crop)
+      description: >
+        For providers that take an aspect ratio instead of a size (ElevenLabs, Nano Banana Pro). The file is
+        rewritten in place (or written to output_path) as PNG; an image already at the size and in PNG is not
+        changed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [path, width, height]
+              properties:
+                path: { type: string, pattern: "^/work/" }
+                width: { type: integer }
+                height: { type: integer }
+                output_path: { type: string, pattern: "^/work/" }
+      responses:
+        "200":
+          description: The fitted image
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [path, width, height, changed]
+                properties:
+                  path: { type: string }
+                  width: { type: integer }
+                  height: { type: integer }
+                  source_width: { type: integer }
+                  source_height: { type: integer }
+                  source_format: { type: string }
+                  changed: { type: boolean }
+        "422":
+          description: Not a readable image, or a path outside /work
   /audio/concat:
     post:
       summary: Join scene audio, normalize loudness, return offsets

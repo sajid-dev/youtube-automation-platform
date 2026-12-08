@@ -5,10 +5,12 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
 
+import type { Actor } from "@/lib/actor";
 import { can, type Permission, type Viewer } from "@/lib/permissions";
 import { config } from "@/server/config";
 import { apiError } from "@/server/http";
 import { parseHash, verifyPassword } from "@/server/password";
+import { operatorDisplayName } from "@/server/queries/profile";
 import { findWebUserForLogin, getWebUser } from "@/server/queries/users";
 import { OPERATOR_SUB, readSession, SESSION_COOKIE, userIdOf, type SessionData } from "@/server/session";
 
@@ -116,8 +118,10 @@ export async function currentSession(): Promise<SessionData | null> {
 export async function viewerFor(session: SessionData | null): Promise<Viewer | null> {
   if (!session) return null;
   if (session.sub === OPERATOR_SUB) {
-    const name = config().WEB_OPERATOR_USERNAME || "Operator";
-    return { sub: OPERATOR_SUB, id: null, username: name, displayName: name, admin: true, permissions: [] };
+    const username = config().WEB_OPERATOR_USERNAME || "Operator";
+    // The Operator's name from its profile or Settings (FR-1720); its username when unset or the database is down.
+    const name = await operatorDisplayName().catch(() => null);
+    return { sub: OPERATOR_SUB, id: null, username, displayName: name || username, admin: true, permissions: [] };
   }
   const id = userIdOf(session.sub);
   const user = id ? await getWebUser(id) : null;
@@ -129,19 +133,33 @@ export async function currentViewer(): Promise<Viewer | null> {
   return viewerFor(await currentSession());
 }
 
+/** Who did it (FR-1720): the account behind a change, as sent to n8n. Built from the session only. */
+export function actorOf(viewer: Viewer): Actor {
+  return { kind: viewer.admin ? "operator" : "user", username: viewer.username, display_name: viewer.displayName, user_id: viewer.id };
+}
+
+type Needed = Permission | readonly Permission[] | "admin" | "signed_in";
+
 /**
- * The server-side gate of every write route: null when the signed-in account may do it, else the refusal.
- * `needed` is one permission, any of a list (the account must hold at least one), or "admin".
+ * The server-side gate of every write route: the signed-in account when it may do it, else the refusal.
+ * `needed` is one permission, any of a list (the account must hold at least one), "admin", or "signed_in"
+ * (any active account: changes to its own profile).
  */
-export async function refuseUnless(needed: Permission | readonly Permission[] | "admin"): Promise<NextResponse | null> {
+export async function authorize(needed: Needed): Promise<{ viewer: Viewer; refused?: undefined } | { viewer?: undefined; refused: NextResponse }> {
   let viewer: Viewer | null;
   try {
     viewer = await currentViewer();
   } catch {
-    return apiError(503, "database_unavailable", "The database did not answer; your account could not be checked. Try again.", true);
+    return { refused: apiError(503, "database_unavailable", "The database did not answer; your account could not be checked. Try again.", true) };
   }
-  if (!viewer) return apiError(401, "unauthenticated", "Sign in first.");
-  const allowed = needed === "admin" ? viewer.admin
+  if (!viewer) return { refused: apiError(401, "unauthenticated", "Sign in first.") };
+  const refused = refusalFor(viewer, needed);
+  return refused ? { refused } : { viewer };
+}
+
+/** null when `viewer` may do what `needed` names, else the 403 answer. */
+export function refusalFor(viewer: Viewer, needed: Needed): NextResponse | null {
+  const allowed = needed === "signed_in" ? true : needed === "admin" ? viewer.admin
     : typeof needed === "string" ? can(viewer, needed) : needed.some((p) => can(viewer, p));
   if (allowed) return null;
   console.warn(JSON.stringify({ level: "warn", event: "permission_refused", at: new Date().toISOString(), sub: viewer.sub,
@@ -149,4 +167,9 @@ export async function refuseUnless(needed: Permission | readonly Permission[] | 
   return apiError(403, "forbidden", needed === "admin"
     ? "Only the Operator can manage accounts."
     : "Your account has view-only access to this. Ask the Operator to grant the permission on the Users page.");
+}
+
+/** authorize() for routes that only need the refusal. */
+export async function refuseUnless(needed: Needed): Promise<NextResponse | null> {
+  return (await authorize(needed)).refused ?? null;
 }

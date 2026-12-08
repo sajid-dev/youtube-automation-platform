@@ -11,6 +11,7 @@ test stack and whenever a call passes `dry_run`). The folder is mounted read-onl
 | `web_research/<area>/<name>[--<variant>].json` | `cap-web-research` | prompt name; variant from `settings.mock_web_research` |
 | `youtube_research/search[--<variant>].json` | `int-youtube-research` (when `integration_modes.youtube` is `mock`) | the call's `mock_variant` (`empty`) |
 | `image/<9x16\|16x9>[--blank].png` | `cap-image` | the aspect ratio; `blank` (one flat colour, fails the renderer's image check) from `settings.mock_media.image`; `refuse` is refused without a file |
+| `image/provider-<9x16\|16x9>.jpg` | `test-elevenlabs-mock` (test stack) | the mock ElevenLabs API's finished images: an aspect-ratio provider's own size (768x1376, 1376x768) and JPEG, so `cap-image` must fit them to the scene size |
 | `video_clip/<9x16\|16x9>.mp4` | `cap-video-clip` | the aspect ratio; `settings.mock_media.video_clip`: `refuse` (submit refused), `fail` (every job fails), `pending` (jobs never finish), `fail_scene_NN` (only the job for `scene-NN.mp4` fails) |
 | `tts/tone-NNs.mp3` + `tts/index.json` | `cap-tts` | the tone nearest to the text length at 14 characters per second times the speed; `settings.mock_media.tts`: `slow` (0.72 x that rate), `very_slow` (0.5 x) |
 

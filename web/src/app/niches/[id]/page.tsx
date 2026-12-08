@@ -8,6 +8,7 @@ import { Icon } from "@/components/icons";
 import { SuggestNamesButton } from "@/components/suggest-names-button";
 import { DecisionButtons } from "@/components/decision-buttons";
 import { StatusBadge } from "@/components/status-badge";
+import { deciderLabel } from "@/lib/actor";
 import { formatDateTime, intParam, label } from "@/lib/format";
 import { type NicheDetail, nicheDetail, safeUrl, scoreList } from "@/server/queries/niches";
 import { Empty, Facts, Page, PageHeader, Section, Toolbar } from "@/components/ui/page";
@@ -59,7 +60,7 @@ export default async function NichePage({ params }: { params: Promise<{ id: stri
         <dt>Discovery run</dt><dd><code>{n.discovery_run_key}</code>, {formatDateTime(n.created_at)}</dd>
         <dt>Decision</dt>
         <dd data-decision={n.decision?.decision ?? "none"}>
-          {n.decision ? <>{label(n.decision.decision)} by {n.decision.reviewer}, {formatDateTime(n.decision.decided_at)}
+          {n.decision ? <>{label(n.decision.decision)} by {deciderLabel(n.decision)}, {formatDateTime(n.decision.decided_at)}
             {n.decision.reason ? <> — {n.decision.reason}</> : null}</> : "not decided"}
         </dd>
       </Facts>

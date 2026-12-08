@@ -1,0 +1,312 @@
+{
+  "connections": {
+    "Check input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Route",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Encode image": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Submit",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read image": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Encode image",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Route": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Read image",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Submit",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Status",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Status": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "State",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "HTTP error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Submit": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Submitted",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "HTTP error",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "ElevenLabs image and video generation (Flows API, Pro plan or above) for cap-image and cap-video-clip; credential elevenlabs-api (Header Auth xi-api-key, needs image and video access as well as text to speech). Input {operation: submit | status, kind: image | video, base_url? (default https://api.elevenlabs.io; a regional api.*.elevenlabs.io host, or the test stack's http://localhost:5678/webhook/test-elevenlabs), body (submit: the request with model_id, prompt, aspect_ratio ...), image_path? (submit: a file under /work sent as start_frame, inline base64), id (status)}. submit: POST /v1/flows/<kind> -> {ok: true, id, status}. status: GET /v1/flows/<kind>/<id> -> {ok: true, state: running | done | failed, content_url, image_url | video_url, content_mime_type, error}; a status request that fails with a timeout, 429 or 5xx is state running (ask again later), any other failure state failed. A failed generation maps failure_reason moderated to provider_refused, invalid_parameters to provider_error, others to provider_failed (timeout, model_error and internal_error retryable). ElevenLabs charges nothing for a failed generation. Errors {retryable, code, message, provider: elevenlabs, http_status}. The live API has not been called from this installation.",
+  "id": "IntElevenFlows01",
+  "name": "int-elevenlabs-flows",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "a4066e1c-6ff3-59e9-b345-a240054a0fba",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "8fb6a2af-32d2-5af9-8f66-77ca5296cf58",
+      "name": "Check input",
+      "parameters": {
+        "jsCode": "const j = $json;\nconst fail = (code, message) => [{ json: { route: 0, op: j.operation, error: { retryable: false, code, message, provider: 'elevenlabs', http_status: null } } }];\nconst base = String(j.base_url || 'https://api.elevenlabs.io').replace(/\\/+$/, '');\nif (!/^https:\\/\\/api(\\.[a-z]+)*\\.elevenlabs\\.io$/.test(base) && base !== 'http://localhost:5678/webhook/test-elevenlabs') return fail('invalid_input', 'base_url must be an ElevenLabs API host');\nif (!['image', 'video'].includes(j.kind)) return fail('invalid_input', 'kind must be image or video');\nif (j.operation === 'status') {\n  if (typeof j.id !== 'string' || !/^[A-Za-z0-9._:-]{1,200}$/.test(j.id)) return fail('invalid_input', 'id is not a generation ID');\n  return [{ json: { route: 3, op: 'status', kind: j.kind, url: `${base}/v1/flows/${j.kind}/${encodeURIComponent(j.id)}` } }];\n}\nif (j.operation !== 'submit') return fail('invalid_input', 'operation must be submit or status');\nif (!j.body || typeof j.body !== 'object' || typeof j.body.model_id !== 'string' || !j.body.model_id) return fail('invalid_input', 'body.model_id is required');\nconst out = { op: 'submit', kind: j.kind, url: `${base}/v1/flows/${j.kind}`, body: j.body };\nif (j.image_path === undefined || j.image_path === null) return [{ json: { ...out, route: 2 } }];\nif (typeof j.image_path !== 'string' || !/^\\/work\\/[A-Za-z0-9._\\/-]+$/.test(j.image_path) || /(^|\\/)\\.\\.?(\\/|$)/.test(j.image_path)) return fail('invalid_path', 'image_path must be a file under /work/');\nreturn [{ json: { ...out, route: 1, image_path: j.image_path } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "ff7d1c0f-10f1-589c-a82a-c19e0e6be83a",
+      "name": "Route",
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 4,
+        "output": "={{ $json.route }}"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2
+    },
+    {
+      "id": "5266c473-2854-59d8-9cef-00f572f89777",
+      "name": "Read image",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "fileSelector": "={{ $json.image_path }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "4535e3af-7c7a-5404-8321-cf5fa911a578",
+      "name": "Encode image",
+      "parameters": {
+        "jsCode": "// The start frame goes inline (at most 25 MB decoded); ElevenLabs keeps it only for this generation.\nconst c = $('Check input').first().json;\nconst buf = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst mime = /\\.jpe?g$/i.test(c.image_path) ? 'image/jpeg' : 'image/png';\nreturn [{ json: { body: { ...c.body, start_frame: { type: 'inline_base64', content_base64: buf.toString('base64'), mime_type: mime } } } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ElevenLabsCred01",
+          "name": "elevenlabs-api"
+        }
+      },
+      "id": "bc17841a-9bac-56dd-8aed-314332881a84",
+      "name": "Submit",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "contentType": "json",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "={{ $('Check input').first().json.url }}"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "1ddfcb70-d156-545b-801f-b7b5a88e9de7",
+      "name": "Submitted",
+      "parameters": {
+        "jsCode": "const r = $json;\nif (typeof r.id !== 'string' || !r.id) return [{ json: { ok: false, error: { retryable: true, code: 'invalid_output', message: 'ElevenLabs returned no generation ID', provider: 'elevenlabs', http_status: 200 } } }];\nreturn [{ json: { ok: true, id: r.id, status: r.status || 'pending' } }];"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ElevenLabsCred01",
+          "name": "elevenlabs-api"
+        }
+      },
+      "id": "c55f1431-bba9-530d-ba33-054596e8e60c",
+      "name": "Status",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "method": "GET",
+        "options": {
+          "timeout": 30000
+        },
+        "url": "={{ $json.url }}"
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "60138e54-89d1-596d-85b3-071fd0a1e9d4",
+      "name": "State",
+      "parameters": {
+        "jsCode": "const r = $json, kind = $('Check input').first().json.kind;\nconst err = (retryable, code, message) => ({ retryable, code, message: String(message || code).slice(0, 500), provider: 'elevenlabs', http_status: 200 });\nif (r.status === 'pending' || r.status === 'generating') return [{ json: { ok: true, state: 'running', id: r.id, error: null } }];\nif (r.status === 'completed') {\n  if (!r.content_url) return [{ json: { ok: true, state: 'failed', error: err(true, 'invalid_output', 'the generation has no file') } }];\n  return [{ json: { ok: true, state: 'done', id: r.id, content_url: r.content_url, content_mime_type: r.content_mime_type || null,\n    [kind === 'image' ? 'image_url' : 'video_url']: r.content_url, error: null } }];\n}\nif (r.status === 'failed') {\n  const why = r.failure_reason || 'model_error';\n  const code = why === 'moderated' ? 'provider_refused' : why === 'invalid_parameters' ? 'provider_error' : 'provider_failed';\n  return [{ json: { ok: true, state: 'failed', error: err(['timeout', 'model_error', 'internal_error'].includes(why), code, `${why}: ${r.error_message || 'the generation failed'}`) } }];\n}\nreturn [{ json: { ok: true, state: 'failed', error: err(true, 'invalid_output', `unknown generation status ${r.status}`) } }];"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "ee1c7e44-55ad-5a54-8302-9e6f90989402",
+      "name": "HTTP error",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nconst text = String(e.message || e.description || JSON.stringify(e));\nconst status = Number(e.httpCode || e.status || (text.match(/\\b(4\\d\\d|5\\d\\d)\\b/) || [])[1]) || null;\nconst retryable = status === null || status === 429 || status >= 500;\nconst code = status === null ? 'provider_timeout' : status === 429 ? 'provider_rate_limited' : status === 401 || status === 403 ? 'auth_failed'\n  : status === 422 && /moderat|safety|policy/i.test(text) ? 'provider_refused' : status >= 500 ? 'provider_unavailable' : 'provider_error';\nconst error = { retryable: code !== 'provider_refused' && retryable, code, message: text.slice(0, 500), provider: 'elevenlabs', http_status: status };\n// A status request that failed is not a failed generation: a passing problem is asked about again later.\nif ($('Check input').first().json.op === 'status') return [{ json: { ok: true, state: retryable ? 'running' : 'failed', error } }];\nreturn [{ json: { ok: false, error } }];"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "2c76dab0-f53f-5ac9-8c66-c7dd46b7a991",
+      "name": "Return error",
+      "parameters": {
+        "jsCode": "const j = $json;\nconst error = j.error && j.error.code ? j.error : { retryable: true, code: 'missing_input', message: 'the start image could not be read', provider: null, http_status: null };\nlet op = null;\ntry { op = $('Check input').first().json.op; } catch (e) { op = null; }\nreturn [{ json: op === 'status' ? { ok: true, state: 'failed', error } : { ok: false, error } }];"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

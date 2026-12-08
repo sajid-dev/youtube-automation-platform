@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { Actor } from "@/lib/actor";
 import { config } from "@/server/config";
 
 // The only write path (constitution XII): POST JSON to an n8n `ui-` webhook over the internal
@@ -17,6 +18,15 @@ export type WebhookName = keyof typeof WEBHOOKS;
 
 export const N8N_TIMEOUT_MS = 15_000;
 
+// Who did it (FR-1720): the signed-in account, taken from the server-side session (never from the browser),
+// goes to n8n in this header as base64 of JSON. The ui- workflows pass it to web_actor_set() in the database,
+// which stamps it on the events and approvals of that transaction.
+export const ACTOR_HEADER = "X-Ytauto-Actor";
+
+export function encodeActor(actor: Actor): string {
+  return Buffer.from(JSON.stringify(actor), "utf8").toString("base64");
+}
+
 export type N8nAnswer = { status: number; body: Record<string, unknown> };
 
 const fail = (status: number, code: string, message: string, retryable: boolean): N8nAnswer => ({
@@ -28,7 +38,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export async function callWebhook(name: WebhookName, payload: unknown, fetchImpl: typeof fetch = fetch): Promise<N8nAnswer> {
+/** `actor`: the signed-in account making the change; null only where nobody is signed in (sign-up). */
+export async function callWebhook(name: WebhookName, payload: unknown, actor: Actor | null, fetchImpl: typeof fetch = fetch): Promise<N8nAnswer> {
   const cfg = config();
   if (name === "echo" && cfg.WEB_ENABLE_TEST_ROUTES !== "1") {
     return fail(404, "not_found", "Not found.", false);
@@ -39,7 +50,8 @@ export async function callWebhook(name: WebhookName, payload: unknown, fetchImpl
   try {
     res = await fetchImpl(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json", "X-Ytauto-Key": cfg.WEB_N8N_API_KEY },
+      headers: { "Content-Type": "application/json", Accept: "application/json", "X-Ytauto-Key": cfg.WEB_N8N_API_KEY,
+        ...(actor ? { [ACTOR_HEADER]: encodeActor(actor) } : {}) },
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(N8N_TIMEOUT_MS),
       redirect: "manual",

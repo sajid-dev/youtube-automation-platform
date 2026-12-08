@@ -69,7 +69,13 @@ def test_seeded_defaults(db):
     assert db.run("SELECT value FROM settings WHERE key = 'cap_per_video_usd'") == '{"long": 10, "short": 5}'
     assert db.run("SELECT value FROM settings WHERE key = 'daily_cap_usd'") == "30"
     assert db.run("SELECT value FROM settings WHERE key = 'daily_mix'") == '{"long": 1, "short": 2}'
-    # Only the mock provider is priced; real prices are entered by the Operator.
-    assert db.run("SELECT string_agg(DISTINCT provider, ',') FROM provider_pricing") == "mock"
+    # Seeded prices: the mock provider, and the Anthropic list prices of the cheaper routes (migration
+    # 20261207000023); every other real price is entered by the Operator.
+    assert db.run("SELECT string_agg(DISTINCT provider || '/' || model, ',' ORDER BY provider || '/' || model) "
+                  "FROM provider_pricing") == "anthropic/claude-haiku-5-5,anthropic/claude-sonnet-5-5,mock/mock"
+    # Uploads and searches have quota buckets of their own (migration 20261206000019).
+    assert db.run("SELECT string_agg(method || '=' || bucket, ',' ORDER BY method) FROM provider_quotas "
+                  "WHERE method IN ('search.list', 'videos.insert')") == \
+        "search.list=youtube_search,videos.insert=youtube_upload"
     # Unconfirmed YouTube quota numbers are flagged for the onboarding runbook.
     assert db.run("SELECT bool_or(confirmed) FROM provider_quotas WHERE provider = 'youtube'") == "f"

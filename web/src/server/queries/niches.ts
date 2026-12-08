@@ -34,7 +34,8 @@ export type NameRequest = {
 
 export type NicheDetail = NicheRow & {
   content_pillars: Pillar[]; example_topics: string[]; approved_at: Date | null;
-  decision: { decision: string; reviewer: string; reason: string | null; decided_at: Date } | null;
+  decision: { decision: string; reviewer: string; decided_by: string | null; decided_by_name: string | null; reason: string | null;
+    decided_at: Date } | null;
 };
 
 export type Evidence = {
@@ -89,7 +90,8 @@ export async function listNiches(status?: string, page = 1): Promise<{ rows: Nic
 export async function nicheDetail(id: number) {
   const niche = await queryOne<NicheDetail>(
     `SELECT ${NICHE_COLUMNS}, n.content_pillars, n.example_topics, n.approved_at,
-            (SELECT jsonb_build_object('decision', a.decision, 'reviewer', a.reviewer, 'reason', a.reason,
+            (SELECT jsonb_build_object('decision', a.decision, 'reviewer', a.reviewer, 'decided_by', a.decided_by,
+                                       'decided_by_name', a.decided_by_name, 'reason', a.reason,
                                        'decided_at', a.decided_at)
                FROM approvals a WHERE a.subject_type = 'niche' AND a.niche_id = n.id AND NOT a.is_void
               ORDER BY a.decided_at DESC, a.id DESC LIMIT 1) AS decision

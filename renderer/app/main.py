@@ -1,7 +1,7 @@
 """Rendering service entry point (contracts/renderer-api.yaml).
 
 Milestone 1: /health. Milestone 2: /workdirs (folder creation under WORK_ROOT, which n8n's file node
-cannot do). Milestone 4: /probe, /image-check, /audio/concat, /captions, /thumbnail. Milestone 5: render
+cannot do). Milestone 4: /probe, /image-check, /image-fit, /audio/concat, /captions, /thumbnail. Milestone 5: render
 jobs (/jobs, one at a time, see jobs.py and render.py) and /scratch/remove. Milestone 7: /disk and
 /workdirs/remove. The service works only on
 files under WORK_ROOT, holds no credentials, and has no internet access. Errors use the contract's
@@ -140,6 +140,18 @@ class ImageCheckRequest(BaseModel):
 @app.post("/image-check")
 def image_check(req: ImageCheckRequest) -> dict:
     return probe.image_check(req.path, req.expected_width, req.expected_height)
+
+
+class ImageFitRequest(BaseModel):
+    path: str
+    width: int = Field(gt=0, le=8192)
+    height: int = Field(gt=0, le=8192)
+    output_path: str | None = None
+
+
+@app.post("/image-fit")
+def image_fit(req: ImageFitRequest) -> dict:
+    return probe.image_fit(req.path, req.width, req.height, req.output_path)
 
 
 class ConcatRequest(BaseModel):

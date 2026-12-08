@@ -101,6 +101,11 @@ export const SettingsBody = z
         "A channel budget is at most 30 USD a day on average (900 a month, 10,950 a year)."),
     }).strict(),
     z.object({
+      kind: z.literal("channel_voice"),
+      // Letters and digits only: an API key (sk_...) pasted here by mistake is refused. null removes the voice.
+      changes: z.object({ channel_id: id, voice_id: z.string().trim().regex(/^[A-Za-z0-9]{1,64}$/, "A voice ID is letters and digits only.").nullable() }).strict(),
+    }).strict(),
+    z.object({
       kind: z.literal("provider_config"),
       changes: z.object({
         id: id.optional(),

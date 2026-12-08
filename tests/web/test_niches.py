@@ -70,7 +70,8 @@ def niche_approvals(h: Harness, n: int, subject: str = "niche") -> list[dict]:
 
 
 def niche_events(h: Harness, n: int) -> list[dict]:
-    return h.q(f"""SELECT level::text, type, data - 'approval_id' - 'subject_id' - 'niche_id' - 'n8n_execution_id' AS data
+    # data.actor: only on the change made through the web application (FR-1720; tests/web/test_actor_profile.py).
+    return h.q(f"""SELECT level::text, type, data - 'approval_id' - 'subject_id' - 'niche_id' - 'n8n_execution_id' - 'actor' AS data
                      FROM events WHERE type = 'operator_action' AND (data ->> 'niche_id')::bigint = {n} ORDER BY id""")
 
 

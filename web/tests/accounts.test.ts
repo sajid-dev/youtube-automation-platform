@@ -16,6 +16,8 @@ vi.mock("@/server/queries/users", () => ({
   findWebUserForLogin: async (name: string) => [...users.values()].find((u) => u.username === name.trim().toLowerCase()) ?? null,
   listWebUsers: async () => [...users.values()],
 }));
+let operatorName: string | null = null;
+vi.mock("@/server/queries/profile", () => ({ operatorDisplayName: async () => operatorName }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (name: string) => (name === "ytauto_session" && cookieValue ? { name, value: cookieValue } : undefined) }),
 }));
@@ -26,7 +28,7 @@ const perms = await import("@/lib/permissions");
 const { resetConfigForTests } = await import("@/server/config");
 const { hashPassword } = await import("@/server/password");
 const { ActionBody } = await import("@/server/schemas");
-const { SignUpBody, UserUpdateBody } = await import("@/server/account-schemas");
+const { SignUpBody, UserUpdateBody, ProfileBody, birthDateOk } = await import("@/server/account-schemas");
 const { proxy } = await import("@/proxy");
 const actions = await import("@/app/api/actions/route");
 const decisions = await import("@/app/api/decisions/route");
@@ -34,6 +36,7 @@ const settings = await import("@/app/api/settings/route");
 const operations = await import("@/app/api/operations/route");
 const signup = await import("@/app/api/signup/route");
 const usersRoute = await import("@/app/api/users/route");
+const profileRoute = await import("@/app/api/profile/route");
 const loginRoute = await import("@/app/api/login/route");
 
 const SECRET = TEST_ENV.WEB_SESSION_SECRET;
@@ -74,6 +77,7 @@ let fetchMock: ReturnType<typeof vi.fn<typeof fetch>>;
 beforeEach(() => {
   users.clear();
   cookieValue = undefined;
+  operatorName = null;
   applyTestEnv();
   resetConfigForTests();
   auth.resetFailures();
@@ -251,5 +255,81 @@ describe("proxy", () => {
     expect(res.status).toBe(303);
     expect(res.headers.get("set-cookie")).toMatch(/ytauto_session=;.*Max-Age=0/i);
     expect((await proxy(req("/signup", "x"))).status).toBe(200);
+  });
+});
+
+// Who did it (FR-1720): the account comes from the session and travels to n8n in X-Ytauto-Actor.
+const sentActor = (call: number) => {
+  const header = (fetchMock.mock.calls[call]![1]!.headers as Record<string, string>)["X-Ytauto-Actor"];
+  return header ? JSON.parse(Buffer.from(header, "base64").toString("utf8")) : undefined;
+};
+
+describe("the actor of a change", () => {
+  it("sends the signed-in account with every write, never one named in the body", async () => {
+    addUser(9, [...perms.PERMISSIONS]);
+    await signInAs("user:9");
+    for (const w of WRITES) expect((await w.route.POST(post(w.path, w.body))).status).toBe(200);
+    for (let i = 0; i < WRITES.length; i++) {
+      expect(sentActor(i)).toEqual({ kind: "user", username: "user9", display_name: "User 9", user_id: 9 });
+    }
+    const res = await settings.POST(post("/api/settings", { kind: "settings", changes: { daily_total: 1 }, actor: { username: "someone" } }));
+    expect(res.status).toBe(400);
+  });
+
+  it("names the Operator by its profile or Settings name, else its username", async () => {
+    await signInAs("operator");
+    await operations.POST(post("/api/operations", { action: "run_daily_plan" }));
+    expect(sentActor(0)).toEqual({ kind: "operator", username: TEST_ENV.WEB_OPERATOR_USERNAME, display_name: TEST_ENV.WEB_OPERATOR_USERNAME, user_id: null });
+    operatorName = "Sam Operator";
+    await usersRoute.POST(post("/api/users", { user_id: 1, status: "active" }));
+    expect(sentActor(1)).toMatchObject({ kind: "operator", display_name: "Sam Operator" });
+    expect((await auth.viewerFor({ v: 2, sub: "operator", issuedAt: 0, refreshedAt: 0 }))?.displayName).toBe("Sam Operator");
+  });
+
+  it("sends no actor with a sign-up (nobody is signed in)", async () => {
+    fetchMock.mockImplementation(async () => new Response('{"ok":true,"user_id":13}', { status: 201 }));
+    await signup.POST(post("/api/signup", { username: "newbie", display_name: "New", password: "a long password!" }));
+    expect(sentActor(0)).toBeUndefined();
+  });
+});
+
+describe("profile", () => {
+  const full = { display_name: "Ana Núñez", first_name: "Ana", last_name: "Núñez-O'Neil", date_of_birth: "1990-02-28",
+    phone: "+44 (0)20 7946-0000", address_line1: "1 High St", address_line2: "", city: "London", region: "Greater London",
+    postal_code: "SW1A 1AA", country: "gb" };
+
+  it("validates the fields and never accepts a username", () => {
+    const ok = ProfileBody.parse(full);
+    expect(ok).toMatchObject({ country: "GB", address_line2: null, last_name: "Núñez-O'Neil" });
+    expect(ProfileBody.parse({})).toEqual(Object.fromEntries(Object.keys(full).map((k) => [k, null])));
+    for (const bad of [{ username: "other" }, { date_of_birth: "2999-01-01" }, { date_of_birth: "1990-02-30" },
+      { date_of_birth: "1899-12-31" }, { phone: "call me" }, { postal_code: "!" }, { country: "XX" }, { first_name: "Ana1" },
+      { city: "x".repeat(65) }, { address_line1: "a\u0007b" }]) {
+      expect([bad, ProfileBody.safeParse(bad).success]).toEqual([bad, false]);
+    }
+    expect(birthDateOk("2000-01-01", new Date("2026-12-07T00:00:00Z"))).toBe(true);
+    expect(birthDateOk("2026-12-08", new Date("2026-12-07T00:00:00Z"))).toBe(false);
+  });
+
+  it("sends the account from the session, for a viewer too, with the actor", async () => {
+    addUser(10);
+    await signInAs("user:10");
+    const res = await profileRoute.POST(post("/api/profile", full));
+    expect(res.status).toBe(200);
+    expect(JSON.parse(String(fetchMock.mock.calls[0]![1]!.body))).toMatchObject({ kind: "profile", account: "user:10", country: "GB",
+      display_name: "Ana Núñez" });
+    expect(String(fetchMock.mock.calls[0]![0])).toMatch(/\/webhook\/ui\/users$/);
+    expect(sentActor(0)).toMatchObject({ kind: "user", user_id: 10 });
+    expect((await profileRoute.POST(post("/api/profile", { ...full, account: "operator" }))).status).toBe(400);
+    expect((await profileRoute.POST(post("/api/profile", { ...full, display_name: "" }))).status).toBe(400);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets the Operator keep its display name empty, and refuses when signed out", async () => {
+    await signInAs("operator");
+    expect((await profileRoute.POST(post("/api/profile", { ...full, display_name: "" }))).status).toBe(200);
+    expect(JSON.parse(String(fetchMock.mock.calls[0]![1]!.body))).toMatchObject({ account: "operator", display_name: null });
+    cookieValue = undefined;
+    expect((await profileRoute.POST(post("/api/profile", full))).status).toBe(401);
   });
 });

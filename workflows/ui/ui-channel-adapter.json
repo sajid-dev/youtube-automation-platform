@@ -276,7 +276,7 @@
       ]
     }
   },
-  "description": "Makes a niche's channel workflow in n8n (FR-209, FR-210). Called by ui-review-decision for the web actions create_channel_workflow (input {mode: create, niche_id}) and force_channel_name ({mode: force, niche_id, channel_name}). channel_workflow_plan() checks the request; then, through n8n's public API with the scoped n8n-api key: creates the placeholder YouTube credential youtube-<slug> when the niche has none (a forced rename keeps the existing one, so no new sign-in), creates int-youtube-adapter--<slug> from the adapter template bound to it, and publishes it. record_channel_workflow() stores it on the niche (and, when forced, renames the niche's channel: display name, slug, workflow) and logs channel_workflow_created or channel_renamed. A replaced workflow is archived (which unpublishes it). On any failure the new workflow is archived, a new credential deleted, and channel_workflow_failed logged. Answers {http_status, body}.",
+  "description": "Makes a niche's channel workflow in n8n (FR-209, FR-210). Called by ui-review-decision for the web actions create_channel_workflow (input {mode: create, niche_id}) and force_channel_name ({mode: force, niche_id, channel_name}). channel_workflow_plan() checks the request; then, through n8n's public API with the scoped n8n-api key: creates the placeholder YouTube credential youtube-<slug> when the niche has none (a forced rename keeps the existing one, so no new sign-in), creates int-youtube-adapter--<slug> from the adapter template bound to it, and publishes it. record_channel_workflow() stores it on the niche (and, when forced, renames the niche's channel: display name, slug, workflow) and logs channel_workflow_created or channel_renamed. A replaced workflow is archived (which unpublishes it). On any failure the new workflow is archived, a new credential deleted, and channel_workflow_failed logged. Input field actor (the signed-in web account) is stamped on the events (FR-1720). Answers {http_status, body}.",
   "id": "UiChannelAdapter",
   "name": "ui-channel-adapter",
   "nodeGroups": [],
@@ -513,9 +513,9 @@
       "parameters": {
         "operation": "executeQuery",
         "options": {
-          "queryReplacement": "={{ [ JSON.stringify({ mode: $('Plan').first().json.p.mode, niche_id: $('Plan').first().json.p.niche_id, channel_name: $('Plan').first().json.p.channel_name, workflow_id: $('Create workflow').first().json.id, credential_id: $('Build workflow').first().json.credential_id, execution_id: String($execution.id) }) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify({ mode: $('Plan').first().json.p.mode, niche_id: $('Plan').first().json.p.niche_id, channel_name: $('Plan').first().json.p.channel_name, workflow_id: $('Create workflow').first().json.id, credential_id: $('Build workflow').first().json.credential_id, execution_id: String($execution.id) }), ($('Start').first().json.actor ?? '') ] }}"
         },
-        "query": "SELECT record_channel_workflow(j ->> 'mode', (j ->> 'niche_id')::bigint, j ->> 'channel_name', j ->> 'workflow_id',\n                               j ->> 'credential_id', j ->> 'execution_id') AS r\n  FROM (SELECT $1::jsonb AS j) i;"
+        "query": "-- The signed-in web account, for this transaction's events and approvals (web_actor_set, FR-1720).\nSELECT * FROM web_actor_set($2);\nSELECT record_channel_workflow(j ->> 'mode', (j ->> 'niche_id')::bigint, j ->> 'channel_name', j ->> 'workflow_id',\n                               j ->> 'credential_id', j ->> 'execution_id') AS r\n  FROM (SELECT $1::jsonb AS j) i;"
       },
       "position": [
         2160,
@@ -781,9 +781,9 @@
       "parameters": {
         "operation": "executeQuery",
         "options": {
-          "queryReplacement": "={{ [ JSON.stringify({ niche_id: $('Start').first().json.niche_id, mode: $('Start').first().json.mode, error: $('Undo').first().json.error, execution_id: String($execution.id) }) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify({ niche_id: $('Start').first().json.niche_id, mode: $('Start').first().json.mode, error: $('Undo').first().json.error, execution_id: String($execution.id) }), ($('Start').first().json.actor ?? '') ] }}"
         },
-        "query": "SELECT log_event('error', 'channel_workflow_failed', NULL, NULL, NULL,\n                 format('Channel workflow for niche %s failed: %s', j ->> 'niche_id', j #>> '{error,message}'),\n                 jsonb_build_object('source', 'web', 'niche_id', (j ->> 'niche_id')::bigint, 'mode', j ->> 'mode',\n                                    'error', j -> 'error', 'n8n_execution_id', j ->> 'execution_id')) AS event_id\n  FROM (SELECT $1::jsonb AS j) i;"
+        "query": "-- The signed-in web account, for this transaction's events and approvals (web_actor_set, FR-1720).\nSELECT * FROM web_actor_set($2);\nSELECT log_event('error', 'channel_workflow_failed', NULL, NULL, NULL,\n                 format('Channel workflow for niche %s failed: %s', j ->> 'niche_id', j #>> '{error,message}'),\n                 jsonb_build_object('source', 'web', 'niche_id', (j ->> 'niche_id')::bigint, 'mode', j ->> 'mode',\n                                    'error', j -> 'error', 'n8n_execution_id', j ->> 'execution_id')) AS event_id\n  FROM (SELECT $1::jsonb AS j) i;"
       },
       "position": [
         1680,

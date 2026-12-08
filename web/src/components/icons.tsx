@@ -23,6 +23,7 @@ const PATHS: Record<string, ReactNode> = {
   upload: <><path d="M12 15V4M7 9l5-5 5 5M5 20h14" /></>,
   chevron: <><path d="m6 9 6 6 6-6" /></>,
   user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
+  profile: <><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2.5" /><path d="M5.5 17a3.5 3.5 0 0 1 7 0M15 10h4M15 14h3" /></>,
   logout: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></>,
   play: <><path d="m8 5 11 7-11 7z" fill="currentColor" /></>,
   lock: <><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>,

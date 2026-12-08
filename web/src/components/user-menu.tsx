@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { Icon } from "@/components/icons";
 import { SignOut } from "@/components/sign-out";
 import { roleLabel, type Viewer } from "@/lib/permissions";
@@ -10,7 +12,7 @@ export function UserMenu({ viewer }: { viewer: Viewer }) {
         <Icon name="user" size={16} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col leading-tight">
-        <span className="truncate text-sm font-medium" title={viewer.username}>{viewer.displayName}</span>
+        <Link href="/profile" className="truncate text-sm font-medium text-foreground no-underline hover:underline" title={`${viewer.username}: your profile`}>{viewer.displayName}</Link>
         <span className="truncate text-xs text-muted-foreground">{roleLabel(viewer)}</span>
       </span>
       <SignOut compact />

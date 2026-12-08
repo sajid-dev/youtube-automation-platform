@@ -11,6 +11,7 @@ vi.mock("@/server/queries/users", () => ({
   findWebUserForLogin: async () => null,
   listWebUsers: async () => [],
 }));
+vi.mock("@/server/queries/profile", () => ({ operatorDisplayName: async () => null }));
 
 const { safeNextPath } = await import("@/lib/redirect");
 const { isSameOrigin } = await import("@/server/http");

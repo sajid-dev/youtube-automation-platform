@@ -220,3 +220,80 @@ def test_tts_over_budget_is_refused_and_writes_nothing(h):
     assert_error(out, "budget_exceeded_day", retryable=False)
     assert h.read_work_file(path) is None
     assert h.val(f"SELECT count(*) FROM cost_entries WHERE channel_id = {c} AND status IN ('reserved', 'settled')") == 0
+
+
+# ---- ElevenLabs images and clips (test-elevenlabs-mock stands in for the API) ----------------------
+EL_BASE = "http://localhost:5678/webhook/test-elevenlabs"
+
+
+def el_config(h, c: int, capability: str, model: str, params: dict, price: float, unit: str) -> None:
+    """An ElevenLabs configuration for one channel, pointed at the test stack's stand-in API, with a price."""
+    h.exec(f"""INSERT INTO provider_configs (capability, route, channel_id, provider, model, params, is_active)
+               VALUES ('{capability}', 'default', {c}, 'elevenlabs', '{model}', '{json.dumps({"base_url": EL_BASE, **params})}', true);
+               INSERT INTO provider_pricing (provider, model, unit, usd_per_unit, effective_from)
+               VALUES ('elevenlabs', '{model}', '{unit}', {price}, '2026-01-01') ON CONFLICT DO NOTHING;""")
+
+
+def statuses(h, c: int) -> list[str]:
+    return [r["s"] for r in h.q(f"SELECT status::text AS s FROM cost_entries WHERE channel_id = {c} ORDER BY id")]
+
+
+def test_elevenlabs_image_is_fitted_to_the_scene_size_and_settled(h):
+    c = h.active_channel()["id"]
+    el_config(h, c, "image", "gemini-3-pro-image", {"poll_seconds": 2}, 0.04, "image")
+    path = work("images/scene-01.png")
+    out = h.one(IMAGE, {"channel_id": c, "prompt": "A loaf of bread in an oven", "negative_prompt": "text",
+                        "aspect_ratio": "16:9", "width": 1920, "height": 1080, "output_path": path})
+    assert out["ok"] is True and (out["provider"], out["model"]) == ("elevenlabs", "gemini-3-pro-image"), out
+    # The stand-in returns a 1376x768 JPEG, as an aspect-ratio provider does; the scene gets a 1920x1080 PNG.
+    assert (out["result"]["width"], out["result"]["height"]) == (1920, 1080), out
+    check = h.one(RENDERER, {"operation": "image_check", "path": path, "expected_width": 1920, "expected_height": 1080})
+    assert check["result"] == {"ok": True, "issues": []}, check
+    assert entry(h, out) == {"capability": "image", "provider": "elevenlabs", "status": "settled", "actual": 0.04}
+
+
+def test_elevenlabs_image_refused_or_never_ready_releases_the_reservation(h):
+    c = h.active_channel()["id"]
+    el_config(h, c, "image", "gemini-3.1-flash-image", {"poll_seconds": 2, "timeout_ms": 4000}, 0.04, "image")
+    base = {"channel_id": c, "aspect_ratio": "9:16", "width": 1080, "height": 1920}
+    assert_error(h.one(IMAGE, {**base, "prompt": "bread el:moderated", "output_path": work("m.png")}), "provider_refused", retryable=False)
+    assert_error(h.one(IMAGE, {**base, "prompt": "bread el:pending", "output_path": work("p.png")}), "provider_timeout", retryable=True)
+    assert_error(h.one(IMAGE, {**base, "prompt": "bread el:error500", "output_path": work("e.png")}), "provider_unavailable", retryable=True)
+    assert statuses(h, c) == ["released", "released", "released"]
+
+
+def el_clip(h, c: int, prompt: str = "slow zoom", duration_s: int = 5) -> dict:
+    img = work("images/scene-01.png")
+    assert h.one(IMAGE, {"channel_id": c, "prompt": "x", "aspect_ratio": "9:16", "width": 1080, "height": 1920,
+                         "output_path": img})["ok"] is True  # the default image provider (mock) for this channel
+    return h.one(CLIP, {"operation": "submit", "channel_id": c, "image_path": img, "prompt": prompt,
+                        "duration_s": duration_s, "aspect_ratio": "9:16"})
+
+
+def test_elevenlabs_clip_orders_the_next_model_length_and_settles_it(h):
+    c = h.active_channel()["id"]
+    el_config(h, c, "video_clip", "veo-3.1-fast-generate-001", {"durations": [4, 6, 8], "poll_after_seconds": 30}, 0.1, "video_second")
+    sub = el_clip(h, c)  # the stand-in refuses anything but 4/6/8 s, generate_audio false and an inline start frame
+    assert sub["ok"] is True and sub["usage"] == {"video_second": 6} and sub["result"]["poll_after_seconds"] == 30, sub
+    assert json.loads(sub["result"]["job_id"])["p"] == "elevenlabs" and entry(h, sub)["status"] == "reserved"
+    path = work("video_clips/scene-01.mp4")
+    out = h.one(CLIP, {"operation": "poll", "job_id": sub["result"]["job_id"], "output_path": path})
+    assert out["ok"] is True and out["result"]["status"] == "done" and out["result"]["path"] == path, out
+    assert (out["result"]["width"], out["result"]["height"]) == (1080, 1920)
+    assert entry(h, out) == {"capability": "video_clip", "provider": "elevenlabs", "status": "settled", "actual": 0.6}
+
+
+def test_elevenlabs_clip_running_moderated_and_refused_requests(h):
+    c = h.active_channel()["id"]
+    el_config(h, c, "video_clip", "veo-3.1-generate-001", {}, 0.1, "video_second")
+    pending = el_clip(h, c, "slow zoom el:pending")
+    out = h.one(CLIP, {"operation": "poll", "job_id": pending["result"]["job_id"], "output_path": work("p.mp4")})
+    assert out["ok"] is True and out["result"]["status"] == "running" and entry(h, out)["status"] == "reserved", out
+    moderated = el_clip(h, c, "slow zoom el:moderated")
+    bad = h.one(CLIP, {"operation": "poll", "job_id": moderated["result"]["job_id"], "output_path": work("m.mp4")})
+    assert bad["ok"] is True and bad["result"]["status"] == "failed" and bad["result"]["error"]["code"] == "provider_refused", bad
+    assert entry(h, bad)["status"] == "released"
+    # With sound turned on in the params the stand-in answers 422, as the API does for a bad request.
+    h.exec(f"UPDATE provider_configs SET params = params || '{{\"request\": {{\"generate_audio\": true}}}}' WHERE channel_id = {c} AND provider = 'elevenlabs';")
+    assert_error(el_clip(h, c, duration_s=10), "provider_error", retryable=False)
+    assert statuses(h, c)[-1] == "released"

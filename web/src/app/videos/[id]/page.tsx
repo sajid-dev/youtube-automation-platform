@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionButton } from "@/components/action-button";
+import { ActorName } from "@/components/actor-name";
 import { ExecutionLink } from "@/components/execution-link";
 import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
+import { deciderLabel } from "@/lib/actor";
 import { formatDateTime, formatDuration, formatUsd, intParam, label } from "@/lib/format";
 import { RECOVERABLE_STATUSES, videoHistory } from "@/server/queries/history";
 import { executionLink, stageWorkflows } from "@/server/queries/status";
@@ -86,11 +88,11 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
       <Section title="Approvals">
       {approvals.length === 0 ? <Empty>No decision yet.</Empty> : (
         <Table data-testid="approvals">
-            <thead><tr><th>Decided</th><th>Decision</th><th>Reviewer</th><th>Publish at</th><th>Synthetic media</th><th>Reason</th><th>State</th></tr></thead>
+            <thead><tr><th>Decided</th><th>Decision</th><th>Decided by</th><th>Publish at</th><th>Synthetic media</th><th>Reason</th><th>State</th></tr></thead>
             <tbody>
               {approvals.map((a) => (
                 <tr key={a.id} className={a.is_void ? "void" : undefined} data-approval-id={a.id}>
-                  <td className="whitespace-nowrap">{formatDateTime(a.decided_at)}</td><td>{label(a.decision)}</td><td>{a.reviewer ?? "—"}</td>
+                  <td className="whitespace-nowrap">{formatDateTime(a.decided_at)}</td><td>{label(a.decision)}</td><td data-decided-by={a.decided_by ?? undefined}>{deciderLabel(a)}</td>
                   <td>{formatDateTime(a.publish_at)}</td><td>{a.contains_synthetic_media === null ? "—" : a.contains_synthetic_media ? "yes" : "no"}</td>
                   <td>{a.reason ?? ""}</td><td>{a.is_void ? "void (content changed)" : "valid"}</td>
                 </tr>
@@ -118,12 +120,12 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
       <Section title="Events">
       {events.length === 0 ? <Empty>No events.</Empty> : (
         <Table data-testid="events">
-            <thead><tr><th>Time</th><th>Level</th><th>Type</th><th>Stage</th><th>Message</th><th>n8n execution</th></tr></thead>
+            <thead><tr><th>Time</th><th>Level</th><th>Type</th><th>Stage</th><th>By</th><th>Message</th><th>n8n execution</th></tr></thead>
             <tbody>
               {events.map((e) => (
                 <tr key={e.id} data-event-id={e.id}>
                   <td className="whitespace-nowrap">{formatDateTime(e.occurred_at)}</td><td><StatusBadge value={e.level} /></td>
-                  <td>{e.type}</td><td>{label(e.stage)}</td><td>{e.message ?? ""}</td>
+                  <td>{e.type}</td><td>{label(e.stage)}</td><td><ActorName actor={e.actor} /></td><td>{e.message ?? ""}</td>
                   <td><ExecutionLink id={e.n8n_execution_id} href={e.stage ? executionLink(workflows, e.stage, e.n8n_execution_id) : null} /></td>
                 </tr>
               ))}

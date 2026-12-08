@@ -5,6 +5,7 @@ from the repository root, then lint: `.venv/bin/python scripts/check_workflows.p
 The JSON files under workflows/ stay the source of truth that is imported into n8n.
 """
 import json
+import re
 import sys
 import uuid
 from pathlib import Path
@@ -29,6 +30,31 @@ return $input.all().map(i => {
   const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';
   return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };
 });"""
+
+# Who did it (FR-1720): the web application sends the signed-in account in this header (base64 of JSON, taken
+# from its server-side session). A ui- workflow's database statement starts with web_actor_set(<header>), which
+# keeps the account for that transaction: the database then stamps it on new events and approvals.
+ACTOR_HEADER = "x-ytauto-actor"
+ACTOR_SQL = "SELECT * FROM web_actor_set(${n});"
+
+
+def actor_from(webhook_node):
+    """n8n expression: the actor header of the request received by `webhook_node` ('' when absent)."""
+    return f"($('{webhook_node}').first().json.headers['{ACTOR_HEADER}'] ?? '')"
+
+
+def with_actor(query, replacement, actor_expr):
+    """Prefix `query` with web_actor_set($n) and append `actor_expr` to the queryReplacement array expression.
+    Both statements run in one transaction (n8n's Postgres node sends them as one multi-statement query); the
+    first returns no rows, so the node's output is unchanged. Applying it twice changes nothing."""
+    if "web_actor_set(" in query:
+        return query, replacement
+    n = max([int(m) for m in re.findall(r"\$(\d+)", query)] or [0]) + 1
+    rep = replacement.rstrip()
+    assert rep.startswith("={{ [") and rep.endswith("] }}"), replacement
+    rep = rep[:-len("] }}")].rstrip() + f", {actor_expr} ] }}}}"
+    head = "-- The signed-in web account, for this transaction's events and approvals (web_actor_set, FR-1720).\n"
+    return head + ACTOR_SQL.format(n=n) + "\n" + query.strip("\n"), rep
 
 
 class Wf:
@@ -73,7 +99,10 @@ class Wf:
                 "options": {"caseSensitive": True, "leftValue": "", "typeValidation": "loose", "version": 2}},
             "looseTypeValidation": True, "options": {}})
 
-    def pg(self, name, query, replacement="={{ [ JSON.stringify($json) ] }}", errors=True, **extra):
+    def pg(self, name, query, replacement="={{ [ JSON.stringify($json) ] }}", errors=True, actor=None, **extra):
+        """actor: an n8n expression giving the X-Ytauto-Actor header (see with_actor)."""
+        if actor:
+            query, replacement = with_actor(query, replacement, actor)
         if errors:
             extra.setdefault("onError", "continueErrorOutput")
         return self.add(name, "n8n-nodes-base.postgres", 2.6,

@@ -77,7 +77,9 @@ def test_viewer_pages_show_no_write_buttons(viewer, client):
     c, _ = viewer
     ops = c.get("/operations").text
     assert "Pause production" not in ops and "Back up now" not in ops
-    assert "Run niche discovery" not in c.get("/niches").text
+    # The label stays in the page data (props of a button that hides itself); no button is drawn.
+    assert ">Run niche discovery</button>" not in c.get("/niches").text
+    assert ">Run niche discovery</button>" in client.get("/niches").text
     assert "Pause production" in client.get("/operations").text or "Resume production" in client.get("/operations").text
 
 

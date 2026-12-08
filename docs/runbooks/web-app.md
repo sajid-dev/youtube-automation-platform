@@ -101,6 +101,38 @@ container so the new hash applies at once.
   Restarting `web` clears it.
 - Failed sign-ins are logged as `login_failed` (never with the password): `docker compose logs web`.
 
+## Who did it
+
+Every change made in the web application records the signed-in account: approvals and rejections,
+settings and provider changes, channel actions, operations, account management and profile changes.
+
+- The account comes from the server-side session, never from anything the browser sends. The web
+  application passes it to the n8n `ui-` webhooks (header `X-Ytauto-Actor`); the database stores it
+  on the events (`events.data.actor`) and approvals (`approvals.decided_by`, `decided_by_name`).
+- It is shown as "Name (username)": the **By** column on Events, the video page and Operations
+  ("Recent operator actions"), and **Decided by** on approvals and the niche decision. **Events** can
+  be filtered by person.
+- The Operator shows under its **Profile** display name, else its first and last name, else the
+  reviewer name from Settings (`operator_name`), else its username. A name is recorded as it was at
+  the time; renaming does not rewrite older entries.
+- A dash means the entry did not come from a person in the web application: n8n's own work
+  (schedules, pipeline stages, and runs a button started, apart from the entry for the click itself),
+  n8n forms such as channel registration, or changes made before this was added.
+- After upgrading, run `scripts/stack.sh setup`: it applies the migration and imports the updated
+  workflows. Until the workflows are imported, changes are saved without a name.
+
+## Profile
+
+**Profile** `/profile` (every account, viewers included; also by clicking your name in the sidebar):
+display name, first and last name, date of birth, phone, street address (two lines), city, state or
+region, postal code and country. All are optional except an account's display name. The username is
+shown but cannot be changed.
+
+- Each account sees and changes only its own profile; no page shows another person's details.
+  They are stored in `web_profiles` and so are part of the database backups.
+- The Operator has a profile too (its sign-in stays in `.env`).
+- Saving logs `web_profile_changed` with the names of the changed fields, never their values.
+
 ## Pages
 
 | Page | Shows |
@@ -119,7 +151,8 @@ container so the new hash applies at once.
 | Operations `/operations` | health of the database, n8n, the renderer and the backups; whether production is paused or stopped for low disk space; leases; **Pause/Resume production**, **Run today's plan**, **Check all channels**, **Run housekeeping**, **Back up now**; recent operator actions |
 | Trends `/trends` | 7, 30 or 90 days, 1 year or 3 years, or a From/To date and time range (per hour up to 3 days, per day up to 92 days, per week up to a year, per month beyond): spend by provider or channel, videos reaching review and failing per day, spend per channel, approval rate; each chart has a table view and a readout on hover or keyboard focus |
 | Model usage `/usage` | every run that used a paid model (niche discovery, channel names, a video's production) over 7 days up to 3 years or a From/To date and time range, 50 runs per numbered page, with calls, input and output tokens, other units and cost, and sums per model; open a run (`/usage/<run>`) for each call's step, model, tokens and cost |
-| Events `/events` | the event log, searchable and filtered by type, level, channel and period (last 7 days up to 3 years, or From/To date and time), 50 per numbered page |
+| Profile `/profile` | your own details (see **Profile** above); **Save profile** |
+| Events `/events` | the event log with who made each change, searchable and filtered by type, level, person, channel and period (last 7 days up to 3 years, or From/To date and time), 50 per numbered page |
 | Settings `/settings` and `/settings/providers` | schedule, caps, thresholds, timezone, operator name, notification address, channel allocations; provider configurations and fallbacks, prices (new rows only), quotas. Refusals and warnings are shown beside the row. No field takes a key or token |
 | Review a video `/review/videos/<id>` | preview with captions, thumbnails, title, description, tags, quality report, cost against the cap, Drive links, and the decision: publish now, publish at a time (in the `timezone` setting), keep private, or reject with a reason; the synthetic-content box is on by default. If the video or metadata changed since the page was opened, the decision is refused and the page reloads |
 
@@ -148,7 +181,9 @@ web application.
 | Sign-in answers "Too many failed sign-ins" | Throttle | Wait 15 minutes or `docker compose restart web` |
 | A button is missing, or answers "Your account has view-only access to this" | The account lacks that task's permission | The Operator ticks it on **Users** |
 | Sign-in answers "This account is disabled" | The Operator disabled it | The Operator clicks **Enable account** on **Users** |
-| Sign-up answers "The n8n workflow for this action is not active" | `ui-users` not imported or published | `scripts/import-workflows.sh` |
+| Sign-up or **Save profile** answers "The n8n workflow for this action is not active" | `ui-users` not imported or published | `scripts/import-workflows.sh` |
+| New changes show a dash under **By** | The `ui-` workflows predate the upgrade | `scripts/stack.sh setup` (or `scripts/import-workflows.sh`) |
+| Every button answers "database did not complete" after an upgrade; n8n shows `function web_actor_set(text) does not exist` | Workflows imported but the migration not applied | `scripts/stack.sh setup` |
 
 ## Checks
 
@@ -159,7 +194,7 @@ web application.
 
 ## Layout and themes
 
-The sidebar groups the pages (Production, Content, Insights, System). The theme button cycles
+The sidebar groups the pages (Production, Content, Insights, System, Account). The theme button cycles
 system, light and dark; the choice is kept in this browser only. Overview, Monitor and Operations
 refresh every 20 seconds while the tab is visible; **Pause** stops that. Animations follow the
 system's reduced-motion setting.

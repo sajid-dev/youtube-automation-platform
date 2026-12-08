@@ -1,5 +1,6 @@
 import "server-only";
 
+import { parseActor, type Actor } from "@/lib/actor";
 import { config } from "@/server/config";
 import { query, queryOne } from "@/server/db";
 
@@ -22,7 +23,7 @@ export type OpsState = {
   last_backup_at: Date | null; last_backup_failed_at: Date | null; expired_leases: number; held_leases: number;
   stopped_videos: number; awaiting_review: number; now: Date;
 };
-export type OperatorAction = { id: number; occurred_at: Date; message: string; action: string | null };
+export type OperatorAction = { id: number; occurred_at: Date; message: string; action: string | null; actor: Actor | null };
 
 export async function operations() {
   const cfg = config();
@@ -38,9 +39,10 @@ export async function operations() {
               (SELECT count(*) FROM videos WHERE status IN ('failed', 'quality_failed', 'budget_blocked')) AS stopped_videos,
               (SELECT count(*) FROM videos WHERE status = 'ready_for_review') AS awaiting_review,
               now() AS now`).catch(() => null),
-    query<OperatorAction>(
-      `SELECT id, occurred_at, message, data ->> 'action' AS action FROM events
-        WHERE type = 'operator_action' ORDER BY occurred_at DESC, id DESC LIMIT 10`).catch(() => []),
+    query<Omit<OperatorAction, "actor"> & { actor: unknown }>(
+      `SELECT id, occurred_at, message, data ->> 'action' AS action, data -> 'actor' AS actor FROM events
+        WHERE type = 'operator_action' ORDER BY occurred_at DESC, id DESC LIMIT 10`)
+      .then((rows) => rows.map((r) => ({ ...r, actor: parseActor(r.actor) }))).catch(() => []),
     probe("n8n", `${cfg.N8N_INTERNAL_URL.replace(/\/$/, "")}/healthz/readiness`),
     probe("Renderer", cfg.RENDERER_HEALTH_URL),
   ]);
