@@ -1,24 +1,13 @@
 <!--
 Sync Impact Report
-- Version change: 1.1.0 → 1.2.0 (MINOR)
-- Reason: the Operator approved an admin dashboard in the web application on 2026-12-06
-  (PROJECT_REQUIREMENTS.md "Operator Admin Dashboard — Approved Update"). Guidance in XII is
-  materially expanded and the out-of-scope list is narrowed. Nothing is removed or redefined
-  incompatibly; every deployment compliant with 1.1.0 stays compliant.
+- Version change: 1.2.0 → 1.3.0 (MINOR)
+- Reason: the Operator removed the maximums of the cost caps on 2026-12-08; they set them in the web
+  application, and one left empty is $100. Every deployment compliant with 1.2.0 stays compliant.
 - Modified principles:
-  - XII. Local Web Application (Interface Only): adds the Operator admin dashboard (operations
-    controls, charts over at most 90 days, admin layout, bulk retry/abandon of at most 50 stopped
-    videos) and read-only health probes of n8n and the renderer; write path, read-only role, single
-    sign-in and secret rules unchanged; approvals stay one subject per request (stronger wording)
-- Added sections: none
-- Modified sections: Scope, Stack & Production Constraints (out of scope narrowed)
-- Removed sections: none
-- NON-NEGOTIABLE principles III, IV, V, VII: unchanged
-- Dependent artifacts (not changed by this command):
-  ⚠ PROJECT_REQUIREMENTS.md: record the approved update; "extensive administration dashboards"
-  ⚠ specs/001-youtube-automation-pipeline/spec.md, plan.md, tasks.md, contracts/web-app.md:
-    dashboard requirements, Constitution Check, tasks
-  ✅ .specify/templates/*: read the constitution at run time; no change needed
+  - VII. Budget & Cost Enforcement: no cost cap has an approved maximum; pre-flight checks, the ledger and the
+    rule that channel allocations stay within the daily cap are unchanged
+- Migrations: db/migrations/20261208000031_daily_cap_no_maximum.sql, 20261208000032_caps_from_settings.sql
+- Dependent artifacts: spec.md FR-1402, data-model.md, contracts/review-webhooks.md updated
 - Deferred TODOs: none
 -->
 # AI-Powered YouTube Automation Platform Constitution
@@ -161,8 +150,8 @@ Rationale: one implementation per integration means one place to fix, test, and 
 ### VII. Budget & Cost Enforcement (NON-NEGOTIABLE)
 
 - Provider pricing MUST be stored in configuration (PostgreSQL), never hardcoded.
-- The per-video cap (approved range $5–$10) and the global daily cap (approved range $15–$30)
-  MUST be configuration values. The sum of channel allocations MUST NOT exceed the global daily
+- The per-video cap and the global daily cap MUST be configuration values the Operator sets in
+  the web application. No cap has a maximum in code; a cap that is not set is $100. The sum of channel allocations MUST NOT exceed the global daily
   cap; the configuration write is rejected otherwise.
 - Every paid operation MUST run a pre-flight check: `spent_today + reserved + estimate` ≤ daily cap
   and `video_spent + estimate` ≤ per-video cap. If either fails, the operation MUST NOT run.
@@ -352,4 +341,4 @@ change only by amendment. The operator SHOULD review this constitution against t
 at least once per quarter and after any incident involving cost overrun, wrong-channel upload,
 unapproved publication, or credential exposure.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-06
+**Version**: 1.3.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-08

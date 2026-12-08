@@ -28,7 +28,7 @@ def test_pages_show_configuration_and_no_secret(client, stack):
 
 def test_cap_above_the_maximum_is_refused_and_the_old_value_stays(h, client):
     before = h.val("SELECT value FROM settings WHERE key = 'daily_cap_usd'")
-    r = client.post("/api/settings", {"kind": "settings", "changes": {"daily_cap_usd": 31}})
+    r = client.post("/api/settings", {"kind": "settings", "changes": {"daily_cap_usd": 0}})
     assert r.status == 422 and r.json()["code"] == "settings_invalid" and "30" in r.json()["message"], r.text
     assert h.val("SELECT value FROM settings WHERE key = 'daily_cap_usd'") == before
 

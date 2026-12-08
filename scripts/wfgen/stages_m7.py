@@ -12,8 +12,8 @@ w = Wf("UiSettings000001", "ui-settings",
        "Configuration changes from the web application (FR-304, FR-1402, FR-1406, FR-1707; T095; contracts/review-webhooks.md). "
        "Webhook POST /webhook/ui/settings with Header Auth credential web-api-auth; JSON {kind: settings | channel_allocation "
        "| channel_voice | provider_config | provider_pricing | provider_quota, changes}. apply_settings() applies all changes of one request in "
-       "one transaction or none (the signed-in web account from X-Ytauto-Actor is stamped on its events, FR-1720): caps above 10 USD per video or 30 USD per day and allocations over the daily cap are refused "
-       "(422 settings_invalid), low caps are accepted with warnings, no field accepts a key or token, and settings_changed "
+       "one transaction or none (the signed-in web account from X-Ytauto-Actor is stamped on its events, FR-1720): a cost cap not above 0 and allocations over the daily cap are refused "
+       "(422 settings_invalid), an empty cap is 100, no field accepts a key or token, and settings_changed "
        "records old and new values. 200 {ok, warnings}.")
 w.add("Settings", "n8n-nodes-base.webhook", 2,
       {"authentication": "headerAuth", "httpMethod": "POST", "options": {}, "path": "ui/settings", "responseMode": "responseNode"},

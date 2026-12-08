@@ -304,7 +304,7 @@ DESC = ("Stage review_request (FR-1202; T086). Stage contract in/out. Sends the 
 w = Wf("StageReviewReq01", "stage-review-request", DESC)
 head(w, "review_request")
 w.pg("Load", load_sql(f"""c.display_name, coalesce(v.title, t.title) AS title, v.spent_usd, v.drive_folder_id,
-       (setting('cap_per_video_usd') ->> v.format::text)::numeric AS cap_usd, setting('web_base_url') #>> '{{}}' AS web_base_url,
+       cap_usd('cap_per_video_usd', v.format::text) AS cap_usd, setting('web_base_url') #>> '{{}}' AS web_base_url,
        {last_out('validate')} AS quality,
        (SELECT coalesce(jsonb_object_agg(relative_path, drive_file_id), '{{}}') FROM assets
          WHERE video_id = v.id AND stored_at IS NOT NULL

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { type ChoiceRow, choiceChange, choiceLabel, choiceOptions } from "@/lib/provider-choice";
+import { type ChoiceRow, choiceChange, choiceLabel, choiceOptions, choiceStart } from "@/lib/provider-choice";
 
 const row = (id: number, provider: string, model: string, extra: Partial<ChoiceRow> = {}): ChoiceRow => ({
   id, capability: "image", route: "default", channel_id: null, provider, model, params: {}, is_active: false, fallback_for: null, ...extra,
@@ -19,9 +19,19 @@ describe("provider choice", () => {
   ];
 
   it("offers the default configurations for all channels, without mocks, overrides, fallbacks or other routes", () => {
-    expect(choiceOptions(rows, "image").map((r) => r.id)).toEqual([2, 3, 1]);
+    expect(choiceOptions(rows, "image").map((r) => r.id)).toEqual([2, 3]);
     expect(choiceOptions(rows, "video_clip").map((r) => r.id)).toEqual([8]);
     expect(choiceOptions(rows, "tts")).toEqual([]);
+  });
+
+  it("keeps a placeholder only while its provider has no model, and starts on the provider in use", () => {
+    expect(choiceOptions([unset], "image").map((r) => r.id)).toEqual([1]);
+    const clipUnset = row(9, "elevenlabs", "set-at-setup", { capability: "video_clip", is_active: true });
+    const options = choiceOptions([clipUnset, veo], "video_clip");
+    expect(options.map((r) => r.id)).toEqual([8]);
+    expect(choiceStart(options, clipUnset)).toBe(8);
+    expect(choiceStart(choiceOptions(rows, "image"), nanoEl)).toBe(2);
+    expect(choiceStart([], undefined)).toBeUndefined();
   });
 
   it("names provider and model, with the better-known model name", () => {

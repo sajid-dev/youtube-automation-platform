@@ -49,7 +49,7 @@ export async function videoReview(videoId: number) {
   const video = await queryOne<ReviewHeader>(
     `SELECT v.id, c.display_name AS channel_name, c.slug AS channel_slug, c.language, v.format::text AS format,
             v.status::text AS status, coalesce(v.title, t.title) AS title, v.spent_usd,
-            (setting('cap_per_video_usd') ->> v.format::text)::numeric AS cap_usd, v.drive_folder_id,
+            cap_usd('cap_per_video_usd', v.format::text) AS cap_usd, v.drive_folder_id,
             video_work_dir(v.id) AS dir, setting('timezone') #>> '{}' AS timezone
        FROM videos v JOIN channels c ON c.id = v.channel_id LEFT JOIN topics t ON t.id = v.topic_id
       WHERE v.id = $1`, [videoId]);

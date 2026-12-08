@@ -10,17 +10,19 @@ import { cn } from "@/lib/utils";
 
 export type SettingsField = {
   name: string; label: string; type: "text" | "number" | "json" | "bool" | "select"; options?: string[];
-  optional?: boolean;
+  optional?: boolean; placeholder?: string;
 };
 
 // One change through POST /api/settings (forwarded to n8n ui-settings). n8n validates against the
 // database and answers with the refusal or warnings, shown as they come. No field takes a key or token.
 // layout "inline" keeps the fields and the button on one wrapping line (a settings row); "grid" lays several
 // fields out in columns, a JSON field on a line of its own, with the button below (a provider configuration).
-export function SettingsForm({ kind, fields, initial = {}, fixed = {}, submitLabel = "Save", testId, layout = "inline" }: {
+export function SettingsForm({ kind, fields, initial = {}, fixed = {}, submitLabel = "Save", testId, layout = "inline", nest }: {
   kind: "settings" | "channel_allocation" | "channel_voice" | "provider_config" | "provider_pricing" | "provider_quota";
   fields: SettingsField[]; initial?: Record<string, unknown>; fixed?: Record<string, unknown>; submitLabel?: string;
   testId: string; layout?: "inline" | "grid";
+  /** The fields are the parts of one value of this name; empty parts are left out, all empty sends null. */
+  nest?: string;
 }) {
   const router = useRouter();
   const asText = (f: SettingsField) => {
@@ -56,7 +58,9 @@ export function SettingsForm({ kind, fields, initial = {}, fixed = {}, submitLab
         out[f.name] = raw;
       }
     }
-    return out;
+    if (!nest) return out;
+    const parts = Object.fromEntries(fields.map((x) => [x.name, out[x.name]] as const).filter(([, v]) => v !== null));
+    return { ...fixed, [nest]: Object.keys(parts).length ? parts : null };
   }
 
   async function save() {
@@ -96,7 +100,7 @@ export function SettingsForm({ kind, fields, initial = {}, fixed = {}, submitLab
     </NativeSelect>
   ) : (
     <Input className={cn(!grid && "h-8", f.type === "json" && "font-mono text-xs md:text-xs")} inputMode={f.type === "number" ? "decimal" : undefined}
-      readOnly={!allowed} value={values[f.name]} autoComplete="off" onChange={(e) => set(f.name, e.target.value)} />
+      readOnly={!allowed} value={values[f.name]} placeholder={f.placeholder} autoComplete="off" onChange={(e) => set(f.name, e.target.value)} />
   );
   const button = allowed ? <Button size="sm" onClick={save} disabled={busy}>{busy ? "Saving…" : submitLabel}</Button> : null;
   const status = message ? <span role="status" className={cn("self-center text-sm", message.ok ? "text-success" : "text-destructive")}>{message.text}</span> : null;

@@ -11,6 +11,7 @@ import { Check } from "@/components/ui/input";
 import { Table } from "@/components/ui/table";
 import { useCan } from "@/components/viewer";
 import { formatUsd, label } from "@/lib/format";
+import { isMoving, PRODUCTION_STAGES, productionDone, progressSteps } from "@/lib/progress";
 
 export type VideoRow = {
   id: number; production_date: string; slot_number: number; channel_slug: string; format: string; title: string | null;
@@ -20,6 +21,20 @@ type Result = { video_id: number; ok: boolean; status?: string | null; message?:
 
 const STOPPED = new Set(["failed", "quality_failed", "budget_blocked"]);
 const MAX = 50;
+
+/** The stage, with a small bar of the production steps done while the video is still moving. */
+function StageCell({ video }: { video: VideoRow }) {
+  if (!isMoving(video.status) || !video.current_stage) return <>{label(video.current_stage)}</>;
+  const done = productionDone(progressSteps(video, []));
+  return (
+    <span className="flex min-w-28 flex-col gap-1">
+      <span className="whitespace-nowrap">{label(video.current_stage)} <span className="text-xs text-muted-foreground tabular-nums">{done}/{PRODUCTION_STAGES.length}</span></span>
+      <span className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+        <span className="block h-full rounded-full bg-success" style={{ width: `${(done / PRODUCTION_STAGES.length) * 100}%` }} />
+      </span>
+    </span>
+  );
+}
 
 // Video list with bulk retry / abandon of stopped videos (FR-1715). Approvals are never bulk: only
 // stopped videos can be selected, and each is handled by n8n exactly like the single action.
@@ -71,7 +86,7 @@ export function VideoTable({ videos }: { videos: VideoRow[] }) {
                 <td className="text-muted-foreground">{v.id}</td><td className="whitespace-nowrap">{v.production_date}</td><td>{v.slot_number}</td>
                 <td>{v.channel_slug}</td><td>{v.format}</td>
                 <td><Link href={`/videos/${v.id}`}>{v.title ?? `Video ${v.id}`}</Link></td>
-                <td><StatusBadge value={v.status} /></td><td>{label(v.current_stage)}</td><td className="num">{formatUsd(v.spent_usd)}</td>
+                <td><StatusBadge value={v.status} /></td><td><StageCell video={v} /></td><td className="num">{formatUsd(v.spent_usd)}</td>
               </tr>
             ))}
           </tbody>

@@ -32,8 +32,8 @@ Credentials and model selection: [provider-keys.md](provider-keys.md).
 
 ## Budgets that use these prices
 
-Caps are on the **Settings** page: per video (`cap_per_video_usd`, at most 10), per day
-(`daily_cap_usd`, at most 30), per channel (allocations, together at most the daily cap).
+Caps are on the **Settings** page: per video (`cap_per_video_usd`, no maximum; 100 when left empty), per day
+(`daily_cap_usd`, no maximum; 100 when left empty), per channel (allocations, together at most the daily cap).
 `estimated_cost_usd` decides whether a planned video may start at all.
 
 A **fallback** is a second provider configuration saved with *active* false and *fallback for* set

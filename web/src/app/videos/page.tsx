@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { AutoRefresh } from "@/components/auto-refresh";
+import { isMoving } from "@/lib/progress";
 import { Pager } from "@/components/pager";
 import { VideoTable } from "@/components/video-table";
 import { dateParam, enumParam, intParam, label, pageParam, textParam } from "@/lib/format";
@@ -28,7 +30,8 @@ export default async function VideosPage({ searchParams }: { searchParams: Searc
 
   return (
     <Page>
-      <PageHeader title="Videos" description="Stopped videos (failed, quality failed, budget blocked) can be retried or abandoned together, up to 50 at a time. Approvals are always one video at a time." />
+      <PageHeader title="Videos" description="Stopped videos (failed, quality failed, budget blocked) can be retried or abandoned together, up to 50 at a time. Approvals are always one video at a time."
+        actions={videos.some((v) => isMoving(v.status)) ? <AutoRefresh /> : null} />
       <FilterBar label="Filter videos" clearHref="/videos">
         <FilterField label="Search" className="min-w-44 max-w-72 flex-[1.5]"><Input type="search" name="q" defaultValue={filters.q ?? ""} placeholder="Title or ID" /></FilterField>
         <FilterField label="Channel">

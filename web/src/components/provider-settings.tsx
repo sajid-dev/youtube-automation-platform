@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Empty, Section } from "@/components/ui/page";
 import { Table } from "@/components/ui/table";
 import type { SettingsTab } from "@/components/settings-tabs";
-import { choiceOptions } from "@/lib/provider-choice";
+import { choiceOptions, isChoice } from "@/lib/provider-choice";
 import type { PriceRow, ProviderConfigRow, QuotaRow, VoiceRow } from "@/server/queries/settings";
 
 // The provider tabs (one per capability), Prices and Quotas of the settings page (FR-1405, FR-1406). Saving goes through
@@ -72,7 +72,8 @@ function ConfigRow({ c }: { c: ProviderConfigRow }) {
         <span className="text-sm text-muted-foreground">{c.channel_slug ? <>channel {c.channel_slug}</> : "all channels"}</span>
         <span className="ml-auto text-xs text-muted-foreground tabular-nums">#{c.id}</span>
       </div>
-      <SettingsForm kind="provider_config" testId={`config-${c.id}`} fields={CONFIG_FIELDS} layout="grid"
+      {/* Remounted when the row is switched on or off, so a later Save does not send the old "active". */}
+      <SettingsForm key={String(c.is_active)} kind="provider_config" testId={`config-${c.id}`} fields={CONFIG_FIELDS} layout="grid"
         fixed={{ id: c.id, capability: c.capability, route: c.route, channel_id: c.channel_id }}
         initial={{ provider: c.provider, model: c.model, params: c.params, is_active: c.is_active, fallback_for: c.fallback_for }} />
     </div>
@@ -83,21 +84,33 @@ function CapabilityGroup({ capability, configs, showTitle }: { capability: strin
   const real = configs.filter((c) => !isMock(c))
     .sort((a, b) => Number(b.is_active) - Number(a.is_active) || Number(a.route !== "default") - Number(b.route !== "default") || a.route.localeCompare(b.route) || a.id - b.id);
   const mocks = configs.filter(isMock);
-  const active = real.filter((c) => c.is_active).length;
+  const title = CAPABILITY_NAMES[capability] ?? capability;
+  // With a provider choice, the default configurations are shown one at a time under it; only the others are listed.
+  const choice = CHOICE_CAPABILITIES.has(capability);
+  const options = choice ? choiceOptions(configs, capability) : [];
+  const listed = choice ? real.filter((c) => !isChoice(c, capability)) : real;
+  const warning = real.some((c) => c.is_active) ? null : (
+    <p className="text-sm text-warning">No active provider: steps that need {title.toLowerCase()} fail or are skipped until one is active.</p>
+  );
   return (
     <div className="flex flex-col gap-3" data-capability={capability}>
-      {showTitle ? <h3 className="text-sm font-semibold">{CAPABILITY_NAMES[capability] ?? capability}</h3> : null}
-      {CHOICE_CAPABILITIES.has(capability) ? (
-        <ProviderChoice capability={capability} title={CAPABILITY_NAMES[capability] ?? capability} options={choiceOptions(configs, capability)} />
+      {showTitle ? <h3 className="text-sm font-semibold">{title}</h3> : null}
+      {choice ? (
+        <>
+          {warning}
+          <ProviderChoice capability={capability} title={title} options={options}
+            inUse={configs.find((c) => c.is_active && isChoice(c, capability))}
+            panels={Object.fromEntries(options.map((o) => [o.id, <ConfigRow key={o.id} c={configs.find((c) => c.id === o.id)!} />]))} />
+          {listed.length ? <h3 className="text-sm font-semibold">Channel overrides, other routes and fallbacks</h3> : null}
+        </>
       ) : null}
-      {real.length === 0 ? <Empty>No provider configured.</Empty> : (
+      {!choice && real.length === 0 ? <Empty>No provider configured.</Empty> : null}
+      {listed.length ? (
         <Card className="gap-0 divide-y py-0">
-          {active === 0 ? (
-            <p className="px-5 py-3 text-sm text-warning">No active provider: steps that need {(CAPABILITY_NAMES[capability] ?? capability).toLowerCase()} fail or are skipped until one is active.</p>
-          ) : null}
-          {real.map((c) => <ConfigRow key={c.id} c={c} />)}
+          {!choice && warning ? <div className="px-5 py-3">{warning}</div> : null}
+          {listed.map((c) => <ConfigRow key={c.id} c={c} />)}
         </Card>
-      )}
+      ) : null}
       {mocks.length ? (
         <details className="group rounded-xl border bg-card shadow-xs">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-sm text-muted-foreground hover:text-foreground">

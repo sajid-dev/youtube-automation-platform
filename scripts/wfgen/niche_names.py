@@ -22,7 +22,7 @@ SELECT i.j AS input, n.id AS niche_id, n.name, n.status::text AS status, n.conte
           SELECT display_name AS x FROM channels WHERE status <> 'system'
           UNION SELECT o.channel_name FROM niches o WHERE o.channel_name IS NOT NULL AND o.id IS DISTINCT FROM n.id) t) AS taken,
        (SELECT id FROM channels WHERE slug = '_global') AS global_id,
-       (setting('niche_discovery_cap_usd') #>> '{}')::numeric AS cap_usd
+       cap_usd('niche_discovery_cap_usd') AS cap_usd
   FROM i LEFT JOIN n ON true;""")
 w.code("Plan", r"""
 const b = $json, j = b.input || {};

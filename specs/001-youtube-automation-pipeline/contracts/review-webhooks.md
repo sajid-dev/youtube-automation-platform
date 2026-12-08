@@ -119,7 +119,7 @@ tested. Milestone 7 (2026-12-05): `retry_video` and `abandon_video` are recorded
 
 | `kind` | `changes` |
 | ------ | --------- |
-| `settings` | key → JSON value for keys documented in data-model.md `settings`; validated by `settings_value_valid()` plus the allocation and cap rules (FR-1406): non-positive caps and caps above $10 per video or $30 per day are refused; caps below $5 per video or $15 per day are accepted with a `warnings` entry |
+| `settings` | key → JSON value for keys documented in data-model.md `settings`; validated by `settings_value_valid()` plus the allocation and cap rules (FR-1406): a cost cap is any amount above 0, or null to remove it (100 then applies); `cap_per_video_usd` may name `short`, `long` or both |
 | `channel_voice` | `{channel_id, voice_id}`: the channel's voiceover voice (`channels.voice.voice_id`, letters and digits only; null removes it); other voice settings stay |
 | `provider_config` | `{id?, capability, route, channel_id?, provider, model, params, is_active, fallback_for?}` for one `provider_configs` row (one active row per capability, route and channel stays enforced by the existing unique index) |
 | `provider_pricing` | a new `provider_pricing` row `{provider, model, unit, usd_per_unit, effective_from}` (prices are added, never edited, so past cost entries keep their price) |

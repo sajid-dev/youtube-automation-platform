@@ -20,6 +20,11 @@ function fieldFor(key: string, value: unknown, text: boolean | undefined): Setti
   return { name: key, label: key, type: "json" };
 }
 
+// The cost caps: number fields that may be left empty; the database then uses 100 (cap_default()).
+const DEFAULT_CAP = 100;
+const capField = (name: string, label: string): SettingsField => ({ name, label, type: "number", optional: true, placeholder: String(DEFAULT_CAP) });
+const CAP_KEYS = new Set(["daily_cap_usd", "niche_discovery_cap_usd"]);
+
 const UNITS: Record<string, string> = { usd: "USD", s: "seconds", ms: "ms", gb: "GB" };
 
 /** "daily_cap_usd" → "Daily cap (USD)". */
@@ -52,7 +57,7 @@ type Search = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function SettingsPage({ searchParams }: { searchParams: Search }) {
   const [{ values, channels }, { configs, prices, quotas, voices }, sp] = await Promise.all([settingsPage(), providersPage(), searchParams]);
-  const cap = values.get("daily_cap_usd");
+  const cap = values.get("daily_cap_usd") ?? DEFAULT_CAP;
   // As the database compares them with the daily cap: each budget as its average per day.
   const allocated = Math.round(channels.reduce((sum, c) => sum + budgetPerDay(c.budget_usd, c.budget_period), 0) * 100) / 100;
   const tabs: SettingsTab[] = [
@@ -65,8 +70,14 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
               const value = values.get(s.key);
               return (
                 <Row key={s.key} title={settingTitle(s.key)} keyName={s.key} hint={s.hint} data-setting={s.key}>
-                  <SettingsForm kind="settings" testId={`setting-${s.key}`} fields={[fieldFor(s.key, value, s.text)]}
-                    initial={{ [s.key]: value }} />
+                  {s.key === "cap_per_video_usd" ? (
+                    <SettingsForm kind="settings" testId={`setting-${s.key}`} nest={s.key}
+                      fields={[capField("short", "Short (USD)"), capField("long", "Long (USD)")]}
+                      initial={(value ?? {}) as Record<string, unknown>} />
+                  ) : (
+                    <SettingsForm kind="settings" testId={`setting-${s.key}`}
+                      fields={[CAP_KEYS.has(s.key) ? capField(s.key, s.key) : fieldFor(s.key, value, s.text)]} initial={{ [s.key]: value }} />
+                  )}
                 </Row>
               );
             })}

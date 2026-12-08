@@ -90,9 +90,9 @@ describe("settings body", () => {
     expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, budget_usd: null } }).success).toBe(true);
     expect(SettingsBody.safeParse({ kind: "provider_config", changes: { capability: "llm", route: "default", provider: "anthropic", model: "m", params: { max_tokens: 4000 }, is_active: true } }).success).toBe(true);
   });
-  it("refuses channel budgets above 30 USD a day on average, unknown periods and the old field (FR-1411)", () => {
-    expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, budget_usd: 31, budget_period: "day" } }).success).toBe(false);
-    expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, budget_usd: 901, budget_period: "month" } }).success).toBe(false);
+  it("leaves the size of a channel budget to the database, and refuses unknown periods and the old field (FR-1411)", () => {
+    expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, budget_usd: 100, budget_period: "day" } }).success).toBe(true);
+    expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, budget_usd: 0, budget_period: "day" } }).success).toBe(false);
     expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, budget_usd: 5, budget_period: "week" } }).success).toBe(false);
     expect(SettingsBody.safeParse({ kind: "channel_allocation", changes: { channel_id: 3, daily_budget_usd: 12 } }).success).toBe(false);
   });

@@ -31,9 +31,9 @@ def test_channel_override_config_allowed_beside_global(db):
 
 
 @pytest.mark.parametrize("key,value", [
-    ("cap_per_video_usd", '{"short": 11, "long": 10}'),   # above the approved maximum
+    ("cap_per_video_usd", '{}'),                           # nothing set: the row is removed instead
+    ("cap_per_video_usd", '{"short": 5, "medium": 5}'),   # unknown format
     ("cap_per_video_usd", '{"short": 0, "long": 10}'),    # not positive
-    ("daily_cap_usd", "31"),
     ("daily_cap_usd", "0"),
     ("daily_mix", '{"short": -1, "long": 1}'),
     ("daily_start_time", '"25:00"'),

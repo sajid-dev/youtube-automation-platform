@@ -48,7 +48,7 @@ export async function videoHistory(videoId: number) {
       WHERE v.id = $1`, [videoId]);
   if (!video) return null;
 
-  const [stageRuns, events, costEntries, approvals, publication] = await Promise.all([
+  const [stageRuns, events, costEntries, approvals, publication, counts] = await Promise.all([
     query<StageRun>(
       `SELECT sr.id, sr.stage::text AS stage, sr.attempt, sr.status::text AS status, sr.n8n_execution_id,
               sr.started_at, sr.finished_at, sr.error_code, sr.error_message, sr.retryable,
@@ -71,8 +71,14 @@ export async function videoHistory(videoId: number) {
       `SELECT status::text AS status, youtube_video_id, youtube_url, privacy, publish_at, processed_at, published_at,
               last_error, attempts
          FROM publications WHERE video_id = $1`, [videoId]),
+    // Scenes and the pictures and clips made so far, for the progress of those two stages.
+    queryOne<{ scenes: number; clip_scenes: number; images: number; clips: number }>(
+      `SELECT (SELECT count(*) FROM scenes WHERE video_id = $1)::int AS scenes,
+              (SELECT count(*) FROM scenes WHERE video_id = $1 AND visual_type = 'clip')::int AS clip_scenes,
+              (SELECT count(DISTINCT scene_id) FROM assets WHERE video_id = $1 AND asset_type = 'image')::int AS images,
+              (SELECT count(DISTINCT scene_id) FROM assets WHERE video_id = $1 AND asset_type = 'clip')::int AS clips`, [videoId]),
   ]);
-  return { video, stageRuns, events, costEntries, approvals, publication };
+  return { video, stageRuns, events, costEntries, approvals, publication, counts: counts ?? { scenes: 0, clip_scenes: 0, images: 0, clips: 0 } };
 }
 
 export type VideoHistory = NonNullable<Awaited<ReturnType<typeof videoHistory>>>;

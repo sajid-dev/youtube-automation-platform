@@ -71,7 +71,7 @@ page) or seeds.
 | Column | Type | Rules |
 | ------ | ---- | ----- |
 | `key` | text PK | |
-| `value` | jsonb not null | validated by a CHECK per known key (e.g. caps > 0; per-video caps ≤ 10 and daily cap ≤ 30, the approved maximums) |
+| `value` | jsonb not null | validated by a CHECK per known key (e.g. caps > 0; cost caps have no maximum; a cap that is not set is `cap_default()`, 100, read through `cap_usd()`) |
 | `updated_at` | timestamptz | |
 
 Seeded keys (defaults): `timezone` (Operator's, required at install; the one time zone, set on the web

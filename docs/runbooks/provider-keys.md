@@ -70,6 +70,8 @@ Used by `cap-image` (synchronous `https://fal.run/<model>`) and `cap-video-clip`
 1. In the fal.ai dashboard create an API key for this installation and set a spending limit there.
 2. `scripts/setup-credentials.sh` creates the placeholder `fal-api` (Header Auth, header
    `Authorization`). n8n editor → Credentials → `fal-api` → value `Key ` followed by the key → Save.
+   Or run `scripts/set-fal-key.sh`: it asks for the key (hidden), checks it with fal.ai without generating
+   anything, and writes the credential in the right form.
 3. Choose the models and write them into the provider rows (they start inactive with model
    `set-at-setup`). Use the model IDs from fal.ai's model pages; this repository does not pick them:
 

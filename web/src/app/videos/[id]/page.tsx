@@ -4,11 +4,14 @@ import { notFound } from "next/navigation";
 
 import { ActionButton } from "@/components/action-button";
 import { ActorName } from "@/components/actor-name";
+import { AutoRefresh } from "@/components/auto-refresh";
 import { ExecutionLink } from "@/components/execution-link";
+import { PipelineProgress } from "@/components/pipeline-progress";
 import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { deciderLabel } from "@/lib/actor";
 import { formatDateTime, formatDuration, formatUsd, intParam, label } from "@/lib/format";
+import { isMoving } from "@/lib/progress";
 import { RECOVERABLE_STATUSES, videoHistory } from "@/server/queries/history";
 import { executionLink, stageWorkflows } from "@/server/queries/status";
 import { Empty, Facts, Page, PageHeader, Section, Toolbar } from "@/components/ui/page";
@@ -22,7 +25,7 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
   if (id === undefined) notFound();
   const [history, workflows] = await Promise.all([videoHistory(id), stageWorkflows()]);
   if (!history) notFound();
-  const { video, stageRuns, events, costEntries, approvals, publication } = history;
+  const { video, stageRuns, events, costEntries, approvals, publication, counts } = history;
 
   return (
     <Page>
@@ -48,6 +51,10 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
           </>
         ) : null}
       </Toolbar>
+      <Section title="Progress" actions={isMoving(video.status) ? <AutoRefresh seconds={10} /> : null}>
+        <PipelineProgress video={video} runs={stageRuns} counts={counts} />
+      </Section>
+
       <Section title="Stage timeline">
       {stageRuns.length === 0 ? <Empty>No stage has run yet.</Empty> : (
         <Table data-testid="stage-runs">

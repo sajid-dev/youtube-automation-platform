@@ -464,7 +464,7 @@ and API is refused.
 | Publishing | Manual human approval required | — |
 | Default upload privacy | Private until explicitly approved for public | — |
 | Target cost per video | $5–$10 | Yes |
-| Global daily AI budget | $15–$30 | Yes |
+| Global daily AI budget | $30 at installation; no maximum; $100 if not set | Yes |
 
 **Initial AI providers (clarified 2026-12-02)**: Anthropic Claude for text generation and
 checking; fal.ai for images and video clips; ElevenLabs for voiceover. Each stays replaceable
@@ -1029,8 +1029,9 @@ budget-blocked statuses and notifications.
 
 - **FR-1401**: System MUST keep provider pricing in configuration, editable by the Operator.
 - **FR-1402**: System MUST enforce a configurable per-video cap set separately for each format
-  (defaults: $5 per Short, $10 per long-form video) and a configurable global daily cap (approved
-  range $15–$30; default $30).
+  and a configurable global daily cap, both set in the web application. No cap has a maximum, and one
+  that is not set is $100 (operator decision 2026-12-08). A new installation starts with $5 per Short,
+  $10 per long-form video and $30 per day.
 - **FR-1403**: Before every paid step, System MUST check that the step's estimated cost fits within
   both the video's remaining cap and the day's remaining budget (including amounts reserved by
   steps in progress).

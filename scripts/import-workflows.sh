@@ -86,13 +86,18 @@ publish_ids() {
     done
     for pid in $pids; do wait "$pid" || true; done
     for id in $batch; do
-      if grep -qi "cannot publish\|failed\|exit status" "$stage/pub-$id"; then failed_ids="$failed_ids $id"; fi
+      if grep -qi "cannot publish\|failed\|exit status" "$stage/pub-$id"; then failed_ids="$failed_ids $id"
+      else echo "$id" >> "$stage/published"; fi
     done
+    # To stderr: stdout carries the failed IDs. The count is a file because this function runs in a subshell.
+    echo "import-workflows: published $(grep -c . "$stage/published" 2>/dev/null || true) of $count" >&2
     todo=$rest
   done
   echo $failed_ids
 }
 
+echo "import-workflows: publishing $count workflow(s); this takes a few minutes, do not interrupt it"
+: > "$stage/published"
 failed=""
 for l in $(printf '%s\n' "$levels" | cut -d' ' -f1 | sort -un); do
   failed="$failed $(publish_ids $(printf '%s\n' "$levels" | awk -v l="$l" '$1 == l { print $2 }'))"

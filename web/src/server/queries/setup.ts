@@ -162,7 +162,7 @@ export async function setupChecks(): Promise<Record<SetupDocId, SetupCheck[]>> {
         detail: unpriced.length === 0 ? "all priced" : `missing: ${unpriced.map((u) => `${u.provider} ${u.model}`).join(", ")}` },
       quotas,
       { id: "daily-cap", label: "Daily cap", href: "/settings?section=budget",
-        state: has(f?.daily_cap_usd) ? "ok" : "todo", detail: has(f?.daily_cap_usd) ? `${f?.daily_cap_usd} USD` : "not set" },
+        state: "ok", detail: has(f?.daily_cap_usd) ? `${f?.daily_cap_usd} USD` : "100 USD (default)" },
     ],
     "startup-shutdown": [
       fromProbe("n8n", probe("n8n"), "/operations"),

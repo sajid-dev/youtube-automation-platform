@@ -17,11 +17,22 @@ const MODEL_NAMES: [RegExp, string][] = [
 ];
 export const MODEL_NOT_SET = "set-at-setup";
 
-/** The configurations offered: every non-mock default-route configuration for all channels, fallbacks excluded. */
+/** A configuration the choice is about: the default route for all channels, no fallback, no mock. */
+export function isChoice(r: ChoiceRow, capability: string): boolean {
+  return r.capability === capability && r.route === "default" && r.channel_id === null && r.fallback_for === null && !r.provider.startsWith("mock");
+}
+
+/** The configurations offered. A placeholder is left out once its provider has a configuration with a model. */
 export function choiceOptions(rows: ChoiceRow[], capability: string): ChoiceRow[] {
-  return rows
-    .filter((r) => r.capability === capability && r.route === "default" && r.channel_id === null && r.fallback_for === null && !r.provider.startsWith("mock"))
+  const all = rows.filter((r) => isChoice(r, capability));
+  return all
+    .filter((r) => r.model !== MODEL_NOT_SET || !all.some((o) => o.provider === r.provider && o.model !== MODEL_NOT_SET))
     .sort((a, b) => a.provider.localeCompare(b.provider) || a.model.localeCompare(b.model) || a.id - b.id);
+}
+
+/** The option selected when the page opens: the one in use, else one of its provider, else the first. */
+export function choiceStart(options: ChoiceRow[], inUse: ChoiceRow | undefined): number | undefined {
+  return (options.find((o) => o.id === inUse?.id) ?? options.find((o) => o.provider === inUse?.provider) ?? options[0])?.id;
 }
 
 /** "ElevenLabs · gemini-3-pro-image (Nano Banana Pro)"; a placeholder model says the model is not chosen yet. */

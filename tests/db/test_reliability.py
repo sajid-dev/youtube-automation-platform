@@ -130,15 +130,40 @@ def settings(kind: str, changes: dict) -> str:
 ANSWER = "SELECT (:'r'::jsonb) -> 'refuse' ->> 1 AS refused, jsonb_array_length(coalesce(nullif((:'r'::jsonb) -> 'warnings', 'null'), '[]')) AS warnings"
 
 
-def test_caps_above_the_maximum_are_refused_and_nothing_changes(db):
-    out = one(db, settings("settings", {"daily_total": 2, "daily_cap_usd": 31}), ANSWER + ", setting('daily_total') AS total")
+def test_an_invalid_cap_is_refused_and_nothing_changes(db):
+    out = one(db, settings("settings", {"daily_total": 2, "cap_per_video_usd": {"short": 0, "long": 10}}), ANSWER + ", setting('daily_total') AS total")
     assert out == {"refused": "settings_invalid", "warnings": 0, "total": 3}
+    assert one(db, settings("settings", {"daily_cap_usd": 0}), ANSWER)["refused"] == "settings_invalid"
 
 
-def test_low_caps_are_accepted_with_a_warning_and_logged(db):
+def test_the_cost_caps_have_no_maximum(db):
+    body = (settings("settings", {"daily_cap_usd": 250}) + settings("settings", {"niche_discovery_cap_usd": 75})
+            + settings("settings", {"cap_per_video_usd": {"short": 40, "long": 90}}))
+    out = one(db, body, ANSWER + """, cap_usd('daily_cap_usd') AS day, cap_usd('niche_discovery_cap_usd') AS niche,
+        cap_usd('cap_per_video_usd', 'short') AS short""")
+    assert out == {"refused": None, "warnings": 0, "day": 250, "niche": 75, "short": 40}
+
+
+def test_a_cap_left_empty_is_100(db):
+    body = (settings("settings", {"daily_cap_usd": None}) + settings("settings", {"niche_discovery_cap_usd": None})
+            + settings("settings", {"cap_per_video_usd": {"long": 7}}))
+    out = one(db, body, ANSWER + """, cap_usd('daily_cap_usd') AS day, cap_usd('niche_discovery_cap_usd') AS niche,
+        cap_usd('cap_per_video_usd', 'short') AS short, cap_usd('cap_per_video_usd', 'long') AS long,
+        (budget_status(:ch, NULL) ->> 'daily_cap_usd')::numeric AS reported""")
+    assert out == {"refused": None, "warnings": 0, "day": 100, "niche": 100, "short": 100, "long": 7, "reported": 100}
+    assert one(db, settings("settings", {"cap_per_video_usd": None}), ANSWER + ", cap_usd('cap_per_video_usd', 'long') AS long")["long"] == 100
+
+
+def test_the_default_daily_cap_still_limits_channel_budgets(db):
+    body = settings("settings", {"daily_cap_usd": 250}) + "UPDATE channels SET budget_usd = 150 WHERE id = :ch;\n" + settings("settings", {"daily_cap_usd": None})
+    out = one(db, body, ANSWER + ", cap_usd('daily_cap_usd') AS day")
+    assert out == {"refused": "settings_invalid", "warnings": 0, "day": 250}
+
+
+def test_a_cap_change_is_logged(db):
     body = "SELECT coalesce(max(id), 0) AS before FROM events \\gset\n" + settings("settings", {"cap_per_video_usd": {"short": 1, "long": 2}})
     out = one(db, body, ANSWER + ", (SELECT count(*) FROM events WHERE id > :before AND type = 'settings_changed' AND data ->> 'source' = 'web') AS events")
-    assert out == {"refused": None, "warnings": 1, "events": 1}
+    assert out == {"refused": None, "warnings": 0, "events": 1}
 
 
 def test_unknown_settings_and_secrets_are_refused(db):

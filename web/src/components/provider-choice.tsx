@@ -1,21 +1,23 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/input";
 import { useCan } from "@/components/viewer";
-import { type ChoiceRow, choiceChange, choiceLabel } from "@/lib/provider-choice";
+import { type ChoiceRow, choiceChange, choiceLabel, choiceStart } from "@/lib/provider-choice";
 import { cn } from "@/lib/utils";
 
-// "Provider in use" for one capability: a list of the configured providers and models, and Use. Saving goes
-// through POST /api/settings (n8n ui-settings) like every other change; the database turns the previous one off.
-export function ProviderChoice({ capability, title, options }: { capability: string; title: string; options: ChoiceRow[] }) {
+// "Provider in use" for one capability: a list of the configured providers and models, Use, and below it the settings
+// of the selected one only. Saving goes through POST /api/settings (n8n ui-settings) like every other change; the
+// database turns the previous one off.
+export function ProviderChoice({ capability, title, options, inUse, panels }: {
+  capability: string; title: string; options: ChoiceRow[]; inUse?: ChoiceRow; panels: Record<number, ReactNode>;
+}) {
   const router = useRouter();
   const allowed = useCan("edit_settings");
-  const active = options.find((o) => o.is_active);
-  const [chosen, setChosen] = useState<string>(String(active?.id ?? options[0]?.id ?? ""));
+  const [chosen, setChosen] = useState<string>(String(choiceStart(options, inUse) ?? ""));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -45,25 +47,28 @@ export function ProviderChoice({ capability, title, options }: { capability: str
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border bg-card px-5 py-4 shadow-xs" data-testid={`provider-choice-${capability}`}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <span className="text-sm font-medium">{title}: provider in use</span>
-        <span className="text-xs text-muted-foreground">{active ? choiceLabel(active) : "none"} · all channels</span>
-      </div>
-      {options.length === 0 ? <p className="text-sm text-muted-foreground">No provider configured.</p> : (
-        <div className="flex flex-wrap items-center gap-2">
-          <NativeSelect className="sm:max-w-md" aria-label={`${title} provider`} disabled={!allowed || busy} value={chosen}
-            onChange={(e) => { setChosen(e.target.value); setMessage(null); }}>
-            {options.map((o) => <option key={o.id} value={String(o.id)}>{choiceLabel(o)}{o.is_active ? " (in use)" : ""}</option>)}
-          </NativeSelect>
-          {allowed ? <Button size="sm" onClick={use} disabled={busy || chosen === String(active?.id ?? "")}>{busy ? "Saving…" : "Use"}</Button> : null}
+    <div className="flex flex-col rounded-xl border bg-card shadow-xs" data-testid={`provider-choice-${capability}`}>
+      <div className="flex flex-col gap-2 px-5 py-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <span className="text-sm font-medium">{title}: provider in use</span>
+          <span className="text-xs text-muted-foreground">{inUse ? choiceLabel(inUse) : "none"} · all channels</span>
         </div>
-      )}
-      {message ? <span role="status" className={cn("text-sm", message.ok ? "text-success" : "text-destructive")}>{message.text}</span> : null}
-      <p className="text-xs text-muted-foreground">
-        One channel can use another provider: add a configuration with its channel number below. The model of a configuration,
-        and its price (Prices tab), are set before it can be used.
-      </p>
+        {options.length === 0 ? <p className="text-sm text-muted-foreground">No provider configured.</p> : (
+          <div className="flex flex-wrap items-center gap-2">
+            <NativeSelect className="sm:max-w-md" aria-label={`${title} provider`} disabled={busy} value={chosen}
+              onChange={(e) => { setChosen(e.target.value); setMessage(null); }}>
+              {options.map((o) => <option key={o.id} value={String(o.id)}>{choiceLabel(o)}{o.id === inUse?.id ? " (in use)" : ""}</option>)}
+            </NativeSelect>
+            {allowed ? <Button size="sm" onClick={use} disabled={busy || chosen === String(inUse?.id ?? "")}>{busy ? "Saving…" : "Use"}</Button> : null}
+          </div>
+        )}
+        {message ? <span role="status" className={cn("text-sm", message.ok ? "text-success" : "text-destructive")}>{message.text}</span> : null}
+        <p className="text-xs text-muted-foreground">
+          The settings below belong to the provider selected here. Its price (Prices tab) is needed before it can make anything.
+        </p>
+      </div>
+      {/* Every panel stays in the page, so switching keeps unsaved fields. */}
+      {options.map((o) => <div key={o.id} className="border-t" hidden={String(o.id) !== chosen}>{panels[o.id]}</div>)}
     </div>
   );
 }
