@@ -464,7 +464,7 @@ sequenceDiagram
 - **Unexpected workflow errors**: `ops-error-handler` (the Error Workflow of every `main-`,
   `stage-`, `ops-`, and `ui-` workflow) records an event, marks the open stage run failed
   (retryable), releases the lease, and notifies on permanent failure.
-- **Restarts**: leases expire after 20 minutes; the next tick reclaims and resumes from the last
+- **Restarts**: leases expire after 45 minutes; the next tick reclaims and resumes from the last
   `succeeded` stage. Stage outputs are only marked complete after Drive storage, so partial work is
   redone, never trusted.
 - **Duplicates**: unique production key; one daily plan row per date; unique `(video_id, stage,

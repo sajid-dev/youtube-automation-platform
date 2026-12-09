@@ -10,7 +10,7 @@ Create the new key at the provider, paste it into the credential, save, then rev
 | ---------- | ------------- |
 | `anthropic-api` | Anthropic Console → API keys |
 | `youtube-api-key` | Google Cloud → APIs & Services → Credentials |
-| `fal-api` | fal.ai dashboard (value is `Key ` followed by the key) |
+| `fal-api` | fal.ai dashboard, then `scripts/set-fal-key.sh` |
 | `elevenlabs-api` | ElevenLabs → API keys |
 | `notify-smtp` | your mail provider's app passwords |
 | `drive-main`, `youtube-<slug>` | **Reconnect** and sign in with the same account and channel; to revoke: <https://myaccount.google.com/permissions> |

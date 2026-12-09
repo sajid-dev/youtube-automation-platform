@@ -26,8 +26,11 @@ STAGE_WF = {"script_write": "StageScriptWrite", "script_check": "StageScriptChec
 
 def produce(h, video: int) -> dict:
     """Advance until the runner stops for good; a waiting clip stage is made due at once and resumed."""
-    for _ in range(6):
+    for _ in range(8):
         out = advance(h, video)
+        if out.get("status") == "story_review":  # the Operator's approval (FR-1722)
+            h.exec(f"SELECT story_action(jsonb_build_object('action', 'approve_story', 'video_id', {video}));")
+            continue
         if out["stopped_because"] != "stage_waiting":
             return out
         h.exec(f"UPDATE stage_runs SET poll_after = now() - interval '1 second' WHERE video_id = {video} AND status = 'waiting';"

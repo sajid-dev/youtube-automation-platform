@@ -44,6 +44,8 @@ export function progressSteps<R extends ProgressRun>(video: ProgressVideo, runs:
     if (video.status === "published" || (PRODUCED.has(video.status) && i < PRODUCTION_STAGES.length)) state = finished;
     // Waiting for the Operator's decision, or rejected: nothing after production happens.
     else if (video.status === "ready_for_review" || video.status === "rejected") state = "pending";
+    // Waiting for the story to be approved: the five story steps are done, nothing after them has started.
+    else if (video.status === "story_review") state = i < current ? finished : "pending";
     else if (i < current) state = finished;
     // Runs of later stages are from before the video was sent back: they are done again.
     else if (i === current) state = currentState(video.status, run?.status);
@@ -63,6 +65,7 @@ export function progressHeadline(video: ProgressVideo): string {
   switch (video.status) {
     case "planned": return "Not started yet";
     case "producing": return at ? `Step ${step} of ${PRODUCTION_STAGES.length}: ${at}` : "Starting";
+    case "story_review": return "Story ready. Waiting for your approval";
     case "ready_for_review": return "Produced. Waiting for your review";
     case "approved": return "Approved. Waiting to be uploaded";
     case "publishing": return at ? `Publishing: ${at}` : "Publishing";

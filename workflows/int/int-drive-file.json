@@ -936,7 +936,11 @@
         0
       ],
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000,
+      "notes": "Second try: when the Google token has expired, n8n renews it on the first 401 but cannot resend a file body. The PATCH writes the same file ID, so trying again creates no duplicate."
     },
     {
       "id": "7fcf9594-d24a-5e40-9470-145a7ed5d03c",

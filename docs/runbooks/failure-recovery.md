@@ -26,8 +26,13 @@ Completed stages are not repeated and not paid again.
 | Failure | What to do before retrying |
 | ------- | -------------------------- |
 | `pricing_missing` | Add the price ([provider-pricing.md](provider-pricing.md)) |
-| `budget_exceeded_*` | Raise the cap (within the maximum) or wait for the next day; with `resume_budget_blocked` true it resumes by itself |
+| `budget_exceeded_*` | Raise the cap (Settings → Budget or Channel budgets) or wait for the next day; with `resume_budget_blocked` true it resumes by itself |
 | `provider_not_configured`, `voice_not_configured`, `auth_failed` | Fix the provider row, channel voice or credential ([provider-keys.md](provider-keys.md)) |
+| `auth_failed` from fal.ai: "Authentication is required" | The `fal-api` value is wrong: run `scripts/set-fal-key.sh` |
+| `auth_failed` from fal.ai: "Exhausted balance" | Add credit at <https://fal.ai/dashboard/billing> |
+| `402 paid_plan_required` (ElevenLabs) | Your plan has no image or video API: use fal.ai ([provider-keys.md](provider-keys.md) 4) or upgrade to Pro |
+| "permissions to upload and set custom video thumbnails" | Verify the YouTube channel ([channel-onboarding.md](channel-onboarding.md) step 5) |
+| `script_check_failed` | Press **Fix script** (on the story or video page): the script is written again using the checker's findings, with a new set of rewrites (`script_rewrite_limit`) |
 | `provider_refused` | The provider rejected the content; retrying usually fails again |
 | `quality_failed` | Read `quality_report.json`; retrying renders again from the same content |
 | `channel_mismatch` | The channel's YouTube credential belongs to another channel: sign it in again ([channel-onboarding.md](channel-onboarding.md)) |
@@ -35,6 +40,8 @@ Completed stages are not repeated and not paid again.
 | `video_missing`, `processing_failed` | Check the upload in YouTube Studio |
 
 Temporary errors are retried automatically up to `max_attempts` with growing delays.
+
+A video **skipped** for budget cannot be retried: free up budget and create a new story.
 
 ## Outages
 

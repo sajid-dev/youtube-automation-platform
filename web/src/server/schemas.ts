@@ -68,6 +68,17 @@ export const ActionBody = z.union([
   z.object({ action: z.literal("force_channel_name"), subject_id: id, channel_name: channelName }).strict(),
 ]);
 
+// POST /api/stories -> n8n /webhook/ui/stories (FR-1722-FR-1726).
+const storyCount = z.number().int().min(0).max(10);
+const storyNotes = z.string().trim().min(3).max(2000);
+export const StoryBody = z.union([
+  z.object({ action: z.literal("create_stories"), channel_id: id, short: storyCount, long: storyCount }).strict()
+    .refine((b) => b.short + b.long >= 1 && b.short + b.long <= 10, "Ask for 1 to 10 stories at a time."),
+  z.object({ action: z.literal("approve_story"), video_id: id }).strict(),
+  z.object({ action: z.literal("request_story_changes"), video_id: id, notes: storyNotes }).strict(),
+  z.object({ action: z.literal("reject_story"), video_id: id, reason: storyNotes }).strict(),
+]);
+
 // FR-1707: no field accepts an API key, token, password or secret.
 // "max_tokens" is a model parameter, not a secret: a token name matches only as a whole word at the end.
 const SECRET_KEY = /(api[_-]?key|secret|password|credential|(^|[_-])token$)/i;

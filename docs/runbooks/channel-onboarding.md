@@ -5,9 +5,8 @@ How to connect Google Drive and a YouTube channel to the stack, and how to re-au
 for every channel.
 
 > **What is tested.** Every workflow in this runbook is tested automatically against mock Drive and
-> mock YouTube (`scripts/run-tests.sh`). The live Google sign-in, Drive and YouTube calls have
-> **not** been run yet: they need your own Google account. Follow "Verifying live access" below the
-> first time and record the result in the table at the end.
+> mock YouTube (`scripts/run-tests.sh`). Live Drive storage and private YouTube uploads have worked on this
+> installation, but the checks in "Verifying live access" have not been recorded yet.
 
 This guide never contains real channel IDs, client IDs or secrets. Values you enter come from your
 own Google account and live only in the n8n credential store (encrypted with `N8N_ENCRYPTION_KEY`).
@@ -223,8 +222,10 @@ On the niche's page press **Register the channel (n8n form)** (offered once the 
 | Display name | Leave empty to use the niche's channel name (step 0). A typed name replaces it. Shown in Drive as `Channels/<Display-Name>` (letters and digits; other characters become dashes). Must be unique |
 | Channel slug | Leave empty to derive it from the display name, which gives the slug used in step 1 |
 | YouTube channel ID | `UC...` from YouTube Studio → Settings → Channel → Advanced settings |
-| Language, voice | Channel language (e.g. `en`) and the TTS voice ID (Milestone 4) |
-| Made for kids, allowed formats, allocation weight, daily budget | Channel production settings |
+| Language, voice | Channel language (e.g. `en`) and the ElevenLabs voice ID (letters and digits, not an API key). The voice can be changed later: Settings → Providers → **Audio** |
+| Made for kids, allowed formats | Channel production settings |
+| Allocation weight | Leave empty for 1 |
+| Channel budget and period | Leave empty for no budget of its own. All channel budgets together, as an average per day, cannot exceed the daily cap (Settings → Budget), or the registration is refused |
 | Adapter workflow ID | Leave empty to use the niche's workflow from step 1 (the niche page's link fills it in). Type the ID printed by `scripts/new-channel-adapter.sh` only if you used the script |
 | Brand logo, brand font | Optional; PNG or JPEG logo, TTF or OTF font; stored in Drive `Brand/` and used in thumbnails and renders |
 
@@ -235,9 +236,8 @@ Drive, stores the brand files, and records a **niche-to-channel link** waiting f
 
 ### 4. Approve and verify
 
-1. Approve the niche-to-channel link in the web application (<http://localhost:3000>, Niches
-   page: task T121, Milestone 3; until then the approval is recorded with SQL as in
-   `tests/e2e/conftest.py::approve_link`).
+1. Approve the niche-to-channel link in the web application, **Review** page
+   (<http://localhost:3000/review>).
 2. Verify the channel: in the web application open **Channels**, the channel, and press **Verify**.
    The n8n form stays as the fallback: open <http://localhost:5678/form/channel-verify>, enter the
    slug. Both run `ops-auth-health` for the channel: the Drive credential must work and
@@ -251,7 +251,16 @@ The button (or the form's result page) shows the status. Possible outcomes:
 | `active` | Ready for production | — |
 | `onboarding`, YouTube ok | Link not approved yet, or Drive check failed | Approve the link; check `drive-main` |
 | `onboarding`, `channel_mismatch` | Credential signed in to another channel | Redo step 2 choosing the right channel, verify again |
-| `onboarding`, `auth_failed` | Credential not signed in or revoked | Redo step 2 |
+| `onboarding`, `auth_failed` | The sign-in was revoked or refused | Redo step 2 |
+| `onboarding`, `provider_error` ("Unable to sign without access token") | The Google sign-in was never completed: the credential has no token | Redo step 2 until the credential shows **Account connected** |
+
+### 5. Allow custom thumbnails
+
+YouTube lets a channel set its own thumbnails only after the channel is verified: open
+<https://www.youtube.com/verify> signed in to **that channel** (it asks for a phone number). Without it, a
+**long-form** upload fails at the thumbnail with "The authenticated user doesn't have permissions to upload and
+set custom video thumbnails"; a Short continues without its thumbnail. After verifying, press **Retry** on the
+video: the file is not uploaded a second time.
 
 ## Re-authorization
 

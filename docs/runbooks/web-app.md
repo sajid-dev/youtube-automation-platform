@@ -4,14 +4,13 @@ The Operator interface at <http://localhost:3000> (Compose service `web`, Next.j
 production state from PostgreSQL and sends every change to n8n. It never changes the database
 itself and holds no provider keys or OAuth tokens (constitution XII; contracts/web-app.md).
 
-> Review, publishing, settings, retry and abandon (Milestones 6 and 7) are tested with mock
-> providers; not yet with a real channel.
+> Everything here is tested with mock providers. Stories and the Stories buttons have no end-to-end test yet.
 
 ## How it fits together
 
 | Direction | Path | Protection |
 | --------- | ---- | ---------- |
-| Browser → web | `http://127.0.0.1:3000` only | Operator username and password, sealed session cookie, same-origin check on every POST |
+| Browser → web | `http://127.0.0.1:3000` only | Only the host names `localhost` and `127.0.0.1` are answered; username and password, sealed session cookie, same-origin check on every POST |
 | web → PostgreSQL (read) | `postgres:5432`, role `ytauto_web` | SELECT only; read-only transactions; 5 s statement timeout |
 | web → n8n (write) | `http://n8n:5678/webhook/ui/*` on the internal network | Header `X-Ytauto-Key` = `WEB_N8N_API_KEY`, checked by n8n credential `web-api-auth` |
 | web → `/work` | read-only mount | files served only if their real path stays inside `/work`; fixed list of file types |
@@ -133,27 +132,44 @@ shown but cannot be changed.
 - The Operator has a profile too (its sign-in stays in `.env`).
 - Saving logs `web_profile_changed` with the names of the changed fields, never their values.
 
+## Stories
+
+A **story** is a video's topic, research, script, script check and storyboard. Images, voice and video are
+made only from a story you approve.
+
+1. **Stories** page: pick a channel, enter how many Short and long stories (1 to 10 together), **Create stories**.
+2. Open a story that is **Waiting for your approval** and read it.
+3. **Approve story** (the video is made), **Request changes** (your notes go to the script writer and it comes
+   back to you), or **Reject** (no video is made).
+
+If a later stage rewrites the script (for example the voiceover is too long), the story waits for approval
+again. Creating needs the **Produce videos** permission; approving, changing and rejecting need **Review
+videos** and start paid AI work. The daily plan creates stories by itself only if `daily_plan_enabled` is on
+(Settings → Schedule and output).
+
 ## Pages
 
 | Page | Shows |
 | ---- | ----- |
 | Overview `/` | four cards (awaiting review, needing attention, pending niche and link decisions, active channels); today's production (plan, one bar of today's videos by status, the first 8 videos) beside the daily budget (spent, reserved and left against the daily cap, `budget_status()`, as a meter); totals for a period you pick (today, 7 days up to 3 years, or Custom with From/To date and time: spend, reached review, failed, approval rate, published, and per channel the same with the channel's own budget and what is left of it now); recent publications beside the 10 most recent events. No actions: niche discovery runs from the Niches page |
+| Stories `/stories`, `/stories/<id>` | stories per channel, filtered by state (waiting, being written, stopped, approved, rejected) and each story's five steps; see **Stories** above |
 | Videos `/videos` | every video, searchable and filtered by channel, date, status, format or "stopped only", 50 per numbered page; stopped videos can be selected and retried or abandoned together (up to 50) |
-| Video `/videos/<id>` | status, failure, lease; stage timeline (each attempt with times, error, cost, n8n execution); costs; approvals (void ones struck through); publication; events. **Retry** and **Abandon** for failed, quality-failed and budget-blocked videos |
+| Video `/videos/<id>` | status, failure, lease; a progress view of every stage with what to fix when one stops; stage timeline (each attempt with times, error, cost, n8n execution); costs; approvals (void ones struck through); publication; events. **Retry** and **Abandon** for failed, quality-failed and budget-blocked videos |
 | Content `/videos/<id>/content` | research sources, script, storyboard scenes, captions, metadata, all files with local preview or Drive link. Read only; generated text is shown as plain text |
 | Monitor `/monitor` | running and waiting stages, held leases with expiry, recent failed stages |
 | Topics `/topics` | topics per channel with status, selection score and rejection reason, 50 per numbered page |
 | Channels `/channels` | every channel with status, last authorization check, niche, allocation, today's videos and spend; **Register channel** opens the n8n onboarding form (n8n Basic Auth) |
-| Channel `/channels/<id>` | status, YouTube channel, authorization, niche and link decision, allocation and today's spend, formats, Drive folder, recent videos and events. **Verify** (runs `ops-auth-health` for the channel), **Pause** (active or authorization-failed channels), **Resume** (paused channels; only when the authorization is verified and the niche and link are approved, otherwise the button says why), **Produce now** per format (adds a video to today's plan while today's mix for that format has room; it starts on the next tick) |
+| Channel `/channels/<id>` | status, YouTube channel, authorization, niche and link decision, allocation and today's spend, formats, Drive folder, recent videos and events. **Verify** (runs `ops-auth-health` for the channel), **Pause** (active or authorization-failed channels), **Resume** (paused channels; only when the authorization is verified and the niche and link are approved, otherwise the button says why), **Produce now** per format (adds a video to today's plan while today's mix for that format has room; like any video it waits for story approval) |
 | Niches `/niches` | niches by status (filter), overall and five scores, risk flags, evidence and channel counts, 50 per numbered page; **Run niche discovery** (refused while a run is in progress) |
 | Niche `/niches/<id>` | status and the latest decision, scores with rationale, content pillars, example topics, evidence links, channels waiting for a link decision; **Approve** / **Reject…** (a reason of 3–500 characters) while the niche is recommended. For an approved niche the **Channel** section: change the name until the channel workflow exists; **Create workflow** (makes the YouTube credential and adapter workflow in n8n and publishes it; then shown as **Workflow created** with links to both, and the name is locked); **Force change name…** (new name and slug, a new workflow, the old one archived, the YouTube sign-in kept); **Register the channel (n8n form)** once the workflow exists (docs/runbooks/channel-onboarding.md) |
-| Review `/review` | what waits for the Operator: videos ready for review (each opens its review page), recommended niches and niche-to-channel links, each with **Approve** / **Reject…**; when more wait than are shown, a link to the full list |
+| Review `/review` | what waits for the Operator: stories waiting for approval (each opens the story, where you decide), videos ready for review (each opens its review page), recommended niches and niche-to-channel links, each with **Approve** / **Reject…**; when more wait than are shown, a link to the full list |
 | Operations `/operations` | health of the database, n8n, the renderer and the backups; whether production is paused or stopped for low disk space; leases; **Pause/Resume production**, **Run today's plan**, **Check all channels**, **Run housekeeping**, **Back up now**; recent operator actions |
 | Trends `/trends` | 7, 30 or 90 days, 1 year or 3 years, or a From/To date and time range (per hour up to 3 days, per day up to 92 days, per week up to a year, per month beyond): spend by provider or channel, videos reaching review and failing per day, spend per channel, approval rate; each chart has a table view and a readout on hover or keyboard focus |
 | Model usage `/usage` | every run that used a paid model (niche discovery, channel names, a video's production) over 7 days up to 3 years or a From/To date and time range, 50 runs per numbered page, with calls, input and output tokens, other units and cost, and sums per model; open a run (`/usage/<run>`) for each call's step, model, tokens and cost |
 | Profile `/profile` | your own details (see **Profile** above); **Save profile** |
 | Events `/events` | the event log with who made each change, searchable and filtered by type, level, person, channel and period (last 7 days up to 3 years, or From/To date and time), 50 per numbered page |
-| Settings `/settings` and `/settings/providers` | schedule, caps, thresholds, timezone, operator name, notification address, channel allocations; provider configurations and fallbacks, prices (new rows only), quotas. Refusals and warnings are shown beside the row. No field takes a key or token |
+| Settings `/settings` | schedule, cost caps (any amount above 0; empty means 100), thresholds, timezone, operator name, notification address, channel budgets; **Providers** tabs: Language models, Web research, Embeddings, Images, Video, Audio (with each channel's voice ID), Prices, Quotas. Images, Video and Audio show only the provider selected at the top. No field takes a key or token |
+| Setup `/setup` | these guides, with what is still missing |
 | Review a video `/review/videos/<id>` | preview with captions, thumbnails, title, description, tags, quality report, cost against the cap, Drive links, and the decision: publish now, publish at a time (in the `timezone` setting), keep private, or reject with a reason; the synthetic-content box is on by default. If the video or metadata changed since the page was opened, the decision is refused and the page reloads |
 
 Every page reads the database on each request; reload to refresh. The n8n execution links open

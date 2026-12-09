@@ -184,6 +184,17 @@ file disagree, that file wins; contradictions found while writing this spec are 
 - Approved decision, same day: the sidebar shows the signed-in account's name and role (Admin, Viewer,
   Contributor with n of 8 tasks, or Operator with all 8) instead of a fixed "Operator".
 
+### Operator decision 2026-12-09 (stories are approved before a video is made)
+
+- Reason: scripts that failed their check, or that the Operator would not publish, were only seen after money
+  had gone into images, voice and video.
+- Approved decision: a **story** is a video's topic, research, script, script check and storyboard. It is shown
+  on its own web page, per channel, and images, voice, clips and video are made **only from an approved story**.
+- Approved decision: the Operator enters how many stories (Shorts and long-form) to write for a channel. The
+  daily plan no longer creates videos by itself unless `daily_plan_enabled` is turned on.
+- Approved decision: a waiting story can be approved, sent back with notes (a new script and storyboard are
+  written) or rejected (no video is made).
+
 ## User Scenarios & Testing *(mandatory)*
 
 **Actor**: the **Operator** — the single person who installs and runs the system, approves niches
@@ -1259,6 +1270,22 @@ requests passed to the orchestrator.
   change its own first name, last name, date of birth, phone, postal address and display name, and
   MUST NOT be able to change its username there or to see or change another account's details. The
   values MUST be validated by the server and the database and MUST stay out of the event log.
+- **FR-1722**: Production of a video MUST stop after its storyboard until the Operator approves the story. No
+  image, clip, voiceover, render or upload may be made from a story that is not approved. Every new
+  storyboard, including one written after a later stage sent the script back, MUST be approved again.
+- **FR-1723**: The web application MUST have a Stories page that lists each channel's stories (waiting for
+  approval, being written, stopped, approved, rejected) and shows, for one story, its topic, research,
+  script, script check and storyboard.
+- **FR-1724**: The Operator MUST be able to ask for 1 to 10 new stories for an active channel at a time,
+  choosing how many are Shorts and how many long-form. These requests are not limited by the daily mix.
+- **FR-1725**: For a waiting story the Operator MUST be able to approve it, send it back with notes, or reject
+  it with a reason. Notes go to the script writer; the script check and storyboard run again. Each decision
+  records the signed-in account (FR-1720).
+- **FR-1726**: Creating stories needs the permission to produce videos; deciding on a story needs the
+  permission to review videos.
+- **FR-1727**: The daily plan MUST create videos by itself only while `daily_plan_enabled` is true (default
+  false). The Operations page's "run today's plan" still runs it on request, and its videos wait for story
+  approval like any other.
 
 **Business rules**
 

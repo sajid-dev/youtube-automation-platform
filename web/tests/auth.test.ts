@@ -100,6 +100,17 @@ describe("proxy", () => {
     }
   });
 
+  it("answers only to this machine's own names (DNS rebinding)", async () => {
+    for (const host of ["evil.example", "localhost.evil.example", "192.168.1.5:3000", ""]) {
+      const res = await proxy(req("/login", { headers: { host, origin: `http://${host}` } }));
+      expect(res.status).toBe(403);
+      expect(await res.json()).toMatchObject({ code: "forbidden_host" });
+    }
+    for (const host of ["localhost:3000", "127.0.0.1:3001", "[::1]:3000"]) {
+      expect((await proxy(req("/login", { headers: { host } }))).status).toBe(200);
+    }
+  });
+
   it("refuses POST from a foreign or missing origin before anything else", async () => {
     for (const headers of [{ origin: "http://evil.example" }, {}] as Record<string, string>[]) {
       const res = await proxy(req("/api/login", { method: "POST", headers }));
@@ -151,6 +162,16 @@ describe("login and logout routes", () => {
     expect((await wrongName.json()).message).toBe((await wrongPassword.json()).message);
     expect((await login({ username: " SAJID ", password: "right password here" })).status).toBe(204); // case and spaces ignored
     expect((await login({ password: "right password here" })).status).toBe(400); // username required
+  });
+
+  it("keeps counting failures across a successful sign-in", async () => {
+    applyTestEnv({ WEB_OPERATOR_PASSWORD_HASH: await hashPassword("right password here", { log2N: 14, r: 8, p: 1 }) });
+    resetConfigForTests();
+    const attempt = async (password: string) => (await login({ username: "operator", password })).status;
+    for (let i = 0; i < 4; i++) expect(await attempt(`wrong-${i}`)).toBe(401);
+    expect(await attempt("right password here")).toBe(204);
+    expect(await attempt("wrong-again")).toBe(401);
+    expect(await attempt("right password here")).toBe(429);
   });
 
   it("signs in, rejects a wrong password, throttles the sixth failure, never logs the password", async () => {

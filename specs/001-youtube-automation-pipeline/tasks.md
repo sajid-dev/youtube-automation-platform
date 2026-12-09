@@ -1557,6 +1557,14 @@ deletion policy beyond `/work` cleanup, and additional languages beyond per-chan
 | F17 Web application (FR-1701–1719) | T111–T137, T146, T147, T149, T046, T047, T088, T089, T092, T095, T154, T155, T156, T157, T162 |
 | Success criteria SC-001–SC-012 | T014, T066, T085, T093, T096, T101, T102, T106, T109 |
 
+## Story approval (2026-12-09, FR-1722–FR-1727)
+
+- [x] S1 Migrations for `story_review`, the approval columns, `story_action()` and `daily_plan_enabled`
+- [x] S2 `ui-stories` workflow; tick runs the daily plan only when enabled; script check counts rewrites since a change request
+- [x] S3 Web: Stories list and story page, create / approve / request changes / reject, navigation, statuses
+- [x] S4 Database and web unit tests
+- [ ] S5 Run the end-to-end and web stack tests (`scripts/run-tests.sh`) and check the pages in a browser
+
 ## Notes
 
 - [P] tasks touch different files and have no unfinished dependencies.

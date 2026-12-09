@@ -951,7 +951,7 @@
       "id": "5a9a5b60-5e3a-5877-9cf2-35aabd3a7e4d",
       "name": "Release request",
       "parameters": {
-        "jsCode": "// A failure after the reservation: release it (nothing was delivered) and pass the error on.\nlet entry = null;\ntry { entry = $('Reserve').first().json.entry_id; } catch (e) { entry = null; }\nconst err = $json.http_error || $json.error || { retryable: true, code: 'cap_failed', message: 'the request failed', provider: null, http_status: null };\nreturn [{ json: { operation: 'release', entry_id: entry, http_error: err } }];"
+        "jsCode": "// The provider has delivered (and charges) once 'Download' ran: the money is booked even when saving fails.\n// A failure after the reservation: close it and pass the error on.\nlet entry = null;\ntry { entry = $('Reserve').first().json.entry_id; } catch (e) { entry = null; }\nconst err = $json.http_error || $json.error || { retryable: true, code: 'cap_failed', message: 'the request failed', provider: null, http_status: null };\nreturn [{ json: { ...($('Download').isExecuted ? { operation: 'settle', units: { image: 1 } } : { operation: 'release' }), entry_id: entry, http_error: err } }];"
       },
       "position": [
         0,

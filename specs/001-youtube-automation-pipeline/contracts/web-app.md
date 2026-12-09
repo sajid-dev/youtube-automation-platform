@@ -37,10 +37,12 @@ No variable starts with `NEXT_PUBLIC_`.
 | `/channels/[id]` | channel detail, niche, Drive folder, recent videos; channel budget with its period and the amounts spent and left in the current period | verify, pause, resume, produce now (format) |
 | `/niches`, `/niches/[id]` | recommended / approved / rejected niches with five scores, rationale, pillars, example topics, evidence links, risk flags, suggested and chosen channel names (FR-209); pending channel links | approve (choosing the channel name: a suggestion or a typed one) / reject niche or link; change the channel name of an approved niche until its channel workflow exists (`set_channel_name`); "Suggest more names" for a recommended niche or an approved one without a channel (`suggest_channel_names`; the page re-reads itself every 3 s while the request runs and shows its result or failure); "Create workflow" for an approved niche with a chosen name (`create_channel_workflow`, FR-210), after which the button shows "Workflow created" disabled with the workflow ID, an n8n link and the YouTube credential to sign in, and the name shows as locked; "Force change name…" once the workflow or channel exists (`force_channel_name`, after a confirmation that says a new workflow is made and the old one archived); "Register the channel (n8n form)" only once the workflow exists, opening the onboarding form in a new tab with that niche, name, slug and workflow ID filled in (disabled before, with the reason) |
 | `/topics` | topics per channel with status, similarity, rejection reasons; numbered pages | — |
+| `/stories` | stories per channel (`?channel=`), filtered by state (`?state=`): waiting for approval, being written, stopped, approved, rejected, with format, step and spend (FR-1723); refreshes every 10 s while one is written | create 1–10 stories (Shorts and long-form) for an active channel |
+| `/stories/[id]` | one story: topic, research sources and notes, script, script check (scores and issues), storyboard scenes, and the state of those five steps | approve, request changes (notes) or reject (reason) while it waits; retry or abandon when stopped |
 | `/videos` | all videos, filter by channel, date, status, format; numbered pages; a moving video shows a bar of production steps done | — |
 | `/videos/[id]` | status, pipeline progress (every stage with its state, scene pictures and clips made so far, what to do about a stop caused by a setting; refreshes every 10 s while the video moves), stage timeline (each `stage_runs` attempt: status, times, error, cost, n8n execution link), events, cost entries, approvals, publication | retry, abandon (when failed / quality_failed / budget_blocked) |
 | `/videos/[id]/content` | research sources, script, storyboard scenes, captions, metadata (read only) | — |
-| `/review` | videos `ready_for_review` (the 100 waiting longest) and recommended niches (the 50 best scored), each with how many wait in all and a link to the full list when more wait; pending links | approve a niche choosing its channel name, decide links |
+| `/review` | stories waiting for approval (links to `/stories/[id]`), videos `ready_for_review` (the 100 waiting longest) and recommended niches (the 50 best scored), each with how many wait in all and a link to the full list when more wait; pending links | approve a niche choosing its channel name, decide links |
 | `/review/videos/[id]` | preview player with captions track, thumbnail, title, description, tags, duration, quality report, cost report vs cap, Drive links, synthetic-content toggle (default on) | decision form (carries shown hashes) |
 | `/operations` | service health (database, n8n, renderer, backups), production paused or disk low, held leases, last operator actions | pause / resume production, run today's plan, run housekeeping, check all channels, request a backup |
 | `/usage` | model usage for 7, 30 or 90 days, 1 year or 3 years (`?days=` 7, 30, 90, 365, 1095, default 7; or `?from=&to=`, see Periods), filtered by kind of run (`?kind=`): totals (calls, input and output tokens, other units, cost), runs newest first, 50 per numbered page (`?page=`), with their models, calls, tokens and cost, and sums per model (`model_usage` view, FR-1412) | — |
@@ -63,6 +65,7 @@ No variable starts with `NEXT_PUBLIC_`.
 | `POST /api/decisions` | decision body of `/webhook/ui/decision` | `ui-review-decision` | n8n status and `{ok, code, message, ...}` |
 | `POST /api/actions` | action body of `/webhook/ui/action` | `ui-review-decision` | as n8n |
 | `POST /api/settings` | settings body of `/webhook/ui/settings` | `ui-settings` | as n8n |
+| `POST /api/stories` | stories body of `/webhook/ui/stories` | `ui-stories` | as n8n |
 | `POST /api/operations` | operations body of `/webhook/ui/operations` | `ui-operations` | as n8n |
 | `GET /api/assets/{asset_id}/file` | — | — (reads `/work`) | file stream with `Range` (`206`, `416` for an unsatisfiable range); `404 file_missing` when the local copy is gone (page falls back to Drive link); `403 path_not_allowed` outside `/work`; `415 type_not_allowed` |
 | `POST /api/test/echo` | any JSON object | `test-ui-echo` (`/webhook/ui/echo`, test stack only) | `200 {ok, echo, key_header_present}`; `404` unless `WEB_ENABLE_TEST_ROUTES=1` |
@@ -89,6 +92,7 @@ Rules for every route:
   `run_operations`. `/api/users` and `/api/test/echo` → the Operator only. The Operator holds every
   permission. Pages hide or disable the controls an account may not use (settings show read only).
   Every account reads every page and the same data.
+- A `Host` other than `localhost`, `127.0.0.1` or `[::1]` → `403 forbidden_host`, before anything else.
 - No session → `401 {"ok": false, "code": "unauthenticated"}`; foreign or missing `Origin` on POST
   → `403 {"ok": false, "code": "forbidden_origin"}`; body fails `zod` validation → `400
   invalid_input` without calling n8n.

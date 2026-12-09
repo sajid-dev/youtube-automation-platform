@@ -111,6 +111,18 @@ tested. Milestone 7 (2026-12-05): `retry_video` and `abandon_video` are recorded
 `409 invalid_video_transition`, and retrying an upload whose approved files changed answers
 `409 approval_invalid`.
 
+## `POST /webhook/ui/stories` (`ui-stories`)
+
+| `action` | Fields | Effect (`story_action()`) |
+| -------- | ------ | ------------------------- |
+| `create_stories` | `channel_id`, `short`, `long` (0–10 each, 1–10 together) | that many `planned` videos for today; refused unless the channel is active, verified and makes the format, or past 20 videos a day |
+| `approve_story` | `video_id` | `story_review` → `producing`; images and later stages run |
+| `request_story_changes` | `video_id`, `notes` (3–2000) | back to `script_write` with the notes as feedback; script check and storyboard run again, then it waits again |
+| `reject_story` | `video_id`, `reason` (3–2000) | `abandoned`, reason "Story rejected: …"; no video is made |
+
+Answers `200 {"ok": true, "message", "video_ids"}`; refusals `400 invalid_input`, `409 not_waiting` /
+`slot_unavailable`, `422 channel_not_eligible`. Permissions: `produce_videos` to create, `review_videos` to decide.
+
 ## `POST /webhook/ui/settings` (`ui-settings`)
 
 ```json

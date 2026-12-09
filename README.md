@@ -4,8 +4,9 @@ A self-hosted system that researches, scripts, illustrates, voices, renders and 
 videos for several channels, holds every video for a human decision and publishes
 the approved ones. It runs entirely on one Mac with Docker Compose.
 
-- **Up to three videos a day** across all channels: two Shorts (9:16, ≤ 60 s) and one long-form
-  video (16:9).
+- **Stories first.** You ask for stories (topic, research, script, check, storyboard) per channel; a video is
+  made only from a story you approve. An optional daily plan (off by default) creates them by itself: two
+  Shorts (9:16, ≤ 60 s) and one long-form video (16:9).
 - **Nothing goes public without approval.** Each finished video lands in a review queue with its
   quality report, cost report and Drive links.
 - **Budgets are enforced** per video, per day and per channel before any paid AI call.
@@ -32,11 +33,11 @@ The full specification is in [specs/001-youtube-automation-pipeline/](specs/001-
 | 6 | Approval, YouTube upload and publishing | Done with the mock channel adapter |
 | 7 | Reliability, backups, final end-to-end tests, documentation | Mostly done; live-provider run, full restore check and final quality gate open |
 | Duplicate topics | pg_trgm wording check plus pgvector meaning check (embeddings via Voyage AI or OpenAI, optional; Claude has no embedding model) | Done with mock embeddings; Voyage AI and OpenAI not verified live |
-| Web | Next.js Operator interface and admin dashboard (operations, trends, bulk recovery, themes) | Done; not yet viewed in a browser |
+| Web | Next.js Operator interface and admin dashboard (stories, operations, trends, bulk recovery, themes) | Done |
 
-Everything marked done was tested against **mock providers**. Live connections to Anthropic, fal.ai,
-ElevenLabs, Google Drive, YouTube and SMTP are implemented but **not yet verified with real
-accounts**; the runbooks list exactly what to set up. The per-task evidence is recorded in
+Everything marked done was tested against **mock providers**. On this installation Anthropic, fal.ai,
+ElevenLabs voiceover, Google Drive and private YouTube uploads have also run live (December 2026); SMTP,
+public publishing and ElevenLabs images are not verified. The per-task evidence is in
 [tasks.md](specs/001-youtube-automation-pipeline/tasks.md).
 
 ## Architecture
@@ -87,7 +88,7 @@ input/output contract, and its run is recorded in `stage_runs`, so a restart res
 production stopped and completed paid work is never repeated.
 
 ```text
-topic_select → research → script_write → script_check → storyboard → images → video_clips
+topic_select → research → script_write → script_check → storyboard → (you approve the story) → images → video_clips
 → voiceover → captions → thumbnail → metadata → render → validate → package → review_request
 → (human approval) → upload → publish
 ```

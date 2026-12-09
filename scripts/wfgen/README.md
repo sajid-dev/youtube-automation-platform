@@ -17,6 +17,7 @@ to keep consistent in one place.
 | `stages_m8.py` | `cap-embed` |
 | `niche_names.py` | `main-niche-names` |
 | `users.py` | `ui-users` |
+| `stories.py` | `ui-stories` |
 | `elevenlabs_flows.py` | `int-elevenlabs-flows`, `test-elevenlabs-mock` |
 
 `wfgen.py` is the builder (stable node IDs: uuid5 of the workflow ID and node name, so a rerun changes

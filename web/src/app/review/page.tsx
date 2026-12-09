@@ -5,6 +5,7 @@ import { DecisionButtons } from "@/components/decision-buttons";
 import { StatusBadge } from "@/components/status-badge";
 import { formatDateTime, label } from "@/lib/format";
 import { reviewQueue } from "@/server/queries/niches";
+import { listStories } from "@/server/queries/stories";
 import { Empty, Page, PageHeader, Section } from "@/components/ui/page";
 import { Table } from "@/components/ui/table";
 
@@ -12,10 +13,29 @@ export const metadata: Metadata = { title: "Review" };
 export const dynamic = "force-dynamic";
 
 export default async function ReviewPage() {
-  const { niches, nicheTotal, links, videos, videoTotal } = await reviewQueue();
+  const [{ niches, nicheTotal, links, videos, videoTotal }, allStories] = await Promise.all([reviewQueue(), listStories()]);
+  // listStories() puts the waiting ones first (at most 100 in all).
+  const stories = allStories.filter((s) => s.status === "story_review");
   return (
     <Page>
-      <PageHeader title="Review" description="Nothing here is decided automatically: every niche, channel link and video waits for you." />
+      <PageHeader title="Review" description="Nothing here is decided automatically: every niche, channel link, story and video waits for you." />
+      <Section title={<>Stories waiting for approval ({stories.length})</>}>
+      {stories.length === 0 ? <Empty>No story is waiting for approval.</Empty> : (
+        <Table data-testid="review-stories">
+            <thead><tr><th>Channel</th><th>Format</th><th>Story</th><th>Waiting since</th></tr></thead>
+            <tbody>
+              {stories.map((s) => (
+                <tr key={s.id} data-video-id={s.id}>
+                  <td>{s.channel_name}</td><td>{s.format}</td>
+                  <td><Link href={`/stories/${s.id}`}>{s.title ?? `Story ${s.id}`}</Link></td>
+                  <td className="whitespace-nowrap">{formatDateTime(s.updated_at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+      )}
+      </Section>
+
       <Section title={<>Videos ready for review ({videoTotal})</>}
         description={videoTotal > videos.length ? <>The {videos.length} waiting longest. <Link href="/videos?status=ready_for_review">All {videoTotal} on the Videos page</Link>.</> : undefined}>
       {videos.length === 0 ? <Empty>No video is waiting for review.</Empty> : (

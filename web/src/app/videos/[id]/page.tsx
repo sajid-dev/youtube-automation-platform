@@ -42,10 +42,12 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
       </Facts>
       <Toolbar>
         <Link className={buttonVariants({ variant: "outline" })} href={`/videos/${video.id}/content`}>Content (script, scenes, sources)</Link>
+        {video.status === "story_review" ? <Link className={buttonVariants()} href={`/stories/${video.id}`}>Approve the story</Link> : null}
         {video.status === "ready_for_review" ? <Link className={buttonVariants()} href={`/review/videos/${video.id}`}>Review and decide</Link> : null}
         {RECOVERABLE_STATUSES.has(video.status) ? (
           <>
-            <ActionButton body={{ action: "retry_video", subject_id: video.id }} label="Retry" />
+            <ActionButton body={{ action: "retry_video", subject_id: video.id }}
+              label={video.status === "failed" && video.current_stage === "script_check" ? "Fix script" : "Retry"} />
             <ActionButton body={{ action: "abandon_video", subject_id: video.id }} label="Abandon" secondary
               confirm="Abandon this video? It will not be produced." />
           </>

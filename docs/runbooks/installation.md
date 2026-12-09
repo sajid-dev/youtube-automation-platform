@@ -4,9 +4,8 @@ How to install the YouTube automation stack on the Operator's Mac. The stack is 
 n8n editor is reachable at `http://localhost:5678` and the web application at
 `http://localhost:3000`, and nowhere else.
 
-> **Status of this guide (Milestone 7).** Steps 1–8 were followed on a fresh copy at Milestone 2
-> (record at the end). Everything added since, and in particular Milestones 6 and 7 (publishing,
-> settings, backups), is covered by the automated tests but has **not been followed from this guide**.
+> **Status of this guide.** Steps 1–8 were followed on a fresh copy at Milestone 2 (record at the end).
+> Everything added since is covered by automated tests but has **not been followed from this guide**.
 
 ## 1. Prerequisites
 
@@ -133,11 +132,11 @@ This creates the credentials the workflows reference by ID (nothing secret is pr
 | `web-api-auth` | Writes it from `WEB_N8N_API_KEY` in `.env` (every run) | nothing |
 | `n8n-api` | Creates an n8n API key of the n8n owner, scoped to creating, publishing and archiving credentials and workflows, and stores it here (every run; the key is kept). Used only by `ui-channel-adapter`, the niche page's Create workflow and Force change name. Before the n8n owner account exists it is an empty placeholder: run the script again after creating the owner | nothing |
 | `drive-main` | Empty Google Drive placeholder | Sign in: [channel-onboarding.md](channel-onboarding.md) step 3 |
-| `notify-smtp` | Empty SMTP placeholder | n8n editor → Credentials → notify-smtp: your mail provider's SMTP host, port, user and app password |
+| `notify-smtp` | Empty SMTP placeholder | n8n editor → Credentials → notify-smtp: your mail provider's SMTP host, port, user and app password. **Until this is filled in, no alert email is ever delivered** (failures and budget stops show only in the web application, as `notification_undelivered` events) |
 | `review-basic-auth` | User `operator` with a random password nobody knows | n8n editor → Credentials → review-basic-auth: set your own password (password manager) |
 | `anthropic-api` | Empty Anthropic placeholder (header `x-api-key`) | Paste the API key: [provider-keys.md](provider-keys.md) |
 | `youtube-api-key` | Empty YouTube Data API key placeholder (query `key`) | Paste the API key: [provider-keys.md](provider-keys.md) |
-| `fal-api` | Empty fal.ai placeholder (header `Authorization`) | Enter `Key ` followed by the key: [provider-keys.md](provider-keys.md) |
+| `fal-api` | Empty fal.ai placeholder (header `Authorization`) | Run `scripts/set-fal-key.sh` and paste the key when asked: [provider-keys.md](provider-keys.md) |
 | `elevenlabs-api` | Empty ElevenLabs placeholder (header `xi-api-key`) | Paste the API key: [provider-keys.md](provider-keys.md) |
 | `voyage-api` | Empty Voyage AI placeholder (header `Authorization`) | Optional, embeddings: `Bearer ` and the key ([provider-keys.md](provider-keys.md) 5b) |
 | `openai-api` | Empty OpenAI placeholder (header `Authorization`) | Optional, embeddings instead of Voyage AI: `Bearer ` and the key ([provider-keys.md](provider-keys.md) 5b) |
@@ -150,13 +149,16 @@ scripts/import-workflows.sh
 
 Imports every workflow in `workflows/` (not `workflows/templates/` or `workflows/test/`) with its
 fixed ID and publishes it. Expected last line: `import-workflows: N workflow(s) imported and
-published`. If it reports "could not publish", run `scripts/setup-credentials.sh` first.
+published`. Publishing takes a few minutes; it prints `published N of M` as it goes. **Do not interrupt
+it**: workflows not yet published stay switched off. If it reports "could not publish", run
+`scripts/setup-credentials.sh` first.
 
 Open <http://localhost:3000> and sign in with the username and password from step 4
 ([web-app.md](web-app.md) describes the pages). On the **Settings** page enter the values the stack
 cannot guess (`timezone`, `operator_name` for approvals, `notify_email`, caps; see
 [channel-onboarding.md](channel-onboarding.md) "Settings the stack needs before planning"), and
-models and prices under **Providers** ([provider-pricing.md](provider-pricing.md)). Check once that a
+models and prices under **Providers** ([provider-pricing.md](provider-pricing.md)). Videos are then started
+on the **Stories** page ([web-app.md](web-app.md) "Stories"). Check once that a
 backup restores ([backup-restore.md](backup-restore.md)).
 
 ## 7. Run the automated checks

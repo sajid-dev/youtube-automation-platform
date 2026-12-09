@@ -25,6 +25,7 @@ export const EDITABLE_SETTINGS: readonly { key: string; hint: string; group: Set
   { key: "notify_email", hint: "Where notifications go", group: "general", text: true },
   { key: "web_base_url", hint: "Address used in emails", group: "general", text: true },
   { key: "scheduler_enabled", hint: "false stops scheduled production", group: "schedule" },
+  { key: "daily_plan_enabled", hint: "true: the daily plan creates stories by itself; false: only the Stories page does", group: "schedule" },
   { key: "daily_start_time", hint: "HH:MM", group: "schedule", text: true },
   { key: "daily_total", hint: "Videos a day", group: "schedule" },
   { key: "daily_mix", hint: '{"short":2,"long":1}', group: "schedule" },

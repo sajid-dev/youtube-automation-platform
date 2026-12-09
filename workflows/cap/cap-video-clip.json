@@ -1157,7 +1157,7 @@
       "id": "e0c041c3-7e97-5947-aac6-313e71c2dfeb",
       "name": "Release failed",
       "parameters": {
-        "jsCode": "// Submit path: a failed request (an error). Poll path: a failed or unusable job (a result with status failed).\n// Either way nothing was delivered, so the reservation is released.\nconst ci = $('Check input').first().json, plan = ci.plan;\nconst entry = ci.op === 'submit' ? $('Reserve').first().json.entry_id : plan.entry_id;\nconst err = $json.http_error || $json.error || { retryable: false, code: 'provider_failed', message: 'the clip job failed', provider: plan.provider, http_status: null };\nreturn [{ json: { operation: 'release', entry_id: entry, http_error: err, clip_failed: ci.op === 'poll' } }];"
+        "jsCode": "// The provider has delivered (and charges) once 'Download' ran: the money is booked even when saving fails.\n// Submit path: a failed request (an error). Poll path: a failed or unusable job (a result with status failed).\nconst ci = $('Check input').first().json, plan = ci.plan;\nconst entry = ci.op === 'submit' ? $('Reserve').first().json.entry_id : plan.entry_id;\nconst err = $json.http_error || $json.error || { retryable: false, code: 'provider_failed', message: 'the clip job failed', provider: plan.provider, http_status: null };\nreturn [{ json: { ...($('Download').isExecuted ? { operation: 'settle', units: { video_second: plan.duration_s } } : { operation: 'release' }), entry_id: entry, http_error: err, clip_failed: ci.op === 'poll' } }];"
       },
       "position": [
         2400,

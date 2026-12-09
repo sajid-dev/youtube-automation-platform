@@ -1097,7 +1097,7 @@
       "id": "44418de6-d3b1-5fba-a692-0411b3f0552b",
       "name": "Release request",
       "parameters": {
-        "jsCode": "// A failure after the reservation: release it (nothing was delivered) and pass the error on.\nlet entry = null;\ntry { entry = $('Reserve').first().json.entry_id; } catch (e) { entry = null; }\nconst err = $json.http_error || $json.error || { retryable: true, code: 'cap_failed', message: 'the request failed', provider: null, http_status: null };\nreturn [{ json: { operation: 'release', entry_id: entry, http_error: err } }];"
+        "jsCode": "// The provider has delivered (and charges) once 'Audio file' ran: the money is booked even when saving fails.\n// A failure after the reservation: close it and pass the error on.\nlet entry = null;\ntry { entry = $('Reserve').first().json.entry_id; } catch (e) { entry = null; }\nconst err = $json.http_error || $json.error || { retryable: true, code: 'cap_failed', message: 'the request failed', provider: null, http_status: null };\nreturn [{ json: { ...($('Audio file').isExecuted ? { operation: 'settle', units: { tts_1k_chars: $('Check input').first().json.plan.chars / 1000 } } : { operation: 'release' }), entry_id: entry, http_error: err } }];"
       },
       "position": [
         1680,

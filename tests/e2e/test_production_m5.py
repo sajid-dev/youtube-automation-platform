@@ -31,6 +31,9 @@ def produce(h, video: int, max_s: int = 1200) -> dict:
     end = time.time() + max_s
     while True:
         out = advance(h, video)
+        if out.get("status") == "story_review":  # the Operator's approval (FR-1722)
+            h.exec(f"SELECT story_action(jsonb_build_object('action', 'approve_story', 'video_id', {video}));")
+            continue
         if out["stopped_because"] != "stage_waiting":
             return out
         assert time.time() < end, f"video {video} still waiting: {out}"

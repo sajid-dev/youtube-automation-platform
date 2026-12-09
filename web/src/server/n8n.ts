@@ -11,6 +11,7 @@ export const WEBHOOKS = {
   action: "ui/action",
   settings: "ui/settings",
   operations: "ui/operations",
+  stories: "ui/stories", // create, approve, send back or reject stories (FR-1722)
   users: "ui/users", // accounts: sign-up and the Operator's changes (FR-1719)
   echo: "ui/echo", // test stack only (WEB_ENABLE_TEST_ROUTES=1)
 } as const;

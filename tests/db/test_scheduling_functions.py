@@ -300,6 +300,22 @@ def test_send_back_returns_to_an_earlier_stage_with_feedback(db):
     assert out == {"cont": True, "stage": "topic_select", "attempt": 2, "feedback": {"note": "too broad"}}
 
 
+def test_send_back_rounds_do_not_use_up_attempts_but_still_end(db):
+    """max_attempts 3: five rounds of "do it again" are cut off by script_rewrite_limit 4, not by the third run."""
+    one_round = """SELECT stage_finish(:run, 'o', '{"outcome": "succeeded"}');
+    SELECT stage_begin(:a, 'o', 'x') AS b \\gset
+    SELECT stage_finish(((:'b'::jsonb) ->> 'run_id')::bigint, 'o', '{"outcome": "send_back", "send_back_to": "topic_select"}');
+    SELECT stage_begin(:a, 'o', 'x') AS b \\gset
+    SELECT coalesce(((:'b'::jsonb) ->> 'run_id')::bigint, 0) AS run \\gset
+    """
+    runs = "(SELECT count(*) FROM stage_runs WHERE video_id = :a AND stage = 'topic_select') AS runs"
+    state = "(SELECT status FROM videos WHERE id = :a) AS status, " + runs
+    limit = "UPDATE settings SET value = '4' WHERE key = 'script_rewrite_limit';\n"
+    assert one(db, LEASED + limit + one_round * 4, "SELECT " + state) == {"status": "producing", "runs": 5}
+    # Past the limit the runs count against max_attempts again: two more rounds, then the video fails.
+    assert one(db, LEASED + limit + one_round * 7, "SELECT " + state) == {"status": "failed", "runs": 7}
+
+
 def test_send_back_to_a_later_stage_is_invalid(db):
     body = LEASED + """SELECT stage_finish(:run, 'o', '{"outcome": "send_back", "send_back_to": "research"}');"""
     assert one(db, body, "SELECT error_code FROM stage_runs WHERE id = :run") == {"error_code": "invalid_output"}

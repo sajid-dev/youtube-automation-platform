@@ -12,6 +12,9 @@ All commands run from the repository folder. `scripts/stack.sh` wraps the common
 | Logs | `scripts/stack.sh logs n8n` |
 | After `git pull` | `scripts/stack.sh setup` ([installation.md](installation.md) "Updating to a new version") |
 
+`setup` ends by publishing the workflows, which takes a few minutes and prints `published N of M`. Let it
+finish: interrupting leaves workflows switched off (run `scripts/import-workflows.sh` to repair).
+
 ## Start
 
 ```bash
@@ -78,8 +81,9 @@ volumes. (The test runner uses `-v` only on the separate `ytauto-test` project.)
 Nothing to do if Docker Desktop starts at sign-in: every service has `restart: unless-stopped`
 and returns to healthy on its own (verified by the smoke test, which restarts the stack and
 requires all services healthy within 10 minutes). Check with the status commands above. Unfinished
-videos resume from their last completed stage on the next production tick (every 2 minutes). If the
-Mac was off at the daily start time, that day's plan is created when it comes back the same day.
+videos resume from their last completed stage on the next production tick (every 2 minutes). If
+`daily_plan_enabled` is on and the Mac was off at the daily start time, that day's plan is created when it
+comes back the same day.
 
 ## Restart one service
 

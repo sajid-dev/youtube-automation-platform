@@ -3,7 +3,7 @@
 ## What is backed up
 
 The `backup` service writes `pg_dump -Fc` files of both databases into `./backups` on this Mac
-every day at `BACKUP_TIME` (default 02:00, timezone `TZ`) and keeps the newest `BACKUP_KEEP`
+every day at `BACKUP_TIME` (default 02:00, in your `timezone` setting) and keeps the newest `BACKUP_KEEP`
 (14) of each: `ytauto-<stamp>.dump` (channels, videos, approvals, costs, events, settings) and
 `n8n-<stamp>.dump` (workflows and encrypted credentials). It catches up after the Mac slept. The
 service turns **unhealthy** after a failed backup or when the newest dump is older than 26 hours, and

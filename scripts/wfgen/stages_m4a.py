@@ -99,7 +99,7 @@ head(w, "script_check")
 w.pg("Load", load_sql(f"""t.title, c.language, video_work_dir(v.id) AS work_dir, setting('duration_range_s') AS duration_range,
        (setting('script_rewrite_limit') #>> '{{}}')::int AS rewrite_limit, {last_out('research')} AS research,
        {last_out('script_write')} AS script,
-       (SELECT count(*) FROM stage_runs s WHERE s.video_id = v.id AND s.stage = 'script_write' AND s.status = 'succeeded')::int AS writes"""),
+       (SELECT count(*) FROM stage_runs s WHERE s.video_id = v.id AND s.stage = 'script_write' AND s.status = 'succeeded'\n          AND s.created_at > coalesce(v.story_changes_at, '-infinity'))::int AS writes"""),
      alwaysOutputData=True)
 w.code("Plan", FORMAT_JS + MD_JS + FACT_JS + r"""
 const r = $json;

@@ -80,7 +80,7 @@ name recorded on approvals, set at install), `notify_email` (notification recipi
 at install), `daily_start_time`
 `"06:00"`, `daily_total` 3, `daily_mix` `{"short":2,"long":1}`, `cap_per_video_usd`
 `{"short":5,"long":10}`, `daily_cap_usd` 30, `estimated_cost_usd` `{"short":4,"long":8}`,
-`max_parallel_videos` 2, `max_attempts` 3, `retry_base_seconds` 60, `lease_minutes` 20,
+`max_parallel_videos` 2, `max_attempts` 3, `retry_base_seconds` 60, `lease_minutes` 45,
 `duration_range_s` `{"short":[30,60],"long":[300,600]}`, `clip_limit` `{"short":2,"long":4}`,
 `caption_tolerance_ms` 300, `topic_similarity_threshold` 0.45, `review_reminder_hours` 24,
 `resume_budget_blocked` false, `niche_discovery_cap_usd` 3, `stage_workflows` (stage → workflow
@@ -589,6 +589,8 @@ Migration `20261205000015_reliability.sql`; tests in `tests/db/test_reliability.
 `videos` gains `attempt_floor` (per stage, attempts before the last reset; `stage_begin` and
 `stage_finish` count from it), `use_fallback` and `work_cleaned_at`. New settings: `min_free_disk_gb`
 10, `disk_space_low` false.
+A send-back (a later stage returns the video to an earlier one) also raises the floor of the stages in between,
+for at most `script_rewrite_limit` rounds per sending stage, so rewrites do not count as failed attempts.
 
 | Function | Behavior |
 | -------- | -------- |
@@ -685,6 +687,18 @@ Migration `20261207000029_web_actor_profiles.sql` (FR-1720, FR-1721).
   `display_name` (Operator only), `first_name`, `last_name`, `date_of_birth`, `phone`, `address_line1`,
   `address_line2`, `city`, `region`, `postal_code`, `country` (ISO 3166-1 alpha-2). Written only by
   `web_profile_update(p jsonb)` through n8n `ui-users`; CHECK constraints validate each field.
+
+## Story approval (2026-12-09)
+
+Migrations `20261209000034_story_status.sql` and `20261209000035_story_approval.sql`; tests in
+`tests/db/test_stories.py`.
+
+- `video_status` gains `story_review`: `stage_finish` sets it when `storyboard` succeeds. `claim_videos` does not
+  claim it, so nothing runs until a decision. Transitions: `producing` → `story_review` → `producing` | `abandoned`.
+- `videos.story_approved_at` (null while waiting) and `videos.story_changes_at` (the last request for changes; the
+  script check counts its rewrites from then).
+- `story_action(jsonb)`: all changes of the Stories page (`ui-stories`).
+- `settings.daily_plan_enabled` (boolean, default false): whether `main-production-tick` runs the daily plan.
 
 ## Validation rules from the spec (where enforced)
 

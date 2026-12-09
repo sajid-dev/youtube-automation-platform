@@ -16,6 +16,7 @@ export type NavItem = { href: string; label: string; built: boolean; icon: IconN
 export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/", label: "Overview", built: true, icon: "overview", tone: "blue", group: "Production" },
   { href: "/review", label: "Review", built: true, icon: "review", tone: "purple", group: "Production" },
+  { href: "/stories", label: "Stories", built: true, icon: "stories", tone: "teal", group: "Production" },
   { href: "/videos", label: "Videos", built: true, icon: "videos", tone: "red", group: "Production" },
   { href: "/monitor", label: "Monitor", built: true, icon: "monitor", tone: "amber", group: "Production" },
   { href: "/channels", label: "Channels", built: true, icon: "channels", tone: "pink", group: "Content" },

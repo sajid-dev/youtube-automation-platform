@@ -6,10 +6,13 @@ from each provider's current price page.
 
 ## How to enter a price
 
-Web application → **Settings → Providers, prices and quotas → Prices**: provider, model (exactly as
+Web application → **Settings → Providers → Prices**: provider, model (exactly as
 in the provider configuration), unit, USD per unit, start date → **Add price**. Rows are only added:
 a price change is a new row with a later date, so earlier costs keep their price. The next paid step
-uses the newest row whose date is not in the future.
+uses the newest row whose date is not in the future. "Today" is the day in your `timezone` setting, so a
+price dated tomorrow does not count yet.
+
+Choosing a model does not set its price: every active model needs one.
 
 SQL fallback:
 
@@ -24,7 +27,8 @@ docker compose exec -T postgres psql -U ytauto -d ytauto -c "INSERT INTO provide
 | `anthropic` | text and web research | `input_mtok`, `output_mtok`, `cache_read_mtok`, `cache_write_mtok` (USD per million tokens), `web_search_1k` (USD per 1,000 searches) | Anthropic pricing page / Console |
 | `fal` | images | `image` (USD per image), one row per image model | the model's page on fal.ai |
 | `fal` | video clips | `video_second` (USD per second of clip), one row per clip model | the model's page on fal.ai |
-| `elevenlabs` | voiceover | `tts_1k_chars` (USD per 1,000 characters) | your ElevenLabs plan |
+| `elevenlabs` | voiceover | `tts_1k_chars` (USD per 1,000 characters) | ElevenLabs API pricing page |
+| `elevenlabs` | images and clips (Pro plan or above) | `image`, `video_second` | ElevenLabs shows the credit cost before generating; convert at your plan's price per credit |
 | `voyage` | embeddings (optional) | `embed_mtok` (USD per million tokens) | Voyage AI pricing page (MongoDB Atlas) |
 | `openai` | embeddings (optional, instead of `voyage`) | `embed_mtok` (USD per million tokens) | OpenAI pricing page |
 
@@ -40,6 +44,12 @@ A **fallback** is a second provider configuration saved with *active* false and 
 to the configuration it replaces (same capability). When a video does not fit its cap, the day or the
 channel allocation, it is retried once with the fallbacks before it is blocked. Only configurations
 you enter this way are ever used.
+
+## What the costs mean
+
+The **Model usage** page and the caps use these prices, not the providers' invoices or credit balances. A
+wrong price makes every cost and cap wrong by the same factor. Set a spending limit at each provider and
+compare now and then.
 
 ## YouTube quota numbers
 

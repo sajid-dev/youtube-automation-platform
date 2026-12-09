@@ -7,7 +7,7 @@ import { query, queryOne } from "@/server/db";
 // the n8n REST API. Every SQL statement is parameterized; the optional channel filter is applied in
 // SQL so a filtered view cannot contain another channel's rows. Pages using it render per request.
 
-export const VIDEO_STATUSES = ["planned", "producing", "budget_blocked", "quality_failed", "failed", "skipped",
+export const VIDEO_STATUSES = ["planned", "producing", "story_review", "budget_blocked", "quality_failed", "failed", "skipped",
   "ready_for_review", "rejected", "approved", "publishing", "published", "abandoned"] as const;
 export const ATTENTION_STATUSES = ["failed", "quality_failed", "budget_blocked"] as const;
 export const VIDEO_FORMATS = ["short", "long"] as const;

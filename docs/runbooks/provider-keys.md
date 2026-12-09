@@ -1,12 +1,14 @@
 # AI provider and YouTube research keys (Milestones 3 and 4)
 
-What the Operator sets up before niche discovery, topic selection and research can run against real
-services. Until then the stack works only in mock mode (the test stack, or `dry_run`).
+What the Operator sets up before niche discovery, stories and videos can run against real services. Until
+then the stack works only in mock mode (the test stack, or `dry_run`). Keys are entered only in n8n
+credentials. Models, prices and each channel's voice are set in the web application (**Settings →
+Providers**), then videos are started on the **Stories** page.
 
-> **Status: not verified live.** The workflows below were built against the provider documentation
-> and tested only with mock providers (`scripts/run-tests.sh`). No Anthropic, YouTube Data API, fal.ai
-> or ElevenLabs call has been made from this installation. Do the checks in "First live check" and record the result
-> in the table at the end before relying on it.
+> **What has run live** (as of 2026-12-09): Anthropic text and web research; ElevenLabs voiceover
+> (`eleven_multilingual_v2`); fal.ai images (`fal-ai/nano-banana-pro`) and clips
+> (`fal-ai/kling-video/o3/standard/image-to-video`). **Not** run live: ElevenLabs images and clips, Voyage
+> AI and OpenAI embeddings.
 
 ## 1. Anthropic API key (credential `anthropic-api`)
 
@@ -38,8 +40,8 @@ uploads.
 2. `scripts/setup-credentials.sh` creates the empty placeholder `youtube-api-key` (Query Auth,
    parameter `key`).
 3. n8n editor → Credentials → `youtube-api-key` → paste the key → Save.
-4. Quota: searches cost 100 units, statistics 1 unit per call, from the same daily bucket as uploads
-   (`youtube_default`, 10,000 units by default). Confirm the numbers as in
+4. Quota: searches have their own daily bucket (`youtube_search`, 100 calls); statistics cost 1 unit per
+   call from `youtube_default` (10,000 units), which uploads also use. Confirm the numbers as in
    [channel-onboarding.md](channel-onboarding.md) "YouTube quota numbers". When the bucket is used up,
    discovery and topic selection continue with `partial` results (no statistics) and the search is
    refused with `quota_exhausted` until midnight Pacific time.
@@ -50,15 +52,8 @@ The stack refuses any paid call whose price is missing (`pricing_missing`, const
 contain only zero prices for the `mock` provider; real prices are entered by the Operator from the
 provider's current price page (do not copy numbers from this repository).
 
-```bash
-docker compose exec -T postgres psql -U ytauto -d ytauto -c "
-INSERT INTO provider_pricing (provider, model, unit, usd_per_unit, effective_from) VALUES
-  ('anthropic', 'claude-opus-5-5', 'input_mtok',       <USD per million input tokens>,  CURRENT_DATE),
-  ('anthropic', 'claude-opus-5-5', 'output_mtok',      <USD per million output tokens>, CURRENT_DATE),
-  ('anthropic', 'claude-opus-5-5', 'cache_read_mtok',  <USD>, CURRENT_DATE),
-  ('anthropic', 'claude-opus-5-5', 'cache_write_mtok', <USD>, CURRENT_DATE),
-  ('anthropic', 'claude-opus-5-5', 'web_search_1k',    <USD per 1,000 searches>, CURRENT_DATE);"
-```
+Enter them on **Settings → Providers → Prices** ([provider-pricing.md](provider-pricing.md)); for Claude the
+units are `input_mtok`, `output_mtok`, `cache_read_mtok`, `cache_write_mtok` and `web_search_1k`.
 
 A price change is a new row with a later `effective_from`; old rows stay for history.
 
@@ -67,30 +62,31 @@ A price change is a new row with a later `effective_from`; old rows stay for his
 Used by `cap-image` (synchronous `https://fal.run/<model>`) and `cap-video-clip` (queue
 `https://queue.fal.run/<model>`, then the `status_url` / `response_url` the queue returns), research R7.
 
-1. In the fal.ai dashboard create an API key for this installation and set a spending limit there.
-2. `scripts/setup-credentials.sh` creates the placeholder `fal-api` (Header Auth, header
-   `Authorization`). n8n editor → Credentials → `fal-api` → value `Key ` followed by the key → Save.
-   Or run `scripts/set-fal-key.sh`: it asks for the key (hidden), checks it with fal.ai without generating
-   anything, and writes the credential in the right form.
-3. Choose the models and write them into the provider rows (they start inactive with model
-   `set-at-setup`). Use the model IDs from fal.ai's model pages; this repository does not pick them:
+1. In the fal.ai dashboard create an API key for this installation (permission preset **API**), add credit
+   and set a spending limit there.
+2. Run this and paste the key when asked (it stays hidden):
 
    ```bash
-   docker compose exec -T postgres psql -U ytauto -d ytauto -c "
-   UPDATE provider_configs SET model = '<image model ID, e.g. a text-to-image endpoint>', is_active = true
-    WHERE capability = 'image' AND provider = 'fal' AND channel_id IS NULL;
-   UPDATE provider_configs SET model = '<image-to-video model ID>', is_active = true,
-          params = '{\"poll_after_seconds\": 30}'
-    WHERE capability = 'video_clip' AND provider = 'fal' AND channel_id IS NULL;"
+   scripts/set-fal-key.sh
    ```
 
-   Check on the model page that the request fields the workflows send exist for that model:
-   images `prompt`, `image_size {width, height}`, `num_images`, `output_format`, `enable_safety_checker`
-   (`negative_prompt` when given); clips `prompt`, `image_url` (sent as a data URI), `duration` (seconds,
-   as a string) and `aspect_ratio`. Model-specific extras go in `params.request` (merged into the body).
-   If the model's result shape differs from `images[0].url` (images) or `video.url` (clips), the call
-   fails with `invalid_output` / `provider_failed` and needs a workflow change.
-4. Prices: one row per model, unit `image` (USD per image) and `video_second` (USD per second of clip).
+   It checks the key with fal.ai without generating anything and writes the credential `fal-api` (header
+   `Authorization`, value `Key ` followed by the key). To do it by hand instead: n8n → Credentials →
+   `fal-api`, **Name** `Authorization`, **Value** `Key fal_sk_…` (the word `Key`, a space, the whole key).
+3. In the web application, **Settings → Providers → Images** and **Video**: pick the fal.ai configuration
+   (add one under **Add a configuration** if the model is not listed), then **Use**. Models that have run
+   with this pipeline:
+
+   | Tab | Model | Params |
+   | --- | ----- | ------ |
+   | Images | `fal-ai/nano-banana-pro` | `{"request": {"resolution": "2K"}}` |
+   | Video | `fal-ai/kling-video/o3/standard/image-to-video` | `{"request": {"generate_audio": false}}` |
+
+   Another model must accept what the workflows send: images `prompt`, `image_size` and `aspect_ratio`,
+   `num_images`, `output_format`; clips `prompt`, `image_url` (a data URI), `duration` (seconds as a plain
+   string such as `"5"`) and `aspect_ratio`. fal.ai's Veo models do **not** fit: they want `"8s"`. The result
+   must be `images[0].url` or `video.url`.
+4. Prices: one per model, unit `image` (USD per image) and `video_second` (USD per second of clip).
 5. Assumption to confirm: fal.ai charges only for delivered results, so a failed clip job's reservation
    is released (no charge recorded). If the invoice shows charges for failed jobs, record them by hand
    and tell the developer.
@@ -100,19 +96,13 @@ Used by `cap-image` (synchronous `https://fal.run/<model>`) and `cap-video-clip`
 Used by `cap-tts`: `POST https://api.elevenlabs.io/v1/text-to-speech/<voice_id>/with-timestamps`
 (research R8), which returns the audio and a per-character alignment the captions are built from.
 
-1. Create an API key in ElevenLabs (restrict it to text-to-speech if offered) and set a credit limit.
+1. Create an API key in ElevenLabs with access to **Text to Speech** and set a credit limit. Voiceover works
+   on plans below Pro; images and video through ElevenLabs do not (section 5a).
 2. `scripts/setup-credentials.sh` creates `elevenlabs-api` (Header Auth, header `xi-api-key`); paste
    the key in the n8n editor.
-3. Activate the provider row with the model you chose, and its character limit per request (the stage
-   sends one scene at a time; a longer scene fails with `text_too_long` before any request):
-
-   ```bash
-   docker compose exec -T postgres psql -U ytauto -d ytauto -c "
-   UPDATE provider_configs SET model = '<model ID, e.g. eleven_multilingual_v2>', is_active = true,
-          params = '{\"max_chars\": <limit of that model>, \"output_format\": \"mp3_44100_128\"}'
-    WHERE capability = 'tts' AND provider = 'elevenlabs' AND channel_id IS NULL;"
-   ```
-
+3. **Settings → Providers → Audio**: on the ElevenLabs configuration set **Model** (for example
+   `eleven_multilingual_v2`) and **Save**. Optional params: `max_chars` (default 5000; one scene is sent at a
+   time) and `output_format` (default `mp3_44100_128`).
 4. Each channel needs its voice: web application → Settings → Providers → **Audio** → **Voice per channel**,
    paste the voice ID from the ElevenLabs voice library and **Save**. Voice settings such as `stability` are
    set at channel registration (field **Voice settings (JSON)**).
@@ -153,7 +143,8 @@ channel is turned off in the same save. To use another model, change **Model** (
 
 ElevenLabs set-up:
 
-1. Plan: generating images or video through the API needs **Pro or above**.
+1. Plan: generating images or video through the API needs **Pro or above**. On a lower plan (for example
+   Creator) the call fails with `402 paid_plan_required`: use fal.ai for images and clips instead (section 4).
 2. The same `elevenlabs-api` credential is used. In ElevenLabs → Developers → API keys, give the key access to
    **image and video generation** as well as **Text to Speech** (the docs do not name the permission; it is
    the one for "Image & Video" / Flows), and keep its credit limit.
@@ -205,7 +196,7 @@ part: Anthropic offers no embedding model. Activate **one** of the two providers
 
 Then, for either one:
 
-- Add its price, unit `embed_mtok` (USD per million tokens), on the Providers page.
+- Add its price, unit `embed_mtok` (USD per million tokens), under **Settings → Providers → Prices**.
 - Leave the other embedding row inactive. Vectors of different models are not comparable: after a
   switch, earlier topics are compared by wording only (the meaning check uses topics embedded with the
   active model).
@@ -217,14 +208,15 @@ Then, for either one:
 ## 6. Schedules
 
 - **Production tick** (`main-production-tick`, every 2 minutes): runs while
-  `settings.scheduler_enabled` is `true` (the default; the test stack sets it `false`). It creates
-  the day's plan after `daily_start_time` and advances videos. A video whose
-  clip jobs are still running waits `settings.clip_poll_seconds` (default 30) between polls.
+  `settings.scheduler_enabled` is `true` (the default; the test stack sets it `false`) and advances stories
+  and videos. It creates a daily plan after `daily_start_time` only while `settings.daily_plan_enabled` is
+  `true` (default `false`: you create stories yourself). A video whose clip jobs are still running waits
+  `settings.clip_poll_seconds` (default 30) between polls.
 - **Niche discovery** runs when the Operator presses "Run niche discovery" on the Niches page. The
   weekly schedule in `main-niche-discovery` is disabled by default (FR-106); to use it, open the
   workflow in the n8n editor, enable the "Weekly schedule" node and publish. Re-importing the workflows
   (`scripts/stack.sh setup` after an update) disables it again; enable it once more afterwards. Each run stops at
-  `settings.niche_discovery_cap_usd` (default 3 USD), charged to channel `_global`.
+  `settings.niche_discovery_cap_usd` (3 USD at installation; 100 if left empty), charged to channel `_global`.
 
 ## 7. First live check
 
@@ -233,9 +225,9 @@ With the keys and prices in place, and `settings.timezone` / `operator_name` / `
 1. Niches page → Run niche discovery. Expected within a few minutes: an email "Niche discovery
    completed", 2–5 recommended niches each with five scores, pillars, at least three example topics
    and at least three evidence links; the run's cost on the Overview page is below the discovery cap.
-2. Approve one niche, link and verify a channel (channel-onboarding.md), then on the channel page
-   press "Produce a Short now". Within a few ticks the video shows every stage from `topic_select` to
-   `review_request` succeeded and waits for your review.
+2. Approve one niche, link and verify a channel ([channel-onboarding.md](channel-onboarding.md)). On the
+   **Stories** page create one Short story, read it when it waits for approval and press **Approve story**.
+   The video is then made and waits for your review.
 3. Check the video's Drive folder: `research_sources.json` with at least two different domains,
    `script.md` (check_status passed), `storyboard.json`, `images/`, `video_clips/`, `audio/`,
    `voiceover.mp3`, the captions, `thumbnail.png` (and `thumbnail-9x16.png` for a Short) and
@@ -243,9 +235,5 @@ With the keys and prices in place, and `settings.timezone` / `operator_name` / `
 
 | Date | Check | Result | Notes |
 | ---- | ----- | ------ | ----- |
-| | Niche discovery with Anthropic + YouTube keys | not run | |
-| | Topic selection and research for one video | not run | |
-| | fal.ai image (one scene) | not run | |
-| | fal.ai clip job submitted, polled, downloaded | not run | |
-| | ElevenLabs voiceover with timestamps (one scene) | not run | |
-| | One Short from script to metadata with live providers | not run | |
+| | Niche discovery with Anthropic + YouTube keys | not recorded | |
+| | One Short from story to review with live providers | not recorded | Listen to the voiceover, look at the images |

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { checkLogin, MAX_FAILURES, recordFailure, resetFailures, retryAfterSeconds } from "@/server/auth";
+import { checkLogin, MAX_FAILURES, recordFailure, retryAfterSeconds } from "@/server/auth";
 import { config } from "@/server/config";
 import { apiError, readJson } from "@/server/http";
 import { sealSession, SESSION_COOKIE, SESSION_COOKIE_OPTIONS } from "@/server/session";
@@ -39,7 +39,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     return apiError(403, "account_disabled", "This account is disabled. Ask the Operator to enable it.");
   }
 
-  resetFailures();
+  // The failures stay counted: clearing them here would let anyone with their own account keep guessing.
   console.info(JSON.stringify({ level: "info", event: "login_succeeded", at: new Date().toISOString(), sub: login.sub }));
   const response = new NextResponse(null, { status: 204, headers: { "Cache-Control": "no-store" } });
   response.cookies.set(SESSION_COOKIE, await sealSession(config().WEB_SESSION_SECRET, Date.now(), Date.now(), login.sub), SESSION_COOKIE_OPTIONS);

@@ -7,6 +7,7 @@ import { getWebUser } from "@/server/queries/users";
 import { needsRefresh, readSession, sealSession, SESSION_COOKIE, SESSION_COOKIE_OPTIONS, userIdOf, type SessionData } from "@/server/session";
 
 // Runs before every page and API route (not static build files):
+//   0. a Host that is not this machine's own name -> 403 forbidden_host
 //   1. POST/PUT/PATCH/DELETE without this site's Origin  -> 403 forbidden_origin
 //   2. no valid session: pages -> redirect to /login, /api/* -> 401 unauthenticated
 //      (except /login, /signup, /api/login, /api/signup, /api/health). A session of an account that was
@@ -15,6 +16,9 @@ import { needsRefresh, readSession, sealSession, SESSION_COOKIE, SESSION_COOKIE_
 // Route handlers rely on this; contracts/web-app.md "Rules for every route".
 const PUBLIC_PATHS = new Set(["/login", "/signup", "/api/login", "/api/signup", "/api/health"]);
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+// The app is served to this machine only. A foreign name pointed at 127.0.0.1 (DNS rebinding) would pass the
+// Origin check below, and sign-up is open.
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?$/i;
 
 function withCsp(request: NextRequest): NextResponse {
   const nonce = newNonce();
@@ -55,6 +59,10 @@ function signedOut(response: NextResponse): NextResponse {
 
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname, search } = request.nextUrl;
+
+  if (!LOCAL_HOST.test(request.headers.get("host") ?? "")) {
+    return apiError(403, "forbidden_host", "Open the application at http://localhost.");
+  }
 
   if (!SAFE_METHODS.has(request.method) && !isSameOrigin(request)) {
     return apiError(403, "forbidden_origin", "This request did not come from the application's own pages.");

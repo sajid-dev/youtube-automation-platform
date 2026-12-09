@@ -333,7 +333,7 @@
         "options": {
           "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
         },
-        "query": "SELECT $1::jsonb AS input, budget_today()::text AS today,\n       NOT coalesce(($1::jsonb ->> 'skip_plan')::boolean, false)\n       AND (now() AT TIME ZONE (setting('timezone') #>> '{}'))::time >= (setting('daily_start_time') #>> '{}')::time\n       AND NOT EXISTS (SELECT 1 FROM daily_plans WHERE plan_date = budget_today() AND status <> 'open') AS due;"
+        "query": "SELECT $1::jsonb AS input, budget_today()::text AS today,\n       NOT coalesce(($1::jsonb ->> 'skip_plan')::boolean, false)\n       AND (now() AT TIME ZONE (setting('timezone') #>> '{}'))::time >= (setting('daily_start_time') #>> '{}')::time\n       AND NOT EXISTS (SELECT 1 FROM daily_plans WHERE plan_date = budget_today() AND status <> 'open')\n       AND coalesce((setting('daily_plan_enabled') #>> '{}')::boolean, false) AS due;"
       },
       "position": [
         1200,
