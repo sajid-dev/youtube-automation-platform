@@ -16,5 +16,11 @@
 
 Not built: editing the blocked-domain list or a video's text in the web app, and platforms other than YouTube.
 
-To confirm while implementing: the render cache key changes when a scene image changes; `voiceover` reuses stored
-audio on a re-run; `thumbnail` redraws on a re-run; `ops-housekeeping` removes the sheets with the work folder.
+## Checked in the code
+
+- The render cache key includes the image's hash, so a new scene image re-renders only that segment.
+- `ops-housekeeping` removes the whole work folder, sheets included.
+- `voiceover` does **not** reuse stored audio and `thumbnail` always redraws: a frame fix would pay for both again,
+  and the new thumbnail could fail where the old one passed. Decision: both stages return their last successful
+  outputs, without a provider call, when that run is newer than the last `storyboard` run (`thumbnail` also needs
+  empty `compliance_feedback()`). Rejected: comparing `content_updated_at`, which a picture-only fix changes.

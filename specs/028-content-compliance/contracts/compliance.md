@@ -22,6 +22,9 @@ Stages sent back to read `compliance_feedback()`: `script_write` as its existing
 `thumbnail` as the new prompt variable `feedback` (empty on a first run). `metadata` also leaves blocked domains
 out of the source credits.
 
+`voiceover` and `thumbnail` reuse their last successful outputs on a redo, as decided in
+[research.md](../research.md#checked-in-the-code).
+
 ## Judge output (`youtube.v1.schema.json`)
 
 ```json

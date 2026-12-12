@@ -46,7 +46,7 @@ production import (constitution, quality gate 5).
   `{{feedback}}`; `fixtures/llm/compliance/youtube.json` and `--fail.json`
 - `scripts/wfgen/compliance.py` → `workflows/stage/stage-compliance.json`
 - `workflows/cap/cap-llm.json` (image input, edited directly)
-- `scripts/wfgen/stages_m4a.py`, `stages_m4c.py`: read the fix feedback
+- `scripts/wfgen/stages_m4a.py`, `stages_m4c.py`: read the fix feedback; `voiceover` and `thumbnail` reuse on a redo
 - `renderer/app/frames.py` and `POST /contact-sheets` in `main.py`
 - `web/src/lib/progress.ts`, a compliance panel on `review/videos/[id]` and `videos/[id]`, its query
 - `specs/000-platform-foundation/contracts/stage-workflow.schema.json` (stage enum)
