@@ -1,6 +1,6 @@
 # Feature Specification: Content Compliance and Safety Checks
 
-**Feature ID**: 028 · **Status**: Specified, not clarified or planned · **Depends on**: 012, 013
+**Feature ID**: 028 · **Status**: Planned · **Depends on**: 012, 013
 
 **Source**: section 10 of [new_enhancements.md](../../docs/enhancements/new_enhancements.md), bullets copied as written. Section 14 of that file applies to every enhancement. User stories and acceptance criteria are not written yet.
 
@@ -33,7 +33,10 @@ The compliance system should:
 - **FR-2814**: Provide a clear explanation of detected issues and allow users to correct them.
 - **FR-2815**: Allow users to review compliance results before proceeding with publishing.
 
-## To clarify before planning
+## Clarifications
 
-- Can the Operator override a failed check? The text says both "block" and "review results before proceeding".
-- Which model or service judges images and video frames, and what may it cost per video?
+### 2026-12-12
+
+- Can the Operator override a failed check? No. Every finding blocks; the AI fixes the content, the check runs
+  again and production goes on.
+- Which model judges images and frames, and at what cost? Claude, at most $0.10 a video.
