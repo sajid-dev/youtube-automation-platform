@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { ProgressFill } from "@/components/progress-bar";
 import { Card } from "@/components/ui/card";
 import { formatDuration } from "@/lib/format";
 import { PRODUCTION_STAGES, productionDone, progressHeadline, progressSteps, type ProgressVideo, type Step, type StepState } from "@/lib/progress";
@@ -74,7 +75,7 @@ export function PipelineProgress({ video, runs, counts }: { video: ProgressVideo
           <span className="text-sm text-muted-foreground tabular-nums">{done} of {total} production steps done</span>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Production progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
-          <div className="h-full rounded-full bg-success transition-[width] duration-500" style={{ width: `${(done / total) * 100}%` }} />
+          <ProgressFill done={done} total={total} />
         </div>
       </div>
       {group("Production", steps.slice(0, total))}

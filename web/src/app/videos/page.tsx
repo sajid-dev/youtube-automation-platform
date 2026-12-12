@@ -9,6 +9,8 @@ import { channelOptions, listVideos, VIDEO_FORMATS, VIDEO_PAGE_SIZE, VIDEO_STATU
 import { Check, Input, NativeSelect } from "@/components/ui/input";
 import { FilterBar, FilterField } from "@/components/ui/filters";
 import { Empty, Page, PageHeader } from "@/components/ui/page";
+import { Segmented } from "@/components/ui/segmented";
+import { withQuery } from "@/lib/period";
 
 export const metadata: Metadata = { title: "Videos" };
 export const dynamic = "force-dynamic";
@@ -27,12 +29,19 @@ export default async function VideosPage({ searchParams }: { searchParams: Searc
     stopped: sp.stopped === "1",
   };
   const [{ rows: videos, total }, channels] = await Promise.all([listVideos(filters), channelOptions()]);
+  // The filters in the URL, without the page: changing one returns to page 1.
+  const params = { q: filters.q, channel: filters.channelId?.toString(), date: filters.date, status: filters.status,
+    format: filters.format, stopped: filters.stopped ? "1" : undefined };
 
   return (
     <Page>
       <PageHeader title="Videos" description="Stopped videos (failed, quality failed, budget blocked) can be retried or abandoned together, up to 50 at a time. Approvals are always one video at a time."
         actions={videos.some((v) => isMoving(v.status)) ? <AutoRefresh /> : null} />
+      <div className="max-w-full overflow-x-auto"><Segmented label="Status" items={[undefined, ...VIDEO_STATUSES].map((s) => (
+        { href: withQuery("/videos", { ...params, status: s }), label: s ? label(s) : "All statuses", current: filters.status === s }
+      ))} /></div>
       <FilterBar label="Filter videos" clearHref="/videos">
+        {filters.status ? <input type="hidden" name="status" value={filters.status} /> : null}
         <FilterField label="Search" className="min-w-44 max-w-72 flex-[1.5]"><Input type="search" name="q" defaultValue={filters.q ?? ""} placeholder="Title or ID" /></FilterField>
         <FilterField label="Channel">
           <NativeSelect name="channel" defaultValue={filters.channelId ?? ""}>
@@ -41,12 +50,6 @@ export default async function VideosPage({ searchParams }: { searchParams: Searc
           </NativeSelect>
         </FilterField>
         <FilterField label="Production date"><Input type="date" name="date" defaultValue={filters.date ?? ""} /></FilterField>
-        <FilterField label="Status">
-          <NativeSelect name="status" defaultValue={filters.status ?? ""}>
-            <option value="">All</option>
-            {VIDEO_STATUSES.map((s) => <option key={s} value={s}>{label(s)}</option>)}
-          </NativeSelect>
-        </FilterField>
         <FilterField label="Format" className="min-w-28 max-w-36">
           <NativeSelect name="format" defaultValue={filters.format ?? ""}>
             <option value="">All</option>
@@ -61,8 +64,7 @@ export default async function VideosPage({ searchParams }: { searchParams: Searc
             channel_slug: v.channel_slug, format: v.format, title: v.title, status: v.status, current_stage: v.current_stage,
             spent_usd: v.spent_usd }))} />
         )}
-        <Pager path="/videos" params={{ q: filters.q, channel: filters.channelId?.toString(), date: filters.date, status: filters.status,
-          format: filters.format, stopped: filters.stopped ? "1" : undefined }} page={filters.page} pageSize={VIDEO_PAGE_SIZE} total={total} noun="videos" />
+        <Pager path="/videos" params={params} page={filters.page} pageSize={VIDEO_PAGE_SIZE} total={total} noun="videos" />
       </div>
     </Page>
   );

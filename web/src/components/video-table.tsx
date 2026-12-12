@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { AnimatePresence, FADE, m } from "@/components/motion";
+import { ProgressFill } from "@/components/progress-bar";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Check } from "@/components/ui/input";
@@ -30,7 +31,7 @@ function StageCell({ video }: { video: VideoRow }) {
     <span className="flex min-w-28 flex-col gap-1">
       <span className="whitespace-nowrap">{label(video.current_stage)} <span className="text-xs text-muted-foreground tabular-nums">{done}/{PRODUCTION_STAGES.length}</span></span>
       <span className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-        <span className="block h-full rounded-full bg-success" style={{ width: `${(done / PRODUCTION_STAGES.length) * 100}%` }} />
+        <ProgressFill done={done} total={PRODUCTION_STAGES.length} />
       </span>
     </span>
   );

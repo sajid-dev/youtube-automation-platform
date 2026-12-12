@@ -2,16 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AutoRefresh } from "@/components/auto-refresh";
+import { Pager } from "@/components/pager";
 import { CreateStories } from "@/components/story-forms";
 import { Badge } from "@/components/ui/badge";
 import { Empty, Page, PageHeader, Section } from "@/components/ui/page";
 import { Segmented } from "@/components/ui/segmented";
 import { Table } from "@/components/ui/table";
-import { enumParam, formatDateTime, formatUsd, intParam, label } from "@/lib/format";
+import { enumParam, formatDateTime, formatUsd, intParam, label, pageParam } from "@/lib/format";
 import { withQuery } from "@/lib/period";
 import { stageName } from "@/lib/progress";
 import { STORY_STATE_LABEL, STORY_STATE_SHORT, storyState, type StoryState } from "@/lib/story";
-import { listStories, storyChannels, type StoryRow } from "@/server/queries/stories";
+import { listStories, STORY_PAGE_SIZE, storyChannels, type StoryRow } from "@/server/queries/stories";
 
 export const metadata: Metadata = { title: "Stories" };
 export const dynamic = "force-dynamic";
@@ -37,12 +38,12 @@ export default async function StoriesPage({ searchParams }: { searchParams: Sear
   const sp = await searchParams;
   const channelId = intParam(sp.channel);
   const wanted = enumParam(sp.state, ORDER);
-  const [channels, all] = await Promise.all([storyChannels(), listStories(channelId)]);
-  // shortcut: filtered after listStories()' limit of 100, move the filter into the query once there are more.
-  const stories = wanted ? all.filter((s) => storyState(s) === wanted) : all;
-  const writing = all.some((s) => storyState(s) === "writing");
+  const page = pageParam(sp.page);
+  const [channels, { rows: stories, total, writing }] = await Promise.all([storyChannels(), listStories({ channelId, state: wanted, page })]);
   const link = (channel: number | undefined, state: StoryState | undefined) => withQuery("/stories", { channel: channel?.toString(), state });
-  const shown = channels.filter((c) => channelId === undefined || c.id === channelId);
+  const chosen = channels.filter((c) => channelId === undefined || c.id === channelId);
+  // Over several pages, a channel with no row on this one is left out.
+  const shown = total > STORY_PAGE_SIZE ? chosen.filter((c) => stories.some((s) => s.channel_id === c.id)) : chosen;
 
   return (
     <Page>
@@ -61,9 +62,8 @@ export default async function StoriesPage({ searchParams }: { searchParams: Sear
         ...ORDER.map((s) => ({ href: link(channelId, s), label: STORY_STATE_SHORT[s], current: s === wanted })),
       ]} /></div>
       </div>
-      {shown.length === 0 ? <Empty>No channel is registered yet.</Empty> : shown.map((c) => {
-        const rows = stories.filter((s) => s.channel_id === c.id)
-          .sort((a, b) => ORDER.indexOf(storyState(a)) - ORDER.indexOf(storyState(b)));
+      {chosen.length === 0 ? <Empty>No channel is registered yet.</Empty> : shown.map((c) => {
+        const rows = stories.filter((s) => s.channel_id === c.id);
         return (
           <Section key={c.id} title={c.display_name} data-channel={c.slug}>
             {rows.length === 0 ? <Empty>{wanted ? `No story is "${STORY_STATE_LABEL[wanted]}".` : "No stories yet. Create some above."}</Empty> : (
@@ -89,6 +89,7 @@ export default async function StoriesPage({ searchParams }: { searchParams: Sear
           </Section>
         );
       })}
+      <Pager path="/stories" params={{ channel: channelId?.toString(), state: wanted }} page={page} pageSize={STORY_PAGE_SIZE} total={total} noun="stories" />
     </Page>
   );
 }

@@ -5,7 +5,7 @@ import { DecisionButtons } from "@/components/decision-buttons";
 import { StatusBadge } from "@/components/status-badge";
 import { formatDateTime, label } from "@/lib/format";
 import { reviewQueue } from "@/server/queries/niches";
-import { listStories } from "@/server/queries/stories";
+import { waitingStories } from "@/server/queries/stories";
 import { Empty, Page, PageHeader, Section } from "@/components/ui/page";
 import { Table } from "@/components/ui/table";
 
@@ -13,9 +13,7 @@ export const metadata: Metadata = { title: "Review" };
 export const dynamic = "force-dynamic";
 
 export default async function ReviewPage() {
-  const [{ niches, nicheTotal, links, videos, videoTotal }, allStories] = await Promise.all([reviewQueue(), listStories()]);
-  // listStories() puts the waiting ones first (at most 100 in all).
-  const stories = allStories.filter((s) => s.status === "story_review");
+  const [{ niches, nicheTotal, links, videos, videoTotal }, stories] = await Promise.all([reviewQueue(), waitingStories()]);
   return (
     <Page>
       <PageHeader title="Review" description="Nothing here is decided automatically: every niche, channel link, story and video waits for you." />

@@ -4,7 +4,7 @@
 
 ## Progress bar (the bug; can ship alone)
 
-- [ ] T163 Add `web/src/components/progress-bar.tsx` (SVG width attribute) and use it in `web/src/components/video-table.tsx` and `web/src/components/pipeline-progress.tsx`; test in `web/tests/progress-bar.test.tsx` that the markup has the right width and no `style=`
+- [x] T163 Add `web/src/components/progress-bar.tsx` (SVG width attribute) and use it in `web/src/components/video-table.tsx` and `web/src/components/pipeline-progress.tsx`; test in `web/tests/progress-bar.test.tsx` that the markup has the right width and no `style=`
 - [ ] T164 In `tests/web/test_history.py`, assert that `/videos` and `/videos/{id}` contain no inline `style` attribute (AC-2601)
 
 ## Status chips

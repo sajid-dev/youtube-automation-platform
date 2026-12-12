@@ -68,6 +68,30 @@ def test_video_list_filters_stay_inside_one_channel(client, db, fixture):
     assert client.get("/videos?channel=1%20OR%201=1&status=x'--&date=nope").status == 200
 
 
+def test_video_pages_have_no_inline_styles(client, fixture):
+    for path in ("/videos", f"/videos/{fixture['video']}"):
+        assert "style=" not in client.get(path).text  # the CSP drops them
+
+
+def test_status_chips_keep_the_other_filters(client, fixture):
+    html = client.get(f"/videos?channel={fixture['channel']}&format=short&q=a&stopped=1&page=2").text
+    chip = f'href="/videos?q=a&amp;channel={fixture["channel"]}&amp;status=failed&amp;format=short&amp;stopped=1"'
+    assert chip in html
+
+
+def test_story_state_filters_match_story_state(client, fixture):
+    def rows(query):
+        html = client.get(f"/stories?channel={fixture['channel']}{query}").text
+        return re.findall(r'data-video-id="(\d+)" data-state="(\w+)"', html)
+
+    everything, filtered = rows(""), []
+    for state in ("waiting_approval", "writing", "stopped", "approved", "rejected"):
+        found = rows(f"&state={state}")
+        assert {s for _, s in found} <= {state}  # data-state is storyState()
+        filtered += found
+    assert sorted(filtered) == sorted(everything)
+
+
 def test_monitor_shows_running_leases_and_failures(client, fixture):
     html = client.get("/monitor").text
     running, failed = fixture["runs"][2], fixture["runs"][1]
