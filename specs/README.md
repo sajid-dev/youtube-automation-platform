@@ -43,7 +43,7 @@ Test performance (§15) is part of 018.
 | [026](026-videos-page/spec.md) | **Video Management Page** | §8 | Planned, not implemented (0 of 7 tasks) |
 | [027](027-custom-niches/spec.md) | **Custom Niches and Niche Research** | §9 | Implemented, 12 of 24 tasks checked (end-to-end tests not run) |
 | [028](028-content-compliance/spec.md) | **Content Compliance and Safety Checks** | §10 | Planned, no tasks yet |
-| [029](029-violation-reports/spec.md) | **Video Strike and Violation Reporting** | §11 | Specified, not planned |
+| [029](029-violation-reports/spec.md) | **Video Strike and Violation Reporting** | §11 | Planned |
 | [030](030-model-catalog/spec.md) | **AI Model and Provider Management** | §12 | Specified, not planned |
 | [031](031-story-upload-analysis/spec.md) | **Story Upload, Analysis, and Improvement** | §13 | Specified, not planned |
 
