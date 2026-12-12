@@ -41,7 +41,7 @@ Test performance (§15) is part of 018.
 | [024](024-drive-verified-cleanup/spec.md) | **Google Drive Storage and Local File Cleanup** | §6 | Specified, not planned |
 | [025](025-channel-branding/spec.md) | **Channel Creation and Branding** | §7 | Specified, not planned |
 | [026](026-videos-page/spec.md) | **Video Management Page** | §8 | Planned, not implemented (0 of 7 tasks) |
-| [027](027-custom-niches/spec.md) | **Custom Niches and Niche Research** | §9 | Specified, not planned |
+| [027](027-custom-niches/spec.md) | **Custom Niches and Niche Research** | §9 | Planned, not implemented |
 | [028](028-content-compliance/spec.md) | **Content Compliance and Safety Checks** | §10 | Specified, not planned |
 | [029](029-violation-reports/spec.md) | **Video Strike and Violation Reporting** | §11 | Specified, not planned |
 | [030](030-model-catalog/spec.md) | **AI Model and Provider Management** | §12 | Specified, not planned |
