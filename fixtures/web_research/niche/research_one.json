@@ -1,0 +1,35 @@
+{
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 9000,
+    "output_tokens": 1500,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0,
+    "server_tool_use": {
+      "web_search_requests": 4
+    }
+  },
+  "notes": "Mock research notes on one niche. It draws steady interest [s1][s2].",
+  "results": [
+    {
+      "url": "https://www.example.org/food-science-demand",
+      "title": "Mock: interest in food science videos",
+      "page_age": "2026-10-01"
+    },
+    {
+      "url": "https://news.example.com/cooking-explainers",
+      "title": "Mock: cooking explainers grow",
+      "page_age": "2026-09-12"
+    },
+    {
+      "url": "https://www.example.net/object-history",
+      "title": "Mock: history of objects channels",
+      "page_age": "2026-08-20"
+    },
+    {
+      "url": "https://blog.example.edu/shorts-history",
+      "title": "Mock: history Shorts formats",
+      "page_age": "2026-07-30"
+    }
+  ]
+}

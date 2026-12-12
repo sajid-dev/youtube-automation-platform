@@ -1,0 +1,1218 @@
+{
+  "connections": {
+    "Any left?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "YouTube interest",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Nothing left",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Any to judge?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Judge",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Shortlist",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Candidates": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Candidates ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Candidates ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Embed input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Cap failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Cap failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Choose": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Save topic",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Chosen?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Paths",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Skipped",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Db failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Drive folder": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Folder ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Embed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "With vectors",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Embed input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Embed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Existing?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Paths",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Folder failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Folder input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Drive folder",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Folder ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Work folder",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Folder failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Generate?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Candidates",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Existing?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Judge": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Shortlist",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Judge input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Any to judge?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Db failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Nothing left": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Save topic",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Paths": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Folder input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Generate?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Save topic": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Chosen?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Shortlist": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Any left?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Similarity": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Judge input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Skipped": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Validate input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Succeeded": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Validate input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Valid?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "With vectors": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Similarity",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Work folder": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Succeeded",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Folder failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "YouTube interest": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Choose",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Stage topic_select (FR-107, FR-109, FR-306, AC-102; T053). Stage contract in/out. Asks cap-llm (route topic_select, prompt topic/candidates) for 8 candidates using the niche's pillars, the format and the channel language; embeds every candidate's title and summary with cap-embed (pgvector; skipped without an active embedding provider), rejects candidates whose pg_trgm title similarity to the channel's topics of the last 365 days (selected, used, rejected) is >= settings.topic_similarity_threshold or whose embedding cosine similarity is >= settings.semantic_similarity_threshold, asks cap-llm topic/duplicate_judge for those between 0.30 and the wording threshold or within 0.08 below the meaning threshold (at most 3), scores up to 3 remaining candidates with YouTube interest (int-youtube-research median views; missing statistics do not block), and saves the best as the video's selected topic (with its embedding) with videos.sequence_no and work_dir; rejected duplicates are kept as discarded topics with the reason. Creates the video's Drive folder (int-drive-folder) and /work folder (renderer /workdirs). Nothing qualifying -> skipped with the reason. A video that already has a topic only gets its folders.",
+  "id": "StageTopicSelect",
+  "name": "stage-topic-select",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "a8818af6-5aec-599d-a972-13553eeaa6e1",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "83dcb1c3-ee80-54f1-a15a-6ff66744bc02",
+      "name": "Validate input",
+      "parameters": {
+        "jsCode": "// Stage contract input (contracts/stage-workflow.schema.json).\nconst j = $json, STAGE = 'topic_select';\nconst bad = (message) => [{ json: { invalid: true, out: { outcome: 'failed', error: { retryable: false, code: 'invalid_input', message, provider: null, http_status: null } } } }];\nfor (const k of ['video_id', 'channel_id', 'stage_run_id', 'attempt']) if (!Number.isSafeInteger(j[k])) return bad(`${k} must be an integer`);\nif (j.stage !== STAGE) return bad(`stage must be ${STAGE}`);\nif (!['short', 'long'].includes(j.format)) return bad('format must be short or long');\nif (typeof j.work_dir !== 'string' || !j.work_dir.startsWith('/work/')) return bad('work_dir must be under /work/');\nreturn [{ json: { ...j, dry_run: !!j.dry_run } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "937bf827-9ed8-5abd-aa2a-fcfcbc236008",
+      "name": "Valid?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8e5b3950-2a14-5053-bc1f-fe2f9a300d98",
+              "leftValue": "={{ !$json.invalid }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "daa6e436-8cb6-51eb-ae92-517b2e87dcc5",
+      "name": "Load",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT j AS input, c.display_name, c.language, c.slug, n.name AS niche_name, n.content_pillars,\n       v.topic_id, v.production_date, video_drive_path(v.id) AS drive_path, video_work_dir(v.id) AS work_dir,\n       (setting('topic_similarity_threshold') #>> '{}')::numeric AS threshold,\n       (setting('semantic_similarity_threshold') #>> '{}')::numeric AS semantic_threshold,\n       (SELECT coalesce(jsonb_agg(t.title ORDER BY t.created_at DESC), '[]') FROM (\n          SELECT title, created_at FROM topics WHERE channel_id = c.id AND status IN ('selected', 'used', 'rejected')\n             AND created_at > now() - interval '365 days' ORDER BY created_at DESC LIMIT 40) t) AS recent_titles\n  FROM i JOIN videos v ON v.id = (j ->> 'video_id')::bigint AND v.channel_id = (j ->> 'channel_id')::bigint\n  JOIN channels c ON c.id = v.channel_id LEFT JOIN niches n ON n.id = c.niche_id;"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "11257dbe-3f43-5cb6-813f-51c5986d0935",
+      "name": "Plan",
+      "parameters": {
+        "jsCode": "const r = $json;\nif (!r.input) return [{ json: { out: { outcome: 'failed', error: { retryable: false, code: 'invalid_input', message: 'the video does not exist on this channel', provider: null, http_status: null } } } }];\nif (r.topic_id) return [{ json: { existing: true } }];\nif (!r.niche_name || !Array.isArray(r.content_pillars)) return [{ json: { out: { outcome: 'failed', error: { retryable: false, code: 'niche_missing', message: 'the channel has no niche with content pillars', provider: null, http_status: null } } } }];\nconst j = r.input;\nreturn [{ json: { channel_id: j.channel_id, video_id: j.video_id, stage_run_id: j.stage_run_id, route: 'topic_select', dry_run: j.dry_run,\n  prompt_name: 'topic/candidates', variables: { count: 8, channel_name: r.display_name, niche_name: r.niche_name,\n    format_label: j.format === 'short' ? 'YouTube Short (30-60 seconds, vertical)' : 'long-form YouTube video (5-10 minutes)',\n    language: r.language, pillars: r.content_pillars.map(p => `- ${p.key}: ${p.name}${p.description ? ' - ' + p.description : ''}`).join('\\n'),\n    recent_titles: r.recent_titles.length ? r.recent_titles.map(t => `- ${t}`).join('\\n') : '(none yet)' } } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "be636f55-64e0-5203-b100-1f858de03c8f",
+      "name": "Generate?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ff3b152f-6bc7-5d28-b709-f7bf824b588d",
+              "leftValue": "={{ !$json.out && !$json.existing }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "447954ae-76a2-55f7-a62e-e11d0e896353",
+      "name": "Candidates",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CapLlm0000000001"
+        }
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "62208bce-09f5-5d4b-bbd9-8f7999b898be",
+      "name": "Candidates ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ac745511-5e73-5017-8a0a-7d319f337dd5",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "ab6185ce-1744-5b9b-b214-d411bcfe46ed",
+      "name": "Similarity",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ topics: $json.topics, channel_id: $('Validate input').first().json.channel_id, threshold: $('Load').first().json.threshold, semantic_threshold: $('Load').first().json.semantic_threshold, embedding_model: $('With vectors').isExecuted ? $('With vectors').first().json.model : null }) ] }}"
+        },
+        "query": "-- Nearest existing topic of the channel (last 365 days) for every candidate, by wording (pg_trgm on the title) and by\n-- meaning (pgvector cosine similarity of the title and summary embeddings, only against topics embedded with the same\n-- model: vectors of different models are not comparable); verdict by the two thresholds.\nWITH i AS (SELECT $1::jsonb AS j),\nc AS (SELECT x, ord FROM i, jsonb_array_elements(j -> 'topics') WITH ORDINALITY AS e(x, ord)),\nn AS (SELECT c.ord, c.x, lower(regexp_replace(c.x ->> 'title', '[^[:alnum:]]+', ' ', 'g')) AS norm,\n             CASE WHEN jsonb_typeof(c.x -> 'embedding') = 'array' THEN (c.x ->> 'embedding')::vector END AS vec FROM c),\ns AS (\n  SELECT n.ord, n.x, n.norm, best.title AS w_title, coalesce(best.sim, 0) AS w_sim, sem.title AS m_title, coalesce(sem.sim, 0) AS m_sim,\n         (SELECT (j ->> 'threshold')::numeric FROM i) AS wt, (SELECT (j ->> 'semantic_threshold')::numeric FROM i) AS mt\n    FROM n LEFT JOIN LATERAL (\n      SELECT t.title, similarity(t.normalized_text, n.norm) AS sim FROM topics t\n       WHERE t.channel_id = (SELECT (j ->> 'channel_id')::bigint FROM i) AND t.status IN ('selected', 'used', 'rejected')\n         AND t.created_at > now() - interval '365 days'\n       ORDER BY similarity(t.normalized_text, n.norm) DESC LIMIT 1) best ON true\n    LEFT JOIN LATERAL (\n      SELECT t.title, 1 - (t.embedding <=> n.vec) AS sim FROM topics t\n       WHERE n.vec IS NOT NULL AND t.embedding IS NOT NULL AND t.embedding_model = (SELECT j ->> 'embedding_model' FROM i)\n         AND t.channel_id = (SELECT (j ->> 'channel_id')::bigint FROM i) AND t.status IN ('selected', 'used', 'rejected')\n         AND t.created_at > now() - interval '365 days'\n       ORDER BY t.embedding <=> n.vec LIMIT 1) sem ON true),\nv AS (\n  SELECT s.*, CASE WHEN w_sim >= wt THEN 'wording' WHEN m_sim >= mt THEN 'meaning' WHEN w_sim >= 0.30 THEN 'wording'\n                   WHEN m_sim >= mt - 0.08 THEN 'meaning' ELSE 'wording' END AS basis FROM s)\nSELECT v.ord, v.x AS candidate, v.norm, v.basis,\n       CASE WHEN v.basis = 'meaning' THEN v.m_title ELSE v.w_title END AS nearest,\n       CASE WHEN v.basis = 'meaning' THEN v.m_sim ELSE v.w_sim END AS sim,\n       CASE WHEN v.w_sim >= v.wt OR v.m_sim >= v.mt THEN 'reject'\n            WHEN v.w_sim >= 0.30 OR v.m_sim >= v.mt - 0.08 THEN 'judge' ELSE 'ok' END AS verdict\n  FROM v ORDER BY v.ord;"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "2a92946a-b08a-5d4d-84ce-dd71a23155db",
+      "name": "Judge input",
+      "parameters": {
+        "jsCode": "const v = $('Validate input').first().json;\nconst pillars = new Set(($('Load').first().json.content_pillars || []).map(p => p.key));\nconst rows = $input.all().map(i => i.json).filter(r => r.candidate);\nconst judge = rows.filter(r => r.verdict === 'judge' && pillars.has(r.candidate.pillar_key)).slice(0, 3);\nif (!judge.length) return [{ json: { none: true } }];\nreturn judge.map(r => ({ json: { channel_id: v.channel_id, video_id: v.video_id, stage_run_id: v.stage_run_id, route: 'topic_select',\n  dry_run: v.dry_run, prompt_name: 'topic/duplicate_judge', max_output_tokens: 2000, ord: r.ord,\n  variables: { candidate: `${r.candidate.title}\\n${r.candidate.summary}`, existing: `- ${r.nearest}` } } }));"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "0b1a6b41-ef19-5bef-947d-7b7be4e43d9e",
+      "name": "Any to judge?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a7db2fb9-c6cc-5092-97eb-8d3b1e263371",
+              "leftValue": "={{ !$json.none }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "a08d1cf5-c412-58f0-8480-e9a990088f95",
+      "name": "Judge",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CapLlm0000000001"
+        }
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "c685cb91-4e0a-51c3-bd5b-1d550fdd29ff",
+      "name": "Shortlist",
+      "parameters": {
+        "jsCode": "// Verdicts: reject (similarity), judged duplicates, unknown pillars; at most 3 survivors go to YouTube scoring.\nconst pillars = new Set(($('Load').first().json.content_pillars || []).map(p => p.key));\nconst rows = $('Similarity').all().map(i => i.json).filter(r => r.candidate);\nlet judged = {};\ntry {\n  const ins = $('Judge input').all().map(i => i.json), outs = $('Judge').all().map(i => i.json);\n  ins.forEach((inp, k) => { judged[inp.ord] = outs[k]; });\n} catch (e) { judged = {}; }\nconst rejected = [], ok = [];\nfor (const r of rows) {\n  const c = r.candidate;\n  if (!pillars.has(c.pillar_key)) { rejected.push({ ...c, norm: r.norm, reason: `unknown pillar ${c.pillar_key}`, save: false }); continue; }\n  if (r.verdict === 'reject') { rejected.push({ ...c, norm: r.norm, reason: `duplicate of \"${r.nearest}\" (${r.basis} similarity ${Number(r.sim).toFixed(2)})`, save: true }); continue; }\n  if (r.verdict === 'judge') {\n    const j = judged[r.ord];\n    if (!j || !j.ok) { rejected.push({ ...c, norm: r.norm, reason: `possible duplicate of \"${r.nearest}\" (not judged)`, save: false }); continue; }\n    if (j.result.json.duplicate) { rejected.push({ ...c, norm: r.norm, reason: `duplicate of \"${r.nearest}\": ${j.result.json.reason}`, save: true }); continue; }\n  }\n  ok.push({ ...c, norm: r.norm, sim: Number(r.sim) });\n}\nconst top = ok.slice(0, 3);\nconst lang = ($('Load').first().json.language || 'en').split('-')[0];\nif (!top.length) return [{ json: { none: true, rejected } }];\nreturn top.map(c => ({ json: { query: String(c.search_query || c.title).slice(0, 200), max_results: 5, relevance_language: lang, candidate: c, rejected } }));"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "662bca40-1e49-568d-965a-d12de8013eca",
+      "name": "Any left?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cf4a6e70-c341-5366-a435-b109441775ef",
+              "leftValue": "={{ !$json.none }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "94338c81-9d8b-5187-b962-21fb723ef0ca",
+      "name": "YouTube interest",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntYtResearch001"
+        }
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "d4363930-4beb-5435-95fa-a67445067744",
+      "name": "Choose",
+      "parameters": {
+        "jsCode": "// selection_score: log10 of the median view count of similar videos (0-10); no statistics -> null, order kept.\nconst cands = $('Shortlist').all().map(i => i.json);\nconst scored = $input.all().map((it, k) => {\n  const r = it.json, views = r.ok ? r.result.items.map(v => v.view_count).filter(v => typeof v === 'number').sort((a, b) => a - b) : [];\n  const med = views.length ? views[Math.floor(views.length / 2)] : null;\n  return { ...cands[k].candidate, score: med === null ? null : Math.min(Math.round(Math.log10(med + 1) * 100) / 100, 10),\n    youtube_partial: !r.ok || !!(r.result && r.result.partial) };\n});\nconst best = [...scored].sort((a, b) => (b.score ?? -1) - (a.score ?? -1))[0];\nreturn [{ json: { chosen: best, others: scored.filter(s => s !== best), rejected: cands[0].rejected } }];"
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "75257da0-ef1f-5e00-9f70-723985c7f3eb",
+      "name": "Nothing left",
+      "parameters": {
+        "jsCode": "const rejected = $json.rejected || [];\nreturn [{ json: { chosen: null, others: [], rejected } }];"
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "20f5260f-814a-5ad0-b5a6-d612d9542577",
+      "name": "Save topic",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ ...$json, channel_id: $('Validate input').first().json.channel_id, video_id: $('Validate input').first().json.video_id, embedding_model: $('With vectors').isExecuted ? $('With vectors').first().json.model : null }) ] }}"
+        },
+        "query": "-- Selected topic, sequence number and work_dir in one statement; duplicates are kept as discarded topics.\nWITH i AS (SELECT $1::jsonb AS j),\ndisc AS (\n  INSERT INTO topics (channel_id, pillar_key, title, summary, normalized_text, status, rejection_reason, embedding, embedding_model)\n  SELECT (j ->> 'channel_id')::bigint, x ->> 'pillar_key', x ->> 'title', coalesce(x ->> 'summary', ''), x ->> 'norm',\n         'discarded', x ->> 'reason',\n         CASE WHEN jsonb_typeof(x -> 'embedding') = 'array' THEN (x ->> 'embedding')::vector END,\n         CASE WHEN jsonb_typeof(x -> 'embedding') = 'array' THEN j ->> 'embedding_model' END\n    FROM i, jsonb_array_elements(j -> 'rejected') x WHERE (x ->> 'save')::boolean\n  RETURNING id),\nsel AS (\n  INSERT INTO topics (channel_id, pillar_key, title, summary, normalized_text, status, selection_score, embedding, embedding_model)\n  SELECT (j ->> 'channel_id')::bigint, j #>> '{chosen,pillar_key}', j #>> '{chosen,title}', coalesce(j #>> '{chosen,summary}', ''),\n         j #>> '{chosen,norm}', 'selected', (j #>> '{chosen,score}')::numeric,\n         CASE WHEN jsonb_typeof(j #> '{chosen,embedding}') = 'array' THEN (j #>> '{chosen,embedding}')::vector END,\n         CASE WHEN jsonb_typeof(j #> '{chosen,embedding}') = 'array' THEN j ->> 'embedding_model' END\n    FROM i WHERE j -> 'chosen' <> 'null'::jsonb\n  RETURNING id, title),\nupd AS (\n  UPDATE videos v SET topic_id = sel.id,\n         sequence_no = (SELECT coalesce(max(x.sequence_no), 0) + 1 FROM videos x\n                         WHERE x.channel_id = v.channel_id AND x.production_date = v.production_date)\n    FROM sel, i WHERE v.id = (j ->> 'video_id')::bigint\n  RETURNING v.id)\nSELECT (SELECT id FROM sel) AS topic_id, (SELECT title FROM sel) AS title, (SELECT count(*) FROM disc) AS discarded,\n       (SELECT count(*) FROM upd) AS updated;"
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "77512aef-3de0-5a1f-9994-52e142bb9efe",
+      "name": "Chosen?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cad6ad3b-1fce-5f98-82f5-79a1b6343d87",
+              "leftValue": "={{ !!$json.topic_id }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "f92f5840-dab5-55f3-9383-fb815cbddd00",
+      "name": "Paths",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ String($('Validate input').first().json.video_id) ] }}"
+        },
+        "query": "-- work_dir is fixed once the topic is chosen, so later title edits never move the working folder.\nWITH u AS (UPDATE videos SET work_dir = coalesce(work_dir, video_work_dir(id)) WHERE id = $1::bigint\n           RETURNING id, channel_id, topic_id, work_dir)\nSELECT video_drive_path(u.id) AS drive_path, u.work_dir, u.channel_id, u.topic_id FROM u;"
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "7732a19a-688b-523f-8a40-2553ec6e2a31",
+      "name": "Folder input",
+      "parameters": {
+        "jsCode": "return [{ json: { channel_id: $json.channel_id, path: $json.drive_path } }];"
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "97e6aa10-4e9f-56e6-b858-e03e9a7635bd",
+      "name": "Drive folder",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntDriveFolder01"
+        }
+      },
+      "position": [
+        2160,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "e378f7a0-6741-569e-a365-cae09ec2f720",
+      "name": "Folder ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "91a29939-dc30-5a5e-a33f-faa0df75f62d",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2400,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "153d50ae-c9da-5c30-91b6-6aff1f3c4dc3",
+      "name": "Work folder",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify({ path: $('Paths').first().json.work_dir }) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "http://renderer:8080/workdirs"
+      },
+      "position": [
+        2640,
+        200
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "3e1b525f-39ec-5999-9484-18bb8ee6d45e",
+      "name": "Succeeded",
+      "parameters": {
+        "jsCode": "const p = $('Paths').first().json;\nlet s = null;\ntry { s = $('Save topic').first().json; } catch (e) { s = null; }\nlet c = null;\ntry { c = $('Choose').first().json; } catch (e) { c = null; }\nreturn [{ json: { out: { outcome: 'succeeded', error: null, assets: [], outputs: { topic_id: Number(p.topic_id), title: s ? s.title : null,\n  selection_score: c && c.chosen ? c.chosen.score : null, youtube_partial: c && c.chosen ? c.chosen.youtube_partial : false,\n  rejected: c ? c.rejected.map(r => ({ title: r.title, reason: r.reason })) : [], drive_folder_id: $('Drive folder').first().json.folder_id,\n  drive_path: p.drive_path, work_dir: p.work_dir,\n  semantic_check: $('With vectors').isExecuted ? $('With vectors').first().json.semantic : 'not run' } } } }];"
+      },
+      "position": [
+        0,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "3d900c71-89ad-564e-b49f-566df9f6ee59",
+      "name": "Skipped",
+      "parameters": {
+        "jsCode": "let rejected = [];\ntry { rejected = $('Nothing left').first().json.rejected; } catch (e) { rejected = []; }\nreturn [{ json: { out: { outcome: 'skipped', error: null, skip_reason: `no topic candidate qualified (${rejected.length} rejected as duplicates or off-pillar)`,\n  outputs: { rejected: rejected.map(r => ({ title: r.title, reason: r.reason })),\n    semantic_check: $('With vectors').isExecuted ? $('With vectors').first().json.semantic : 'not run' } } } }];"
+      },
+      "position": [
+        240,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "157d8415-1c25-58ac-be6b-0f2ad3e27f0a",
+      "name": "Folder failed",
+      "parameters": {
+        "jsCode": "const e = $json.error || { retryable: true, code: 'drive_unavailable', message: 'the folder could not be created' };\nreturn [{ json: { out: { outcome: 'failed', error: { retryable: e.retryable !== false, code: e.code || 'drive_unavailable', message: String(e.message || '').slice(0, 500), provider: e.provider ?? null, http_status: e.http_status ?? null } } } }];"
+      },
+      "position": [
+        480,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "caace1e4-5da7-57c7-8335-c01c50149b49",
+      "name": "Cap failed",
+      "parameters": {
+        "jsCode": "const e = $json.error || { retryable: true, code: 'capability_failed', message: 'the capability returned no result', provider: null, http_status: null };\nconst outcome = /^budget_exceeded_/.test(e.code) ? 'budget_blocked' : 'failed';\nreturn [{ json: { out: { outcome, error: { retryable: outcome === 'failed' && !!e.retryable, code: e.code, message: String(e.message || '').slice(0, 500), provider: e.provider ?? null, http_status: e.http_status ?? null } } } }];"
+      },
+      "position": [
+        720,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "9e0a50ae-fe7c-5467-b80e-8233f9fb196e",
+      "name": "Db failed",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nreturn [{ json: { out: { outcome: 'failed', error: { retryable: e.code === 'db_error' || !e.code, code: e.code || 'db_error', message: String(e.message || 'database error').slice(0, 500), provider: null, http_status: null } } } }];"
+      },
+      "position": [
+        960,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "66d1c367-682f-5371-a2b5-a9963c78f153",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        1200,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "5506ec40-a144-55fb-b8aa-049eac10c51a",
+      "name": "Output",
+      "parameters": {
+        "jsCode": "return [{ json: $json.out }];"
+      },
+      "position": [
+        1440,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "3056d44a-9c7f-52f4-b414-b6a07e5a4574",
+      "name": "Existing?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "7eab22aa-b3f5-5e4b-acae-2b5391adc061",
+              "leftValue": "={{ $json.existing === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1680,
+        400
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "836eab33-0781-5445-89e4-8c0e1e902094",
+      "name": "Embed input",
+      "parameters": {
+        "jsCode": "// Embeddings of every candidate (title and summary) for the meaning check; failures only skip that check.\nconst topics = (($('Candidates').first().json.result || {}).json || {}).topics || [];\nconst v = $('Validate input').first().json;\nreturn [{ json: { channel_id: v.channel_id, video_id: v.video_id, stage_run_id: v.stage_run_id, dry_run: v.dry_run, input_type: 'document',\n  texts: topics.map(t => `${t.title || ''}\\n${t.summary || ''}`.trim().slice(0, 4000) || 'untitled') } }];"
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "ec798c4b-a7b7-5002-a30d-02316604b093",
+      "name": "Embed",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CapEmbed00000001"
+        }
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "f2104cb5-7d6d-523a-8acd-9075ced28439",
+      "name": "With vectors",
+      "parameters": {
+        "jsCode": "// Candidates with their embedding; without embeddings (no provider, outage, budget) only the wording check runs.\nconst e = $json, topics = (($('Candidates').first().json.result || {}).json || {}).topics || [];\nconst vecs = e && e.ok === true && e.result && Array.isArray(e.result.embeddings) ? e.result.embeddings : null;\nconst ok = !!vecs && vecs.length === topics.length;\nreturn [{ json: { topics: ok ? topics.map((t, i) => ({ ...t, embedding: vecs[i] })) : topics, model: ok ? e.model : null,\n  semantic: ok ? 'checked' : `skipped: ${(e && e.error && e.error.code) || 'no embeddings'}` } }];"
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

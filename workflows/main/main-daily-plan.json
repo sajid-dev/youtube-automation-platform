@@ -1,0 +1,780 @@
+{
+  "connections": {
+    "Any calendars?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Calendar files",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Auth health": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan day",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Auth input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Auth health",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Calendar files": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Write calendar",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Calendar results": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Calendars": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Any calendars?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Can plan?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Auth input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Refused",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Can plan?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Log refused": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Refusal notice",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Refused result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Refused",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify plan": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Calendars",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify plan?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan notice",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Calendars",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify refusal": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Refused result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan day": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify plan?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan notice": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify plan",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Refusal notice": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify refusal",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Refused": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Log refused",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store calendar": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Calendar results",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store calendar",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Write calendar": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store input",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Daily planner (FR-301-305, BR-303; T049). Called by main-production-tick once the day's start time has passed (its only trigger), or by tests. Input {date? YYYY-MM-DD, default today in settings.timezone}. Refuses to plan, logs daily_plan_refused and notifies when settings.timezone (the one time zone, set on the web Settings page) is unset. Runs ops-auth-health first, then plan_day(date): allocates the slots still open (daily_total and daily_mix minus videos already created, such as on-demand ones) across eligible channels (active, authorization verified, format allowed) by allocation_weight with long-form rotation by least recent; repeated runs add nothing. no_eligible_channels is recorded and notified. Writes the planned slots of each affected channel's month to Content-Calendar/YYYY-MM.json (int-work-file, then int-drive-file store_channel_file); calendar failures are reported, they do not undo the plan.",
+  "id": "MainDailyPlan001",
+  "name": "main-daily-plan",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "ec7929b4-ed7d-560b-8b20-1b86e4289ee1",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "0469917d-0841-5ef0-a88c-c56a20a689f7",
+      "name": "Load",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "SELECT $1::jsonb AS input, setting('timezone') #>> '{}' AS tz,\n       CASE WHEN setting('timezone') IS NULL THEN NULL ELSE budget_today()::text END AS today;"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "88c47d08-9edd-5b8c-b390-bb0b0390197b",
+      "name": "Check",
+      "parameters": {
+        "jsCode": "// Dates come from settings.timezone, the one time zone (budget_today() as text); n8n itself runs in UTC.\nconst { input: j, tz, today } = $json;\nconst refuse = (code, message) => [{ json: { refuse: { code, message } } }];\nif (!tz) return refuse('timezone_missing', 'settings.timezone is not set; set it in Settings before production can be planned.');\nconst date = (j && j.date) || today;\nif (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(date))) return refuse('invalid_input', 'date must be YYYY-MM-DD');\nreturn [{ json: { date: String(date).slice(0, 10) } }];"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "c89fcb90-daf6-5012-9a6a-a3c515d42e2a",
+      "name": "Can plan?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "3a9e93bc-0be7-5f54-9ef1-cd28f5d4c5c3",
+              "leftValue": "={{ !$json.refuse }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "6fe833d8-3579-557b-bf7b-8fc2d481b598",
+      "name": "Auth input",
+      "parameters": {
+        "jsCode": "return [{ json: {} }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "5a2a9214-afea-5d99-aa02-e03e29a03e99",
+      "name": "Auth health",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "OpsAuthHealth001"
+        }
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "8283103b-452c-58f9-931f-ae024518c344",
+      "name": "Plan day",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ $('Check').first().json.date ] }}"
+        },
+        "query": "SELECT plan_day($1::date) AS r;"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "1a85a1cf-8fa5-5e79-b65d-1d1b0e0215ab",
+      "name": "Notify plan?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1b171b5b-f37a-5f9f-8cd2-de997f850327",
+              "leftValue": "={{ $json.r.notify === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "5f4d4127-41cc-5f54-b699-1403061937e9",
+      "name": "Plan notice",
+      "parameters": {
+        "jsCode": "const r = $('Plan day').first().json.r;\nreturn [{ json: { subject: `No videos planned for ${r.plan_date}`, kind: 'no_eligible_channels', event_id: r.event_id,\n  body_text: `No channel was eligible for production on ${r.plan_date}.\\n\\n${r.notes || ''}\\n\\nA channel is eligible when it is active, its authorization check passed, and the format is allowed. Check the Channels page.` } }];"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "12c9d127-f17a-5704-a805-6284e365ec2b",
+      "name": "Notify plan",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntNotify0000001"
+        }
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "7f97f060-dd83-5665-892b-b370bc78052e",
+      "name": "Calendars",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($('Plan day').first().json.r) ] }}"
+        },
+        "query": "-- One calendar per channel that got a slot: every video of that channel in the plan's month.\nWITH r AS (SELECT $1::jsonb AS r),\nch AS (SELECT DISTINCT (x ->> 'channel_id')::bigint AS channel_id FROM r, jsonb_array_elements(r -> 'created') x),\nm AS (SELECT date_trunc('month', (r ->> 'plan_date')::date)::date AS m FROM r)\nSELECT c.id AS channel_id, c.slug, to_char(m.m, 'YYYY-MM') AS month,\n       jsonb_build_object('schema_version', 1, 'channel', c.display_name, 'month', to_char(m.m, 'YYYY-MM'),\n         'generated_at', now(),\n         'videos', coalesce((SELECT jsonb_agg(jsonb_build_object('video_id', v.id, 'production_date', v.production_date,\n                     'slot_number', v.slot_number, 'format', v.format, 'status', v.status, 'topic', t.title)\n                     ORDER BY v.production_date, v.slot_number)\n                     FROM videos v LEFT JOIN topics t ON t.id = v.topic_id\n                    WHERE v.channel_id = c.id AND v.production_date >= m.m\n                      AND v.production_date < (m.m + interval '1 month')), '[]')) AS calendar\n  FROM ch JOIN channels c ON c.id = ch.channel_id, m;"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "29b53f8e-ef1c-567f-b5c4-0aaa4bee56d3",
+      "name": "Any calendars?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "bf3e989c-6ac6-5f1f-acdb-666edfc2588e",
+              "leftValue": "={{ !!$json.slug }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "8f8c849d-0364-5216-b6e3-387b1f7cdecf",
+      "name": "Calendar files",
+      "parameters": {
+        "jsCode": "return $input.all().filter(i => i.json.slug).map(i => ({ json: { path: `/work/${i.json.slug}/calendar/${i.json.month}.json`, json: i.json.calendar } }));"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "5ebb7ea8-bb52-5e06-a147-3f3406c6a305",
+      "name": "Write calendar",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntWorkFile00001"
+        }
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "4472d92c-d0c1-57de-b137-c29d09d238a9",
+      "name": "Store input",
+      "parameters": {
+        "jsCode": "const rows = $('Calendars').all().filter(i => i.json.slug);\nreturn $input.all().map((i, k) => ({ json: { operation: 'store_channel_file', channel_id: rows[k].json.channel_id,\n  folder: 'Content-Calendar', file_name: `${rows[k].json.month}.json`, local_path: i.json.path || '/work/missing', write: i.json } }));"
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "42cc4752-886c-5279-a4e7-7d3310d24157",
+      "name": "Store calendar",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntDriveFile0001"
+        }
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "48258dae-3a7b-56f6-a437-0b1c71f50bb6",
+      "name": "Calendar results",
+      "parameters": {
+        "jsCode": "const ins = $('Store input').all().map(i => i.json);\nreturn [{ json: { calendars: $input.all().map((i, k) => ({ channel_id: Number(ins[k].channel_id), file: ins[k].file_name,\n  ok: i.json.ok === true && ins[k].write.ok === true,\n  error: ins[k].write.ok !== true ? (ins[k].write.error || null) : (i.json.ok === true ? null : (i.json.error || null)) })) } }];"
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "d45c9762-6053-517e-8a9c-38495c350863",
+      "name": "Result",
+      "parameters": {
+        "jsCode": "const r = $('Plan day').first().json.r;\nreturn [{ json: { ok: true, ...r, calendars: $json.calendars || [], error: null } }];"
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "44e62e37-9e49-5c99-b9fd-f159dd6b1201",
+      "name": "Refused",
+      "parameters": {
+        "jsCode": "const f = $json.refuse ? $json : { refuse: { code: 'db_error', message: ($json.error && $json.error.message) || 'database error' } };\nreturn [{ json: f }];"
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "31375720-7d64-5e29-9ad7-e2a9a04bd39b",
+      "name": "Log refused",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "SELECT log_event('warning', 'daily_plan_refused', NULL, NULL, NULL, j #>> '{refuse,message}', j -> 'refuse') AS event_id\n  FROM (SELECT $1::jsonb AS j) i;"
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "1a5e2a6b-ab97-5d3d-969e-bfea58977ac9",
+      "name": "Refusal notice",
+      "parameters": {
+        "jsCode": "const f = $('Refused').first().json.refuse;\nreturn [{ json: { subject: 'Daily plan not created', kind: 'daily_plan_refused', event_id: $json.event_id,\n  body_text: `The daily production plan was not created: ${f.message}` } }];"
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "60f37b7a-e882-503a-aa65-4b516fcf7973",
+      "name": "Notify refusal",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntNotify0000001"
+        }
+      },
+      "position": [
+        2160,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "a796361e-6777-5ce4-bfb8-1dfda3bc6fda",
+      "name": "Refused result",
+      "parameters": {
+        "jsCode": "const f = $('Refused').first().json.refuse;\nreturn [{ json: { ok: false, plan_date: null, status: null, created: [], error: { retryable: f.code === 'db_error', code: f.code, message: f.message, provider: null, http_status: null } } }];"
+      },
+      "position": [
+        2400,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "ad09ff8b-1eb6-592b-9196-3b8edf8dc7f4",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        2640,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

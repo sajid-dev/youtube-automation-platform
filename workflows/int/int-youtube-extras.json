@@ -1,0 +1,377 @@
+{
+  "connections": {
+    "Captions input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Upload captions",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Captions result": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Thumbnail?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Captions?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Captions input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Captions result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Save flags": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Set thumbnail": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Thumbnail result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Captions?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Thumbnail input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Set thumbnail",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Thumbnail result": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Save flags",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Thumbnail?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Thumbnail input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Thumbnail result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Upload captions": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Captions result",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Captions and thumbnail of an uploaded video (FR-1301). Input {channel_id, video_id, format, youtube_video_id, language, captions_path, thumbnail_path, need_captions, need_thumbnail}: captions.insert (an existing track counts as done), thumbnails.set (a refusal is tolerated for Shorts and reported in thumbnail_error). What succeeded is recorded on the publication, so a retry repeats only what is missing. Returns {ok, captions_uploaded, thumbnail_applied, thumbnail_error, error, retry_after}.",
+  "id": "IntYtExtras00001",
+  "name": "int-youtube-extras",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "268babfe-a4e2-5654-b09b-0bec89e686f9",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "6c80eafa-bfed-5134-beca-6b175a18b657",
+      "name": "Captions?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "2743cf80-f3e6-5a0c-b701-0551b4a8e22b",
+              "leftValue": "={{ $json.need_captions === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "9d738a05-ed08-591f-8ed7-598308930643",
+      "name": "Captions input",
+      "parameters": {
+        "jsCode": "const s = $('Start').first().json;\nreturn [{ json: { channel_id: s.channel_id, operation: 'upload_captions', method_name: 'captions.insert', file_path: s.captions_path,\n  request: { videoId: s.youtube_video_id, language: s.language, name: '' } } }];"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "cb18c0a8-b071-5d19-a689-e85ce236279a",
+      "name": "Upload captions",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntYoutube000001"
+        }
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "24997d8f-8da9-55be-9c00-1e9af538c432",
+      "name": "Captions result",
+      "parameters": {
+        "jsCode": "const s = $('Start').first().json;\nif (!s.need_captions) return [{ json: { captions: false, error: null, retry_after: null } }];\nconst r = $json, done = r.ok === true || /captionExists/i.test(r.error?.message || '');\nreturn [{ json: { captions: done, error: done ? null : (r.error || { retryable: true, code: 'captions_failed', message: 'captions were not accepted', provider: 'youtube', http_status: null }), retry_after: r.retry_after ?? null } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "741a3357-89c2-56f3-8961-5902a2260557",
+      "name": "Thumbnail?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "2b7718f0-90fa-5e7a-ba94-d76362cc9792",
+              "leftValue": "={{ $('Start').first().json.need_thumbnail === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "4696a776-cf78-5cf9-a7c3-25f7ddab69d3",
+      "name": "Thumbnail input",
+      "parameters": {
+        "jsCode": "const s = $('Start').first().json;\nreturn [{ json: { channel_id: s.channel_id, operation: 'set_thumbnail', method_name: 'thumbnails.set', file_path: s.thumbnail_path,\n  request: { videoId: s.youtube_video_id } } }];"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "edda3e2f-0cd3-5e51-8acb-0e409004e6c9",
+      "name": "Set thumbnail",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntYoutube000001"
+        }
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "f4032cb1-b923-5109-8e5a-7286a53d57e2",
+      "name": "Thumbnail result",
+      "parameters": {
+        "jsCode": "const s = $('Start').first().json, c = $('Captions result').first().json;\nlet applied = false, note = null, error = c.error, retry_after = c.retry_after;\nif (s.need_thumbnail) {\n  const r = $json;\n  applied = r.ok === true;\n  if (!applied) {\n    const e = r.error || { retryable: true, code: 'thumbnail_failed', message: 'the thumbnail was not accepted', provider: 'youtube', http_status: null };\n    note = `${e.code}: ${e.message}`.slice(0, 300);\n    if (s.format !== 'short' && !error) { error = e; retry_after = r.retry_after ?? null; }\n  }\n}\nreturn [{ json: { video_id: s.video_id, captions: c.captions, thumbnail: applied, thumbnail_error: note, error, retry_after } }];"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "ba15b716-e759-5280-9e7a-36ecc300a815",
+      "name": "Save flags",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "UPDATE publications SET captions_uploaded = captions_uploaded OR ($1::jsonb ->> 'captions')::boolean,\n       thumbnail_applied = thumbnail_applied OR ($1::jsonb ->> 'thumbnail')::boolean\n WHERE video_id = ($1::jsonb ->> 'video_id')::bigint\nRETURNING captions_uploaded, thumbnail_applied;"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "0a4b1fa0-de40-53a5-8261-8e2ccd54c448",
+      "name": "Result",
+      "parameters": {
+        "jsCode": "const t = $('Thumbnail result').first().json;\nreturn [{ json: { ok: !t.error, captions_uploaded: $json.captions_uploaded, thumbnail_applied: $json.thumbnail_applied,\n  thumbnail_error: t.thumbnail_error, error: t.error, retry_after: t.retry_after } }];"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "16ec60cd-d49c-5b0b-8db9-e156ba4437be",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

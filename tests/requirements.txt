@@ -1,0 +1,3 @@
+# Host-side test dependencies (installed into .venv by scripts/run-tests.sh).
+pytest==9.2.0
+pyyaml==6.0.4

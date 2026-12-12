@@ -1,0 +1,976 @@
+{
+  "connections": {
+    "Call Claude": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Parse",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "HTTP error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Input ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Continue?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan request",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Extract?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Extract": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Extract input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Extract",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Extract?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Extract input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Fixture missing": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Fixture text": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mock response",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "HTTP error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Input ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Prompt",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load config": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mock response": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Parse",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mock?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read fixture",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Call Claude",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Parse": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Settle",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan request": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Planned?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Planned?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Reserve",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Prompt": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read fixture": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Fixture text",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Fixture missing",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Release": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Released error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Release request": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Released error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Reserve": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Reserved?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Reserved?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mock?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Settle": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Totals",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load config",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Totals": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Continue?",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Web research capability (contracts/capabilities.md cap-web-research; research R6). Input {channel_id, video_id?, stage_run_id?, route, dry_run, prompt_name, variables, max_searches?, known_sources? (at most 20 {url, title} of earlier research offered for reuse; the extraction sees them as k1.. and the result keeps the cited ones with reused: true), allowed_domains? | blocked_domains?, extract_prompt?, extract_variables?, extract_route?, limit_usd?, mock_variant?, extract_mock_variant?}. Claude Messages API with the server tool web_search_20260209 (max_uses = max_searches or the route's params.max_uses); pause_turn answers are continued automatically (up to 5 turns); sources are taken from web_search_tool_result blocks, de-duplicated by URL, numbered s1.. with their domain; search errors inside result blocks are warnings unless no source was found (then provider_error, retryable for too_many_requests and unavailable). Each request is reserved and settled with int-budget (tokens and web_search_1k units). With extract_prompt the notes and sources are passed to cap-llm ({notes, sources} plus extract_variables) and its JSON is returned as result.extracted. Mock provider: /data/fixtures/web_research/<prompt_name>[--<variant>].json, {stop_reason, usage, notes, results[] | error_code} or {turns: [...]} for multi-turn answers (variant from mock_variant or settings.mock_web_research[prompt_name]). Returns the common envelope with result {notes, sources, search_count, extracted, warnings}.",
+  "id": "CapWebResearch01",
+  "name": "cap-web-research",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "d7a6013f-524f-5bbe-b061-62c20113503a",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "3cc32af2-0645-5669-85bd-0bd72d0055f4",
+      "name": "Load config",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT j AS input,\n       provider_config_for('web_research', j) AS config,\n       setting('mock_web_research') -> (j ->> 'prompt_name') AS mock_setting\n  FROM i;"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "9f0ab71b-cf64-5a07-8d2d-f4367976f25a",
+      "name": "Check input",
+      "parameters": {
+        "jsCode": "const { input: j, config: cfg, mock_setting } = $json;\nconst fail = (code, message) => [{ json: { error: { retryable: false, code, message, provider: cfg ? cfg.provider : null, http_status: null } } }];\nconst nameRe = /^[a-z0-9_]+\\/[a-z0-9_]+$/;\nif (!Number.isSafeInteger(j.channel_id)) return fail('invalid_input', 'channel_id must be an integer');\nif (typeof j.prompt_name !== 'string' || !nameRe.test(j.prompt_name)) return fail('invalid_input', 'prompt_name must be \"area/name\"');\nif (j.extract_prompt != null && (typeof j.extract_prompt !== 'string' || !nameRe.test(j.extract_prompt))) return fail('invalid_input', 'extract_prompt must be \"area/name\"');\nif (j.allowed_domains && j.blocked_domains) return fail('invalid_input', 'give allowed_domains or blocked_domains, not both');\nfor (const k of ['allowed_domains', 'blocked_domains']) {\n  if (j[k] != null && (!Array.isArray(j[k]) || j[k].some(d => typeof d !== 'string' || !d))) return fail('invalid_input', `${k} must be a list of domains`);\n}\nif (!cfg) return fail('provider_not_configured', `no active web_research provider for route ${j.route || 'default'}`);\nconst variant = j.mock_variant || (typeof mock_setting === 'string' ? mock_setting : null);\nif (variant !== null && !/^[a-z0-9_]+$/.test(variant)) return fail('invalid_input', 'mock_variant must be lowercase letters, digits, _');\nconst maxUses = Math.max(1, Math.min(Number(j.max_searches) || Number(cfg.params.max_uses) || 5, 20));\n// known_sources: pages of earlier research the prompt offers for reuse; they are numbered k1.. for the extraction,\n// and the result lists the ones the extraction cites (reused: true).\nconst known = [];\nif (j.known_sources != null) {\n  if (!Array.isArray(j.known_sources) || j.known_sources.length > 20) return fail('invalid_input', 'known_sources must be a list of at most 20 pages');\n  for (const s of j.known_sources) {\n    const m = s && typeof s.url === 'string' ? /^https?:\\/\\/(?:[^@\\/?#]*@)?([^:\\/?#]+)/i.exec(s.url) : null;\n    if (!m) return fail('invalid_input', 'every known source needs an http(s) url');\n    if (known.some(k => k.url === s.url)) continue;\n    known.push({ id: `k${known.length + 1}`, url: s.url, title: String(s.title || '').slice(0, 300), page_age: null,\n      domain: m[1].toLowerCase().replace(/^www\\./, ''), reused: true });\n  }\n}\nreturn [{ json: { input: j, config: cfg, variant, max_uses: maxUses, name: j.prompt_name, variables: j.variables || {},\n  turn: 1, messages: null, prior: { entry_ids: [], estimated_usd: 0, actual_usd: 0, usage: {} },\n  acc: { notes: [], sources: [], search_count: 0, warnings: [], known } } }];"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "397fae60-f9f4-5925-a681-d08d5110ad24",
+      "name": "Input ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "4b4fe531-7912-5ba9-80d4-3351c1ac3e66",
+              "leftValue": "={{ !$json.error }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "5ac741fb-a86a-5902-8c00-473e9c9213d8",
+      "name": "Prompt",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntPrompt0000001"
+        }
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "c1596bc3-9a71-51ed-b350-d79be3017aca",
+      "name": "Plan request",
+      "parameters": {
+        "jsCode": "// One Messages request; runs again for each pause_turn continuation (messages carry the earlier turns).\nconst base = $('Check input').first().json;\nconst st = $input.first().json.next ? $input.first().json : base;\nconst p = $('Prompt').first().json;\nconst { input: j, config: cfg } = base;\nif (!p.ok) return [{ json: { error: p.error || { retryable: false, code: 'prompt_failed', message: 'the prompt could not be loaded', provider: null, http_status: null } } }];\nconst tool = { type: 'web_search_20260209', name: 'web_search', max_uses: base.max_uses };\nif (j.allowed_domains) tool.allowed_domains = j.allowed_domains;\nif (j.blocked_domains) tool.blocked_domains = j.blocked_domains;\nconst messages = st.messages || [{ role: 'user', content: p.text }];\nconst max_tokens = Number(cfg.params.max_tokens) || 16000;\nconst request = { model: cfg.model, max_tokens, output_config: { effort: cfg.params.effort || 'medium' }, tools: [tool], messages };\n// Search results arrive as input tokens: about 10k tokens per search is reserved.\nconst inTok = Math.ceil(JSON.stringify(messages).length / 3) + base.max_uses * 10000;\nconst reserve = { operation: 'reserve', channel_id: j.channel_id, video_id: j.video_id ?? null, stage_run_id: j.stage_run_id ?? null, run_key: j.run_key ?? null, route: j.route ?? null, step: j.step ?? j.prompt_name ?? null,\n  capability: 'web_research', provider: cfg.provider, model: cfg.model,\n  units: { input_mtok: inTok / 1e6, output_mtok: max_tokens / 1e6, web_search_1k: base.max_uses / 1000 } };\nif (j.limit_usd !== undefined && j.limit_usd !== null) reserve.limit_usd = Math.max(Number(j.limit_usd) - st.prior.actual_usd, 0);\nreturn [{ json: { ...reserve, plan: { request, turn: st.turn, prior: st.prior, acc: st.acc, provider: cfg.provider, model: cfg.model,\n  prompt_version: p.prompt_version, fixture: `/data/fixtures/web_research/${j.prompt_name}${base.variant ? '--' + base.variant : ''}.json` } } }];"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "fa3e6872-4eec-5829-983d-a6d1b2b91698",
+      "name": "Planned?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "0c1c5d3a-24b4-57d9-b5de-5a3f43117c91",
+              "leftValue": "={{ !$json.error }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "06b8ad24-1948-5fdd-ae4c-3b15d2ffc584",
+      "name": "Reserve",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntBudget0000001"
+        }
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "fe964a4d-3f4a-5942-8bcc-547e8cd6131f",
+      "name": "Reserved?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "5ebffcdf-c7b5-5b51-8e5b-50f3322be860",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "96e6af76-b0f8-5358-b131-fe5413f53248",
+      "name": "Mock?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8c8004f2-bc9c-5897-9b36-950c9612a611",
+              "leftValue": "={{ $('Plan request').first().json.plan.provider === 'mock' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "346111c9-fed1-5788-8d4e-f79102388e71",
+      "name": "Read fixture",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "fileSelector": "={{ $('Plan request').first().json.plan.fixture }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "03d79a53-c9d5-5504-bbf2-f27481c0bce0",
+      "name": "Fixture text",
+      "parameters": {
+        "destinationKey": "text",
+        "operation": "text",
+        "options": {}
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "121624b5-aea8-5a93-adc7-3cc1f09033cd",
+      "name": "Mock response",
+      "parameters": {
+        "jsCode": "// Shapes a fixture turn like a Messages API response with web_search_tool_result blocks.\nconst plan = $('Plan request').first().json.plan;\nlet f;\ntry { f = JSON.parse($json.text); } catch (e) {\n  return [{ json: { http_error: { retryable: false, code: 'mock_fixture_invalid', message: `${plan.fixture} is not valid JSON`, provider: 'mock', http_status: null } } }];\n}\nconst t = Array.isArray(f.turns) ? f.turns[Math.min(plan.turn, f.turns.length) - 1] : f;\nconst content = [{ type: 'server_tool_use', id: `srvtoolu_mock_${plan.turn}`, name: 'web_search', input: { query: 'mock' } }];\ncontent.push({ type: 'web_search_tool_result', tool_use_id: `srvtoolu_mock_${plan.turn}`,\n  content: t.error_code ? { type: 'web_search_tool_result_error', error_code: t.error_code }\n    : (t.results || []).map(r => ({ type: 'web_search_result', url: r.url, title: r.title, page_age: r.page_age ?? null })) });\nif (t.notes) content.push({ type: 'text', text: t.notes });\nreturn [{ json: { id: 'msg_mock', type: 'message', role: 'assistant', model: plan.model, stop_reason: t.stop_reason || 'end_turn',\n  content, usage: t.usage || { input_tokens: 0, output_tokens: 0, server_tool_use: { web_search_requests: 1 } } } }];"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "53962ff3-a716-5748-bce8-33866f066cf6",
+      "name": "Fixture missing",
+      "parameters": {
+        "jsCode": "const plan = $('Plan request').first().json.plan;\nreturn [{ json: { http_error: { retryable: false, code: 'mock_fixture_missing', message: `no mock fixture ${plan.fixture}`, provider: 'mock', http_status: null } } }];"
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "AnthropicApiCrd1",
+          "name": "anthropic-api"
+        }
+      },
+      "id": "f1a79fd6-f11e-554d-be3c-1144a3651b78",
+      "name": "Call Claude",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "contentType": "json",
+        "genericAuthType": "httpHeaderAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2026-10-21"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify($('Plan request').first().json.plan.request) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 600000
+        },
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "https://api.anthropic.com/v1/messages"
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "98a9ddf5-d622-581b-bdca-69f8dbfcb287",
+      "name": "HTTP error",
+      "parameters": {
+        "jsCode": "// Retry classes (research R6): 429 (except spend caps), 500, 529 and network timeouts are retryable.\nconst e = $json.error || {};\nconst text = String(e.message || e.description || JSON.stringify(e));\nconst status = Number(e.httpCode || e.status || (text.match(/\\b(4\\d\\d|5\\d\\d)\\b/) || [])[1]) || null;\nconst spendCap = /spend|credit|billing/i.test(text) && status === 429;\nconst retryable = (status === 429 && !spendCap) || status === 500 || status === 502 || status === 503 || status === 529 || status === null;\nconst code = status === null ? 'provider_timeout' : status === 429 ? 'provider_rate_limited' : status === 401 || status === 403 ? 'auth_failed' : status >= 500 ? 'provider_unavailable' : 'provider_error';\nreturn [{ json: { http_error: { retryable, code, message: text.slice(0, 500), provider: 'anthropic', http_status: status } } }];"
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "c79eaf2e-dcb0-5281-ac0f-6f80c3555c43",
+      "name": "Release request",
+      "parameters": {
+        "jsCode": "return [{ json: { operation: 'release', entry_id: $('Reserve').first().json.entry_id, http_error: $json.http_error } }];"
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "8dedf994-aff1-5995-9da5-46982cc8af54",
+      "name": "Release",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntBudget0000001"
+        }
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "29b49aec-3f6d-520e-aabd-dbaafc136d2d",
+      "name": "Parse",
+      "parameters": {
+        "jsCode": "// Usage -> priced units; result blocks -> sources (by URL) and search errors; text blocks -> notes.\nconst r = $json, plan = $('Plan request').first().json.plan;\nconst u = r.usage || {}, searches = (u.server_tool_use && u.server_tool_use.web_search_requests) || 0;\nconst units = { input_mtok: (u.input_tokens || 0) / 1e6, output_mtok: (u.output_tokens || 0) / 1e6, web_search_1k: searches / 1000 };\nif (u.cache_read_input_tokens) units.cache_read_mtok = u.cache_read_input_tokens / 1e6;\nif (u.cache_creation_input_tokens) units.cache_write_mtok = u.cache_creation_input_tokens / 1e6;\nconst acc = { notes: [...plan.acc.notes], sources: [...plan.acc.sources], search_count: plan.acc.search_count + searches, warnings: [...plan.acc.warnings], known: plan.acc.known || [] };\nconst seen = new Set(acc.sources.map(s => s.url));\nconst errors = [];\nfor (const b of r.content || []) {\n  if (b.type === 'text' && b.text) acc.notes.push(b.text);\n  if (b.type !== 'web_search_tool_result') continue;\n  if (!Array.isArray(b.content)) { errors.push((b.content && b.content.error_code) || 'unknown'); continue; }\n  for (const s of b.content) {\n    if (s.type !== 'web_search_result' || !s.url || seen.has(s.url)) continue;\n    const m = /^https?:\\/\\/(?:[^@\\/?#]*@)?([^:\\/?#]+)/i.exec(s.url); // the Code sandbox has no URL class\n    if (!m) continue;\n    const domain = m[1].toLowerCase().replace(/^www\\./, '');\n    seen.add(s.url);\n    acc.sources.push({ id: `s${acc.sources.length + 1}`, url: s.url, title: s.title || '', page_age: s.page_age ?? null, domain });\n  }\n}\nerrors.forEach(c => acc.warnings.push(`web search error: ${c}`));\nconst err = (code, message, retryable = false) => ({ retryable, code, message, provider: plan.provider, http_status: 200 });\nlet error = null;\nconst more = r.stop_reason === 'pause_turn' && plan.turn < 5;\nif (r.stop_reason === 'refusal') error = err('provider_refused', 'the model declined the research request');\nelse if (r.stop_reason === 'pause_turn' && !more) error = err('invalid_output', 'research did not finish within 5 turns', true);\nelse if (!more && acc.sources.length === 0 && !acc.known.length) {\n  const transient = errors.some(c => c === 'too_many_requests' || c === 'unavailable');\n  error = errors.length ? err('provider_error', `web search failed: ${errors.join(', ')}`, transient) : err('invalid_output', 'the research found no sources', true);\n}\nconst messages = more ? [...plan.request.messages, { role: 'assistant', content: r.content }] : null;\nreturn [{ json: { operation: 'settle', entry_id: $('Reserve').first().json.entry_id, units, model: r.model || plan.model,\n  usage: units, acc, error, more, messages, stop_reason: r.stop_reason } }];"
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "037600bb-adbd-506f-aca6-9bb74e5f3c22",
+      "name": "Settle",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntBudget0000001"
+        }
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "40751a6d-14c5-5cfa-975c-91fca2c3d943",
+      "name": "Totals",
+      "parameters": {
+        "jsCode": "// Adds this request to the totals of the earlier turns.\nconst plan = $('Plan request').first().json.plan, parsed = $('Parse').first().json, s = $json;\nconst usage = { ...plan.prior.usage };\nfor (const [k, v] of Object.entries(parsed.usage)) usage[k] = (usage[k] || 0) + v;\nconst prior = { entry_ids: [...plan.prior.entry_ids, parsed.entry_id], estimated_usd: plan.prior.estimated_usd + Number(s.estimated_usd || 0),\n  actual_usd: plan.prior.actual_usd + Number(s.actual_usd || 0), usage, is_estimated_actual: !!(plan.prior.is_estimated_actual || s.is_estimated_actual) };\nconst error = parsed.error || (s.ok === false ? s.error : null);\nreturn [{ json: { next: parsed.more && !error, turn: plan.turn + 1, messages: parsed.messages, prior, acc: parsed.acc, error } }];"
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "2d59c13e-aa05-5754-9203-df7ede77e435",
+      "name": "Continue?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "6580ffb1-e263-5e77-a626-b28a22d65f8b",
+              "leftValue": "={{ $json.next === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2160,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "de8384c5-2bce-5bb4-8417-0bbeba77ff9f",
+      "name": "Extract?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "91d2dcd6-4c1c-51d4-a9b9-444b8226cdab",
+              "leftValue": "={{ !$json.error && !!$('Check input').first().json.input.extract_prompt }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2400,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "517a1167-946c-5db2-a221-e531efced4f6",
+      "name": "Extract input",
+      "parameters": {
+        "jsCode": "const j = $('Check input').first().json.input, t = $json;\nconst limit = j.limit_usd === undefined || j.limit_usd === null ? undefined : Math.max(Number(j.limit_usd) - t.prior.actual_usd, 0);\nconst sources = [...t.acc.sources, ...(t.acc.known || [])].map(s => ({ id: s.id, url: s.url, title: s.title, domain: s.domain }));\nreturn [{ json: { channel_id: j.channel_id, video_id: j.video_id ?? null, stage_run_id: j.stage_run_id ?? null, run_key: j.run_key ?? null,\n  route: j.extract_route || 'default', dry_run: !!j.dry_run, prompt_name: j.extract_prompt,\n  variables: { ...(j.extract_variables || {}), notes: t.acc.notes.join('\\n\\n'), sources: JSON.stringify(sources) },\n  limit_usd: limit, mock_variant: j.extract_mock_variant } }];"
+      },
+      "position": [
+        2640,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "cebe5c94-ca3a-56d0-b7c1-a1905f2242fd",
+      "name": "Extract",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CapLlm0000000001"
+        }
+      },
+      "position": [
+        0,
+        400
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "ccefdf14-0425-5750-a7ff-65b36477c8c8",
+      "name": "Result",
+      "parameters": {
+        "jsCode": "// Common envelope; the extraction's cost and usage are added to the research totals.\nconst plan = $('Plan request').first().json.plan, base = $('Check input').first().json;\nconst t = $('Totals').first().json;\nconst x = 'next' in $input.first().json ? null : $input.first().json; // Totals output has `next`; cap-llm's envelope does not\nconst usage = { ...t.prior.usage };\nconst cost = { estimated_usd: t.prior.estimated_usd, actual_usd: t.prior.actual_usd, is_estimated_actual: !!t.prior.is_estimated_actual, cost_entry_ids: [...t.prior.entry_ids] };\nif (x) {\n  for (const [k, v] of Object.entries(x.usage || {})) usage[k] = (usage[k] || 0) + v;\n  cost.estimated_usd += Number(x.cost.estimated_usd || 0); cost.actual_usd += Number(x.cost.actual_usd || 0);\n  cost.is_estimated_actual = cost.is_estimated_actual || !!x.cost.is_estimated_actual; cost.cost_entry_ids.push(...(x.cost.cost_entry_ids || []));\n}\nconst error = t.error || (x && !x.ok ? x.error : null);\n// Reused pages count as sources only when the extraction cites them (k1..).\nconst cited = new Set();\nconst walk = (v) => { if (typeof v === 'string') { if (/^k\\d+$/.test(v)) cited.add(v); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); };\nif (x && x.ok && x.result) walk(x.result.json);\nconst reused = (t.acc.known || []).filter(k => cited.has(k.id));\nconst result = error ? null : { notes: t.acc.notes.join('\\n\\n'), sources: [...t.acc.sources, ...reused], search_count: t.acc.search_count,\n  extracted: x ? x.result.json : null, warnings: t.acc.warnings };\nreturn [{ json: { ok: !error, result, provider: plan.provider, model: plan.model, usage, cost,\n  prompt_version: plan.prompt_version, extract_prompt_version: x ? x.prompt_version : null, error } }];"
+      },
+      "position": [
+        240,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "97320586-3ec0-5eb5-a211-aed44203c027",
+      "name": "Return error",
+      "parameters": {
+        "jsCode": "// Failures before or without a provider answer: invalid input, prompt, budget refusal, HTTP error.\nconst j = $json;\nconst error = j.http_error || j.error || { retryable: true, code: 'cap_failed', message: 'cap-web-research failed', provider: null, http_status: null };\nlet plan = null;\ntry { plan = $('Plan request').first().json.plan; } catch (e) { plan = null; }\nreturn [{ json: { ok: false, result: null, provider: plan ? plan.provider : null, model: plan ? plan.model : null, usage: plan ? plan.prior.usage : {},\n  cost: { estimated_usd: plan ? plan.prior.estimated_usd : 0, actual_usd: plan ? plan.prior.actual_usd : 0, is_estimated_actual: false,\n    cost_entry_ids: plan ? plan.prior.entry_ids : [] }, prompt_version: plan ? plan.prompt_version : null, error } }];"
+      },
+      "position": [
+        480,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "fe4ccabd-26a5-59fc-b253-21a58b514039",
+      "name": "Released error",
+      "parameters": {
+        "jsCode": "return [{ json: { http_error: $('Release request').first().json.http_error } }];"
+      },
+      "position": [
+        720,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "4edd0e34-2e54-52ad-be91-9a0769940e91",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        960,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

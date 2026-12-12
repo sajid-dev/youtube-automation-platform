@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "properties": {
+    "duplicate": {
+      "type": "boolean"
+    },
+    "duplicate_of": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reason": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "duplicate",
+    "duplicate_of",
+    "reason"
+  ],
+  "additionalProperties": false
+}

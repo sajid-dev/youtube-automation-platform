@@ -1,9 +1,22 @@
+<!--
+Sync Impact Report
+- Version change: 1.2.0 → 1.3.0 (MINOR)
+- Reason: the Operator removed the maximums of the cost caps on 2026-12-08; they set them in the web
+  application, and one left empty is $100. Every deployment compliant with 1.2.0 stays compliant.
+- Modified principles:
+  - VII. Budget & Cost Enforcement: no cost cap has an approved maximum; pre-flight checks, the ledger and the
+    rule that channel allocations stay within the daily cap are unchanged
+- Migrations: db/migrations/20261208000031_daily_cap_no_maximum.sql, 20261208000032_caps_from_settings.sql
+- Dependent artifacts: spec.md FR-1402, data-model.md, contracts/review-webhooks.md updated
+- Deferred TODOs: none
+-->
 # AI-Powered YouTube Automation Platform Constitution
 
 This constitution governs a locally hosted, single-operator n8n automation system that researches,
-produces, and (after human approval) publishes videos to multiple YouTube channels. It is not a
-SaaS product. Every rule below is meant to be checked against a workflow export, a migration file,
-the Compose file, the database, or a test run.
+produces, and (after human approval) publishes videos to multiple YouTube channels, with a local
+Next.js web application as the Operator's interface. It is not a SaaS product. Every rule below is
+meant to be checked against a workflow export, a migration file, the Compose file, the database,
+or a test run.
 
 Keywords: **MUST** / **MUST NOT** are mandatory. **SHOULD** is the default; deviating requires a
 written justification in the feature's `plan.md` Complexity Tracking table.
@@ -13,6 +26,10 @@ written justification in the feature's `plan.md` Complexity Tracking table.
 ### I. Modular n8n Workflow Design
 
 n8n is the single orchestration layer. Workflows are small, single-purpose, and composed.
+
+- No other component orchestrates. The web application (XII) MAY start or affect work only by
+  calling an authenticated `ui-` webhook workflow; it MUST NOT call stage, capability, or
+  integration workflows, provider APIs, or the renderer directly.
 
 - Each pipeline stage (research, script, storyboard, images, clips, voiceover, captions,
   thumbnail, metadata, render, validation, review, upload, tracking) MUST be its own workflow,
@@ -66,8 +83,16 @@ Rationale: one implementation per integration means one place to fix, test, and 
   `.gitignore`.
 - Workflow exports MUST be checked for secrets before commit; an automated secret scanner SHOULD
   run as a pre-commit hook.
-- The n8n editor MUST require login and MUST be bound to `127.0.0.1` unless remote access is
-  explicitly documented and protected.
+- The n8n editor and the web application MUST require login and MUST be bound to `127.0.0.1`
+  unless remote access is explicitly documented and protected.
+- The web application MUST NOT accept, store, or display provider API keys or OAuth tokens; they
+  are entered only as n8n credentials.
+- Secrets used by the web application (database password, n8n webhook secret, session secret,
+  Operator password hash) MUST live only in `.env` (and, for the webhook secret, the matching n8n
+  credential). They MUST be read only by server-side code and MUST NOT appear in browser-delivered
+  code, HTML, URLs, or logs; environment variables exposed to the browser (e.g. `NEXT_PUBLIC_*`)
+  MUST NOT hold secrets. An automated test MUST scan the built browser assets for secret values.
+- The Operator password MUST be stored only as a slow, salted hash (argon2id or equivalent).
 - A leaked or suspected-leaked secret MUST be rotated, and the rotation recorded in the runbook.
 
 ### IV. Channel Data & Asset Isolation (NON-NEGOTIABLE)
@@ -98,6 +123,9 @@ Rationale: one implementation per integration means one place to fix, test, and 
   after approval, the approval is void and review repeats.
 - The publish step MUST read the approval record from PostgreSQL immediately before the privacy
   change and refuse to run without a matching, valid approval.
+- Approval records MUST be written only by the n8n decision workflow, after it re-checks that the
+  hashes the reviewer was shown equal the current ones. The web application MUST NOT write
+  approvals or statuses itself, and MUST NOT offer bulk, default, or timed approval.
 - An approval request MUST give the reviewer the preview link, title/description/tags, thumbnail,
   `quality_report.json`, and `cost_report.json`.
 - Only videos that passed automated quality validation (see Production Constraints) may be sent
@@ -122,8 +150,8 @@ Rationale: one implementation per integration means one place to fix, test, and 
 ### VII. Budget & Cost Enforcement (NON-NEGOTIABLE)
 
 - Provider pricing MUST be stored in configuration (PostgreSQL), never hardcoded.
-- The per-video cap (approved range $5–$10) and the global daily cap (approved range $15–$30)
-  MUST be configuration values. The sum of channel allocations MUST NOT exceed the global daily
+- The per-video cap and the global daily cap MUST be configuration values the Operator sets in
+  the web application. No cap has a maximum in code; a cap that is not set is $100. The sum of channel allocations MUST NOT exceed the global daily
   cap; the configuration write is rejected otherwise.
 - Every paid operation MUST run a pre-flight check: `spent_today + reserved + estimate` ≤ daily cap
   and `video_spent + estimate` ≤ per-video cap. If either fails, the operation MUST NOT run.
@@ -167,17 +195,24 @@ Rationale: one implementation per integration means one place to fix, test, and 
 - Drive folder IDs, file IDs, video status, and workflow execution state MUST be tracked in
   PostgreSQL; Drive is storage, not the system of record.
 - Migrations MUST apply cleanly to an empty database before merge.
+- The web application MUST connect with a dedicated read-only role (`SELECT` on application tables,
+  no access to n8n's database, no DML or DDL). No function that writes data may be
+  `SECURITY DEFINER` where that role can execute it. Data the web application shows MUST come from
+  the application tables; it MUST NOT keep its own copy of production, approval, cost, or workflow
+  state.
 
 ### X. Docker Deployment & Operational Reliability
 
-- The whole system MUST run from a single Docker Compose file: n8n, PostgreSQL, and the FFmpeg
-  rendering service. Redis is added only if n8n queue mode is adopted with a documented reason;
-  the default is n8n regular execution mode.
+- The whole system MUST run from a single Docker Compose file: n8n, PostgreSQL, the FFmpeg
+  rendering service, and the Next.js web application. One-shot or helper containers (migrations,
+  backups) are allowed when justified in `plan.md`. Redis is added only if n8n queue mode is
+  adopted with a documented reason; the default is n8n regular execution mode.
 - Image tags MUST be pinned to explicit versions; `latest` is prohibited.
 - Every service MUST define a health check, `restart: unless-stopped`, persistent named volumes
   for state, and memory/CPU limits (the renderer at minimum).
-- Only the n8n port MAY be published, bound to `127.0.0.1`. PostgreSQL and the renderer MUST be
-  reachable only on the internal Compose network.
+- Only the n8n port and the web application port MAY be published, each bound to `127.0.0.1`.
+  PostgreSQL and the renderer MUST be reachable only on the internal Compose network. The web
+  application reaches n8n over the internal network.
 - Container logs MUST use size-capped rotation; n8n execution-data pruning MUST be enabled with a
   documented retention period.
 - PostgreSQL MUST be backed up at least daily with `pg_dump`, keeping at least 7 daily copies, and
@@ -193,27 +228,67 @@ Rationale: one implementation per integration means one place to fix, test, and 
   failure.
 - Each integration sub-workflow MUST have at least one success-path and one failure-path test.
 - The rendering service MUST have automated tests for its job contract and output validation.
+- The web application MUST have automated tests proving that every page and API refuses requests
+  without a session and cross-origin state changes, that a decision made through it produces the
+  same approval records as the n8n path (and is refused when the reviewed version changed), and
+  that no secret value reaches browser-delivered files.
 - A workflow change MUST pass its tests before it is imported into the instance used for real
   production.
 - Every workflow MUST have a description stating purpose, inputs, outputs, credentials used, and
   failure behavior.
 - The repository MUST contain runbooks for: installation and startup, adding and authorizing a
-  channel, rotating credentials, backup and restore, and recovering a failed run.
+  channel, rotating credentials (including the web application's secrets), backup and restore
+  (including recreating the web application's database role), recovering a failed run, and using
+  the web application.
 - Every stage execution MUST be traceable by `video_id`, `channel_id`, stage, n8n execution ID,
   status, start/end time, and cost, queryable from PostgreSQL.
 - A daily production manifest per channel and a global daily summary (videos produced, skipped,
   failed, cost vs. caps) MUST be generated.
 
+### XII. Local Web Application (Interface Only)
+
+The Next.js + TypeScript web application is the Operator's interface: production overview, niche
+and channel-link review, video review and approval, channel management, topic and content views,
+workflow monitoring and production history, schedule, budget, and provider settings, and the
+Operator admin dashboard described below.
+
+- It reads state from PostgreSQL through the read-only role (IX) and changes state only by calling
+  authenticated n8n `ui-` webhooks (I). Each webhook MUST authenticate the caller with a shared
+  secret credential before any node runs, MUST validate input again, and MUST record the change as
+  an event.
+- Calls to n8n MUST be made from server-side code over the internal network; browser code MUST
+  NOT call n8n or hold any credential (III).
+- Long-running work (research, generation, rendering, upload) MUST NOT run in the web application.
+- State changes MUST use non-GET requests from the application's own origin, behind the Operator
+  session. There is one Operator sign-in; user accounts and roles are out of scope.
+- Files shown for preview MUST be limited to recorded assets inside the working volume, mounted
+  read-only.
+- The Operator admin dashboard MAY provide: operations controls (pause and resume all production,
+  run today's plan, run housekeeping, check every channel's authorization, request a backup);
+  charts and trends over at most the last 90 days, computed on request from the existing tables
+  (no second copy of the data, IX); an admin layout (navigation, dark mode, automatic refresh,
+  searchable paged tables); and bulk retry or abandon of stopped videos, at most 50 per request,
+  each video handled by exactly the rules of the single action. Every dashboard control is an
+  authenticated `ui-` webhook call like any other change.
+- Approvals, rejections and publish decisions MUST stay one subject per request; no bulk or
+  default decision exists (V).
+- The web server MAY read the health endpoints of n8n and the renderer over the internal network
+  (GET, no production data). It MUST NOT call any other renderer endpoint.
+
+Rationale: a thin, read-mostly interface keeps n8n the only place where work and rules run, so the
+interface cannot become a second, unreviewed path around approvals, budgets, or credentials.
+
 ## Scope, Stack & Production Constraints
 
 **Fixed stack**: self-hosted n8n, PostgreSQL, Google Drive for assets, a dedicated FFmpeg rendering
-service, Docker Compose on a local machine. Replacing any of these is a MAJOR amendment.
+service, a Next.js + TypeScript web application as the Operator interface, Docker Compose on a
+local machine. Replacing any of these is a MAJOR amendment.
 
 **Out of scope** unless a later amendment justifies it: commercial SaaS features, multi-tenant
-design, enterprise RBAC, admin dashboards, business-intelligence tooling, additional
-microservices, Kubernetes or cloud orchestration, and paid observability or secrets SaaS. A simple
-approval or admin interface is allowed only when the feature's `plan.md` shows it materially
-improves the workflow.
+design, multiple user accounts, enterprise RBAC, business-intelligence tooling beyond the admin
+dashboard's charts (XII), data export to or external analytics services, additional microservices,
+Kubernetes or cloud orchestration, and paid observability or secrets SaaS. New web application features MUST
+stay within XII and be justified in the feature's `plan.md`.
 
 **Simplicity**: each new service, container, or external dependency MUST be justified in the
 feature's `plan.md` Complexity Tracking table, including the simpler alternative rejected.
@@ -233,7 +308,7 @@ Results MUST be written to `quality_report.json`. Thresholds are configuration v
 ## Development Workflow & Quality Gates
 
 1. Features follow the Spec Kit flow: specify → clarify (as needed) → plan → tasks → implement.
-2. Every `plan.md` MUST complete the Constitution Check against Principles I–XI. Each failed gate
+2. Every `plan.md` MUST complete the Constitution Check against Principles I–XII. Each failed gate
    is either fixed or recorded in Complexity Tracking with a justification.
 3. A change is mergeable only when:
    - workflow JSON exports, migrations, and Compose changes are committed together;
@@ -241,8 +316,9 @@ Results MUST be written to `quality_report.json`. Thresholds are configuration v
    - no secrets are present in the diff;
    - runbooks and workflow descriptions reflect the change.
 4. Real-provider test runs MUST go through the budget pre-flight like production runs.
-5. Changes to the approval gate, budget enforcement, credential handling, or upload idempotency
-   require the operator's explicit review before import into the production instance.
+5. Changes to the approval gate, budget enforcement, credential handling, upload idempotency, or
+   the web application's authentication or write path require the operator's explicit review
+   before import into the production instance.
 
 ## Governance
 
@@ -265,4 +341,4 @@ change only by amendment. The operator SHOULD review this constitution against t
 at least once per quarter and after any incident involving cost overrun, wrong-channel upload,
 unapproved publication, or credential exposure.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
+**Version**: 1.3.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-08

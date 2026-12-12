@@ -1,0 +1,184 @@
+{
+  "connections": {
+    "Invalid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return invalid input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Stage work",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Stage work": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Build output",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Validate input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Validate input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Invalid?",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "TEMPLATE for stage-* workflows (copy, rename, replace 'Stage work'). Implements the stage contract: validated input, output {outcome, error, assets, outputs}, normalized error object, Error Workflow preset. See docs/workflow-conventions.md.",
+  "id": "TplStage00000001",
+  "name": "stage-template",
+  "nodes": [
+    {
+      "id": "61c691dd-89e5-5ed0-9c73-c60af4c576ca",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "32a4d7b9-7e99-5079-afd3-85fd237a990c",
+      "name": "Validate input",
+      "parameters": {
+        "jsCode": "// Stage input contract: specs/000-platform-foundation/contracts/stage-workflow.schema.json\nconst STAGES = ['topic_select','research','script_write','script_check','storyboard','images','video_clips','voiceover',\n  'captions','thumbnail','metadata','render','validate','package','review_request','upload','publish'];\nreturn $input.all().map(i => {\n  const j = i.json, problems = [];\n  const int = (k, min = 1) => Number.isInteger(j[k]) && j[k] >= min || problems.push(`${k} must be an integer >= ${min}`);\n  int('video_id'); int('channel_id'); int('stage_run_id'); int('attempt');\n  if (!STAGES.includes(j.stage)) problems.push('stage is not a known stage');\n  if (!['short', 'long'].includes(j.format)) problems.push('format must be short or long');\n  if (typeof j.work_dir !== 'string' || !j.work_dir.startsWith('/work/')) problems.push('work_dir must start with /work/');\n  if (typeof j.dry_run !== 'boolean') problems.push('dry_run must be a boolean');\n  return { json: { ...j, invalid: problems.length ? problems.join('; ') : null } };\n});"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "61b0e915-28d7-50fe-9c5a-82ffd92f3081",
+      "name": "Invalid?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "007ddabb-6cb0-557a-9863-2b2a0752dcf8",
+              "leftValue": "={{ !!$json.invalid }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "ef4086c0-be04-523c-ae32-4d5c04df580e",
+      "name": "Return invalid input",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { outcome: 'failed', error: { retryable: false, code: 'invalid_input', message: i.json.invalid, provider: null, http_status: null }, assets: [], outputs: {} } }));"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "cfc7a069-19c5-59af-87ac-01a139b13823",
+      "name": "Stage work",
+      "onError": "continueErrorOutput",
+      "parameters": {},
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1
+    },
+    {
+      "id": "903ef861-3891-5582-aa7b-b1b8224b37fb",
+      "name": "Build output",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { outcome: 'succeeded', error: null, assets: [], outputs: {} } }));"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "db55a372-8376-5985-aad6-5a4f1b75961a",
+      "name": "Normalize error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nreturn $input.all().map(i => ({ json: { outcome: 'failed', assets: [], outputs: {},\n  error: i.json.error?.code ? i.json.error : { retryable: false, code: 'stage_error', message: String(errText(i.json)).slice(0, 500), provider: null, http_status: null } } }));"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  }
+}

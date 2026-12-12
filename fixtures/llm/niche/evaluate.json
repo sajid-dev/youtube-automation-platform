@@ -1,0 +1,199 @@
+{
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 5200,
+    "output_tokens": 2100,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0
+  },
+  "json": {
+    "niches": [
+      {
+        "name": "Everyday food science",
+        "channel_names": [
+          "Kitchen Physics",
+          "Why Food Works",
+          "The Curious Kitchen"
+        ],
+        "scores": {
+          "demand": {
+            "score": 7.5,
+            "rationale": "Mock: steady search interest and several channels above 100k views per video."
+          },
+          "competition": {
+            "score": 6,
+            "rationale": "Mock: a few strong channels, most posting irregularly."
+          },
+          "opportunity": {
+            "score": 7,
+            "rationale": "Mock: short explainers on single questions are underserved."
+          },
+          "feasibility": {
+            "score": 8.5,
+            "rationale": "Mock: diagrams and illustrated scenes explain the topics well."
+          },
+          "monetization": {
+            "score": 7,
+            "rationale": "Mock: advertiser friendly, general audience."
+          }
+        },
+        "overall_score": 7.4,
+        "risk_flags": [],
+        "content_pillars": [
+          {
+            "key": "cooking-chemistry",
+            "name": "Cooking chemistry",
+            "description": "Reactions behind everyday cooking."
+          },
+          {
+            "key": "kitchen-myths",
+            "name": "Kitchen myths",
+            "description": "Common beliefs tested against evidence."
+          },
+          {
+            "key": "ingredient-origins",
+            "name": "Ingredient origins",
+            "description": "Where staple ingredients come from."
+          }
+        ],
+        "example_topics": [
+          "Why bread browns: the Maillard reaction",
+          "Does salt really make water boil faster?",
+          "Why onions make you cry"
+        ],
+        "evidence_source_ids": [
+          "s1",
+          "s2",
+          "y1"
+        ],
+        "recommended": true,
+        "advice": "Mock: start a channel on everyday food science; demand is steady and the visuals are easy to make. Lead with single-question Shorts and avoid unsourced claims."
+      },
+      {
+        "name": "History of everyday objects",
+        "channel_names": [
+          "Object Origins",
+          "How Stuff Began",
+          "Things Before Us"
+        ],
+        "scores": {
+          "demand": {
+            "score": 6.5,
+            "rationale": "Mock: steady search interest and several channels above 100k views per video."
+          },
+          "competition": {
+            "score": 7,
+            "rationale": "Mock: a few strong channels, most posting irregularly."
+          },
+          "opportunity": {
+            "score": 6.5,
+            "rationale": "Mock: short explainers on single questions are underserved."
+          },
+          "feasibility": {
+            "score": 8,
+            "rationale": "Mock: diagrams and illustrated scenes explain the topics well."
+          },
+          "monetization": {
+            "score": 6.5,
+            "rationale": "Mock: advertiser friendly, general audience."
+          }
+        },
+        "overall_score": 6.9,
+        "risk_flags": [
+          "copyright"
+        ],
+        "content_pillars": [
+          {
+            "key": "household",
+            "name": "Household objects",
+            "description": "Things found in every home."
+          },
+          {
+            "key": "inventions",
+            "name": "Inventions",
+            "description": "Who invented what, and how."
+          },
+          {
+            "key": "design",
+            "name": "Design changes",
+            "description": "How familiar designs evolved."
+          }
+        ],
+        "example_topics": [
+          "The surprising history of the pencil",
+          "Why keyboards are not in alphabetical order",
+          "Who invented the paper clip?"
+        ],
+        "evidence_source_ids": [
+          "s3",
+          "s4",
+          "y2"
+        ],
+        "recommended": true,
+        "advice": "Mock: start a channel on history of everyday objects; demand is steady and the visuals are easy to make. Lead with single-question Shorts and avoid unsourced claims."
+      },
+      {
+        "name": "Space facts for beginners",
+        "channel_names": [
+          "Starter Cosmos",
+          "Space in a Minute",
+          "Orbit Basics"
+        ],
+        "scores": {
+          "demand": {
+            "score": 8,
+            "rationale": "Mock: steady search interest and several channels above 100k views per video."
+          },
+          "competition": {
+            "score": 4.5,
+            "rationale": "Mock: a few strong channels, most posting irregularly."
+          },
+          "opportunity": {
+            "score": 6,
+            "rationale": "Mock: short explainers on single questions are underserved."
+          },
+          "feasibility": {
+            "score": 8,
+            "rationale": "Mock: diagrams and illustrated scenes explain the topics well."
+          },
+          "monetization": {
+            "score": 6,
+            "rationale": "Mock: advertiser friendly, general audience."
+          }
+        },
+        "overall_score": 6.6,
+        "risk_flags": [
+          "fast_changing"
+        ],
+        "content_pillars": [
+          {
+            "key": "planets",
+            "name": "Planets",
+            "description": "The solar system one world at a time."
+          },
+          {
+            "key": "stars",
+            "name": "Stars",
+            "description": "How stars live and die."
+          },
+          {
+            "key": "missions",
+            "name": "Missions",
+            "description": "What spacecraft have found."
+          }
+        ],
+        "example_topics": [
+          "How big is the Sun, really?",
+          "Why Venus is hotter than Mercury",
+          "What is a light-year?"
+        ],
+        "evidence_source_ids": [
+          "s5",
+          "y3"
+        ],
+        "recommended": true,
+        "advice": "Mock: start a channel on space facts for beginners; demand is steady and the visuals are easy to make. Lead with single-question Shorts and avoid unsourced claims."
+      }
+    ]
+  }
+}

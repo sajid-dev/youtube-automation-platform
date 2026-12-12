@@ -1,0 +1,107 @@
+{
+  "connections": {
+    "Budget call": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return result",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Budget call",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Budget wrapper for capabilities (FR-1403-1405, FR-1407; plan.md section 9). Input {operation: reserve|settle|release|status, channel_id, video_id?, stage_run_id?, capability, provider, model, units, entry_id, actual_usd?, limit_usd?}. reserve prices the units (fail closed: pricing_missing) and checks the video cap, the daily cap and the channel allocation before inserting a reserved cost entry; limit_usd adds a run's own cap (budget_exceeded_run). settle records the actual cost (against the model the response reports); release zeroes a reservation for a request never sent. Returns {ok, entry_id, status, estimated_usd, actual_usd, is_estimated_actual, remaining, error}; budget refusals are budget_exceeded_video|day|channel|run and pricing_missing, never retryable. Calls budget_call() in one transaction.",
+  "id": "IntBudget0000001",
+  "name": "int-budget",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "7fcac90a-a3eb-5016-b1c8-b49bec7146f1",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "e87245a7-4c5a-5651-ac47-26c37767ee27",
+      "name": "Budget call",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "SELECT budget_call($1::jsonb) AS r;"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "70ce9da8-1ccd-5a62-aeff-eb48d07a3136",
+      "name": "Return result",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ok: true, ...i.json.r, error: null } }));"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "a1d9b9c0-9115-5bb0-8c7a-a99084b521ac",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

@@ -1,0 +1,238 @@
+{
+  "connections": {
+    "Answer": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Apply": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Answer",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Error answer",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check body": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Valid?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Error answer": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Users": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check body",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Apply",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Respond",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Web application accounts (FR-1719; plan D13; contracts/review-webhooks.md). Webhook POST /webhook/ui/users with Header Auth credential web-api-auth; JSON {kind: sign_up, username, display_name, password_hash} from the sign-up page, {kind: update, user_id, permissions?, status?, display_name?} from the Operator's Users page, or {kind: profile, account, display_name, first_name, last_name, date_of_birth, phone, address_line1, address_line2, city, region, postal_code, country} from an account's own Profile page (FR-1721; account comes from the web session). web_user_sign_up() creates a viewer (no permissions; 201, or 409 username_taken); web_user_update() sets the tasks an account may carry out and whether it is active, recording old and new values in web_user_changed; web_profile_update() replaces the account's profile (the username cannot change), logging web_profile_changed with the names of the changed fields only. The signed-in web account (X-Ytauto-Actor) is stamped on the events (FR-1720). The web application hashes the password with scrypt; no password reaches n8n. No execution data is kept: n8n deletes each execution when it ends (pruned within about an hour).",
+  "id": "UiUsers000000001",
+  "name": "ui-users",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "WebApiAuthCred01",
+          "name": "web-api-auth"
+        }
+      },
+      "id": "c2e46169-df05-5cd3-bd7e-e44f76cc443a",
+      "name": "Users",
+      "parameters": {
+        "authentication": "headerAuth",
+        "httpMethod": "POST",
+        "options": {},
+        "path": "ui/users",
+        "responseMode": "responseNode"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "b913fc3f-3a78-5886-9b89-017973cd7d6e"
+    },
+    {
+      "id": "13c17b74-5993-53c7-912b-25b5b40c817a",
+      "name": "Check body",
+      "parameters": {
+        "jsCode": "const b = $json.body;\nconst answer = (message) => [{ json: { route: 'answer', http_status: 400, body: { ok: false, retryable: false, code: 'invalid_input', message } } }];\nif (b === null || typeof b !== 'object' || Array.isArray(b)) return answer('The body must be a JSON object.');\nconst PROFILE = ['display_name', 'first_name', 'last_name', 'date_of_birth', 'phone', 'address_line1', 'address_line2', 'city', 'region', 'postal_code', 'country'];\nconst allowed = { sign_up: ['kind', 'username', 'display_name', 'password_hash'], update: ['kind', 'user_id', 'permissions', 'status', 'display_name'],\n  profile: ['kind', 'account', ...PROFILE] }[b.kind];\nif (!allowed) return answer('kind must be sign_up, update or profile.');\nconst extra = Object.keys(b).filter(k => !allowed.includes(k));\nif (extra.length) return answer(`Unexpected field: ${extra[0]}.`);\nif (b.kind === 'sign_up') {\n  for (const k of ['username', 'display_name', 'password_hash']) if (typeof b[k] !== 'string' || !b[k]) return answer(`${k} is required.`);\n  if (!/^scrypt:/.test(b.password_hash)) return answer('password_hash must be an scrypt hash.');\n} else if (b.kind === 'profile') {\n  if (typeof b.account !== 'string' || !/^(operator|user:[1-9][0-9]{0,17})$/.test(b.account)) return answer('account is not valid.');\n  const notText = PROFILE.find(k => b[k] !== undefined && b[k] !== null && (typeof b[k] !== 'string' || b[k].length > 200));\n  if (notText) return answer(`${notText} must be text of at most 200 characters.`);\n} else {\n  if (!Number.isSafeInteger(b.user_id) || b.user_id < 1) return answer('user_id must be a positive integer.');\n  if (b.permissions !== undefined && (!Array.isArray(b.permissions) || b.permissions.some(p => typeof p !== 'string'))) return answer('permissions must be a list of names.');\n  if (b.status !== undefined && !['active', 'disabled'].includes(b.status)) return answer('status must be active or disabled.');\n  if (b.permissions === undefined && b.status === undefined && b.display_name === undefined) return answer('Nothing to change.');\n}\nreturn [{ json: { route: 'apply', payload: b } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "86c56aaa-af74-5cab-a4eb-4af86885e3fa",
+      "name": "Valid?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b0ffad39-5c8d-558d-acad-991dc3f70c75",
+              "leftValue": "={{ $json.route === 'apply' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "d0f8f41f-ffa1-5393-b4ba-8b4a632fce78",
+      "name": "Apply",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ ...$json.payload, execution_id: String($execution.id) }), ($('Users').first().json.headers['x-ytauto-actor'] ?? '') ] }}"
+        },
+        "query": "-- The signed-in web account, for this transaction's events and approvals (web_actor_set, FR-1720).\nSELECT * FROM web_actor_set($2);\n-- One function call in one transaction: web_user_sign_up(), web_user_update() or web_profile_update().\nSELECT CASE $1::jsonb ->> 'kind' WHEN 'sign_up' THEN web_user_sign_up($1::jsonb)\n                                 WHEN 'profile' THEN web_profile_update($1::jsonb)\n                                 ELSE web_user_update($1::jsonb) END AS r;"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "73b7b7c1-6cdf-5f5e-8a00-83097529c32e",
+      "name": "Answer",
+      "parameters": {
+        "jsCode": "const r = $input.first().json.r;\nreturn [{ json: { http_status: r.http_status, body: r.body } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "43e55b92-2615-5d6c-9bbe-1447e0ea7cfb",
+      "name": "Error answer",
+      "parameters": {
+        "jsCode": "return [{ json: { http_status: 503, body: { ok: false, retryable: true, code: 'database_unavailable',\n  message: 'The database did not complete the change. Nothing was saved; try again.' } } }];"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "f154f4bb-cec3-5b35-a1a0-b93267adfff9",
+      "name": "Respond",
+      "parameters": {
+        "options": {
+          "responseCode": "={{ $json.http_status }}"
+        },
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "sourceWorkflowId": null
+}

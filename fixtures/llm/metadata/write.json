@@ -1,0 +1,26 @@
+{
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 1800,
+    "output_tokens": 400,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0
+  },
+  "json": {
+    "title": "Why bread browns: the Maillard reaction explained",
+    "description": "Why does bread turn golden in the oven but stay pale in the microwave? This video explains the Maillard reaction, the chemistry between sugars and amino acids that browns bread, steak and coffee.\n\nYou will see why a hot, dry surface matters and how the reaction creates the flavours of toast.",
+    "tags": [
+      "maillard reaction",
+      "food science",
+      "why bread browns",
+      "cooking chemistry",
+      "baking science",
+      "toast"
+    ],
+    "category_id": "27",
+    "hashtags": [
+      "#FoodScience",
+      "#Maillard"
+    ]
+  }
+}

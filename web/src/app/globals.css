@@ -1,0 +1,219 @@
+/* Tailwind CSS v4 with shadcn/ui design tokens, compiled to one static stylesheet: no external fonts,
+   scripts or CDNs (CSP default-src 'self', style-src 'self'); the Geist and Geist Mono files are
+   downloaded at build time by next/font and served by this app. Tokens are defined per theme. The dark theme follows the system unless the Operator
+   picks one (data-theme on <html>, see theme-toggle.tsx). */
+@import "tailwindcss";
+
+/* Theme: "Vercel" by tweakcn, from the Shadcnblocks theme gallery (https://www.shadcnblocks.com/theme/vercel):
+   pure black primary on airy whites (white primary on black in the dark theme), Geist and Geist Mono.
+   All shared tokens, the shadows and the radius are the published values. Changes for this app: input
+   borders are a little darker so fields stay visible on white cards (0.87 instead of 0.94); the theme
+   has two accent colours (amber, blue), so the other chart, link and status colours come from Vercel's
+   Geist palette (green, red, purple, teal, pink), darkened in the light theme so text passes WCAG AA;
+   the light theme's destructive red is darkened for the same reason. Teal and pink (also Geist) are
+   extra icon tones for the navigation (components/ui/tone.ts). */
+:root {
+  color-scheme: light;
+  --radius: 0.5rem;
+  --background: oklch(0.99 0 0);
+  --foreground: oklch(0 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0 0 0);
+  --brand: #ff0000;
+  --brand-foreground: #ffffff;
+  --primary: oklch(0 0 0);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.94 0 0);
+  --secondary-foreground: oklch(0 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.44 0 0);
+  --accent: oklch(0.94 0 0);
+  --accent-foreground: oklch(0 0 0);
+  --border: oklch(0.92 0 0);
+  --input: oklch(0.87 0 0);
+  --ring: oklch(0 0 0);
+  --link: #005fc4;
+  --sidebar: oklch(0.97 0 0);
+  --destructive: #bf1f2a;
+  --success: #237033;
+  --warning: #a35200;
+  --info: #005fc4;
+  --attention: #7d3fc0;
+  --teal: #0b7f72;
+  --pink: #c4266a;
+  --grid: oklch(0.94 0 0);
+  --axis: oklch(0.8 0 0);
+  --s1: oklch(0.81 0.17 75.35); --s2: oklch(0.55 0.22 264.53); --s3: #45a557; --s4: #e5484d; --s5: #8e4ec6; --s6: #12a594; --s7: #e93d82; --s8: oklch(0.56 0 0);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --background: oklch(0 0 0);
+    --foreground: oklch(1 0 0);
+    --card: oklch(0.14 0 0);
+    --card-foreground: oklch(1 0 0);
+    --brand: #ff0000;
+    --brand-foreground: #ffffff;
+    --primary: oklch(1 0 0);
+    --primary-foreground: oklch(0 0 0);
+    --secondary: oklch(0.25 0 0);
+    --secondary-foreground: oklch(1 0 0);
+    --muted: oklch(0.23 0 0);
+    --muted-foreground: oklch(0.72 0 0);
+    --accent: oklch(0.32 0 0);
+    --accent-foreground: oklch(1 0 0);
+    --border: oklch(0.26 0 0);
+    --input: oklch(0.32 0 0);
+    --ring: oklch(0.72 0 0);
+    --link: #52a8ff;
+    --sidebar: oklch(0.12 0 0);
+    --destructive: oklch(0.69 0.2 23.91);
+    --success: #62c073;
+    --warning: #ffb224;
+    --info: #52a8ff;
+    --attention: #bf7af0;
+    --teal: #0ac5b3;
+    --pink: #f75f8f;
+    --grid: oklch(0.26 0 0);
+    --axis: oklch(0.4 0 0);
+    --s1: oklch(0.81 0.17 75.35); --s2: oklch(0.58 0.21 260.84); --s3: #62c073; --s4: #ff6166; --s5: #bf7af0; --s6: #0ac5b3; --s7: #f75f8f; --s8: oklch(0.72 0 0);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: oklch(0 0 0);
+  --foreground: oklch(1 0 0);
+  --card: oklch(0.14 0 0);
+  --card-foreground: oklch(1 0 0);
+  --brand: #ff0000;
+  --brand-foreground: #ffffff;
+  --primary: oklch(1 0 0);
+  --primary-foreground: oklch(0 0 0);
+  --secondary: oklch(0.25 0 0);
+  --secondary-foreground: oklch(1 0 0);
+  --muted: oklch(0.23 0 0);
+  --muted-foreground: oklch(0.72 0 0);
+  --accent: oklch(0.32 0 0);
+  --accent-foreground: oklch(1 0 0);
+  --border: oklch(0.26 0 0);
+  --input: oklch(0.32 0 0);
+  --ring: oklch(0.72 0 0);
+  --link: #52a8ff;
+  --sidebar: oklch(0.12 0 0);
+  --destructive: oklch(0.69 0.2 23.91);
+  --success: #62c073;
+  --warning: #ffb224;
+  --info: #52a8ff;
+  --attention: #bf7af0;
+  --teal: #0ac5b3;
+  --pink: #f75f8f;
+  --grid: oklch(0.26 0 0);
+  --axis: oklch(0.4 0 0);
+  --s1: oklch(0.81 0.17 75.35); --s2: oklch(0.58 0.21 260.84); --s3: #62c073; --s4: #ff6166; --s5: #bf7af0; --s6: #0ac5b3; --s7: #f75f8f; --s8: oklch(0.72 0 0);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --color-sidebar: var(--sidebar);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --shadow-xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
+  --shadow-sm: 0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 1px 2px -1px hsl(0 0% 0% / 0.18);
+  --shadow-md: 0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 2px 4px -1px hsl(0 0% 0% / 0.18);
+  --shadow-lg: 0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 4px 6px -1px hsl(0 0% 0% / 0.18);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-link: var(--link);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-attention: var(--attention);
+  --color-teal: var(--teal);
+  --color-pink: var(--pink);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { @apply bg-background font-sans text-foreground antialiased; }
+  /* overflow-x: clip keeps anything too wide from widening the window (a sideways scroll showing empty space). */
+  body { @apply min-h-dvh overflow-x-clip text-sm leading-normal; }
+  a { @apply text-link underline-offset-4 hover:underline; }
+  code { @apply rounded bg-muted px-1 py-0.5 font-mono text-[0.8125rem]; }
+  strong, b { @apply font-semibold; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-ring; }
+  main:focus { outline: none; }
+}
+
+@layer components {
+  /* Layout shell: on wide screens the sidebar sits on the sidebar colour and the page is an inset panel
+     (rounded, bordered, its own scroll area) with a header bar; below lg the sidebar is a top bar. */
+  .sidebar {
+    @apply flex flex-col gap-3 border-b bg-sidebar px-3 py-3
+      lg:sticky lg:top-0 lg:h-dvh lg:gap-6 lg:overflow-y-auto lg:border-b-0 lg:px-2 lg:py-3;
+  }
+
+  /* Data tables (used through <Table>, components/ui/table.tsx). */
+  .data-table { @apply w-full border-collapse text-sm tabular-nums; }
+  .data-table th {
+    @apply h-10 whitespace-nowrap border-b bg-muted/50 px-3 text-left align-middle text-xs font-medium text-muted-foreground;
+  }
+  .data-table td { @apply border-b px-3 py-2.5 align-middle; }
+  .data-table tbody tr:last-child td { @apply border-b-0; }
+  .data-table tbody tr { @apply transition-colors hover:bg-muted/40; }
+  .data-table .num { @apply text-right; }
+  .data-table tr.void td { @apply text-muted-foreground line-through; }
+
+  /* Rows that scroll sideways on small screens (navigation) show no scrollbar. */
+  .scroll-row { scrollbar-width: none; }
+  .scroll-row::-webkit-scrollbar { display: none; }
+
+  .skip-link {
+    @apply absolute -left-[999px] top-2 z-50 rounded-md bg-card px-4 py-2 shadow-md focus:left-2;
+  }
+}
+
+/* Charts (dataviz palette, validated for both themes). SVG classes, so the themes swap the colours
+   and no inline style is needed. */
+@layer components {
+  .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .axes .gridline { stroke: var(--grid); stroke-width: 1; }
+  .axes .baseline { stroke: var(--axis); stroke-width: 1; }
+  .tick, .bar-value { font-size: 11px; fill: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .bar-value { fill: var(--foreground); }
+  .crosshair { stroke: var(--axis); stroke-width: 1; }
+  .hit { fill: transparent; cursor: crosshair; }
+  .hit:focus-visible { fill: color-mix(in oklab, var(--ring) 15%, transparent); outline: none; }
+  .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .dot { stroke: var(--card); stroke-width: 2; }
+  .hovered path, .hovered rect { opacity: 0.85; }
+  .s1 { fill: var(--s1); } .s2 { fill: var(--s2); } .s3 { fill: var(--s3); } .s4 { fill: var(--s4); }
+  .s5 { fill: var(--s5); } .s6 { fill: var(--s6); } .s7 { fill: var(--s7); } .s8 { fill: var(--s8); }
+  .l1 { stroke: var(--s1); } .l2 { stroke: var(--s2); } .l3 { stroke: var(--s3); } .l4 { stroke: var(--s4); }
+  .l5 { stroke: var(--s5); } .l6 { stroke: var(--s6); } .l7 { stroke: var(--s7); } .l8 { stroke: var(--s8); }
+  .legend line, .readout line { stroke-width: 3; stroke-linecap: round; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

@@ -1,0 +1,928 @@
+{
+  "connections": {
+    "Answered?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Processing",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "YT failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Apply": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Apply?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Apply?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Change?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Change?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Update privacy",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Complete",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Complete": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Manifest input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Db failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Manifest": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Manifest input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Manifest",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Db failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Succeeded",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Planned?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Planned?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Status",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Processing": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Ready?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Ready?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Recheck",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Recheck": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Apply",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Validate input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Status": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Answered?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Succeeded": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Update privacy": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Updated?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Updated?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Complete",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "YT failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Validate input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Valid?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "YT failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Stage publish (FR-1303, FR-1305, FR-1307, BR-1302; T091, T092). Stage contract in/out. Waits (publish_poll_seconds) until YouTube finished processing the private upload, checks the approval and both hashes again immediately before any privacy change (approval_invalid: nothing is changed, the video stays private and fails), then applies the choice: publish now makes it public; publish at a time sets publishAt on the private video (public now if the time has passed); keep private changes nothing. Records the publication, rewrites the channel manifest and notifies. Outputs: publication_status, youtube_url, publish_at, notified, notification_error.",
+  "id": "StagePublish0001",
+  "name": "stage-publish",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "2d431f3b-4572-599a-91ba-32f1e3d188d9",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "691fd960-24fe-51f5-acf4-5e9d12528a61",
+      "name": "Validate input",
+      "parameters": {
+        "jsCode": "// Stage contract input (contracts/stage-workflow.schema.json).\nconst j = $json, STAGE = 'publish';\nconst bad = (message) => [{ json: { invalid: true, out: { outcome: 'failed', error: { retryable: false, code: 'invalid_input', message, provider: null, http_status: null } } } }];\nfor (const k of ['video_id', 'channel_id', 'stage_run_id', 'attempt']) if (!Number.isSafeInteger(j[k])) return bad(`${k} must be an integer`);\nif (j.stage !== STAGE) return bad(`stage must be ${STAGE}`);\nif (!['short', 'long'].includes(j.format)) return bad('format must be short or long');\nif (typeof j.work_dir !== 'string' || !j.work_dir.startsWith('/work/')) return bad('work_dir must be under /work/');\nreturn [{ json: { ...j, dry_run: !!j.dry_run } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "4730f9bd-827b-57cb-91f1-61bc1e0fe81b",
+      "name": "Valid?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "455e602f-aca7-58a9-9f0a-8fd1ed950475",
+              "leftValue": "={{ !$json.invalid }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "b7fe495f-9df7-5e00-a83f-608d3fbf42a1",
+      "name": "Load",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT j AS input, publication_check(v.id) AS chk, (setting('publish_poll_seconds') #>> '{}')::int AS poll_seconds, c.made_for_kids\n  FROM i JOIN videos v ON v.id = (j ->> 'video_id')::bigint AND v.channel_id = (j ->> 'channel_id')::bigint\n  JOIN channels c ON c.id = v.channel_id LEFT JOIN topics t ON t.id = v.topic_id;"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "d726c4a8-cd89-5565-b96a-36a16d5edbe0",
+      "name": "Plan",
+      "parameters": {
+        "jsCode": "const fail = (code, message, retryable = false) => [{ json: { out: { outcome: 'failed', error: { retryable, code, message, provider: null, http_status: null } } } }];\n\nconst r = $json;\nif (!r.input) return fail('invalid_input', 'the video does not exist on this channel');\nconst c = r.chk || {};\nif (c.ok !== true) return fail(c.code || 'approval_invalid', c.message || 'the approval check failed');\nconst id = c.publication?.youtube_video_id;\nif (!id) return fail('upload_missing', 'the video has not been uploaded');\nreturn [{ json: { channel_id: r.input.channel_id, operation: 'api_request', method_name: 'videos.list',\n  request: { method: 'GET', path: 'videos', query: { part: 'status,processingDetails', id } } } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "5becbcd7-8a6e-5288-815a-30d54f807312",
+      "name": "Planned?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1aed09f5-afc5-5703-a03e-045665f62599",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "76e83bf7-3fbf-5408-8e07-6018d0e30e09",
+      "name": "Status",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntYoutube000001"
+        }
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "cd7d103d-48d9-55ca-b773-194ee096d9a3",
+      "name": "Answered?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "353ac2d5-0c38-5689-9eb7-3d5f8a89726d",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "b4036595-3ee7-55af-b454-11a62dce9374",
+      "name": "Processing",
+      "parameters": {
+        "jsCode": "const fail = (code, message, retryable = false) => [{ json: { out: { outcome: 'failed', error: { retryable, code, message, provider: null, http_status: null } } } }];\n\nconst r = $('Load').first().json, id = r.chk.publication.youtube_video_id, item = $json.response?.items?.[0];\nif (!item) return fail('video_missing', `YouTube does not return video ${id}`);\nconst p = item.processingDetails?.processingStatus, u = item.status?.uploadStatus;\nif (['failed', 'terminated'].includes(p) || ['failed', 'rejected', 'deleted'].includes(u)) return fail('processing_failed', `YouTube could not process video ${id} (${p || u})`);\nif (p === 'succeeded' || u === 'processed') return [{ json: { video_id: r.input.video_id } }];\nreturn [{ json: { out: { outcome: 'waiting', external_job_id: id, poll_after_seconds: r.poll_seconds, error: null, outputs: { processing_status: p || u || 'unknown' } } } }];"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "4695ff82-7acf-5fbb-b74f-e643c64beaa7",
+      "name": "Ready?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a5f88080-ae6c-500a-a91b-a06e43ab2dec",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "80f3e8a4-7050-560d-905d-5dcb892de12f",
+      "name": "Recheck",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "SELECT publication_check(($1::jsonb ->> 'video_id')::bigint) AS chk;"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "be752c14-1801-5e47-a127-31e6c280b683",
+      "name": "Apply",
+      "parameters": {
+        "jsCode": "const fail = (code, message, retryable = false) => [{ json: { out: { outcome: 'failed', error: { retryable, code, message, provider: null, http_status: null } } } }];\n\nconst c = $json.chk, r = $('Load').first().json, v = $('Validate input').first().json;\nif (c.ok !== true) return fail('approval_invalid', c.message || 'the approval is no longer valid');\nconst a = c.approval, id = c.publication.youtube_video_id;\nlet target = a.decision === 'approve_publish_now' ? 'public' : a.decision === 'approve_keep_private' ? 'private' : 'scheduled';\nif (target === 'scheduled' && !(Date.parse(a.publish_at) > Date.now() + 60000)) target = 'public';\nconst publish_at = target === 'scheduled' ? new Date(a.publish_at).toISOString() : null;\nconst status = { privacyStatus: target === 'public' ? 'public' : 'private', selfDeclaredMadeForKids: r.made_for_kids, containsSyntheticMedia: a.contains_synthetic_media };\nif (publish_at) status.publishAt = publish_at;\nreturn [{ json: { target, publish_at, video_id: v.video_id, change: target !== 'private',\n  channel_id: v.channel_id, operation: 'api_request', method_name: 'videos.update',\n  request: { method: 'PUT', path: 'videos', query: { part: 'status' }, body: { id, status } } } }];"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "2279f2b3-f6ad-5735-afba-b573670133a9",
+      "name": "Apply?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cea40892-9740-5220-8634-917d5f04c53e",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "e4ecef46-e87e-52c3-8de3-15f9f89eec59",
+      "name": "Change?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "07554178-5997-5cb7-84df-6a6eaf7c4e6a",
+              "leftValue": "={{ $json.change }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "542228ed-a148-5a4b-bbe2-33298b5e2e61",
+      "name": "Update privacy",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntYoutube000001"
+        }
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "a150eb9d-783e-5592-8412-6457658ac32f",
+      "name": "Updated?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "830ced47-0261-51f1-a615-5d04db69044b",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "244944c3-b4cf-5ea5-bf42-7691da66ef3e",
+      "name": "Complete",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($('Apply').first().json) ] }}"
+        },
+        "query": "SELECT publication_complete(($1::jsonb ->> 'video_id')::bigint, $1::jsonb ->> 'target', ($1::jsonb ->> 'publish_at')::timestamptz) AS publication,\n       v.title, v.channel_id, to_char(v.production_date, 'YYYY-MM-DD') AS production_date, c.display_name,\n       to_char(($1::jsonb ->> 'publish_at')::timestamptz AT TIME ZONE z.tz, 'FMDD Mon YYYY, HH24:MI') || ' (' || z.tz || ')' AS publish_at_local\n  FROM videos v JOIN channels c ON c.id = v.channel_id, (SELECT setting('timezone') #>> '{}' AS tz) z\n WHERE v.id = ($1::jsonb ->> 'video_id')::bigint;"
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "bb67dcd0-d3f4-5396-a2f8-58cdae23c8e2",
+      "name": "Manifest input",
+      "parameters": {
+        "jsCode": "return [{ json: { channel_id: $json.channel_id, date: $json.production_date } }];"
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "dc6e68b9-1456-55fe-a067-78ee7cad5bbf",
+      "name": "Manifest",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntManifest00001"
+        }
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "66d27754-4406-5335-b30c-bc52966f0247",
+      "name": "Notify input",
+      "parameters": {
+        "jsCode": "const r = $('Complete').first().json, p = r.publication, v = $('Validate input').first().json;\nconst what = p.status === 'public' ? 'is public' : p.status === 'scheduled' ? `is scheduled for ${r.publish_at_local || p.publish_at}` : 'is uploaded and kept private';\nreturn [{ json: { kind: 'published', channel_id: v.channel_id, video_id: v.video_id, subject: `${r.display_name}: \"${r.title}\" ${what}`,\n  body_text: `\"${r.title}\" on ${r.display_name} ${what}.\\n\\nYouTube: ${p.youtube_url}` } }];"
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "66c7c071-adc1-54e0-8362-2695e494f5a3",
+      "name": "Notify",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntNotify0000001"
+        }
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "a1def5dd-0962-5574-8d29-cb3f0c6247da",
+      "name": "Succeeded",
+      "parameters": {
+        "jsCode": "const p = $('Complete').first().json.publication, n = $json;\nconst sent = n.ok === true;\nreturn [{ json: { out: { outcome: 'succeeded', error: null, outputs: { publication_status: p.status, youtube_url: p.youtube_url, publish_at: p.publish_at,\n  notified: sent, notification_error: sent ? null : String(n.error?.message || n.error?.code || 'the notification was not sent').slice(0, 300) } } } }];"
+      },
+      "position": [
+        2160,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "bd38b5f6-e51a-584e-b8bf-ce340f58104f",
+      "name": "YT failed",
+      "parameters": {
+        "jsCode": "const raw = $json.error;\nconst e = raw && typeof raw === 'object' ? raw : { retryable: true, code: 'youtube_failed', message: raw ? String(raw) : 'YouTube returned no result', provider: 'youtube', http_status: null };\nif (e.code === 'quota_exhausted') {\n  const wait = Math.ceil((Date.parse($json.retry_after) - Date.now()) / 1000);\n  return [{ json: { out: { outcome: 'waiting', external_job_id: 'quota', poll_after_seconds: Number.isFinite(wait) ? Math.max(wait, 60) : 3600, error: null,\n    outputs: { waiting_for: 'youtube_quota', retry_after: $json.retry_after ?? null } } } }];\n}\nreturn [{ json: { out: { outcome: 'failed', error: { retryable: !!e.retryable, code: e.code, message: String(e.message || '').slice(0, 500), provider: e.provider ?? 'youtube', http_status: e.http_status ?? null } } } }];"
+      },
+      "position": [
+        2400,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "1b765df5-668d-533b-9c77-2afddd6f549a",
+      "name": "Db failed",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nreturn [{ json: { out: { outcome: 'failed', error: { retryable: e.code === 'db_error' || !e.code, code: e.code || 'db_error', message: String(e.message || 'database error').slice(0, 500), provider: null, http_status: null } } } }];"
+      },
+      "position": [
+        2640,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "73bd7ed6-11d5-55fd-904c-3269ccbb47cc",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        0,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "e159b0d5-3ad8-5fc2-a8e0-c807a8103828",
+      "name": "Output",
+      "parameters": {
+        "jsCode": "return [{ json: $json.out }];"
+      },
+      "position": [
+        240,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

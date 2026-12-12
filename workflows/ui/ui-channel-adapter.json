@@ -1,0 +1,828 @@
+{
+  "connections": {
+    "Archive new": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Made credential?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Archive old": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Done",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Build workflow": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Create workflow",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Create credential": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Build workflow",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Undo",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Create workflow": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Publish",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Undo",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Delete credential": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Log failure",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Has credential?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Build workflow",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Create credential",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Log failure": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Made credential?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Delete credential",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Log failure",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Made workflow?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Archive new",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Made credential?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Old workflow?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Archive old",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Done",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Refused?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Database down",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Publish": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Record",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Undo",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Record": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Recorded?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Undo",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Recorded?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Old workflow?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Undo",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Refused?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Refused",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Has credential?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Undo": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Made workflow?",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Makes a niche's channel workflow in n8n (FR-209, FR-210). Called by ui-review-decision for the web actions create_channel_workflow (input {mode: create, niche_id}) and force_channel_name ({mode: force, niche_id, channel_name}). channel_workflow_plan() checks the request; then, through n8n's public API with the scoped n8n-api key: creates the placeholder YouTube credential youtube-<slug> when the niche has none (a forced rename keeps the existing one, so no new sign-in), creates int-youtube-adapter--<slug> from the adapter template bound to it, and publishes it. record_channel_workflow() stores it on the niche (and, when forced, renames the niche's channel: display name, slug, workflow) and logs channel_workflow_created or channel_renamed. A replaced workflow is archived (which unpublishes it). On any failure the new workflow is archived, a new credential deleted, and channel_workflow_failed logged. Input field actor (the signed-in web account) is stamped on the events (FR-1720). Answers {http_status, body}.",
+  "id": "UiChannelAdapter",
+  "name": "ui-channel-adapter",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "fedbf161-1957-504a-8fca-89ae4072cdb9",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "e200f13a-db7f-5220-95d8-7cb4c72c62ea",
+      "name": "Plan",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "SELECT channel_workflow_plan(j ->> 'mode', (j ->> 'niche_id')::bigint, j ->> 'channel_name') AS p\n  FROM (SELECT $1::jsonb AS j) i;"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "b5b43c31-f78e-5e34-9174-e33791770978",
+      "name": "Refused?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cf45c690-4af1-5fdc-9caa-aa829d55bfc5",
+              "leftValue": "={{ $json.p.refuse !== undefined }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "6523833f-5673-53c1-80c0-90f4c7d38c5e",
+      "name": "Refused",
+      "parameters": {
+        "jsCode": "const [http_status, code, message] = $json.p.refuse;\nreturn [{ json: { http_status, body: { ok: false, retryable: false, code, message } } }];"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "70924f79-4624-5955-b4e3-f1ad3265d73e",
+      "name": "Has credential?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "d3a05c11-b85e-55b4-8a05-f74e7fd57e47",
+              "leftValue": "={{ !!$json.p.credential_id }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "N8nApiKeyCred01",
+          "name": "n8n-api"
+        }
+      },
+      "id": "1b0e0a19-ef05-5574-9db9-7227780ccebf",
+      "name": "Create credential",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "contentType": "json",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonBody": "={{ JSON.stringify({ name: $json.p.credential_name, type: 'youTubeOAuth2Api', data: { clientId: '', clientSecret: '', customScopes: true, enabledScopes: 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl' } }) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "http://127.0.0.1:5678/api/v1/credentials"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "8daca8d3-8807-575d-acb3-9d448151ec2b",
+      "name": "Build workflow",
+      "parameters": {
+        "jsCode": "// The adapter template (generated from workflows/templates/int-youtube-adapter.template.json; do not edit here).\nconst TEMPLATE = {\"nodes\":[{\"id\":\"a329a4fe-bd1b-546b-b9df-f03c8fe2801c\",\"name\":\"Start\",\"parameters\":{\"inputSource\":\"passthrough\"},\"position\":[0,0],\"type\":\"n8n-nodes-base.executeWorkflowTrigger\",\"typeVersion\":1.1},{\"credentials\":{\"youTubeOAuth2Api\":{\"id\":\"__CREDENTIAL_ID__\",\"name\":\"__CREDENTIAL_NAME__\"}},\"id\":\"a54805bb-b40b-5828-b8ab-a371369f3d86\",\"name\":\"Channel check\",\"onError\":\"continueErrorOutput\",\"parameters\":{\"authentication\":\"predefinedCredentialType\",\"jsonQuery\":\"={{ JSON.stringify({ part: 'id', mine: true }) }}\",\"method\":\"GET\",\"nodeCredentialType\":\"youTubeOAuth2Api\",\"options\":{\"timeout\":30000},\"sendQuery\":true,\"specifyQuery\":\"json\",\"url\":\"https://www.googleapis.com/youtube/v3/channels\"},\"position\":[240,0],\"type\":\"n8n-nodes-base.httpRequest\",\"typeVersion\":4.2},{\"id\":\"8af077ca-3d75-5f2a-9d53-916de90013cd\",\"name\":\"Verify channel\",\"parameters\":{\"jsCode\":\"const start = $('Start').first().json;\\nconst got = ($input.first().json.items || []).map(c => c.id);\\nif (!start.expected_channel_id || got[0] !== start.expected_channel_id || got.length !== 1) {\\n  return [{ json: { ok: false, error: { retryable: false, code: 'channel_mismatch', http_status: null, provider: 'youtube',\\n    message: `authenticated channel ${got.join(',') || 'none'} is not the expected ${start.expected_channel_id}` } } }];\\n}\\nreturn [{ json: { ok: true, channel_id: got[0], operation: start.operation } }];\"},\"position\":[480,0],\"type\":\"n8n-nodes-base.code\",\"typeVersion\":2},{\"id\":\"1f5ebbfe-206d-51ff-950d-ab675c5c50d1\",\"name\":\"Verified?\",\"parameters\":{\"conditions\":{\"combinator\":\"and\",\"conditions\":[{\"id\":\"305451b5-53e1-5681-9eec-06e94968c099\",\"leftValue\":\"={{ $json.ok === true }}\",\"operator\":{\"operation\":\"true\",\"singleValue\":true,\"type\":\"boolean\"},\"rightValue\":\"\"}],\"options\":{\"caseSensitive\":true,\"leftValue\":\"\",\"typeValidation\":\"loose\",\"version\":2}},\"looseTypeValidation\":true,\"options\":{}},\"position\":[720,0],\"type\":\"n8n-nodes-base.if\",\"typeVersion\":2.2},{\"id\":\"0e15653a-2707-5671-a48f-ba2d48cd2c22\",\"name\":\"Return mismatch\",\"parameters\":{\"jsCode\":\"return $input.all().map(i => ({ json: i.json }));\"},\"position\":[960,0],\"type\":\"n8n-nodes-base.code\",\"typeVersion\":2},{\"id\":\"a218410f-783e-5782-ab5c-390a0d573271\",\"name\":\"Operation\",\"parameters\":{\"mode\":\"expression\",\"numberOutputs\":6,\"output\":\"={{ ({ channel_check: 0, api_request: 1, upload_video: 2, upload_captions: 3, set_thumbnail: 4 })[$json.operation] ?? 5 }}\"},\"position\":[1200,0],\"type\":\"n8n-nodes-base.switch\",\"typeVersion\":3.2},{\"id\":\"f6e02b86-d6c4-5976-b70e-aef22a740514\",\"name\":\"Return channel\",\"parameters\":{\"jsCode\":\"return $input.all().map(i => ({ json: { ok: true, channel_id: i.json.channel_id, error: null } }));\"},\"position\":[1440,0],\"type\":\"n8n-nodes-base.code\",\"typeVersion\":2},{\"credentials\":{\"youTubeOAuth2Api\":{\"id\":\"__CREDENTIAL_ID__\",\"name\":\"__CREDENTIAL_NAME__\"}},\"id\":\"2b1e959f-5ffd-5850-8791-951021e04339\",\"name\":\"API request\",\"onError\":\"continueErrorOutput\",\"parameters\":{\"authentication\":\"predefinedCredentialType\",\"contentType\":\"json\",\"jsonBody\":\"={{ JSON.stringify($('Start').first().json.request.body || {}) }}\",\"jsonQuery\":\"={{ JSON.stringify($('Start').first().json.request.query || {}) }}\",\"method\":\"={{ $('Start').first().json.request.method || 'GET' }}\",\"nodeCredentialType\":\"youTubeOAuth2Api\",\"options\":{\"timeout\":60000},\"sendBody\":\"={{ !!$('Start').first().json.request.body }}\",\"sendQuery\":true,\"specifyBody\":\"json\",\"specifyQuery\":\"json\",\"url\":\"={{ 'https://www.googleapis.com/youtube/v3/' + $('Start').first().json.request.path }}\"},\"position\":[1680,0],\"type\":\"n8n-nodes-base.httpRequest\",\"typeVersion\":4.2},{\"id\":\"2c1da7a8-d5fe-5de8-a5b4-2ee3e2822c92\",\"name\":\"Return response\",\"parameters\":{\"jsCode\":\"return $input.all().map(i => ({ json: { ok: true, response: i.json, error: null } }));\"},\"position\":[1920,0],\"type\":\"n8n-nodes-base.code\",\"typeVersion\":2},{\"credentials\":{\"youTubeOAuth2Api\":{\"id\":\"__CREDENTIAL_ID__\",\"name\":\"__CREDENTIAL_NAME__\"}},\"id\":\"8bd2f54b-5537-5202-a25e-339bd4bca4e1\",\"name\":\"Upload init\",\"onError\":\"continueErrorOutput\",\"parameters\":{\"authentication\":\"predefinedCredentialType\",\"contentType\":\"json\",\"jsonBody\":\"={{ JSON.stringify($('Start').first().json.metadata) }}\",\"jsonQuery\":\"={{ JSON.stringify({ uploadType: 'resumable', part: $('Start').first().json.request?.part || 'snippet,status' }) }}\",\"method\":\"POST\",\"nodeCredentialType\":\"youTubeOAuth2Api\",\"options\":{\"response\":{\"response\":{\"fullResponse\":true}},\"timeout\":60000},\"sendBody\":true,\"sendQuery\":true,\"specifyBody\":\"json\",\"specifyQuery\":\"json\",\"url\":\"https://www.googleapis.com/upload/youtube/v3/videos\"},\"position\":[2160,0],\"type\":\"n8n-nodes-base.httpRequest\",\"typeVersion\":4.2},{\"id\":\"ddde9823-8747-51b8-b913-b2fe325c71ab\",\"name\":\"Read video\",\"onError\":\"continueErrorOutput\",\"parameters\":{\"fileSelector\":\"={{ $('Start').first().json.file_path }}\",\"operation\":\"read\",\"options\":{}},\"position\":[2400,0],\"type\":\"n8n-nodes-base.readWriteFile\",\"typeVersion\":1.1},{\"credentials\":{\"youTubeOAuth2Api\":{\"id\":\"__CREDENTIAL_ID__\",\"name\":\"__CREDENTIAL_NAME__\"}},\"id\":\"613e0251-83c4-51cb-901c-e78a1f7beddd\",\"name\":\"Upload video\",\"onError\":\"continueErrorOutput\",\"parameters\":{\"authentication\":\"predefinedCredentialType\",\"contentType\":\"binaryData\",\"inputDataFieldName\":\"data\",\"method\":\"PUT\",\"nodeCredentialType\":\"youTubeOAuth2Api\",\"options\":{\"timeout\":3600000},\"sendBody\":true,\"url\":\"={{ $('Upload init').first().json.headers.location }}\"},\"position\":[2640,0],\"type\":\"n8n-nodes-base.httpRequest\",\"typeVersion\":4.2},{\"id\":\"9095717b-2ae8-5d18-954b-73d2d81c86e5\",\"name\":\"Unknown operation\",\"parameters\":{\"jsCode\":\"return $input.all().map(i => ({ json: { ok: false, error: { retryable: false, code: 'invalid_input', message: 'unknown operation', provider: 'youtube', http_status: null } } }));\"},\"position\":[2880,0],\"type\":\"n8n-nodes-base.code\",\"typeVersion\":2},{\"id\":\"58dbdc29-7d88-5064-a489-a038ef763a8f\",\"name\":\"File missing\",\"parameters\":{\"jsCode\":\"const errText = (j) => {\\n  const e = j.error;\\n  if (typeof e === 'string') return e;\\n  if (e && typeof e === 'object') {\\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\\n  }\\n  return String(j.message || 'error');\\n};\\nconst items = $input.all();\\nreturn items.map(i => {\\n  const $json = i.json;\\n  return { json: { ok: false, error: { retryable: false, code: 'file_missing', message: String(errText($json)).slice(0, 500), provider: null, http_status: null } } };\\n});\"},\"position\":[3120,0],\"type\":\"n8n-nodes-base.code\",\"typeVersion\":2},{\"id\":\"d5f3e081-d4dc-56d8-bcf6-aaff6520cd29\",\"name\":\"Normalize YouTube error\",\"parameters\":{\"jsCode\":\"const errText = (j) => {\\n  const e = j.error;\\n  if (typeof e === 'string') return e;\\n  if (e && typeof e === 'object') {\\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\\n  }\\n  return String(j.message || 'error');\\n};\\nconst httpError = (j, provider, unavailableCode) => {\\n  const e = (j.error && typeof j.error === 'object') ? j.error : {};\\n  const msg = errText(j);\\n  let status = Number(e.httpCode || e.status || e.statusCode || (String(msg).match(/^(\\\\d{3})\\\\b/) || [])[1]) || null;\\n  let code = 'provider_error', retryable = false;\\n  if (status === 429 || /rateLimit|userRateLimit|quotaExceeded/i.test(msg)) { code = 'provider_rate_limited'; retryable = true; }\\n  else if (status && status >= 500) { code = unavailableCode; retryable = true; }\\n  else if (status === 401 || status === 403) { code = 'auth_failed'; }\\n  else if (status === 404) { code = 'not_found'; }\\n  else if (!status && /ECONN|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|socket|timeout|network/i.test(msg)) { code = unavailableCode; retryable = true; }\\n  // Show what the service said: n8n's own text (\\\"perhaps check your credentials\\\") hides it. The code is unchanged.\\n  const reason = typeof e.description === 'string' ? e.description.trim() : '';\\n  const generic = /check your (credentials|parameters)|could not be processed|resource you are requesting/i.test(msg);\\n  const shown = !reason || String(msg).includes(reason) ? msg : generic ? reason : `${reason} (${msg})`;\\n  return { ok: false, error: { retryable, code, message: String(shown).slice(0, 500), provider, http_status: status } };\\n};\\nreturn $input.all().map(i => ({ json: httpError(i.json, 'youtube', 'provider_unavailable') }));\"},\"position\":[3360,0],\"type\":\"n8n-nodes-base.code\",\"typeVersion\":2},{\"credentials\":{\"youTubeOAuth2Api\":{\"id\":\"__CREDENTIAL_ID__\",\"name\":\"__CREDENTIAL_NAME__\"}},\"id\":\"558bb1ce-f31f-567a-8c4c-a5ef7e8f2e5d\",\"name\":\"Captions init\",\"onError\":\"continueErrorOutput\",\"parameters\":{\"authentication\":\"predefinedCredentialType\",\"contentType\":\"json\",\"jsonBody\":\"={{ JSON.stringify({ snippet: { videoId: $('Start').first().json.request.videoId, language: $('Start').first().json.request.language, name: $('Start').first().json.request.name || '', isDraft: false } }) }}\",\"jsonQuery\":\"={{ JSON.stringify({ uploadType: 'resumable', part: 'snippet' }) }}\",\"method\":\"POST\",\"nodeCredentialType\":\"youTubeOAuth2Api\",\"options\":{\"response\":{\"response\":{\"fullResponse\":true}},\"timeout\":60000},\"sendBody\":true,\"sendQuery\":true,\"specifyBody\":\"json\",\"specifyQuery\":\"json\",\"url\":\"https://www.googleapis.com/upload/youtube/v3/captions\"},\"position\":[2160,240],\"type\":\"n8n-nodes-base.httpRequest\",\"typeVersion\":4.2},{\"id\":\"d54547f5-f348-5b01-8135-9434247a409a\",\"name\":\"Read captions\",\"onError\":\"continueErrorOutput\",\"parameters\":{\"fileSelector\":\"={{ $('Start').first().json.file_path }}\",\"operation\":\"read\",\"options\":{}},\"position\":[2400,240],\"type\":\"n8n-nodes-base.readWriteFile\",\"typeVersion\":1.1},{\"credentials\":{\"youTubeOAuth2Api\":{\"id\":\"__CREDENTIAL_ID__\",\"name\":\"__CREDENTIAL_NAME__\"}},\"id\":\"d83ea1e0-58d3-5047-8f04-461267902c7a\",\"name\":\"Upload captions\",\"onError\":\"continueErrorOutput\",\"parameters\":{\"authentication\":\"predefinedCredentialType\",\"contentType\":\"binaryData\",\"inputDataFieldName\":\"data\",\"method\":\"PUT\",\"nodeCredentialType\":\"youTubeOAuth2Api\",\"options\":{\"timeout\":120000},\"sendBody\":true,\"url\":\"={{ $('Captions init').first().json.headers.location }}\"},\"position\":[2640,240],\"type\":\"n8n-nodes-base.httpRequest\",\"typeVersion\":4.2},{\"id\":\"c2fe62a4-7c0b-5b5b-b3fb-2ab15aa943fb\",\"name\":\"Read thumbnail\",\"onError\":\"continueErrorOutput\",\"parameters\":{\"fileSelector\":\"={{ $('Start').first().json.file_path }}\",\"operation\":\"read\",\"options\":{}},\"position\":[2400,480],\"type\":\"n8n-nodes-base.readWriteFile\",\"typeVersion\":1.1},{\"credentials\":{\"youTubeOAuth2Api\":{\"id\":\"__CREDENTIAL_ID__\",\"name\":\"__CREDENTIAL_NAME__\"}},\"id\":\"96cd896c-48f1-583a-b571-f29e68db0b51\",\"name\":\"Upload thumbnail\",\"onError\":\"continueErrorOutput\",\"parameters\":{\"authentication\":\"predefinedCredentialType\",\"contentType\":\"binaryData\",\"inputDataFieldName\":\"data\",\"jsonQuery\":\"={{ JSON.stringify({ videoId: $('Start').first().json.request.videoId, uploadType: 'media' }) }}\",\"method\":\"POST\",\"nodeCredentialType\":\"youTubeOAuth2Api\",\"options\":{\"timeout\":120000},\"sendBody\":true,\"sendQuery\":true,\"specifyQuery\":\"json\",\"url\":\"https://www.googleapis.com/upload/youtube/v3/thumbnails/set\"},\"position\":[2640,480],\"type\":\"n8n-nodes-base.httpRequest\",\"typeVersion\":4.2}],\"connections\":{\"API request\":{\"main\":[[{\"index\":0,\"node\":\"Return response\",\"type\":\"main\"}],[{\"index\":0,\"node\":\"Normalize YouTube error\",\"type\":\"main\"}]]},\"Captions init\":{\"main\":[[{\"index\":0,\"node\":\"Read captions\",\"type\":\"main\"}],[{\"index\":0,\"node\":\"Normalize YouTube error\",\"type\":\"main\"}]]},\"Channel check\":{\"main\":[[{\"index\":0,\"node\":\"Verify channel\",\"type\":\"main\"}],[{\"index\":0,\"node\":\"Normalize YouTube error\",\"type\":\"main\"}]]},\"Operation\":{\"main\":[[{\"index\":0,\"node\":\"Return channel\",\"type\":\"main\"}],[{\"index\":0,\"node\":\"API request\",\"type\":\"main\"}],[{\"index\":0,\"node\":\"Upload init\",\"type\":\"main\"}],[{\"index\":0,\"node\":\"Captions init\",\"type\":\"main\"}],[{\"index\":0,\"node\":\"Read thumbnail\",\"type\":\"main\"}],[{\"index\":0,\"node\":\"Unknown operation\",\"type\":\"main\"}]]},\"Read captions\":{\"main\":[[{\"index\":0,\"node\":\"Upload captions\",\"type\":\"main\"}],[{\"index\":0,\"node\":\"File missing\",\"type\":\"main\"}]]},\"Read thumbnail\":{\"main\":[[{\"index\":0,\"node\":\"Upload thumbnail\",\"type\":\"main\"}],[{\"index\":0,\"node\":\"File missing\",\"type\":\"main\"}]]},\"Read video\":{\"main\":[[{\"index\":0,\"node\":\"Upload video\",\"type\":\"main\"}],[{\"index\":0,\"node\":\"File missing\",\"type\":\"main\"}]]},\"Start\":{\"main\":[[{\"index\":0,\"node\":\"Channel check\",\"type\":\"main\"}]]},\"Upload captions\":{\"main\":[[{\"index\":0,\"node\":\"Return response\",\"type\":\"main\"}],[{\"index\":0,\"node\":\"Normalize YouTube error\",\"type\":\"main\"}]]},\"Upload init\":{\"main\":[[{\"index\":0,\"node\":\"Read video\",\"type\":\"main\"}],[{\"index\":0,\"node\":\"Normalize YouTube error\",\"type\":\"main\"}]]},\"Upload thumbnail\":{\"main\":[[{\"index\":0,\"node\":\"Return response\",\"type\":\"main\"}],[{\"index\":0,\"node\":\"Normalize YouTube error\",\"type\":\"main\"}]]},\"Upload video\":{\"main\":[[{\"index\":0,\"node\":\"Return response\",\"type\":\"main\"}],[{\"index\":0,\"node\":\"Normalize YouTube error\",\"type\":\"main\"}]]},\"Verified?\":{\"main\":[[{\"index\":0,\"node\":\"Operation\",\"type\":\"main\"}],[{\"index\":0,\"node\":\"Return mismatch\",\"type\":\"main\"}]]},\"Verify channel\":{\"main\":[[{\"index\":0,\"node\":\"Verified?\",\"type\":\"main\"}]]}},\"settings\":{\"callerPolicy\":\"workflowsFromSameOwner\",\"errorWorkflow\":\"OpsErrorHandler1\",\"executionOrder\":\"v1\"},\"description\":\"Channel YouTube adapter (research R3): holds ONE channel's YouTube OAuth credential and nothing else. Every call first runs channels.list?mine=true and aborts with channel_mismatch unless the authenticated channel equals expected_channel_id. Operations: channel_check, api_request {method, path, query, body}, upload_video {file_path, metadata} (resumable upload), upload_captions {file_path, request {videoId, language, name}} (resumable), set_thumbnail {file_path, request {videoId}}. Called only by int-youtube. TEMPLATE: copied per channel by scripts/new-channel-adapter.sh.\"};\nconst p = $('Plan').first().json.p;\nlet made = null;\ntry { made = $('Create credential').first().json.id || null; } catch (e) { made = null; }\nconst credential_id = p.credential_id || made;\nconst text = JSON.stringify({ nodes: TEMPLATE.nodes, connections: TEMPLATE.connections })\n  .split('__CREDENTIAL_ID__').join(credential_id).split('__CREDENTIAL_NAME__').join(p.credential_name);\nconst wf = JSON.parse(text);\nreturn [{ json: { credential_id, credential_new: !p.credential_id, body: {\n  name: p.workflow_name, nodes: wf.nodes, connections: wf.connections, settings: TEMPLATE.settings,\n  description: TEMPLATE.description.split(' TEMPLATE:')[0] + ` Channel: ${p.slug}; credential: ${p.credential_name}.` } } }];"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "N8nApiKeyCred01",
+          "name": "n8n-api"
+        }
+      },
+      "id": "21ac1339-55e7-5689-a7c1-1408154b27c5",
+      "name": "Create workflow",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "contentType": "json",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "http://127.0.0.1:5678/api/v1/workflows"
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "N8nApiKeyCred01",
+          "name": "n8n-api"
+        }
+      },
+      "id": "0a2022bb-cc9a-5011-9754-93fe97adbd71",
+      "name": "Publish",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "method": "POST",
+        "options": {
+          "timeout": 30000
+        },
+        "url": "=http://127.0.0.1:5678/api/v1/workflows/{{ $json.id }}/publish"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "dfb15fc3-76bd-5b5a-bf77-95a5b6591c5b",
+      "name": "Record",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ mode: $('Plan').first().json.p.mode, niche_id: $('Plan').first().json.p.niche_id, channel_name: $('Plan').first().json.p.channel_name, workflow_id: $('Create workflow').first().json.id, credential_id: $('Build workflow').first().json.credential_id, execution_id: String($execution.id) }), ($('Start').first().json.actor ?? '') ] }}"
+        },
+        "query": "-- The signed-in web account, for this transaction's events and approvals (web_actor_set, FR-1720).\nSELECT * FROM web_actor_set($2);\nSELECT record_channel_workflow(j ->> 'mode', (j ->> 'niche_id')::bigint, j ->> 'channel_name', j ->> 'workflow_id',\n                               j ->> 'credential_id', j ->> 'execution_id') AS r\n  FROM (SELECT $1::jsonb AS j) i;"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "cae51a1d-03d6-5ae6-8cb9-21b51321cca2",
+      "name": "Recorded?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "656337a3-023c-58e9-8a18-cfbcb40dc499",
+              "leftValue": "={{ $json.r.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "4299fa24-41ea-5703-ae15-50103b8d815a",
+      "name": "Old workflow?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "7bb2fca2-5527-5db0-98ae-ae37442a01a1",
+              "leftValue": "={{ !!$json.r.old_workflow_id }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "N8nApiKeyCred01",
+          "name": "n8n-api"
+        }
+      },
+      "id": "56701ab7-bf85-52b0-b576-374d26d0a5b5",
+      "name": "Archive old",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "method": "POST",
+        "options": {
+          "timeout": 30000
+        },
+        "url": "=http://127.0.0.1:5678/api/v1/workflows/{{ $json.r.old_workflow_id }}/archive"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "5ddb0cca-f67e-574c-a646-4245faca99b2",
+      "name": "Done",
+      "parameters": {
+        "jsCode": "const r = $('Record').first().json.r, b = $('Build workflow').first().json, p = $('Plan').first().json.p;\nconst warnings = [];\nif (r.old_workflow_id) {\n  let a = null;\n  try { a = $('Archive old').first().json; } catch (e) { a = null; }\n  if (!a || a.error) warnings.push(`The old channel workflow ${r.old_workflow_id} could not be archived; archive it in n8n.`);\n}\nconst message = p.mode === 'create'\n  ? `Channel workflow ${r.workflow_id} created and published.`\n  : `Channel renamed to ${r.channel_name}; workflow ${r.workflow_id} replaces ${r.old_workflow_id || 'none'}.`;\nreturn [{ json: { http_status: 200, body: { ok: true, mode: p.mode, channel_name: r.channel_name, slug: r.slug,\n  workflow_id: r.workflow_id, old_workflow_id: r.old_workflow_id || null, credential_id: b.credential_id,\n  credential_new: b.credential_new, event_id: r.event_id, warnings, message } } }];"
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "3c4faf17-9241-5c5f-9a6b-9b8988df8510",
+      "name": "Undo",
+      "parameters": {
+        "jsCode": "// What failed, and what this run made that must go again.\nconst j = $json;\nconst text = (e) => typeof e === 'string' ? e : (e && (e.message || e.description)) || JSON.stringify(e || {});\nlet workflow_id = null, credential_id = null;\ntry { workflow_id = $('Create workflow').first().json.id || null; } catch (e) { workflow_id = null; }\ntry { credential_id = $('Create credential').first().json.id || null; } catch (e) { credential_id = null; }\nlet error;\nif (j.r && j.r.refuse) {\n  const [http_status, code, message] = j.r.refuse;\n  error = { http_status, retryable: false, code, message };\n} else {\n  error = { http_status: 502, retryable: true, code: 'n8n_api_error',\n            message: `n8n could not make the channel workflow: ${String(text(j.error)).slice(0, 300)}` };\n}\nreturn [{ json: { workflow_id, credential_id, error } }];"
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "122d13f2-2d1b-5783-bbf6-93a369f2105d",
+      "name": "Made workflow?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "df4c1c4f-a4ba-594d-96fb-3f2c337fb306",
+              "leftValue": "={{ !!$json.workflow_id }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "N8nApiKeyCred01",
+          "name": "n8n-api"
+        }
+      },
+      "id": "d6d6eb4c-6942-5af1-9d55-e23e4c4b3c18",
+      "name": "Archive new",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "method": "POST",
+        "options": {
+          "timeout": 30000
+        },
+        "url": "=http://127.0.0.1:5678/api/v1/workflows/{{ $json.workflow_id }}/archive"
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "dce3316a-303e-54bf-93c8-07635766929c",
+      "name": "Made credential?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "78b1b313-88e2-5bd0-a3f4-d1e92d49f276",
+              "leftValue": "={{ !!$('Undo').first().json.credential_id }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "N8nApiKeyCred01",
+          "name": "n8n-api"
+        }
+      },
+      "id": "4a4aac48-9145-5721-acf5-10960dfe9d19",
+      "name": "Delete credential",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "method": "DELETE",
+        "options": {
+          "timeout": 30000
+        },
+        "url": "=http://127.0.0.1:5678/api/v1/credentials/{{ $('Undo').first().json.credential_id }}"
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "4b668557-7f2e-58a9-947a-dca74040dc7a",
+      "name": "Log failure",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ niche_id: $('Start').first().json.niche_id, mode: $('Start').first().json.mode, error: $('Undo').first().json.error, execution_id: String($execution.id) }), ($('Start').first().json.actor ?? '') ] }}"
+        },
+        "query": "-- The signed-in web account, for this transaction's events and approvals (web_actor_set, FR-1720).\nSELECT * FROM web_actor_set($2);\nSELECT log_event('error', 'channel_workflow_failed', NULL, NULL, NULL,\n                 format('Channel workflow for niche %s failed: %s', j ->> 'niche_id', j #>> '{error,message}'),\n                 jsonb_build_object('source', 'web', 'niche_id', (j ->> 'niche_id')::bigint, 'mode', j ->> 'mode',\n                                    'error', j -> 'error', 'n8n_execution_id', j ->> 'execution_id')) AS event_id\n  FROM (SELECT $1::jsonb AS j) i;"
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "f8ae5d79-1960-5f21-ad51-6cdd7bf86255",
+      "name": "Failed",
+      "parameters": {
+        "jsCode": "const e = $('Undo').first().json.error;\nreturn [{ json: { http_status: e.http_status, body: { ok: false, retryable: e.retryable, code: e.code, message: e.message } } }];"
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "15d77877-23ad-5bde-84e6-19327b04ce54",
+      "name": "Database down",
+      "parameters": {
+        "jsCode": "return [{ json: { http_status: 503, body: { ok: false, retryable: true, code: 'database_unavailable',\n  message: 'The database could not be reached; nothing was changed.' } } }];"
+      },
+      "position": [
+        2160,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

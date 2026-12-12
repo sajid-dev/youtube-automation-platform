@@ -1,0 +1,36 @@
+{
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 2600,
+    "output_tokens": 700,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0
+  },
+  "json": {
+    "summary": "Mock research summary that reuses one page of the channel's earlier research.",
+    "key_facts": [
+      {
+        "fact": "Mock fact reused from earlier research.",
+        "source_ids": [
+          "k1"
+        ]
+      },
+      {
+        "fact": "Mock fact one, supported by an institutional source.",
+        "source_ids": [
+          "s1"
+        ]
+      },
+      {
+        "fact": "Mock fact two, supported by two independent sources.",
+        "source_ids": [
+          "s2",
+          "s3"
+        ]
+      }
+    ],
+    "caveats": [
+      "Mock caveat: one detail is debated between sources."
+    ]
+  }
+}

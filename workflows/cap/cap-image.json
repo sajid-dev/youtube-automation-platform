@@ -1,0 +1,1204 @@
+{
+  "connections": {
+    "Call fal": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Image URL",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "HTTP error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Input ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Download": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Write image",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "HTTP error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Folder": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Folder ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Folder input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Folder",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Folder ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Provider?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Release request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "HTTP error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Has URL?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Download",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Release request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Image URL": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Has URL?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Input ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Reserve",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load config": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Missing fixture": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Probe": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Settle input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Probe input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Probe",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read fixture": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Write image",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Missing fixture",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Release": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Released error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Release request": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Released error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Reserve": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Reserved?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Reserved?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Folder input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Settle": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Settle input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Settle",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load config",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Write failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Write image": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Fit input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Write failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Provider?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read fixture",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Call fal",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "ElevenLabs input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "ElevenLabs input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "ElevenLabs submit",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "ElevenLabs submit": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "ElevenLabs state",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "ElevenLabs state": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Poll again?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Poll again?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Wait",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Has URL?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "ElevenLabs status",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "ElevenLabs status": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "ElevenLabs state",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Fit input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Fit",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Fit": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Probe input",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Image capability (contracts/capabilities.md cap-image; research R7; T063). Input {channel_id, video_id, stage_run_id, route?, dry_run, prompt, negative_prompt?, style?, aspect_ratio (9:16|16:9), width, height, output_path (/work/...png|jpg), mock_variant?}. Provider from provider_configs (capability image; channel override, route, default; dry_run forces mock). Reserves 1 image unit with int-budget, then: fal.ai synchronous endpoint https://fal.run/<model> (credential fal-api, image_size {width, height}, params merged into the request; the result image is downloaded at once and a flagged NSFW result is provider_refused), or ElevenLabs (provider elevenlabs, through int-elevenlabs-flows: POST /v1/flows/image with model_id, prompt, aspect_ratio and params.request, e.g. gemini-3-pro-image = Nano Banana Pro; then GET the generation every params.poll_seconds (default 5) until done, failed or params.timeout_ms (default 180000) -> provider_timeout; moderated -> provider_refused), or for a provider named mock* the fixture /data/fixtures/image/<9x16|16x9>[--blank].png (variant from mock_variant or settings.mock_media.image: blank, refuse). The file is written to output_path (folder created through int-renderer), fitted to width x height as PNG by int-renderer image_fit (aspect-ratio providers return their own size and format; an exact-size PNG is left as it is) and probed; cost settled as configured unit price x units (fal reports no price, so actual = estimate). Returns {ok, result {path, width, height, bytes, sha256}, provider, model, usage, cost, prompt_version, error}. fal.ai requests also carry aspect_ratio (for aspect-ratio models such as fal-ai/nano-banana-pro). The live fal.ai and ElevenLabs calls are unverified.",
+  "id": "CapImage00000001",
+  "name": "cap-image",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "43aa91a6-cc18-50d7-9cb9-b539ea5bc212",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "92d590d4-fa19-5489-bce7-4bf7de41e35d",
+      "name": "Load config",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT j AS input,\n       provider_config_for('image', j) AS config,\n       setting('mock_media') ->> 'image' AS mock_setting\n  FROM i;"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "9d97fca5-1392-574b-a670-f799b7016186",
+      "name": "Check input",
+      "parameters": {
+        "jsCode": "const { input: j, config: cfg, mock_setting } = $json;\nconst fail = (code, message) => [{ json: { error: { retryable: false, code, message, provider: cfg ? cfg.provider : null, http_status: null } } }];\nif (!Number.isSafeInteger(j.channel_id)) return fail('invalid_input', 'channel_id must be an integer');\nif (typeof j.prompt !== 'string' || !j.prompt.trim() || j.prompt.length > 2000) return fail('invalid_input', 'prompt must be 1-2000 characters');\nif (!['9:16', '16:9'].includes(j.aspect_ratio)) return fail('invalid_input', 'aspect_ratio must be 9:16 or 16:9');\nfor (const k of ['width', 'height']) if (!Number.isSafeInteger(j[k]) || j[k] < 256 || j[k] > 4096) return fail('invalid_input', `${k} must be 256-4096`);\nif (typeof j.output_path !== 'string' || !/^\\/work\\/[A-Za-z0-9._\\/-]+$/.test(j.output_path) || /(^|\\/)\\.\\.?(\\/|$)/.test(j.output_path) || !/\\.(png|jpe?g)$/.test(j.output_path)) return fail('invalid_path', 'output_path must be an image file under /work/');\nif (!cfg) return fail('provider_not_configured', 'no active image provider');\nconst mock = /^mock/.test(cfg.provider);\nconst variant = j.mock_variant || mock_setting || null;\nif (mock && variant === 'refuse') return [{ json: { error: { retryable: false, code: 'provider_refused', message: 'mock provider refused the prompt', provider: cfg.provider, http_status: null } } }];\nconst prompt = [j.style, j.prompt].filter(s => typeof s === 'string' && s.trim()).join('. ');\n// fal.ai: image_size for size-based models, aspect_ratio for aspect-ratio models such as fal-ai/nano-banana-pro.\nconst request = { ...(cfg.params.request || {}), prompt, image_size: { width: j.width, height: j.height }, aspect_ratio: j.aspect_ratio, num_images: 1, output_format: 'png', enable_safety_checker: true };\nif (j.negative_prompt) request.negative_prompt = j.negative_prompt;\nconst plan = { provider: cfg.provider, model: cfg.model, mock, variant, output_path: j.output_path, dir: j.output_path.replace(/\\/[^/]+$/, ''),\n  fixture: `/data/fixtures/image/${j.aspect_ratio.replace(':', 'x')}${variant === 'blank' ? '--blank' : ''}.png`,\n  url: `https://fal.run/${cfg.model}`, request, timeout_ms: Number(cfg.params.timeout_ms) || 120000, width: j.width, height: j.height };\nif (cfg.provider === 'elevenlabs') {\n  // ElevenLabs takes an aspect ratio, no negative prompt and no size: the picture is fitted to width x height afterwards.\n  const poll = Math.min(Math.max(Number(cfg.params.poll_seconds) || 5, 2), 30);\n  plan.el = { operation: 'submit', kind: 'image', base_url: cfg.params.base_url || 'https://api.elevenlabs.io',\n    body: { ...(cfg.params.request || {}), model_id: cfg.model, prompt: j.negative_prompt ? `${prompt}. Avoid: ${j.negative_prompt}` : prompt, aspect_ratio: j.aspect_ratio } };\n  plan.poll_seconds = poll; plan.max_polls = Math.max(1, Math.ceil((Number(cfg.params.timeout_ms) || 180000) / 1000 / poll));\n}\nreturn [{ json: { operation: 'reserve', channel_id: j.channel_id, video_id: j.video_id ?? null, stage_run_id: j.stage_run_id ?? null, run_key: j.run_key ?? null, route: j.route ?? null, step: j.step ?? j.prompt_name ?? null,\n  capability: 'image', provider: cfg.provider, model: cfg.model, units: { image: 1 }, plan } }];"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "d80e1486-83ed-5d4f-b557-28aa05a2a630",
+      "name": "Input ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "7cef2191-1562-51e9-b364-0ac0ef682582",
+              "leftValue": "={{ !$json.error }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "7e4539cb-87a2-5af4-a02d-b03081088a70",
+      "name": "Reserve",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntBudget0000001"
+        }
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "84ca1e55-c6ec-5144-af3c-a4168b20e589",
+      "name": "Reserved?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ae271d9b-e9b9-5f85-8df2-4798abc56143",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "ca839d29-ba51-5641-a49b-f17e0b3e8415",
+      "name": "Folder input",
+      "parameters": {
+        "jsCode": "return [{ json: { operation: 'workdir', path: $('Check input').first().json.plan.dir } }];"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "d080337c-08c2-57c0-aaca-7a5762524271",
+      "name": "Folder",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntRenderer00001"
+        }
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "956a3939-dc45-5fb5-becd-537b5768f073",
+      "name": "Folder ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "2090eb02-fc60-54aa-ab85-8e58c79489da",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "7d318359-acf5-5ba3-984e-af9fabd1462a",
+      "name": "Read fixture",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "fileSelector": "={{ $('Check input').first().json.plan.fixture }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FalApiCred000001",
+          "name": "fal-api"
+        }
+      },
+      "id": "78d820ce-e4ce-5876-b77b-d98937da396c",
+      "name": "Call fal",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "contentType": "json",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonBody": "={{ JSON.stringify($('Check input').first().json.plan.request) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "={{ $('Check input').first().json.plan.url }}"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "ed733602-1e97-5d37-b40b-fb610216d409",
+      "name": "Image URL",
+      "parameters": {
+        "jsCode": "const r = $json, img = (r.images || [])[0];\nif ((r.has_nsfw_concepts || [])[0] === true) return [{ json: { http_error: { retryable: false, code: 'provider_refused', message: 'the provider flagged the image', provider: 'fal', http_status: 200 } } }];\nif (!img || !img.url) return [{ json: { http_error: { retryable: true, code: 'invalid_output', message: 'the provider returned no image', provider: 'fal', http_status: 200 } } }];\nreturn [{ json: { image_url: img.url } }];"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "cc32f976-1cd4-5fdf-a70d-21d3dde5f709",
+      "name": "Has URL?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "5475c349-fd99-531e-ae58-be083561f935",
+              "leftValue": "={{ !!$json.image_url }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "2679fb76-e016-531a-bd67-dde805bd99c7",
+      "name": "Download",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "GET",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 120000
+        },
+        "url": "={{ $json.image_url }}"
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "06eaa6d6-1d60-5823-b672-0aa1ddf152bc",
+      "name": "Write image",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "dataPropertyName": "data",
+        "fileName": "={{ $('Check input').first().json.plan.output_path }}",
+        "operation": "write",
+        "options": {}
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "ced2da26-dd1b-5bd7-b095-84898697dbf2",
+      "name": "Probe input",
+      "parameters": {
+        "jsCode": "return [{ json: { operation: 'probe', path: $('Check input').first().json.plan.output_path } }];"
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "ad0fff25-9d5f-5479-89ae-6f100c583424",
+      "name": "Probe",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntRenderer00001"
+        }
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "e42b88f2-e28b-5d5f-bebe-eebee25baa9e",
+      "name": "Settle input",
+      "parameters": {
+        "jsCode": "const p = $json;\nreturn [{ json: { operation: 'settle', entry_id: $('Reserve').first().json.entry_id, units: { image: 1 },\n  probe: p.ok ? p.result : null, probe_error: p.ok ? null : p.error } }];"
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "40e90bc0-df69-5076-ad90-645865edcbe6",
+      "name": "Settle",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntBudget0000001"
+        }
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "a8d0d627-407d-5453-9a3f-93c461d89b11",
+      "name": "Result",
+      "parameters": {
+        "jsCode": "const plan = $('Check input').first().json.plan, s = $json, si = $('Settle input').first().json, p = si.probe;\nconst error = si.probe_error || (s.ok === false ? s.error : null);\nreturn [{ json: { ok: !error, result: error ? null : { path: plan.output_path, width: p.width, height: p.height, bytes: p.bytes, sha256: p.sha256 },\n  provider: plan.provider, model: plan.model, usage: { image: 1 },\n  cost: { estimated_usd: Number(s.estimated_usd || 0), actual_usd: Number(s.actual_usd || 0), is_estimated_actual: !!s.is_estimated_actual,\n    cost_entry_ids: [$('Reserve').first().json.entry_id] }, prompt_version: null, error } }];"
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "35d970e6-3298-5e07-9dde-4979f13e0545",
+      "name": "HTTP error",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nconst text = String(e.message || e.description || JSON.stringify(e));\nconst status = Number(e.httpCode || e.status || (text.match(/\\b(4\\d\\d|5\\d\\d)\\b/) || [])[1]) || null;\nconst retryable = status === null || status === 429 || status >= 500;\nconst code = status === null ? 'provider_timeout' : status === 429 ? 'provider_rate_limited' : status === 401 || status === 403 ? 'auth_failed'\n  : status === 422 && /safety|nsfw|content|policy/i.test(text) ? 'provider_refused' : status >= 500 ? 'provider_unavailable' : 'provider_error';\nreturn [{ json: { http_error: { retryable: code !== 'provider_refused' && retryable, code, message: text.slice(0, 500), provider: $('Check input').first().json.plan.provider, http_status: status } } }];"
+      },
+      "position": [
+        2160,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "243fb4df-0007-5065-95a5-95e7685352c0",
+      "name": "Missing fixture",
+      "parameters": {
+        "jsCode": "return [{ json: { http_error: { retryable: false, code: 'mock_fixture_missing', message: `no mock fixture ${$('Check input').first().json.plan.fixture}`, provider: 'mock', http_status: null } } }];"
+      },
+      "position": [
+        2400,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "01d292f0-d76a-5964-9bbb-be00e60a5826",
+      "name": "Write failed",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nreturn [{ json: { http_error: { retryable: true, code: 'write_failed', message: String(e.message || 'the image could not be written').slice(0, 500), provider: null, http_status: null } } }];"
+      },
+      "position": [
+        2640,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "5a9a5b60-5e3a-5877-9cf2-35aabd3a7e4d",
+      "name": "Release request",
+      "parameters": {
+        "jsCode": "// The provider has delivered (and charges) once 'Download' ran: the money is booked even when saving fails.\n// A failure after the reservation: close it and pass the error on.\nlet entry = null;\ntry { entry = $('Reserve').first().json.entry_id; } catch (e) { entry = null; }\nconst err = $json.http_error || $json.error || { retryable: true, code: 'cap_failed', message: 'the request failed', provider: null, http_status: null };\nreturn [{ json: { ...($('Download').isExecuted ? { operation: 'settle', units: { image: 1 } } : { operation: 'release' }), entry_id: entry, http_error: err } }];"
+      },
+      "position": [
+        0,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "d6ff1a92-0ee7-5682-af22-044d9c7655d0",
+      "name": "Release",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntBudget0000001"
+        }
+      },
+      "position": [
+        240,
+        400
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "48094f3f-6732-5986-bbef-c75fda1c2da9",
+      "name": "Released error",
+      "parameters": {
+        "jsCode": "return [{ json: { http_error: $('Release request').first().json.http_error } }];"
+      },
+      "position": [
+        480,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "facc3d7a-478e-5feb-ae07-47962551044a",
+      "name": "Return error",
+      "parameters": {
+        "jsCode": "const j = $json;\nconst error = j.http_error || j.error || { retryable: true, code: 'cap_failed', message: 'the capability failed', provider: null, http_status: null };\nlet plan = null;\ntry { plan = $('Check input').first().json.plan; } catch (e) { plan = null; }\nreturn [{ json: { ok: false, result: null, provider: plan ? plan.provider : null, model: plan ? plan.model : null, usage: {},\n  cost: { estimated_usd: 0, actual_usd: 0, is_estimated_actual: false, cost_entry_ids: [] }, prompt_version: null, error } }];"
+      },
+      "position": [
+        720,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "3306ca52-8d13-56db-9ae7-c02b231f7bce",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        960,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "ff7dbae5-936b-5e6e-b913-5a7b91607f4f",
+      "name": "Provider?",
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 3,
+        "output": "={{ (p => p.mock ? 0 : p.provider === 'elevenlabs' ? 2 : 1)($('Check input').first().json.plan) }}"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2
+    },
+    {
+      "id": "20670e51-782a-5881-aa27-c1d0789951b8",
+      "name": "ElevenLabs input",
+      "parameters": {
+        "jsCode": "return [{ json: $('Check input').first().json.plan.el }];"
+      },
+      "position": [
+        0,
+        600
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "a39e917f-b593-5645-96e9-d49da593ec8f",
+      "name": "ElevenLabs submit",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntElevenFlows01"
+        }
+      },
+      "position": [
+        240,
+        600
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "a49ea286-1f00-5d27-8234-cd2dbd3e2a68",
+      "name": "ElevenLabs state",
+      "parameters": {
+        "jsCode": "// After the submit: the generation ID. After each status request: running (wait and ask again), done or failed.\nconst plan = $('Check input').first().json.plan, r = $json;\nconst fail = (e) => [{ json: { http_error: e || { retryable: true, code: 'provider_failed', message: 'the image generation failed', provider: 'elevenlabs', http_status: null } } }];\nif (r.ok === false) return fail(r.error);\nif (r.state === 'done') return [{ json: { image_url: r.content_url } }];\nif (r.state === 'failed') return fail(r.error);\nif ($runIndex >= plan.max_polls) return fail({ retryable: true, code: 'provider_timeout', message: `the image was not ready after ${plan.max_polls * plan.poll_seconds} s`, provider: 'elevenlabs', http_status: null });\nreturn [{ json: { wait: true, operation: 'status', kind: 'image', base_url: plan.el.base_url, id: $('ElevenLabs submit').first().json.id } }];"
+      },
+      "position": [
+        480,
+        600
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "57c8cf66-01b6-53c1-a331-1211453a665b",
+      "name": "Poll again?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1141d2b5-b495-59aa-b0c9-8290a0d5590f",
+              "leftValue": "={{ $json.wait === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        600
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "cf21210e-f67d-508e-abd7-6889edbacf13",
+      "name": "Wait",
+      "parameters": {
+        "amount": "={{ $('Check input').first().json.plan.poll_seconds }}",
+        "unit": "seconds"
+      },
+      "position": [
+        960,
+        600
+      ],
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "webhookId": "6d2b3815-4570-5aa3-b14c-0084a019c4af"
+    },
+    {
+      "id": "ef859bab-07d2-5c67-8ef3-4f30162c61d6",
+      "name": "ElevenLabs status",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntElevenFlows01"
+        }
+      },
+      "position": [
+        1200,
+        600
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "da7b1b92-aaaf-5b7c-a0c9-9d7feca4edee",
+      "name": "Fit input",
+      "parameters": {
+        "jsCode": "const plan = $('Check input').first().json.plan;\nreturn [{ json: { operation: 'image_fit', path: plan.output_path, width: plan.width, height: plan.height } }];"
+      },
+      "position": [
+        1440,
+        600
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "8d4be17b-8d46-5ac8-97de-a2b8cb317643",
+      "name": "Fit",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntRenderer00001"
+        }
+      },
+      "position": [
+        1680,
+        600
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

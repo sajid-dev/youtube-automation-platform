@@ -1,0 +1,865 @@
+{
+  "connections": {
+    "Call Claude": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Parse",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "HTTP error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Input ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Fixture missing": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Fixture text": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mock response",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "HTTP error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Input ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Prompt",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load config": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mock response": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Parse",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mock?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read fixture",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Call Claude",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Parse": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Settle",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan request": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Planned?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Planned?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Reserve",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Prompt": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read fixture": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Fixture text",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Fixture missing",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Release": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Released error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Release request": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Released error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Reserve": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Reserved?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Reserved?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mock?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Retry larger": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Retry?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Retry larger",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Settle": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Retry?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load config",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Text capability (contracts/capabilities.md cap-llm; research R6). Input {channel_id, video_id?, stage_run_id?, route, dry_run, prompt_name, variables, output_schema?, max_output_tokens?, limit_usd?, mock_variant?, mock_fallback_variant?}. Picks the active provider_configs row for capability llm (channel override first, then the route, then default; dry_run forces mock), loads the prompt with int-prompt (its schema file is used when output_schema is not given), reserves the budget with int-budget, then calls the Claude Messages API (anthropic-version 2026-10-21, credential anthropic-api, output_config.effort from the route params, output_config.format for JSON) or, for the mock provider, reads /data/fixtures/llm/<prompt_name>[--<variant>].json (variant from mock_variant, else settings.mock_llm[prompt_name], else mock_fallback_variant). Settles the cost from the reported usage and model and returns {ok, result {json, text, stop_reason}, provider, model, usage, cost {estimated_usd, actual_usd, is_estimated_actual, cost_entry_ids}, prompt_version, error}. Refusal -> provider_refused (not retryable); max_tokens -> one retry with twice the limit, then invalid_output; 429/500/529 and timeouts retryable, other 4xx not; a request that failed before any usage is released. The server-side refusal fallback is not sent (off per R6 until verified at setup).",
+  "id": "CapLlm0000000001",
+  "name": "cap-llm",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "274aa315-fc77-5ac6-bd2f-6eaf202d66f5",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "d00ba9fe-d0bd-5663-8d2c-accf44d57761",
+      "name": "Load config",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT j AS input,\n       provider_config_for('llm', j) AS config,\n       setting('mock_llm') -> (j ->> 'prompt_name') AS mock_setting\n  FROM i;"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "8d650768-0c21-50b3-80b9-d45dfa0ddabe",
+      "name": "Check input",
+      "parameters": {
+        "jsCode": "const { input: j, config: cfg, mock_setting } = $json;\nconst fail = (code, message) => [{ json: { error: { retryable: false, code, message, provider: cfg ? cfg.provider : null, http_status: null } } }];\nif (!Number.isSafeInteger(j.channel_id)) return fail('invalid_input', 'channel_id must be an integer');\nif (typeof j.prompt_name !== 'string' || !/^[a-z0-9_]+\\/[a-z0-9_]+$/.test(j.prompt_name)) return fail('invalid_input', 'prompt_name must be \"area/name\"');\nif (!cfg) return fail('provider_not_configured', `no active llm provider for route ${j.route || 'default'}`);\n// mock_fallback_variant (e.g. the video format) applies only when neither mock_variant nor settings.mock_llm names one.\nconst variant = j.mock_variant || (typeof mock_setting === 'string' ? mock_setting : null) || j.mock_fallback_variant || null;\nif (variant !== null && !/^[a-z0-9_]+$/.test(variant)) return fail('invalid_input', 'mock_variant must be lowercase letters, digits, _');\nconst max = Number(j.max_output_tokens) || Number(cfg.params.max_tokens) || 16000;\nreturn [{ json: { input: j, config: cfg, variant, attempt: 1, max_tokens: max, name: j.prompt_name, variables: j.variables || {},\n  prior: { entry_ids: [], estimated_usd: 0, actual_usd: 0, usage: {} } } }];"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "9c4a2189-e145-5fe6-ac62-747f0c6b44ec",
+      "name": "Input ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b45a5807-d95e-50df-8c84-504330fee806",
+              "leftValue": "={{ !$json.error }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "b0bef2d8-77a3-5454-88f4-78f5e2b0dee5",
+      "name": "Prompt",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntPrompt0000001"
+        }
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "6c7729b3-3eb2-55d6-9f19-4294eb41caaa",
+      "name": "Plan request",
+      "parameters": {
+        "jsCode": "// Builds the Messages request and the reservation estimate. Runs again (attempt 2) after a max_tokens stop.\nconst base = $('Check input').first().json;\nconst st = $input.first().json.retry ? $input.first().json : base;\nconst p = $('Prompt').first().json;\nconst { input: j, config: cfg } = base;\nif (!p.ok) return [{ json: { error: p.error || { retryable: false, code: 'prompt_failed', message: 'the prompt could not be loaded', provider: null, http_status: null } } }];\nconst schema = j.output_schema === undefined ? (p.output_schema || null) : j.output_schema;\nconst output_config = { effort: cfg.params.effort || 'medium' };\nif (schema) output_config.format = { type: 'json_schema', schema };\nconst request = { model: cfg.model, max_tokens: st.max_tokens, output_config, messages: [{ role: 'user', content: p.text }] };\nconst inTok = Math.ceil((p.text.length + (schema ? JSON.stringify(schema).length : 0)) / 3) + 300;\nconst reserve = { operation: 'reserve', channel_id: j.channel_id, video_id: j.video_id ?? null, stage_run_id: j.stage_run_id ?? null, run_key: j.run_key ?? null, route: j.route ?? null, step: j.step ?? j.prompt_name ?? null,\n  capability: 'llm', provider: cfg.provider, model: cfg.model, units: { input_mtok: inTok / 1e6, output_mtok: st.max_tokens / 1e6 } };\nif (j.limit_usd !== undefined && j.limit_usd !== null) reserve.limit_usd = Math.max(Number(j.limit_usd) - st.prior.actual_usd, 0);\nreturn [{ json: { ...reserve, plan: { request, schema: !!schema, attempt: st.attempt, max_tokens: st.max_tokens, prior: st.prior,\n  provider: cfg.provider, model: cfg.model, prompt_version: p.prompt_version,\n  fixture: `/data/fixtures/llm/${j.prompt_name}${base.variant ? '--' + base.variant : ''}.json` } } }];"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "39ee4907-aa53-5e1f-b17d-c8725a4ce518",
+      "name": "Planned?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "e83824db-d0fc-5f06-80d1-6b3ecea61105",
+              "leftValue": "={{ !$json.error }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "1c0ff6e9-c9c0-55b3-b4d3-08385bbb3518",
+      "name": "Reserve",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntBudget0000001"
+        }
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "50275c34-3dbc-560a-ab78-43874a2e6d51",
+      "name": "Reserved?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "40d01582-f563-577d-b8e4-fb35513f6ac3",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "da30544c-b13f-5f56-be76-6e590c0e05e8",
+      "name": "Mock?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c482fee1-cd55-5ee6-ad19-069c190e183b",
+              "leftValue": "={{ $('Plan request').first().json.plan.provider === 'mock' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "3d4258a9-93d6-5043-9ac9-ce41eb28c874",
+      "name": "Read fixture",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "fileSelector": "={{ $('Plan request').first().json.plan.fixture }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "6174010a-cd30-5ae8-8eb3-c12c1ba3e4ac",
+      "name": "Fixture text",
+      "parameters": {
+        "destinationKey": "text",
+        "operation": "text",
+        "options": {}
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "f1f3b244-6741-5777-9b03-8edf20525d3d",
+      "name": "Mock response",
+      "parameters": {
+        "jsCode": "// Shapes a fixture like a Messages API response: {stop_reason, usage, json | text}.\nconst plan = $('Plan request').first().json.plan;\nlet f;\ntry { f = JSON.parse($json.text); } catch (e) {\n  return [{ json: { http_error: { retryable: false, code: 'mock_fixture_invalid', message: `${plan.fixture} is not valid JSON`, provider: 'mock', http_status: null } } }];\n}\nconst text = f.json !== undefined ? JSON.stringify(f.json) : f.text;\nreturn [{ json: { id: 'msg_mock', type: 'message', role: 'assistant', model: plan.model, stop_reason: f.stop_reason || 'end_turn',\n  content: text === null || text === undefined ? [] : [{ type: 'text', text }], usage: f.usage || { input_tokens: 0, output_tokens: 0 } } }];"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "ef8ae13e-f492-52fb-a51d-bbe4a0f8f37f",
+      "name": "Fixture missing",
+      "parameters": {
+        "jsCode": "const plan = $('Plan request').first().json.plan;\nreturn [{ json: { http_error: { retryable: false, code: 'mock_fixture_missing', message: `no mock fixture ${plan.fixture}`, provider: 'mock', http_status: null } } }];"
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "AnthropicApiCrd1",
+          "name": "anthropic-api"
+        }
+      },
+      "id": "c66637c0-495f-5de3-8158-54924bf9e5b4",
+      "name": "Call Claude",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "contentType": "json",
+        "genericAuthType": "httpHeaderAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2026-10-21"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify($('Plan request').first().json.plan.request) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 600000
+        },
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "https://api.anthropic.com/v1/messages"
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "4c9d5fef-abf9-5da2-bc2b-74fb8a6593be",
+      "name": "HTTP error",
+      "parameters": {
+        "jsCode": "// Retry classes (research R6): 429 (except spend caps), 500, 529 and network timeouts are retryable.\nconst e = $json.error || {};\nconst text = String(e.message || e.description || JSON.stringify(e));\nconst status = Number(e.httpCode || e.status || (text.match(/\\b(4\\d\\d|5\\d\\d)\\b/) || [])[1]) || null;\nconst spendCap = /spend|credit|billing/i.test(text) && status === 429;\nconst retryable = (status === 429 && !spendCap) || status === 500 || status === 502 || status === 503 || status === 529 || status === null;\nconst code = status === null ? 'provider_timeout' : status === 429 ? 'provider_rate_limited' : status === 401 || status === 403 ? 'auth_failed' : status >= 500 ? 'provider_unavailable' : 'provider_error';\nreturn [{ json: { http_error: { retryable, code, message: text.slice(0, 500), provider: 'anthropic', http_status: status } } }];"
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "3250c54c-670d-52bd-99a6-b44ff2de1d49",
+      "name": "Release request",
+      "parameters": {
+        "jsCode": "return [{ json: { operation: 'release', entry_id: $('Reserve').first().json.entry_id, http_error: $json.http_error } }];"
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "728df384-5d11-5f7e-9df9-64100983a5d4",
+      "name": "Release",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntBudget0000001"
+        }
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "6b08aff4-6736-5cb5-952d-6766315ce759",
+      "name": "Parse",
+      "parameters": {
+        "jsCode": "// Usage -> priced units; stop reasons -> errors. Thinking blocks carry no text for this caller.\nconst r = $json, plan = $('Plan request').first().json.plan;\nconst u = r.usage || {};\nconst units = { input_mtok: (u.input_tokens || 0) / 1e6, output_mtok: (u.output_tokens || 0) / 1e6 };\nif (u.cache_read_input_tokens) units.cache_read_mtok = u.cache_read_input_tokens / 1e6;\nif (u.cache_creation_input_tokens) units.cache_write_mtok = u.cache_creation_input_tokens / 1e6;\nconst text = (r.content || []).filter(b => b.type === 'text').map(b => b.text).join('');\nconst err = (code, message, retryable = false) => ({ retryable, code, message, provider: plan.provider, http_status: 200 });\nlet error = null, json = null, retry = false;\nif (r.stop_reason === 'refusal') error = err('provider_refused', `the model declined the request${r.stop_details && r.stop_details.category ? ' (' + r.stop_details.category + ')' : ''}`);\nelse if (r.stop_reason === 'max_tokens') { if (plan.attempt === 1) retry = true; else error = err('invalid_output', `output exceeded ${plan.max_tokens} tokens twice`); }\nelse if (plan.schema) { try { json = JSON.parse(text); } catch (e) { error = err('invalid_output', 'the response is not valid JSON'); } }\nreturn [{ json: { operation: 'settle', entry_id: $('Reserve').first().json.entry_id, units, model: r.model || plan.model,\n  response: { text: plan.schema ? null : text, json, stop_reason: r.stop_reason, model: r.model || plan.model }, usage: units, error, retry } }];"
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "8899c4c3-5675-549a-8021-f0d1b87dc59b",
+      "name": "Settle",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntBudget0000001"
+        }
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "58c5f5fd-43c9-5d43-8f99-c63ab225385c",
+      "name": "Retry?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b416224c-89ab-5782-aa4f-d0defe5c3550",
+              "leftValue": "={{ $('Parse').first().json.retry === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "10c0d94b-9ea2-5bdf-aa56-dd6b02aab741",
+      "name": "Retry larger",
+      "parameters": {
+        "jsCode": "const plan = $('Plan request').first().json.plan, s = $json;\nconst prior = { entry_ids: [...plan.prior.entry_ids, $('Parse').first().json.entry_id],\n  estimated_usd: plan.prior.estimated_usd + Number(s.estimated_usd || 0), actual_usd: plan.prior.actual_usd + Number(s.actual_usd || 0),\n  usage: $('Parse').first().json.usage };\nreturn [{ json: { retry: true, attempt: 2, max_tokens: Math.min(plan.max_tokens * 2, 64000), prior } }];"
+      },
+      "position": [
+        2160,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "bed44bac-e42b-5e95-a280-af35bf39b84c",
+      "name": "Result",
+      "parameters": {
+        "jsCode": "const plan = $('Plan request').first().json.plan, parsed = $('Parse').first().json, s = $json;\nconst cost = { estimated_usd: plan.prior.estimated_usd + Number(s.estimated_usd || 0), actual_usd: plan.prior.actual_usd + Number(s.actual_usd || 0),\n  is_estimated_actual: !!s.is_estimated_actual, cost_entry_ids: [...plan.prior.entry_ids, parsed.entry_id] };\nconst usage = { ...parsed.usage };\nfor (const [k, v] of Object.entries(plan.prior.usage || {})) usage[k] = (usage[k] || 0) + v;\nconst error = parsed.error || (s.ok === false ? s.error : null);\nreturn [{ json: { ok: !error, result: error ? null : { json: parsed.response.json, text: parsed.response.text, stop_reason: parsed.response.stop_reason },\n  provider: plan.provider, model: parsed.response.model, usage, cost, prompt_version: plan.prompt_version, error } }];"
+      },
+      "position": [
+        2400,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "fd163c88-b84c-50b5-a6a0-c971b65428f1",
+      "name": "Return error",
+      "parameters": {
+        "jsCode": "// Failures before or without a provider answer: invalid input, prompt, budget refusal, HTTP error.\nconst j = $json;\nconst error = j.http_error || j.error || { retryable: true, code: 'cap_failed', message: 'cap-llm failed', provider: null, http_status: null };\nlet plan = null;\ntry { plan = $('Plan request').first().json.plan; } catch (e) { plan = null; }\nreturn [{ json: { ok: false, result: null, provider: plan ? plan.provider : null, model: plan ? plan.model : null, usage: {},\n  cost: { estimated_usd: 0, actual_usd: 0, is_estimated_actual: false, cost_entry_ids: plan ? plan.prior.entry_ids : [] },\n  prompt_version: plan ? plan.prompt_version : null, error } }];"
+      },
+      "position": [
+        2640,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "71d7b122-b3c4-5d6a-bb43-fba8d190de0b",
+      "name": "Released error",
+      "parameters": {
+        "jsCode": "return [{ json: { http_error: $('Release request').first().json.http_error } }];"
+      },
+      "position": [
+        0,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "6ff8a6d4-21cd-5532-9527-2b8f011af057",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        240,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

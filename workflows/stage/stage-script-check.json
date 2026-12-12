@@ -1,0 +1,703 @@
+{
+  "connections": {
+    "Cap failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Verdict",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Cap failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Db failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Decide": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Db failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Planned?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Planned?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Validate input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Stored",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Stored": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Stored?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Stored?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Decide",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Validate input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Valid?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Verdict": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Write files",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Write files": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Written",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Written": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Written?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Written?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Stage script_check (FR-503, FR-504, BR-105; T068). Stage contract in/out. Checks the latest script (script_write outputs) deterministically (word count within the format's range, every [sN] marker names a research source) and with cap-llm (route script_check, prompt script/check: claims against the research notes, hook, structure, clarity, length, advice). Passes only when both pass and every claim is supported. The verdict is written into script.md (check_status passed|failed) and the file stored again (asset script, version + 1). Failed: while the script has been written fewer than 1 + settings.script_rewrite_limit times -> send_back to script_write with feedback {issues, unsupported_claims}; otherwise failed script_check_failed (not retryable) with the reasons. Mock: script/check (pass); settings.mock_llm['script/check'] = 'fail' for the failing fixture.",
+  "id": "StageScriptCheck",
+  "name": "stage-script-check",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "e339047c-f90b-520d-8283-a4bfa20749f7",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "2bd4014e-1b42-5bdd-a4d2-74af07e074b7",
+      "name": "Validate input",
+      "parameters": {
+        "jsCode": "// Stage contract input (contracts/stage-workflow.schema.json).\nconst j = $json, STAGE = 'script_check';\nconst bad = (message) => [{ json: { invalid: true, out: { outcome: 'failed', error: { retryable: false, code: 'invalid_input', message, provider: null, http_status: null } } } }];\nfor (const k of ['video_id', 'channel_id', 'stage_run_id', 'attempt']) if (!Number.isSafeInteger(j[k])) return bad(`${k} must be an integer`);\nif (j.stage !== STAGE) return bad(`stage must be ${STAGE}`);\nif (!['short', 'long'].includes(j.format)) return bad('format must be short or long');\nif (typeof j.work_dir !== 'string' || !j.work_dir.startsWith('/work/')) return bad('work_dir must be under /work/');\nreturn [{ json: { ...j, dry_run: !!j.dry_run } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "3f868778-5c48-5fe1-a4ee-aab471ada6b8",
+      "name": "Valid?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "64e88aad-974c-5a52-b9bb-384e7823ebdc",
+              "leftValue": "={{ !$json.invalid }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "862ecfff-4383-5390-8c69-ee650672b9d6",
+      "name": "Load",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT j AS input, t.title, c.language, video_work_dir(v.id) AS work_dir, setting('duration_range_s') AS duration_range,\n       (setting('script_rewrite_limit') #>> '{}')::int AS rewrite_limit, (SELECT s.outputs FROM stage_runs s WHERE s.video_id = v.id AND s.stage = 'research' AND s.status = 'succeeded' AND NOT s.outputs ? 'send_back_to' ORDER BY s.attempt DESC LIMIT 1) AS research,\n       (SELECT s.outputs FROM stage_runs s WHERE s.video_id = v.id AND s.stage = 'script_write' AND s.status = 'succeeded' AND NOT s.outputs ? 'send_back_to' ORDER BY s.attempt DESC LIMIT 1) AS script,\n       (SELECT count(*) FROM stage_runs s WHERE s.video_id = v.id AND s.stage = 'script_write' AND s.status = 'succeeded'\n          AND s.created_at > coalesce(v.story_changes_at, '-infinity'))::int AS writes\n  FROM i JOIN videos v ON v.id = (j ->> 'video_id')::bigint AND v.channel_id = (j ->> 'channel_id')::bigint\n  JOIN channels c ON c.id = v.channel_id LEFT JOIN topics t ON t.id = v.topic_id;"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "8f3073fe-c7a3-5c8c-993c-f44e8046b5aa",
+      "name": "Plan",
+      "parameters": {
+        "jsCode": "const fmtLabel = (f, r) => f === 'short' ? `YouTube Short (${r[0]}-${r[1]} seconds, vertical)` : `long-form YouTube video (${Math.round(r[0] / 60)}-${Math.round(r[1] / 60)} minutes)`;\n\nconst mark = (ids) => (ids || []).map(id => `[${id}]`).join('');\nconst mdLine = (l) => `${l.text}${l.source_ids && l.source_ids.length ? ' ' + mark(l.source_ids) : ''}`;\nconst renderMd = (s, meta, title) => {\n  const out = ['---', ...Object.entries(meta).map(([k, v]) => `${k}: ${v}`), '---', '', `# ${title}`, '', mdLine(s.hook), ''];\n  for (const sec of s.sections) { out.push(`## ${sec.heading}`, ''); for (const l of sec.lines) out.push(mdLine(l), ''); }\n  return out.join('\\n').replace(/\\n+$/, '\\n');\n};\nconst spokenText = (s) => [s.hook.text, ...s.sections.flatMap(x => x.lines.map(l => l.text))].join(' ').replace(/\\s+/g, ' ').trim();\nconst countWords = (t) => t.split(/\\s+/).filter(Boolean).length;\nconst fact = (f) => typeof f === 'string' ? f : (f && (f.text || f.fact)) || JSON.stringify(f);\nconst r = $json;\nconst fail = (code, message) => [{ json: { out: { outcome: 'failed', error: { retryable: false, code, message, provider: null, http_status: null } } } }];\nif (!r.input) return fail('invalid_input', 'the video does not exist on this channel');\nif (!r.script || !r.script.script) return fail('script_missing', 'the video has no script; script_write must run first');\nif (!r.research || !Array.isArray(r.research.sources)) return fail('research_missing', 'the video has no research results');\nconst j = r.input, s = r.script.script, range = r.duration_range[j.format], rs = r.research;\nconst wmin = Math.ceil(range[0] * 2.5), wmax = Math.floor(range[1] * 2.5);\nconst words = countWords(spokenText(s)), known = new Set(rs.sources.map(x => x.id));\nconst lines = [s.hook, ...s.sections.flatMap(x => x.lines)];\nconst unknown = [...new Set(lines.flatMap(l => l.source_ids || []).filter(id => !known.has(id)))];\nconst issues = [];\nif (words < wmin || words > wmax) issues.push({ kind: 'length', detail: `the script has ${words} words; the format needs ${wmin}-${wmax}` });\nif (unknown.length) issues.push({ kind: 'unsupported_claim', detail: `source IDs not in the research: ${unknown.join(', ')}` });\nreturn [{ json: { channel_id: j.channel_id, video_id: j.video_id, stage_run_id: j.stage_run_id, route: 'script_check', dry_run: j.dry_run,\n  prompt_name: 'script/check', det_issues: issues, words,\n  variables: { format_label: fmtLabel(j.format, range), language: r.language, script: lines.map(mdLine).join('\\n'), word_count: words, word_min: wmin, word_max: wmax,\n    research_notes: [rs.notes || '', ...(rs.key_facts || []).map(f => `- ${fact(f)}`)].filter(Boolean).join('\\n') || '(none)',\n    sources: rs.sources.map(x => `- ${x.id}: ${x.title} (${x.domain})`).join('\\n'), hook_rule: j.format === 'short' ? 'It must make the viewer want to keep watching within the first 3 seconds.' : 'It must state the question and why it matters within the first 15 seconds.' } } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "0fbd6742-1f88-5663-8747-5706a5828f66",
+      "name": "Planned?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "faf64b1a-986a-5ba7-980e-8bfb7323b528",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "eb0d69bb-3ade-52f3-a439-c8587411c447",
+      "name": "Check",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CapLlm0000000001"
+        }
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "d4ca6d73-d072-5ab0-add4-324c853dea19",
+      "name": "Check ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "58d124af-2c03-534e-acf4-c330fd9a08e8",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "c3a1d192-35cd-593a-b36b-ed75c10b21f1",
+      "name": "Verdict",
+      "parameters": {
+        "jsCode": "const mark = (ids) => (ids || []).map(id => `[${id}]`).join('');\nconst mdLine = (l) => `${l.text}${l.source_ids && l.source_ids.length ? ' ' + mark(l.source_ids) : ''}`;\nconst renderMd = (s, meta, title) => {\n  const out = ['---', ...Object.entries(meta).map(([k, v]) => `${k}: ${v}`), '---', '', `# ${title}`, '', mdLine(s.hook), ''];\n  for (const sec of s.sections) { out.push(`## ${sec.heading}`, ''); for (const l of sec.lines) out.push(mdLine(l), ''); }\n  return out.join('\\n').replace(/\\n+$/, '\\n');\n};\nconst spokenText = (s) => [s.hook.text, ...s.sections.flatMap(x => x.lines.map(l => l.text))].join(' ').replace(/\\s+/g, ' ').trim();\nconst countWords = (t) => t.split(/\\s+/).filter(Boolean).length;\n\nconst r = $json, c = (r.result || {}).json || {}, p = $('Plan').first().json, load = $('Load').first().json, v = $('Validate input').first().json;\nconst unsupported = (c.claims || []).filter(x => x.supported === false).map(x => ({ text: x.text, source_ids: x.source_ids || [], note: x.note || '' }));\nconst issues = [...p.det_issues, ...(c.issues || []).filter(i => i && i.kind).map(i => ({ kind: i.kind, detail: String(i.detail || '') }))];\nconst passed = c.passed === true && !p.det_issues.length && !unsupported.length;\nconst s = load.script.script;\nconst md = renderMd(s, { video_id: v.video_id, format: v.format, word_count: p.words, prompt_version: load.script.prompt_version, check_status: passed ? 'passed' : 'failed' }, load.title);\nreturn [{ json: { path: `${load.work_dir}/script.md`, text: md, asset_type: 'script', relative_path: 'script.md', prompt_version: load.script.prompt_version,\n  passed, issues, unsupported, scores: c.scores || null, check_prompt_version: r.prompt_version } }];"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "44635116-4695-5cfc-a8f0-fd85d39ed6a6",
+      "name": "Decide",
+      "parameters": {
+        "jsCode": "const x = $('Verdict').first().json, load = $('Load').first().json, assets = $json.assets;\nconst outputs = { passed: x.passed, scores: x.scores, issues: x.issues, unsupported_claims: x.unsupported, writes: load.writes,\n  rewrite_limit: load.rewrite_limit, prompt_version: x.check_prompt_version };\nif (x.passed) return [{ json: { out: { outcome: 'succeeded', error: null, assets, outputs } } }];\nif (load.writes < 1 + load.rewrite_limit) return [{ json: { out: { outcome: 'send_back', send_back_to: 'script_write', assets, outputs,\n  feedback: { issues: x.issues, unsupported_claims: x.unsupported } } } }];\nconst reasons = [...x.issues.map(i => `${i.kind}: ${i.detail}`), ...x.unsupported.map(u => `unsupported claim: ${u.text}`)];\nreturn [{ json: { out: { outcome: 'failed', assets, outputs, error: { retryable: false, code: 'script_check_failed',\n  message: `the script failed its check after ${load.writes} version(s): ${reasons.join('; ')}`.slice(0, 500), provider: null, http_status: null } } } }];"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "e70dc2b2-fa0d-5436-9cb8-bef96a2a0b35",
+      "name": "Write files",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntWorkFile00001"
+        }
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "13386ea9-6cdf-5950-a178-69fe640298bb",
+      "name": "Written",
+      "parameters": {
+        "jsCode": "const outs = $input.all().map(i => i.json);\nconst bad = outs.find(o => o.ok !== true);\nif (bad) {\n  const e = bad.error || { retryable: true, code: 'stage_failed', message: 'a step returned no result' };\n  const budget = /^budget_exceeded_|^pricing_missing$/.test(e.code || '');\n  return [{ json: { out: { outcome: budget ? 'budget_blocked' : 'failed', error: { retryable: !budget && e.retryable !== false, code: e.code || 'stage_failed',\n    message: String(e.message || '').slice(0, 500), provider: e.provider ?? null, http_status: e.http_status ?? null } } } }];\n}\nreturn [{ json: { assets: outs.filter(o => o.drive_file_id).map(o => ({ asset_type: o.asset_type, relative_path: o.relative_path, drive_file_id: o.drive_file_id, asset_id: o.asset_id, version: o.version })) } }];"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "65629921-925a-5072-b1ae-330d9b2df554",
+      "name": "Written?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "42def5e3-0e2c-5839-a958-be98bc63f288",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "8101e17d-d78a-5928-806f-1343984da13f",
+      "name": "Store input",
+      "parameters": {
+        "jsCode": "const v = $('Validate input').first().json;\nreturn $('Verdict').all().map(i => ({ json: { operation: 'store', channel_id: v.channel_id, video_id: v.video_id, asset_type: i.json.asset_type,\n  relative_path: i.json.relative_path, prompt_version: i.json.prompt_version || null, provider: i.json.provider || null, model: i.json.model || null } }));"
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "92b9dcd5-4462-5fbc-b1b4-0a2b0397a3ff",
+      "name": "Store",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntDriveFile0001"
+        }
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "db62d24a-87c7-5638-92e3-7018d09b666e",
+      "name": "Stored",
+      "parameters": {
+        "jsCode": "const outs = $input.all().map(i => i.json);\nconst bad = outs.find(o => o.ok !== true);\nif (bad) {\n  const e = bad.error || { retryable: true, code: 'stage_failed', message: 'a step returned no result' };\n  const budget = /^budget_exceeded_|^pricing_missing$/.test(e.code || '');\n  return [{ json: { out: { outcome: budget ? 'budget_blocked' : 'failed', error: { retryable: !budget && e.retryable !== false, code: e.code || 'stage_failed',\n    message: String(e.message || '').slice(0, 500), provider: e.provider ?? null, http_status: e.http_status ?? null } } } }];\n}\nreturn [{ json: { assets: outs.filter(o => o.drive_file_id).map(o => ({ asset_type: o.asset_type, relative_path: o.relative_path, drive_file_id: o.drive_file_id, asset_id: o.asset_id, version: o.version })) } }];"
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "b082fec3-bd56-5317-bc22-d90dd93a9f3d",
+      "name": "Stored?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "4811b7db-53fc-5a3f-950e-30c5c89fafcb",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "ae8d190a-b385-5566-b488-855112b4fedb",
+      "name": "Cap failed",
+      "parameters": {
+        "jsCode": "// Capability error -> stage outcome: budget refusals block the video, everything else fails (retry per error).\nconst e = $json.error || { retryable: true, code: 'capability_failed', message: 'the capability returned no result', provider: null, http_status: null };\nconst outcome = /^budget_exceeded_|^pricing_missing$/.test(e.code) ? 'budget_blocked' : 'failed';\nreturn [{ json: { out: { outcome, error: { retryable: outcome === 'failed' && !!e.retryable, code: e.code, message: String(e.message || '').slice(0, 500), provider: e.provider ?? null, http_status: e.http_status ?? null } } } }];"
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "bf966344-a0d9-5443-a0ce-80fc598b07e8",
+      "name": "Db failed",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nreturn [{ json: { out: { outcome: 'failed', error: { retryable: e.code === 'db_error' || !e.code, code: e.code || 'db_error', message: String(e.message || 'database error').slice(0, 500), provider: null, http_status: null } } } }];"
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "0378e495-afde-5604-9b68-6436051c53f5",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "77f97069-0f44-5a7b-b78d-dc8c6b0dd179",
+      "name": "Output",
+      "parameters": {
+        "jsCode": "return [{ json: $json.out }];"
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

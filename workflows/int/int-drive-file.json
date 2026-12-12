@@ -1,0 +1,1160 @@
+{
+  "connections": {
+    "Create file": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Save Drive ID",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize Drive error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Download mode": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read mock copy",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Fetch file",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return unavailable",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Ensure folder": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Folder ok?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return folder error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Fetch file": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Write local file",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize Drive error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "File facts": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mode",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Folder ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mock store?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return folder error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Folder request": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Ensure folder",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Has Drive ID?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Upload content",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Create file",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Live stored": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Record asset",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Local folder": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Download mode",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Write failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mock Drive folder": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read local file",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Write failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mock store?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mock Drive folder",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Read local file",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mock stored": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Record asset",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mode": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Write mock copy",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Has Drive ID?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return unavailable",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Route",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Prepare": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read file again": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Upload content",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read local file": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "SHA-256",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "File missing",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read mock copy": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Write local file",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "File missing",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Record asset": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return stored",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Route": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Folder request",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Local folder",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "SHA-256": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "File facts",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Save Drive ID": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read file again",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Prepare",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Upload content": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Live stored",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize Drive error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Write local file": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return downloaded",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Write failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Write mock copy": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mock stored",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Write failed",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Stores, replaces in place, or downloads Drive files (FR-1103, FR-1105, FR-1106). store: uploads /work/<video>/<relative_path> into the video's own Drive folder, records drive_file_id, SHA-256, size and provenance in assets (same row and Drive ID on re-store, version + 1). store_channel_file: uploads a channel file into Channels/<Name>/<Brand|Content-Calendar|Daily-Production/YYYY-MM-DD> (manifests), or for the _global channel into Daily-Summaries (no folder); the file's Drive ID is kept in channel_files so storing the same path again replaces it in place. download: restores a stored asset to /work. Relative paths must stay inside the folder (invalid_path). Modes as int-drive-folder. download_channel_file {channel_id, file_name, local_path}: restores a brand file named in the channel's branding to /work/<channel>/brand/.",
+  "id": "IntDriveFile0001",
+  "name": "int-drive-file",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "4cbbec0b-2f4c-5c7b-bb1c-00003bccbd94",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "2e489380-d661-5b75-b7ae-c73baca1b535",
+      "name": "Prepare",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j),\nx AS (SELECT j, coalesce(j->>'operation', 'store') AS op, (j->>'video_id')::bigint AS video_id FROM i),\ncp AS (SELECT channel_drive_path((x.j->>'channel_id')::bigint) || coalesce('/' || nullif(x.j->>'folder', ''), '') || '/'\n              || (x.j->>'file_name') AS path FROM x)\nSELECT x.j AS input, x.op,\n       coalesce(setting('integration_modes')->>'drive', 'live') AS mode,\n       coalesce(v.channel_id, (x.j->>'channel_id')::bigint) AS channel_id,\n       v.id AS video_id,\n       video_drive_path(v.id) AS video_path,\n       video_work_dir(v.id) AS work_dir,\n       channel_drive_path((x.j->>'channel_id')::bigint) AS channel_path,\n       a.id AS asset_id, coalesce(a.drive_file_id, cf.drive_file_id) AS drive_file_id, a.stored_at IS NOT NULL AS was_stored,\n       (SELECT b.value ->> 'drive_file_id' FROM channels bc, jsonb_each(bc.branding) b\n         WHERE x.op = 'download_channel_file' AND bc.id = (x.j->>'channel_id')::bigint AND jsonb_typeof(b.value) = 'object'\n           AND b.value ->> 'file_name' = x.j->>'file_name' LIMIT 1) AS brand_file_id,\n       'mockfile-' || substr(md5(coalesce(x.video_id::text, 'c' || (x.j->>'channel_id')) || '/' ||\n                                 coalesce(x.j->>'asset_type', x.j->>'folder', '') || '/' ||\n                                 coalesce(x.j->>'relative_path', x.j->>'file_name', '')), 1, 24) AS mock_file_id\n  FROM x\n  LEFT JOIN videos v ON v.id = x.video_id\n  LEFT JOIN assets a ON a.video_id = x.video_id AND a.asset_type = x.j->>'asset_type'\n                    AND a.relative_path = x.j->>'relative_path'\n  LEFT JOIN channel_files cf ON x.op = 'store_channel_file' AND cf.path = (SELECT path FROM cp);"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "98bf3d8a-ed65-5a33-a716-d2a8fbabd2e5",
+      "name": "Plan",
+      "parameters": {
+        "jsCode": "const SEG = /^[A-Za-z0-9._-]+(\\/[A-Za-z0-9._-]+)*$/;\nconst bad = (p) => !p || !SEG.test(p) || /(^|\\/)\\.\\.?(\\/|$)/.test(p);\nconst badLocal = (p) => !p || !p.startsWith('/work/') || /(^|\\/)\\.\\.?(\\/|$)/.test(p);\nreturn $input.all().map(it => {\n  const r = it.json, j = r.input || {};\n  const fail = (code, message) => ({ json: { action: 0, error: { retryable: false, code, message, provider: 'google_drive', http_status: null } } });\n  const base = { ...j, op: r.op, mode: r.mode, channel_id: r.channel_id, video_id: r.video_id, asset_id: r.asset_id,\n                 drive_file_id: r.drive_file_id || j.drive_file_id || null, mock_file_id: r.drive_file_id || r.mock_file_id };\n  if (r.op === 'store_channel_file') {\n    if (!r.channel_path) return fail('invalid_input', 'unknown channel');\n    // Channels: Brand, Content-Calendar, Daily-Production/<date> (manifest.json). _global: the Daily-Summaries folder itself.\n    const system = r.channel_path === 'Daily-Summaries';\n    if (system ? !!j.folder : !(['Brand', 'Content-Calendar'].includes(j.folder) || /^Daily-Production\\/\\d{4}-\\d{2}-\\d{2}$/.test(j.folder || '')))\n      return fail('invalid_path', system ? 'daily summaries are stored in Daily-Summaries itself (no folder)' : 'folder must be Brand, Content-Calendar or Daily-Production/YYYY-MM-DD');\n    if (bad(j.file_name) || j.file_name.includes('/')) return fail('invalid_path', 'file_name must be a plain file name');\n    if (badLocal(j.local_path)) return fail('invalid_path', 'local_path must be under /work/');\n    const folder_path = system ? r.channel_path : `${r.channel_path}/${j.folder}`;\n    return { json: { ...base, action: 1, folder_path, channel_file_path: `${folder_path}/${j.file_name}`, file_name: j.file_name, local_path: j.local_path } };\n  }\n  if (r.op === 'download_channel_file') {\n    // Only a file named in this channel's branding, only into a brand folder under /work.\n    if (!r.brand_file_id) return fail('not_found', 'the channel has no such brand file');\n    if (badLocal(j.local_path) || !/^\\/work\\/[^/]+\\/brand\\/[^/]+$/.test(j.local_path)) return fail('invalid_path', 'local_path must be a file in /work/<channel>/brand/');\n    return { json: { ...base, action: 2, drive_file_id: r.brand_file_id, local_path: j.local_path } };\n  }\n  if (!['store', 'download'].includes(r.op)) return fail('invalid_input', `unknown operation ${r.op}`);\n  if (!r.video_id) return fail('invalid_input', 'unknown video');\n  if (bad(j.relative_path)) return fail('invalid_path', `relative path ${j.relative_path} must stay inside the video folder`);\n  if (!r.video_path) return fail('video_not_ready', 'the video has no topic or sequence number yet');\n  const local = j.local_path || `${r.work_dir}/${j.relative_path}`;\n  if (badLocal(local)) return fail('invalid_path', 'local_path must be under /work/');\n  const dir = j.relative_path.includes('/') ? j.relative_path.replace(/\\/[^/]+$/, '') : '';\n  if (r.op === 'download') {\n    if (!r.drive_file_id || !r.was_stored) return fail('not_found', 'asset has not been stored in Drive');\n    return { json: { ...base, action: 2, local_path: local } };\n  }\n  if (!j.asset_type) return fail('invalid_input', 'asset_type is required');\n  return { json: { ...base, action: 1, folder_path: dir ? `${r.video_path}/${dir}` : r.video_path, video_path: r.video_path,\n                   work_dir: r.work_dir, file_name: j.relative_path.split('/').pop(), local_path: local } };\n});"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "320fc974-ec83-511e-854b-5cee198a4dad",
+      "name": "Route",
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 3,
+        "output": "={{ $json.action }}"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2
+    },
+    {
+      "id": "6ffb2208-c09f-5e8e-81a4-1a5bcccb592e",
+      "name": "Return error",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ok: false, error: i.json.error } }));"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "fc8e33ac-490d-5cee-9621-2dfd5bf76afe",
+      "name": "Folder request",
+      "parameters": {
+        "jsonOutput": "={{ ({ channel_id: $json.channel_id, path: $json.folder_path, operation: 'ensure' }) }}",
+        "mode": "raw",
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "id": "763b35d7-02a4-5db4-a402-1e401c9d03f9",
+      "name": "Ensure folder",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntDriveFolder01"
+        }
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "818cb68e-1cdd-5354-9d55-82cdbcb949ae",
+      "name": "Folder ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "7115fb28-4352-55ac-b678-2d886cf3d60e",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "789b4389-3eb5-5d41-9c9a-de38840f1624",
+      "name": "Return folder error",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ok: false, error: i.json.error } }));"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "b0ef2ef0-c19e-59ab-97cb-d2a0f26ade32",
+      "name": "Mock store?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "4ea2e449-3736-5d93-b11d-b294a94e8aac",
+              "leftValue": "={{ $('Plan').first().json.mode === 'mock' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "86974c9d-47e8-57d2-bece-b4330eaaac99",
+      "name": "Mock Drive folder",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify({ path: '/work/_mock_drive' }) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "http://renderer:8080/workdirs"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "4690aacb-1306-5ce6-ba1c-7bd3029a8409",
+      "name": "Read local file",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "fileSelector": "={{ $('Plan').first().json.local_path }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "2307a0fd-5f19-5539-aefc-62507f4e4845",
+      "name": "File missing",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nconst items = $input.all();\nreturn items.map(i => {\n  const $json = i.json;\n  return { json: { ok: false, error: { retryable: false, code: 'file_missing', message: String('cannot read ' + $('Plan').first().json.local_path).slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        2880,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "2cd0c4e2-e6ea-578e-81ba-da0d31d567fc",
+      "name": "SHA-256",
+      "parameters": {
+        "action": "hash",
+        "binaryData": true,
+        "binaryPropertyName": "data",
+        "dataPropertyName": "sha256",
+        "encoding": "hex",
+        "type": "SHA256"
+      },
+      "position": [
+        3120,
+        0
+      ],
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2
+    },
+    {
+      "id": "21c95a2c-13b5-5633-aec6-3febfa67e120",
+      "name": "File facts",
+      "parameters": {
+        "jsCode": "// The Crypto node keeps only JSON, so the file comes from \"Read local file\".\nconst bin = $('Read local file').first().binary;\nreturn $input.all().map(i => {\n  const b = bin?.data || {};\n  const plan = $('Plan').first().json;\n  return { json: { sha256: i.json.sha256, bytes: Number(b.bytes ?? b.fileSizeBytes ?? NaN),\n                   mime_type: plan.mime_type || b.mimeType || 'application/octet-stream',\n                   folder_id: $('Ensure folder').first().json.folder_id },\n           binary: bin };\n});"
+      },
+      "position": [
+        3360,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "56086cba-5edd-5f3e-8021-bc386f8d7c89",
+      "name": "Mode",
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 3,
+        "output": "={{ ({ mock: 0, live: 1 })[$('Plan').first().json.mode] ?? 2 }}"
+      },
+      "position": [
+        3600,
+        0
+      ],
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2
+    },
+    {
+      "id": "fbfcb7bf-f545-5c11-8b6d-201664c07efc",
+      "name": "Write mock copy",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "dataPropertyName": "data",
+        "fileName": "={{ '/work/_mock_drive/' + $('Plan').first().json.mock_file_id }}",
+        "operation": "write",
+        "options": {}
+      },
+      "position": [
+        3840,
+        0
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "69127b4c-6f7f-57ee-894c-cafb868fc6c1",
+      "name": "Mock stored",
+      "parameters": {
+        "jsonOutput": "={{ ({ drive_file_id: $('Plan').first().json.mock_file_id }) }}",
+        "mode": "raw",
+        "options": {}
+      },
+      "position": [
+        4080,
+        0
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "id": "c07d01d3-821f-57cf-aab6-763cd42e29d7",
+      "name": "Return unavailable",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ok: false, error: { retryable: true, code: 'drive_unavailable', message: 'simulated Drive outage (mock_unavailable)', provider: 'google_drive', http_status: null } } }));"
+      },
+      "position": [
+        4320,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "129b5760-6fa0-540f-b76f-184e74012d12",
+      "name": "Has Drive ID?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "47642a1b-6ebb-5d2f-93b8-8ca2c9aedb33",
+              "leftValue": "={{ !!$('Plan').first().json.drive_file_id }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        4560,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "DriveMainCred001",
+          "name": "drive-main"
+        }
+      },
+      "id": "ed20c7f9-a7f1-53fe-b21f-081f79cc1ff4",
+      "name": "Create file",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify({ name: $('Plan').first().json.file_name, parents: [$('File facts').first().json.folder_id], mimeType: $('File facts').first().json.mime_type }) }}",
+        "jsonQuery": "={{ JSON.stringify({ fields: 'id' }) }}",
+        "method": "POST",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "sendQuery": true,
+        "specifyBody": "json",
+        "specifyQuery": "json",
+        "url": "https://www.googleapis.com/drive/v3/files"
+      },
+      "position": [
+        4800,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "e9c17371-b992-5aad-94fd-d08017d71128",
+      "name": "Save Drive ID",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ ...$('Plan').first().json, new_id: $json.id }) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j),\na AS (\n  INSERT INTO assets (video_id, channel_id, scene_id, asset_type, relative_path, drive_file_id)\n  SELECT (j->>'video_id')::bigint, (j->>'channel_id')::bigint, (j->>'scene_id')::bigint, j->>'asset_type', j->>'relative_path', j->>'new_id'\n    FROM i WHERE j->>'op' = 'store'\n  ON CONFLICT (video_id, asset_type, relative_path) DO UPDATE SET drive_file_id = EXCLUDED.drive_file_id\n  RETURNING id),\nc AS (\n  INSERT INTO channel_files (channel_id, path, drive_file_id)\n  SELECT (j->>'channel_id')::bigint, j->>'channel_file_path', j->>'new_id' FROM i WHERE j->>'op' = 'store_channel_file'\n  ON CONFLICT (path) DO UPDATE SET drive_file_id = EXCLUDED.drive_file_id\n  RETURNING id)\nSELECT coalesce((SELECT id FROM a), (SELECT id FROM c)) AS id;"
+      },
+      "position": [
+        5040,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "0399a334-7e26-521f-a4d9-6a76525b2005",
+      "name": "Read file again",
+      "parameters": {
+        "fileSelector": "={{ $('Plan').first().json.local_path }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        5280,
+        0
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "DriveMainCred001",
+          "name": "drive-main"
+        }
+      },
+      "id": "9c384dfa-f8a7-5a59-9d5c-76f6de102d91",
+      "name": "Upload content",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "jsonQuery": "={{ JSON.stringify({ uploadType: 'media', fields: 'id,size' }) }}",
+        "method": "PATCH",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "options": {
+          "timeout": 600000
+        },
+        "sendBody": true,
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "url": "={{ 'https://www.googleapis.com/upload/drive/v3/files/' + ($('Plan').first().json.drive_file_id || $('Create file').first().json.id) }}"
+      },
+      "position": [
+        5520,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000,
+      "notes": "Second try: when the Google token has expired, n8n renews it on the first 401 but cannot resend a file body. The PATCH writes the same file ID, so trying again creates no duplicate."
+    },
+    {
+      "id": "7fcf9594-d24a-5e40-9470-145a7ed5d03c",
+      "name": "Live stored",
+      "parameters": {
+        "jsonOutput": "={{ ({ drive_file_id: $json.id }) }}",
+        "mode": "raw",
+        "options": {}
+      },
+      "position": [
+        5760,
+        0
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "2c803977-6bb1-5cba-8500-2f1a9a8f7d50",
+      "name": "Record asset",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ ...$('Plan').first().json, ...$('File facts').first().json, stored_id: $json.drive_file_id }) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j),\nins AS (\n  INSERT INTO assets (video_id, channel_id, scene_id, asset_type, relative_path, drive_file_id, sha256, bytes,\n                      mime_type, duration_ms, width, height, provider, model, prompt_version, stored_at)\n  SELECT (j->>'video_id')::bigint, (j->>'channel_id')::bigint, (j->>'scene_id')::bigint, j->>'asset_type',\n         j->>'relative_path', j->>'stored_id', j->>'sha256', (j->>'bytes')::bigint, j->>'mime_type',\n         (j->>'duration_ms')::int, (j->>'width')::int, (j->>'height')::int, j->>'provider', j->>'model',\n         j->>'prompt_version', now()\n    FROM i WHERE j->>'op' = 'store'\n  ON CONFLICT (video_id, asset_type, relative_path) DO UPDATE SET\n    drive_file_id = EXCLUDED.drive_file_id, sha256 = EXCLUDED.sha256, bytes = EXCLUDED.bytes,\n    mime_type = EXCLUDED.mime_type, duration_ms = EXCLUDED.duration_ms, width = EXCLUDED.width,\n    height = EXCLUDED.height, provider = EXCLUDED.provider, model = EXCLUDED.model,\n    prompt_version = EXCLUDED.prompt_version,\n    version = assets.version + CASE WHEN assets.stored_at IS NOT NULL THEN 1 ELSE 0 END,\n    stored_at = now()\n  RETURNING id, version),\ncf AS (\n  INSERT INTO channel_files (channel_id, path, drive_file_id, sha256, bytes, stored_at)\n  SELECT (j->>'channel_id')::bigint, j->>'channel_file_path', j->>'stored_id', j->>'sha256', (j->>'bytes')::bigint, now()\n    FROM i WHERE j->>'op' = 'store_channel_file'\n  ON CONFLICT (path) DO UPDATE SET drive_file_id = EXCLUDED.drive_file_id, sha256 = EXCLUDED.sha256, bytes = EXCLUDED.bytes,\n    stored_at = now()\n  RETURNING id),\nvid AS (\n  UPDATE videos SET drive_folder_id = (SELECT drive_folder_id FROM drive_folders WHERE path = (SELECT j->>'video_path' FROM i)),\n                    work_dir = coalesce(work_dir, (SELECT j->>'work_dir' FROM i))\n   WHERE id = (SELECT (j->>'video_id')::bigint FROM i) AND drive_folder_id IS NULL AND (SELECT j->>'op' FROM i) = 'store'\n  RETURNING id)\nSELECT (SELECT id FROM ins) AS asset_id, (SELECT id FROM cf) AS channel_file_id, (SELECT version FROM ins) AS version, j->>'stored_id' AS drive_file_id,\n       j->>'sha256' AS sha256, (j->>'bytes')::bigint AS bytes, j->>'relative_path' AS relative_path,\n       j->>'asset_type' AS asset_type, j->>'folder_id' AS folder_id\n  FROM i;"
+      },
+      "position": [
+        6000,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "bf9e1329-fb59-580b-9ff6-1c45f07225d3",
+      "name": "Return stored",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ok: true, asset_id: i.json.asset_id ? Number(i.json.asset_id) : null,\n  version: i.json.version ?? null, drive_file_id: i.json.drive_file_id, folder_id: i.json.folder_id, sha256: i.json.sha256,\n  bytes: Number(i.json.bytes), relative_path: i.json.relative_path, asset_type: i.json.asset_type,\n  file_name: $('Plan').first().json.file_name, kind: $('Plan').first().json.kind ?? null, error: null } }));"
+      },
+      "position": [
+        6240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "16978170-b092-5efb-aa4c-15271e8e6798",
+      "name": "Local folder",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify({ path: $json.local_path.replace(/\\/[^/]+$/, '') }) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "http://renderer:8080/workdirs"
+      },
+      "position": [
+        6480,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "eaace5d1-440f-5405-8574-9e6bbabe6117",
+      "name": "Download mode",
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 3,
+        "output": "={{ ({ mock: 0, live: 1 })[$('Plan').first().json.mode] ?? 2 }}"
+      },
+      "position": [
+        6720,
+        0
+      ],
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2
+    },
+    {
+      "id": "743d9307-daf1-57ff-bb32-2490d51b6b99",
+      "name": "Read mock copy",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "fileSelector": "={{ '/work/_mock_drive/' + $('Plan').first().json.drive_file_id }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        6960,
+        0
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "DriveMainCred001",
+          "name": "drive-main"
+        }
+      },
+      "id": "4bc7a105-a2b5-5fac-bb5d-301fd0b939a7",
+      "name": "Fetch file",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "jsonQuery": "={{ JSON.stringify({ alt: 'media' }) }}",
+        "method": "GET",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 600000
+        },
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "url": "={{ 'https://www.googleapis.com/drive/v3/files/' + $('Plan').first().json.drive_file_id }}"
+      },
+      "position": [
+        7200,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "cef53410-9a1a-5031-ae9f-6ec99392c5c4",
+      "name": "Write local file",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "dataPropertyName": "data",
+        "fileName": "={{ $('Plan').first().json.local_path }}",
+        "operation": "write",
+        "options": {}
+      },
+      "position": [
+        7440,
+        0
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "288d16cc-bbf3-54f0-a5f4-250eca81f8cb",
+      "name": "Return downloaded",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ok: true, local_path: $('Plan').first().json.local_path, drive_file_id: $('Plan').first().json.drive_file_id, error: null } }));"
+      },
+      "position": [
+        7680,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "3c82ca53-f089-5bb6-953a-7286d211b4ab",
+      "name": "Write failed",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nconst items = $input.all();\nreturn items.map(i => {\n  const $json = i.json;\n  return { json: { ok: false, error: { retryable: true, code: 'file_write_failed', message: String(errText($json)).slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        7920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "16fd6169-8494-5515-a1b1-2d0f0fb6e051",
+      "name": "Normalize Drive error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nconst httpError = (j, provider, unavailableCode) => {\n  const e = (j.error && typeof j.error === 'object') ? j.error : {};\n  const msg = errText(j);\n  let status = Number(e.httpCode || e.status || e.statusCode || (String(msg).match(/^(\\d{3})\\b/) || [])[1]) || null;\n  let code = 'provider_error', retryable = false;\n  if (status === 429 || /rateLimit|userRateLimit|quotaExceeded/i.test(msg)) { code = 'provider_rate_limited'; retryable = true; }\n  else if (status && status >= 500) { code = unavailableCode; retryable = true; }\n  else if (status === 401 || status === 403) { code = 'auth_failed'; }\n  else if (status === 404) { code = 'not_found'; }\n  else if (!status && /ECONN|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|socket|timeout|network/i.test(msg)) { code = unavailableCode; retryable = true; }\n  return { ok: false, error: { retryable, code, message: String(msg).slice(0, 500), provider, http_status: status } };\n};\nreturn $input.all().map(i => ({ json: httpError(i.json, 'google_drive', 'drive_unavailable') }));"
+      },
+      "position": [
+        8160,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "97b3a8bc-7820-5cb8-b47a-d02cacb8e18b",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nconst items = $input.all();\nreturn items.map(i => {\n  const $json = i.json;\n  return { json: { ok: false, error: { retryable: false, code: 'db_error', message: String(errText($json)).slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        8400,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

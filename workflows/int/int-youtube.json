@@ -1,0 +1,252 @@
+{
+  "connections": {
+    "Call adapter": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Normalize result",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Adapter failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Decide": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Refused?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Prepare and charge quota": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Decide",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Refused?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return refusal",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Call adapter",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Prepare and charge quota",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "The only way to call YouTube (FR-205, FR-1306). Looks up the channel's adapter workflow and YouTube channel ID, checks and increments quota_usage against provider_quotas in one statement (quota_exhausted, retryable after the Pacific-midnight reset), calls the adapter by ID (the mock adapter when integration_modes.youtube = mock), and normalizes errors (401/403 not retryable, 429/5xx retryable). Input: {channel_id, operation: channel_check|api_request|upload_video|upload_captions|set_thumbnail, method_name, request?, file_path?, metadata?}.",
+  "id": "IntYoutube000001",
+  "name": "int-youtube",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "5f3b5e4e-866e-5d35-9e04-2f1fea1ecfcc",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "40a2d98e-fb21-52df-8bef-a2a03db862f0",
+      "name": "Prepare and charge quota",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j),\nc AS (SELECT id, slug, status, youtube_channel_id, adapter_workflow_id\n        FROM channels WHERE id = (SELECT (j->>'channel_id')::bigint FROM i)),\nq AS (SELECT * FROM provider_quotas\n       WHERE provider = 'youtube' AND method = (SELECT j->>'method_name' FROM i) ORDER BY id LIMIT 1),\nused AS (\n  INSERT INTO quota_usage AS u (provider, bucket, usage_date, units_used)\n  SELECT 'youtube', q.bucket, (now() AT TIME ZONE q.reset_timezone)::date, q.unit_cost\n    FROM q, c\n   WHERE q.unit_cost <= q.daily_limit AND c.youtube_channel_id IS NOT NULL AND c.status <> 'system'\n  ON CONFLICT (provider, bucket, usage_date) DO UPDATE SET units_used = u.units_used + EXCLUDED.units_used\n   WHERE u.units_used + EXCLUDED.units_used <= (SELECT daily_limit FROM q)\n  RETURNING units_used)\nSELECT (SELECT j FROM i) AS input,\n       (SELECT row_to_json(c) FROM c) AS channel,\n       (SELECT row_to_json(q) FROM q) AS quota,\n       (SELECT units_used FROM used) AS units_used,\n       coalesce(setting('integration_modes')->>'youtube', 'live') AS mode,\n       (SELECT (date_trunc('day', now() AT TIME ZONE q.reset_timezone) + interval '1 day') AT TIME ZONE q.reset_timezone FROM q) AS quota_resets_at;"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "5f64ae3f-698f-58f3-b7d7-e1c73378454f",
+      "name": "Decide",
+      "parameters": {
+        "jsCode": "return $input.all().map(it => {\n  const r = it.json, j = r.input || {}, c = r.channel, q = r.quota;\n  const fail = (code, message, retryable = false, extra = {}) => ({ json: { error: { retryable, code, message, provider: 'youtube', http_status: null }, ...extra } });\n  if (!['channel_check', 'api_request', 'upload_video', 'upload_captions', 'set_thumbnail'].includes(j.operation)) return fail('invalid_input', `unknown operation ${j.operation}`);\n  if (!c || c.status === 'system') return fail('invalid_input', `unknown channel ${j.channel_id}`);\n  if (!c.youtube_channel_id || (r.mode !== 'mock' && !c.adapter_workflow_id)) return fail('channel_not_ready', `channel ${c.slug} has no YouTube channel ID or adapter workflow`);\n  if (!q) return fail('quota_unknown', `no provider_quotas row for youtube method ${j.method_name}`);\n  if (r.units_used === null || r.units_used === undefined) return fail('quota_exhausted', `YouTube quota bucket ${q.bucket} is exhausted`, true, { retry_after: r.quota_resets_at });\n  return { json: { operation: j.operation, expected_channel_id: c.youtube_channel_id, request: j.request || null,\n                   file_path: j.file_path || null, metadata: j.metadata || null, channel_id: c.id,\n                   adapter_id: r.mode === 'mock' ? 'IntYtAdapterMock' : c.adapter_workflow_id } };\n});"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "10454589-8d93-53e8-b9b5-be484ab3f61e",
+      "name": "Refused?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "991ac591-e1e9-5ab7-aae0-ddd1d1038aa2",
+              "leftValue": "={{ !!$json.error }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "8225cd6f-895c-5161-ada1-3414befa1fb0",
+      "name": "Return refusal",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ok: false, channel_id: $('Start').first().json.channel_id, retry_after: i.json.retry_after ?? null, error: i.json.error } }));"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "3d8787c4-4f36-580f-9b90-adc346e9f143",
+      "name": "Call adapter",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.adapter_id }}"
+        }
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "2a76e4c5-2d92-51c5-9e11-d49e2950321e",
+      "name": "Normalize result",
+      "parameters": {
+        "jsCode": "const channel_id = $('Decide').first().json.channel_id;\nreturn $input.all().map(i => {\n  const j = i.json;\n  if (j.ok === true) return { json: { ...j, channel_id } };\n  const e = j.error || { code: 'provider_error', message: 'adapter returned no result' };\n  const s = e.http_status;\n  if (s === 401 || s === 403) { e.retryable = /rateLimit|quotaExceeded/i.test(e.message || '') ; e.code = e.retryable ? 'provider_rate_limited' : 'auth_failed'; }\n  if (s === 429 || (s && s >= 500)) { e.retryable = true; }\n  return { json: { ok: false, channel_id, error: { retryable: !!e.retryable, code: e.code, message: e.message, provider: 'youtube', http_status: s ?? null } } };\n});"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "4daae10b-603c-5ba8-8ee9-6047b7580049",
+      "name": "Adapter failed",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nconst items = $input.all();\nreturn items.map(i => {\n  const $json = i.json;\n  return { json: { ok: false, error: { retryable: false, code: 'adapter_failed', message: String('adapter workflow ' + $('Decide').first().json.adapter_id + ' failed: ' + errText($json)).slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "e480280c-e9ea-5937-8570-9f614bd26f7f",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nconst items = $input.all();\nreturn items.map(i => {\n  const $json = i.json;\n  return { json: { ok: false, error: { retryable: false, code: 'db_error', message: String(errText($json)).slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

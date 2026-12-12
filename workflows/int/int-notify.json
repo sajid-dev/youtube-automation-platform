@@ -1,0 +1,571 @@
+{
+  "connections": {
+    "Invalid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Invalid input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Suppressed?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load settings": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Validate",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Log notification": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Log suppressed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Suppressed result",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Log undelivered": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Undelivered",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize send error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Log undelivered",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Record only": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Log notification",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Send email": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Sent",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize send error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Send email?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Send email",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Record only",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Sent": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Log notification",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load settings",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Suppressed?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Log suppressed",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Send email?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Validate": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Invalid?",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Sends one notification email to settings.notify_email through the SMTP credential notify-smtp, or only records it when settings.integration_modes.notify = record_only (test stack). Always logs a notification_sent event and, when event_id is given, sets that event's notified_at. Input: {subject, body_text, body_html?, channel_id?, video_id?, kind, event_id?, resend?}. Failure notices are de-duplicated (one per kind and video per hour, a budget block once per video; notification_suppressed). A mail the server does not accept is kept as notification_undelivered for ops-housekeeping to send again. FR-1202, FR-1307.",
+  "id": "IntNotify0000001",
+  "name": "int-notify",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "bc3cdee0-028f-5754-86c5-305076c8b3ab",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "008e73fe-74dd-5360-8419-dd2ad1173f2e",
+      "name": "Load settings",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "SELECT j || jsonb_build_object(\n         'mode', coalesce(setting('integration_modes')->>'notify', 'email'),\n         'to', setting('notify_email') #>> '{}',\n         'suppressed', notification_gate(j)) AS item\n  FROM (SELECT $1::jsonb AS j) i;"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "9dd97db3-13cc-548c-a168-8fbaaed5ed0f",
+      "name": "Validate",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => {\n  const j = i.json.item;\n  if (!j.subject || !(j.body_text || j.body_html)) {\n    return { json: { ...j, invalid: 'subject and body_text or body_html are required' } };\n  }\n  if (j.mode === 'email' && !j.to) {\n    return { json: { ...j, invalid: 'settings.notify_email is not set', invalid_code: 'not_configured' } };\n  }\n  return { json: j };\n});"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "6dca16da-46b2-5110-b7b6-f69d476208e0",
+      "name": "Invalid?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "64b3ab7f-5882-57eb-973f-bd20fe02edc4",
+              "leftValue": "={{ !!$json.invalid }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "8950fbe7-5e8d-5c75-9946-4d4991c27d72",
+      "name": "Invalid input",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nconst items = $input.all();\nreturn items.map(i => {\n  const $json = i.json;\n  return { json: { ok: false, error: { retryable: false, code: $json.invalid_code || 'invalid_input', message: String($json.invalid).slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "9e9a377d-5fb4-563c-acf0-9b9a5fd59e9a",
+      "name": "Send email?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "70d4c5ad-13ad-5074-90bc-621fb2a9e953",
+              "leftValue": "={{ $json.mode === 'email' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "smtp": {
+          "id": "NotifySmtpCred01",
+          "name": "notify-smtp"
+        }
+      },
+      "id": "26a60d17-f23a-5f32-a92d-c8a377a31caa",
+      "name": "Send email",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "emailFormat": "={{ $json.body_html ? 'both' : 'text' }}",
+        "fromEmail": "={{ $json.to }}",
+        "html": "={{ $json.body_html || '' }}",
+        "options": {
+          "appendAttribution": false
+        },
+        "subject": "={{ '[ytauto] ' + $json.subject }}",
+        "text": "={{ $json.body_text || '' }}",
+        "toEmail": "={{ $json.to }}"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1
+    },
+    {
+      "id": "d70afb82-cc8c-5bf2-aab3-9b5251f011b5",
+      "name": "Sent",
+      "parameters": {
+        "jsonOutput": "={{ ({ ...$('Validate').first().json, delivered: true }) }}",
+        "mode": "raw",
+        "options": {}
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "id": "0233c693-047e-575d-8ebe-f734d1a4de47",
+      "name": "Record only",
+      "parameters": {
+        "jsonOutput": "={{ ({ ...$json, delivered: false }) }}",
+        "mode": "raw",
+        "options": {}
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "03335218-ad45-5cdc-a757-ddf9794396dc",
+      "name": "Log notification",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json), String($execution.id) ] }}"
+        },
+        "query": "WITH j AS (SELECT $1::jsonb AS j),\nmarked AS (\n  UPDATE events SET notified_at = now()\n   WHERE id = (SELECT (j->>'event_id')::bigint FROM j) RETURNING id),\nins AS (\n  INSERT INTO events (level, type, channel_id, video_id, n8n_execution_id, message, data, notified_at)\n  SELECT 'info', 'notification_sent',\n         coalesce((j->>'channel_id')::bigint,\n                  (SELECT channel_id FROM videos WHERE id = (j->>'video_id')::bigint),\n                  (SELECT id FROM channels WHERE slug = '_global')),\n         (j->>'video_id')::bigint, $2, j->>'subject',\n         jsonb_build_object('kind', j->>'kind', 'mode', j->>'mode', 'delivered', (j->>'delivered')::boolean,\n                            'event_id', (j->>'event_id')::bigint),\n         now()\n    FROM j\n  RETURNING id)\nSELECT (SELECT id FROM ins) AS notification_event_id, (SELECT count(*) FROM marked) AS marked,\n       (SELECT (j->>'delivered')::boolean FROM j) AS delivered;"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "3ab09553-4a0f-511f-9a78-7edec86f77e1",
+      "name": "Return",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ok: true, delivered: i.json.delivered, notification_event_id: Number(i.json.notification_event_id), error: null } }));"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "b52ee222-91a9-5789-8e78-fe199900090b",
+      "name": "Normalize send error",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => {\n  const msg = String(i.json.error?.message || i.json.error || 'email failed');\n  const transient = /ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|ECONNRESET|timeout|421|450|451|452/i.test(msg);\n  return { json: { ok: false, error: { retryable: transient, code: transient ? 'notify_unavailable' : 'notify_failed',\n                                       message: msg.slice(0, 500), provider: 'smtp', http_status: null } } };\n});"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "a5a229f8-70db-5fdb-bad0-fa0a4d877d25",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') {\n    return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  }\n  return String(j.message || 'error');\n};\nconst items = $input.all();\nreturn items.map(i => {\n  const $json = i.json;\n  return { json: { ok: false, error: { retryable: false, code: 'db_error', message: String(errText($json)).slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        2880,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "8edb6296-5d88-562d-9551-19c8412e9704",
+      "name": "Suppressed?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "4a249582-a4c8-5909-87b5-3826303cb1e7",
+              "leftValue": "={{ !!$json.suppressed }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        -220
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "b3b8f0f1-b64b-5c3c-b317-1368f07aba9a",
+      "name": "Log suppressed",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "SELECT log_event('info', 'notification_suppressed', (SELECT channel_id FROM videos WHERE id = (j ->> 'video_id')::bigint),\n                 (j ->> 'video_id')::bigint, NULL, j ->> 'subject', jsonb_build_object('kind', j ->> 'kind', 'reason', j ->> 'suppressed')) AS id\n  FROM (SELECT $1::jsonb AS j) i;"
+      },
+      "position": [
+        1440,
+        -220
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "69e59d79-a74d-57c9-bcf7-3f3ceb3aacfd",
+      "name": "Suppressed result",
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ok: true, delivered: false, suppressed: true, notification_event_id: Number(i.json.id), error: null } }));"
+      },
+      "position": [
+        1680,
+        -220
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "317602e9-5b25-50cb-acfd-31225acb96c8",
+      "name": "Log undelivered",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ ...$('Validate').first().json, error: $json.error }) ] }}"
+        },
+        "query": "-- Kept with its content so housekeeping can send it again (FR-1603); a failed resend adds nothing.\nWITH i AS (SELECT $1::jsonb AS j),\nins AS (\n  INSERT INTO events (level, type, channel_id, video_id, message, data)\n  SELECT 'error', 'notification_undelivered',\n         coalesce((j ->> 'channel_id')::bigint, (SELECT channel_id FROM videos WHERE id = (j ->> 'video_id')::bigint),\n                  (SELECT id FROM channels WHERE slug = '_global')),\n         (j ->> 'video_id')::bigint, j ->> 'subject',\n         jsonb_build_object('kind', j ->> 'kind', 'error', j -> 'error' ->> 'code', 'payload', jsonb_build_object(\n           'subject', j ->> 'subject', 'body_text', j ->> 'body_text', 'body_html', j ->> 'body_html', 'kind', j ->> 'kind',\n           'channel_id', (j ->> 'channel_id')::bigint, 'video_id', (j ->> 'video_id')::bigint))\n    FROM i WHERE NOT coalesce((j ->> 'resend')::boolean, false)\n  RETURNING id)\nSELECT (SELECT j -> 'error' FROM i) AS error, (SELECT id FROM ins) AS event_id;"
+      },
+      "position": [
+        2880,
+        200
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "5db312b0-4cab-54db-a0d2-080a44eef011",
+      "name": "Undelivered",
+      "parameters": {
+        "jsCode": "return [{ json: { ok: false, error: $('Normalize send error').first().json.error } }];"
+      },
+      "position": [
+        3120,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

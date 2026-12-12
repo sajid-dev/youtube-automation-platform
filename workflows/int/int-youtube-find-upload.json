@@ -1,0 +1,477 @@
+{
+  "connections": {
+    "Any?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Unclaimed",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Stopped",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Candidates?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Videos",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Stopped",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Channel": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Playlist input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Channel input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Channel",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Ids": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Any?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Items": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Ids",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Playlist input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Playlist?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Playlist?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Items",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Stopped",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Channel input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Unclaimed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Videos input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Videos": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Match",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Videos input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Candidates?",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Duplicate-upload guard (FR-1304, FR-1604, research R5). Input {channel_id, title, since, duration_ms}: looks through the channel's latest uploads for a private video with the same title, created after the recorded upload intent (5 minutes of clock difference allowed), whose duration is within 1 second. Returns {ok, found, youtube_video_id, error}. A candidate whose duration YouTube does not report yet gives upload_unverified (retryable): the file is never sent again while an earlier upload cannot be ruled out.",
+  "id": "IntYtFindUpload1",
+  "name": "int-youtube-find-upload",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "a8708a66-923a-5a3e-8d46-954165fcd39b",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "2010a4fe-1afe-5d4d-9923-860c0a41e8fd",
+      "name": "Channel input",
+      "parameters": {
+        "jsCode": "return [{ json: { channel_id: $json.channel_id, operation: 'api_request', method_name: 'channels.list',\n  request: { method: 'GET', path: 'channels', query: { part: 'contentDetails', mine: true } } } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "4081368a-27f3-5a9a-b4ba-3ddba5dde0a0",
+      "name": "Channel",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntYoutube000001"
+        }
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "0993d9c8-aa5d-5495-b256-929b73770ead",
+      "name": "Playlist input",
+      "parameters": {
+        "jsCode": "const r = $json, id = r.response?.items?.[0]?.contentDetails?.relatedPlaylists?.uploads;\nif (r.ok !== true || !id) return [{ json: { stop: true, ok: false, found: false, youtube_video_id: null, retry_after: r.retry_after ?? null,\n  error: r.error || { retryable: true, code: 'youtube_failed', message: 'the uploads playlist was not returned', provider: 'youtube', http_status: null } } }];\nreturn [{ json: { channel_id: $('Start').first().json.channel_id, operation: 'api_request', method_name: 'playlistItems.list',\n  request: { method: 'GET', path: 'playlistItems', query: { part: 'contentDetails', playlistId: id, maxResults: 25 } } } }];"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "5a438b8a-a256-5e1a-a27d-d991a27bd9d6",
+      "name": "Playlist?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "afe080f0-686a-5025-b17e-341b0426537a",
+              "leftValue": "={{ !$json.stop }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "a4d7fea5-7a7b-56a1-ba32-9ed44ded0498",
+      "name": "Items",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntYoutube000001"
+        }
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "fc893e55-7809-5ffe-8713-340c20d731ff",
+      "name": "Ids",
+      "parameters": {
+        "jsCode": "const r = $json;\nif (r.ok !== true) return [{ json: { stop: true, ok: false, found: false, youtube_video_id: null, retry_after: r.retry_after ?? null, error: r.error } }];\nconst ids = (r.response?.items || []).map(i => i.contentDetails?.videoId).filter(Boolean);\nif (!ids.length) return [{ json: { stop: true, ok: true, found: false, youtube_video_id: null, error: null } }];\nreturn [{ json: { ids } }];"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "01443ca3-1b0e-5745-a250-0ab954f7c364",
+      "name": "Any?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "217dd270-fb1c-5392-afe6-457ced114b8b",
+              "leftValue": "={{ !$json.stop }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "78d25dc0-b143-5bcc-9074-ebb65b875d80",
+      "name": "Unclaimed",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "SELECT string_agg(x.id, ',') AS ids FROM jsonb_array_elements_text($1::jsonb -> 'ids') x(id)\n WHERE NOT EXISTS (SELECT 1 FROM publications p WHERE p.youtube_video_id = x.id);"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "94dd1063-e8b3-546e-8823-361027901809",
+      "name": "Videos input",
+      "parameters": {
+        "jsCode": "if (!$json.ids) return [{ json: { stop: true, ok: true, found: false, youtube_video_id: null, error: null } }];\nreturn [{ json: { channel_id: $('Start').first().json.channel_id, operation: 'api_request', method_name: 'videos.list',\n  request: { method: 'GET', path: 'videos', query: { part: 'snippet,contentDetails,status', id: $json.ids } } } }];"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "aa183ae6-a52d-57c7-8f7a-e8130247b7aa",
+      "name": "Candidates?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "e73e7b7e-0f42-513d-a4b2-87d87cd83245",
+              "leftValue": "={{ !$json.stop }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "2f7abbbe-6726-5bbb-a7fe-e695c472c2f9",
+      "name": "Videos",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntYoutube000001"
+        }
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "90554298-a1c9-56ca-911e-22131b4db13c",
+      "name": "Match",
+      "parameters": {
+        "jsCode": "const r = $json, s = $('Start').first().json;\nif (r.ok !== true) return [{ json: { ok: false, found: false, youtube_video_id: null, retry_after: r.retry_after ?? null, error: r.error } }];\nconst seconds = (d) => { const m = /^PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+(?:\\.\\d+)?)S)?$/.exec(d || ''); return m ? (+(m[1] || 0)) * 3600 + (+(m[2] || 0)) * 60 + (+(m[3] || 0)) : null; };\nconst since = Date.parse(s.since) - 5 * 60000;\nconst same = (r.response?.items || []).filter(v => v.status?.privacyStatus === 'private' && v.snippet?.title === s.title && Date.parse(v.snippet?.publishedAt) >= since);\nconst hit = same.find(v => { const d = seconds(v.contentDetails?.duration); return d && Math.abs(d * 1000 - s.duration_ms) <= 1000; });\nif (hit) return [{ json: { ok: true, found: true, youtube_video_id: hit.id, error: null } }];\nif (same.some(v => !seconds(v.contentDetails?.duration))) return [{ json: { ok: false, found: false, youtube_video_id: null,\n  error: { retryable: true, code: 'upload_unverified', message: 'an earlier upload with this title has no duration yet', provider: 'youtube', http_status: null } } }];\nreturn [{ json: { ok: true, found: false, youtube_video_id: null, error: null } }];"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "58a1630e-d822-5b77-82a5-707bb6776130",
+      "name": "Stopped",
+      "parameters": {
+        "jsCode": "const { stop, ...r } = $json;\nreturn [{ json: r }];"
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "19b1fd43-9de9-551a-8cf0-0883086652d0",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

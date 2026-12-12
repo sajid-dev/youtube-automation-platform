@@ -1,0 +1,698 @@
+{
+  "connections": {
+    "Any to store?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Finish",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Db failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Fall back": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store list",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Finish": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Db failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Planned?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Planned?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Submit?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Poll": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Sort",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Fall back",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Validate input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Stored",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store list": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Any to store?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Stored": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Stored?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Stored?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Finish",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Submit": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Sort",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Submit?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Submit",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Poll",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Validate input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Valid?",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Stage video_clips (FR-607, FR-608; T071). Stage contract in/out, asynchronous. First call: submits one image-to-video job per clip scene that has no clip newer than the scene (cap-video-clip submit: the scene image, its prompt and motion, settings.clip_duration_s) and returns waiting with external_job_id = {jobs: {scene_no: job_id}} and poll_after_seconds = settings.clip_poll_seconds. Each resume polls the open jobs: finished clips are stored (video_clips/scene-NN.mp4, asset clip, linked to the scene); a job that failed, was refused, or could not be submitted (including a budget refusal) turns its scene into image_motion (the renderer animates the still), so a clip never blocks the video; jobs still running keep the stage waiting. Succeeds when no job is open.",
+  "id": "StageVideoClips1",
+  "name": "stage-video-clips",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "63265f9d-63bd-5a6a-a362-e321f351cee8",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "cdc0e79c-a66a-54a8-89cd-fe8f36f5d5e7",
+      "name": "Validate input",
+      "parameters": {
+        "jsCode": "// Stage contract input (contracts/stage-workflow.schema.json).\nconst j = $json, STAGE = 'video_clips';\nconst bad = (message) => [{ json: { invalid: true, out: { outcome: 'failed', error: { retryable: false, code: 'invalid_input', message, provider: null, http_status: null } } } }];\nfor (const k of ['video_id', 'channel_id', 'stage_run_id', 'attempt']) if (!Number.isSafeInteger(j[k])) return bad(`${k} must be an integer`);\nif (j.stage !== STAGE) return bad(`stage must be ${STAGE}`);\nif (!['short', 'long'].includes(j.format)) return bad('format must be short or long');\nif (typeof j.work_dir !== 'string' || !j.work_dir.startsWith('/work/')) return bad('work_dir must be under /work/');\nreturn [{ json: { ...j, dry_run: !!j.dry_run } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "52e9ae15-5533-53a2-ae8a-d50eb2d692ec",
+      "name": "Valid?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8d37981d-8df7-529d-b011-522de70450a7",
+              "leftValue": "={{ !$json.invalid }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "3210dc00-b3be-5f6e-9fd7-e308940f6b8e",
+      "name": "Load",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT j AS input, video_work_dir(v.id) AS work_dir, (setting('clip_duration_s') #>> '{}')::int AS clip_duration_s,\n       (setting('clip_poll_seconds') #>> '{}')::int AS poll_seconds,\n       (SELECT coalesce(jsonb_agg(jsonb_build_object('scene_id', s.id, 'scene_no', s.scene_no, 'visual_prompt', s.visual_prompt,\n                 'motion', s.motion, 'image_path', ia.relative_path, 'image_ok', ia.stored_at IS NOT NULL,\n                 'fresh', ca.stored_at IS NOT NULL AND ca.stored_at > s.content_updated_at) ORDER BY s.scene_no), '[]')\n          FROM scenes s LEFT JOIN assets ia ON ia.scene_id = s.id AND ia.asset_type = 'image'\n          LEFT JOIN assets ca ON ca.scene_id = s.id AND ca.asset_type = 'clip'\n         WHERE s.video_id = v.id AND s.visual_type = 'clip') AS clips\n  FROM i JOIN videos v ON v.id = (j ->> 'video_id')::bigint AND v.channel_id = (j ->> 'channel_id')::bigint\n  JOIN channels c ON c.id = v.channel_id LEFT JOIN topics t ON t.id = v.topic_id;"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "3466bfcf-1ee1-5d28-8e0b-a68458f8de4c",
+      "name": "Plan",
+      "parameters": {
+        "jsCode": "const r = $json;\nconst fail = (code, message) => [{ json: { out: { outcome: 'failed', error: { retryable: false, code, message, provider: null, http_status: null } } } }];\nif (!r.input) return fail('invalid_input', 'the video does not exist on this channel');\nconst j = r.input, nn = (n) => String(n).padStart(2, '0');\nconst ctx = { channel_id: j.channel_id, video_id: j.video_id, stage_run_id: j.stage_run_id, dry_run: j.dry_run };\nif (j.external_job_id) {\n  let st;\n  try { st = JSON.parse(j.external_job_id); } catch (e) { st = null; }\n  if (!st || typeof st.jobs !== 'object') return fail('invalid_input', 'external_job_id is not a clip job map');\n  const open = Object.entries(st.jobs);\n  if (!open.length) return [{ json: { out: { outcome: 'succeeded', error: null, assets: [], outputs: { pending: [] } } } }];\n  return open.map(([no, job]) => ({ json: { ...ctx, phase: 'poll', operation: 'poll', job_id: job, scene_no: Number(no),\n    scene_id: (r.clips.find(c => c.scene_no === Number(no)) || {}).scene_id || null, output_path: `${r.work_dir}/video_clips/scene-${nn(no)}.mp4` } }));\n}\nconst todo = r.clips.filter(c => !c.fresh);\nif (!todo.length) return [{ json: { out: { outcome: 'succeeded', error: null, assets: [], outputs: { clip_scenes: r.clips.length, submitted: 0, fallback: [] } } } }];\nconst missing = todo.filter(c => !c.image_ok).map(c => c.scene_no);\nif (missing.length) return [{ json: { out: { outcome: 'failed', error: { retryable: false, code: 'image_missing', message: `clip scenes without a stored image: ${missing.join(', ')}; images must run first`, provider: null, http_status: null } } } }];\nreturn todo.map(c => ({ json: { ...ctx, phase: 'submit', operation: 'submit', scene_no: c.scene_no, scene_id: c.scene_id,\n  image_path: `${r.work_dir}/${c.image_path}`, prompt: `${c.visual_prompt}. Camera: ${(c.motion || 'gentle').replace('_', ' ')} motion.`,\n  duration_s: r.clip_duration_s, aspect_ratio: j.format === 'short' ? '9:16' : '16:9' } }));"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "687fa946-d2f1-5818-8147-950b180deba6",
+      "name": "Planned?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "dfc3ac05-38f0-5afa-bd11-37edd989a435",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "5663eb6d-b302-5902-bf8f-57c63b4d6a49",
+      "name": "Submit?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "49dd365c-db26-5313-b04e-08989e471cde",
+              "leftValue": "={{ $json.phase === 'submit' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "3ff8e63c-7322-52d2-80b8-7d143717e65b",
+      "name": "Submit",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CapVideoClip0001"
+        }
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "4a0d3d59-c2a4-569c-b442-64d63b0f293b",
+      "name": "Poll",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CapVideoClip0001"
+        }
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "42291587-7326-56c6-bcc4-6e3df749a2b6",
+      "name": "Sort",
+      "parameters": {
+        "jsCode": "// Pairs each request with its answer: open jobs, finished clips to store, scenes that fall back to image_motion.\nconst reqs = $('Plan').all().map(i => i.json), outs = $input.all().map(i => i.json);\nconst jobs = {}, store = [], fallback = [];\nreqs.forEach((q, k) => {\n  const o = outs[k] || {};\n  if (q.phase === 'submit') {\n    if (o.ok === true && o.result && o.result.job_id) jobs[q.scene_no] = o.result.job_id;\n    else fallback.push({ scene_no: q.scene_no, reason: (o.error && o.error.code) || 'submit_failed' });\n    return;\n  }\n  const st = o.ok === true && o.result ? o.result.status : 'failed';\n  if (st === 'running') jobs[q.scene_no] = q.job_id;\n  else if (st === 'done') store.push({ scene_no: q.scene_no, scene_id: q.scene_id, relative_path: q.output_path.split('/').slice(-2).join('/'),\n    provider: o.provider, model: o.model, duration_ms: o.result.duration_ms, width: o.result.width, height: o.result.height });\n  else fallback.push({ scene_no: q.scene_no, reason: (o.result && o.result.error && o.result.error.code) || (o.error && o.error.code) || 'clip_failed' });\n});\nreturn [{ json: { video_id: reqs[0].video_id, jobs, store, fallback } }];"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "86f39ad1-e9e1-5794-9570-6cd90a4c1e54",
+      "name": "Fall back",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "-- Scenes whose clip failed are animated from their image instead.\nWITH i AS (SELECT $1::jsonb AS j)\nUPDATE scenes s SET visual_type = 'image_motion'\n  FROM i\n WHERE s.video_id = (j ->> 'video_id')::bigint AND s.visual_type = 'clip'\n   AND s.scene_no IN (SELECT (x ->> 'scene_no')::int FROM jsonb_array_elements(j -> 'fallback') x)\nRETURNING s.scene_no;"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "db1f134b-ede2-5957-81d0-25b6d8ae674d",
+      "name": "Store list",
+      "parameters": {
+        "jsCode": "const s = $('Sort').first().json, v = $('Validate input').first().json;\nif (!s.store.length) return [{ json: { none: true } }];\nreturn s.store.map(c => ({ json: { operation: 'store', channel_id: v.channel_id, video_id: v.video_id, asset_type: 'clip', relative_path: c.relative_path,\n  scene_id: c.scene_id, provider: c.provider, model: c.model, duration_ms: c.duration_ms, width: c.width, height: c.height } }));"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "2dfbedb2-61e8-5dbf-a7b9-be329a17213a",
+      "name": "Any to store?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "27b9cf35-a4b5-5099-a1cf-a0092f64b945",
+              "leftValue": "={{ !$json.none }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "afffff59-7213-5bdd-8f06-6fe47ebe362c",
+      "name": "Store",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntDriveFile0001"
+        }
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "1d2b2c91-d376-5f77-b04c-14b6645bcc95",
+      "name": "Stored",
+      "parameters": {
+        "jsCode": "const outs = $input.all().map(i => i.json);\nconst bad = outs.find(o => o.ok !== true);\nif (bad) {\n  const e = bad.error || { retryable: true, code: 'stage_failed', message: 'a step returned no result' };\n  const budget = /^budget_exceeded_|^pricing_missing$/.test(e.code || '');\n  return [{ json: { out: { outcome: budget ? 'budget_blocked' : 'failed', error: { retryable: !budget && e.retryable !== false, code: e.code || 'stage_failed',\n    message: String(e.message || '').slice(0, 500), provider: e.provider ?? null, http_status: e.http_status ?? null } } } }];\n}\nreturn [{ json: { assets: outs.filter(o => o.drive_file_id).map(o => ({ asset_type: o.asset_type, relative_path: o.relative_path, drive_file_id: o.drive_file_id, asset_id: o.asset_id, version: o.version })) } }];"
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "9d53ae59-010c-5a01-8a5a-10c2df733538",
+      "name": "Stored?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ee4f21e3-f643-5eba-9711-e68addd737b5",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "0be96030-be49-5307-8b5b-324e837bd25d",
+      "name": "Finish",
+      "parameters": {
+        "jsCode": "const s = $('Sort').first().json, assets = $json.assets || [];\nconst outputs = { stored: s.store.map(c => c.scene_no), fallback: s.fallback, pending: Object.keys(s.jobs).map(Number) };\nif (outputs.pending.length) return [{ json: { out: { outcome: 'waiting', external_job_id: JSON.stringify({ jobs: s.jobs }),\n  poll_after_seconds: Math.max($('Load').first().json.poll_seconds || 30, 10), error: null, assets, outputs } } }];\nreturn [{ json: { out: { outcome: 'succeeded', error: null, assets, outputs } } }];"
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "33194c16-41a8-5df4-9017-c5052bab805f",
+      "name": "Db failed",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nreturn [{ json: { out: { outcome: 'failed', error: { retryable: e.code === 'db_error' || !e.code, code: e.code || 'db_error', message: String(e.message || 'database error').slice(0, 500), provider: null, http_status: null } } } }];"
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "15c3d40c-e1be-56e9-a37a-3048484d1d16",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "ed6049d9-60c5-52fe-b791-5425b964c513",
+      "name": "Output",
+      "parameters": {
+        "jsCode": "return [{ json: $json.out }];"
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

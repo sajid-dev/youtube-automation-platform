@@ -1,0 +1,1339 @@
+{
+  "connections": {
+    "Check input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Route input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Completed?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Queue result",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Live state",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Download": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Write clip",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Release failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Encode image": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Queue submit",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Folder": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Use fixture?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Folder input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Folder",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "HTTP error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Live state": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Route state",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load config": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mock state": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Route state",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Probe": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Settle input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Probe input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Probe",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Queue result": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Live state",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Live state",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Queue status": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Completed?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Live state",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Queue submit": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Submitted",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "HTTP error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read fixture": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Write clip",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Release failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read image": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Encode image",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "HTTP error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Release": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Released",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Release failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Reserve": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Reserved?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Reserved?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Submit how?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Route state": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Folder input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Running",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Release failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Settle": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Done",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Settle input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Usable?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load config",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Submit ok?": {
+      "main": [
+        [],
+        [
+          {
+            "index": 0,
+            "node": "Release failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Submitted": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Submit ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Usable?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Settle",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Release failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Use fixture?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read fixture",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Download",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Write clip": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Probe input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Release failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Route input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Reserve",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Mock state",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Queue status",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "ElevenLabs status",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Submit how?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Submitted",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Read image",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "ElevenLabs input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "ElevenLabs input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "ElevenLabs submit",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "ElevenLabs submit": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Submitted",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "ElevenLabs status": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Route state",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Video clip capability, asynchronous (contracts/capabilities.md cap-video-clip; research R7; T064). submit {operation: submit, channel_id, video_id, stage_run_id, dry_run, image_path, prompt, duration_s (1 to settings.clip_duration_s max 10), aspect_ratio, mock_variant?}: reserves duration_s video_second units, then submits an image-to-video request to the fal.ai queue (https://queue.fal.run/<model>, the scene image sent as a data URI, credential fal-api) and returns {job_id, poll_after_seconds}; job_id is a JSON string holding the reservation and the status/response URLs the queue returned. Or ElevenLabs (provider elevenlabs, through int-elevenlabs-flows): POST /v1/flows/video with model_id (e.g. veo-3.1-fast-generate-001), prompt, aspect_ratio, duration_secs, generate_audio false unless params.request says otherwise, and the scene image as an inline base64 start_frame; duration_secs is the smallest of params.durations (default 4, 6, 8) not below duration_s, and that length is reserved and charged; poll asks GET /v1/flows/video/<id> (completed -> download, failed -> released; moderated -> provider_refused). poll {operation: poll, job_id, output_path}: queued/running -> {status}; COMPLETED with a video -> download to output_path, probe, settle -> {status: done, path}; COMPLETED with an error, or an unusable result -> release the reservation -> {status: failed, error} (fal charges only delivered results; verify at setup). Providers named mock* use /data/fixtures/video_clip/<9x16|16x9>.mp4 with variants from mock_variant or settings.mock_media.video_clip: refuse (submit refused), fail (poll fails), pending (stays running), fail_scene_NN (fails for output_path ending scene-NN.mp4). The live fal.ai and ElevenLabs calls are unverified.",
+  "id": "CapVideoClip0001",
+  "name": "cap-video-clip",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "b49d5dc1-0589-562c-8010-e054a3886401",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "5c1a4144-76b4-5f74-9c4d-c70c50485302",
+      "name": "Load config",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT j AS input,\n       provider_config_for('video_clip', j) AS config,\n       setting('mock_media') ->> 'video_clip' AS mock_setting\n  FROM i;"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "fa521f44-e966-5620-bc2e-ed1e641061ca",
+      "name": "Check input",
+      "parameters": {
+        "jsCode": "const { input: j, config: cfg, mock_setting } = $json;\nconst fail = (code, message) => [{ json: { error: { retryable: false, code, message, provider: cfg ? cfg.provider : null, http_status: null } } }];\nconst bad = (p) => typeof p !== 'string' || !/^\\/work\\/[A-Za-z0-9._\\/-]+$/.test(p) || /(^|\\/)\\.\\.?(\\/|$)/.test(p);\nconst variant = j.mock_variant || mock_setting || null;\nif (j.operation === 'poll') {\n  let job;\n  try { job = JSON.parse(j.job_id); } catch (e) { return fail('invalid_input', 'job_id is not a clip job'); }\n  if (!job || !['mock', 'fal', 'elevenlabs'].includes(job.p) || !Number.isSafeInteger(job.e)) return fail('invalid_input', 'job_id is not a clip job');\n  if (bad(j.output_path) || !/\\.mp4$/.test(j.output_path)) return fail('invalid_path', 'output_path must be an .mp4 under /work/');\n  const el = job.p === 'elevenlabs' ? { operation: 'status', kind: 'video', base_url: job.u, id: job.r } : {};\n  return [{ json: { ...el, op: 'poll', plan: { provider: job.pr, model: job.m, mock: job.p === 'mock', variant: job.v || null, job, entry_id: job.e,\n    output_path: j.output_path, dir: j.output_path.replace(/\\/[^/]+$/, ''), fixture: `/data/fixtures/video_clip/${job.a}.mp4`, duration_s: job.d } } }];\n}\nif (j.operation !== 'submit') return fail('invalid_input', 'operation must be submit or poll');\nif (!Number.isSafeInteger(j.channel_id)) return fail('invalid_input', 'channel_id must be an integer');\nif (bad(j.image_path)) return fail('invalid_path', 'image_path must be under /work/');\nif (typeof j.prompt !== 'string' || !j.prompt.trim()) return fail('invalid_input', 'prompt is required');\nif (!['9:16', '16:9'].includes(j.aspect_ratio)) return fail('invalid_input', 'aspect_ratio must be 9:16 or 16:9');\nif (!Number.isSafeInteger(j.duration_s) || j.duration_s < 1 || j.duration_s > 10) return fail('invalid_input', 'duration_s must be 1-10');\nif (!cfg) return fail('provider_not_configured', 'no active video_clip provider');\nconst mock = /^mock/.test(cfg.provider);\nif (mock && variant === 'refuse') return [{ json: { error: { retryable: false, code: 'provider_refused', message: 'mock provider refused the clip', provider: cfg.provider, http_status: null } } }];\nconst el = cfg.provider === 'elevenlabs';\nconst lengths = (Array.isArray(cfg.params.durations) ? cfg.params.durations : [4, 6, 8]).map(Number).filter(Number.isSafeInteger).sort((a, b) => a - b);\nconst seconds = el ? (lengths.find(s => s >= j.duration_s) ?? lengths[lengths.length - 1] ?? j.duration_s) : j.duration_s;\nconst plan = { provider: cfg.provider, model: cfg.model, mock, variant, aspect: j.aspect_ratio.replace(':', 'x'), duration_s: seconds,\n  image_path: j.image_path, url: `https://queue.fal.run/${cfg.model}`, poll_after: Number(cfg.params.poll_after_seconds) || 30,\n  request: { ...(cfg.params.request || {}), prompt: j.prompt, duration: String(j.duration_s), aspect_ratio: j.aspect_ratio } };\n// ElevenLabs (Veo and others): the scene image is the start frame; the voiceover is separate, so no generated sound by default.\nif (el) plan.el = { operation: 'submit', kind: 'video', base_url: cfg.params.base_url || 'https://api.elevenlabs.io', image_path: j.image_path,\n  body: { generate_audio: false, ...(cfg.params.request || {}), model_id: cfg.model, prompt: j.prompt, aspect_ratio: j.aspect_ratio, duration_secs: seconds } };\nreturn [{ json: { op: 'submit', operation: 'reserve', channel_id: j.channel_id, video_id: j.video_id ?? null, stage_run_id: j.stage_run_id ?? null, run_key: j.run_key ?? null, route: j.route ?? null, step: j.step ?? j.prompt_name ?? null,\n  capability: 'video_clip', provider: cfg.provider, model: cfg.model, units: { video_second: seconds }, plan } }];"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "ca0765d9-5a99-53c1-ab88-4bdf2680cfdf",
+      "name": "Reserve",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntBudget0000001"
+        }
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "13402d02-1830-5a0a-8d03-561f79f0072b",
+      "name": "Reserved?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a8fd49f1-9eb2-567f-9e19-d5b19a114453",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "3d93b696-b8be-5e1c-a829-f9075801a193",
+      "name": "Read image",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "fileSelector": "={{ $('Check input').first().json.plan.image_path }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "f9f0a0be-56a6-5e9a-aa1c-23439da7eac9",
+      "name": "Encode image",
+      "parameters": {
+        "jsCode": "const plan = $('Check input').first().json.plan;\nconst buf = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst mime = /\\.jpe?g$/.test(plan.image_path) ? 'image/jpeg' : 'image/png';\nreturn [{ json: { body: { ...plan.request, image_url: `data:${mime};base64,${buf.toString('base64')}` } } }];"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FalApiCred000001",
+          "name": "fal-api"
+        }
+      },
+      "id": "b6f59dc9-c93f-5de4-9200-ced532c52b63",
+      "name": "Queue submit",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "contentType": "json",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "={{ $('Check input').first().json.plan.url }}"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "6bfee444-ebf9-511f-9f48-63d98d4e5bbb",
+      "name": "Submitted",
+      "parameters": {
+        "jsCode": "// The job ID carries what poll needs: reservation, provider, aspect, length, and the queue's own URLs.\nconst plan = $('Check input').first().json.plan, entry = $('Reserve').first().json.entry_id;\nconst base = { e: entry, pr: plan.provider, m: plan.model, a: plan.aspect, d: plan.duration_s };\nlet job;\nif (plan.mock) job = { p: 'mock', v: plan.variant, ...base };\nelse if (plan.provider === 'elevenlabs') {\n  const r = $json;\n  if (r.ok !== true || !r.id) return [{ json: { http_error: r.error || { retryable: true, code: 'invalid_output', message: 'ElevenLabs returned no generation ID', provider: 'elevenlabs', http_status: 200 } } }];\n  job = { p: 'elevenlabs', r: r.id, u: plan.el.base_url, ...base };\n}\nelse {\n  const r = $json;\n  if (!r.request_id || !r.status_url || !r.response_url) return [{ json: { http_error: { retryable: true, code: 'invalid_output', message: 'the queue returned no request ID', provider: 'fal', http_status: 200 } } }];\n  job = { p: 'fal', r: r.request_id, s: r.status_url, o: r.response_url, ...base };\n}\nreturn [{ json: { ok: true, result: { job_id: JSON.stringify(job), poll_after_seconds: plan.mock ? 10 : plan.poll_after }, provider: plan.provider, model: plan.model,\n  usage: { video_second: plan.duration_s }, cost: { estimated_usd: Number($('Reserve').first().json.estimated_usd || 0), actual_usd: 0, is_estimated_actual: false, cost_entry_ids: [entry] },\n  prompt_version: null, error: null } }];"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "dde10084-6863-5944-9f72-e07f98088c3f",
+      "name": "Submit ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "f1f59629-04ff-585a-8dfd-1bfe256be3c1",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "7459d82e-443b-5ade-9f63-f633483776d1",
+      "name": "Mock state",
+      "parameters": {
+        "jsCode": "const plan = $('Check input').first().json.plan, v = plan.variant || '';\nconst scene = (v.match(/^fail_scene_(\\d+)$/) || [])[1];\nif (v === 'pending') return [{ json: { state: 'running' } }];\nif (v === 'fail' || (scene && plan.output_path.endsWith(`scene-${scene.padStart(2, '0')}.mp4`))) return [{ json: { state: 'failed', error: { retryable: false, code: 'provider_failed', message: 'mock clip job failed', provider: plan.provider, http_status: null } } }];\nreturn [{ json: { state: 'done', fixture: plan.fixture } }];"
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FalApiCred000001",
+          "name": "fal-api"
+        }
+      },
+      "id": "5030342d-0719-5d3a-87a9-7328e87c2199",
+      "name": "Queue status",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "method": "GET",
+        "options": {
+          "timeout": 30000
+        },
+        "url": "={{ $json.plan.job.s }}"
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "507b56b4-51c5-56fc-8b9f-ea77bd16d803",
+      "name": "Completed?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "470755d5-1110-50f6-bb14-5038ac79cc3c",
+              "leftValue": "={{ $json.status === 'COMPLETED' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FalApiCred000001",
+          "name": "fal-api"
+        }
+      },
+      "id": "94bf6ce3-6d3e-5b46-8ca8-922b4349f9a0",
+      "name": "Queue result",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "method": "GET",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 60000
+        },
+        "url": "={{ $('Check input').first().json.plan.job.o }}"
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "bfcaa12d-7309-550f-99c3-6146829b5fe0",
+      "name": "Live state",
+      "parameters": {
+        "jsCode": "// Not finished (a queue status other than COMPLETED), or the status or result request failed (not a failed job):\n// poll again later. A fetched result (full response) is the finished job.\nif ($json.statusCode === undefined) return [{ json: { state: 'running' } }];\nconst r = $json, b = r.body || {};\nconst url = b.video && b.video.url;\nif (Number(r.statusCode) >= 400 || b.error || b.detail || !url) return [{ json: { state: 'failed', error: { retryable: false, code: 'provider_failed',\n  message: String(b.error || (typeof b.detail === 'string' ? b.detail : JSON.stringify(b.detail || b)) || 'no video in the result').slice(0, 500), provider: 'fal', http_status: Number(r.statusCode) || null } } }];\nreturn [{ json: { state: 'done', video_url: url } }];"
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "56429d0a-7975-5fc4-afd3-843722dcc5a7",
+      "name": "Route state",
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 3,
+        "output": "={{ ({ done: 0, running: 1, failed: 2 })[$json.state] }}"
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2
+    },
+    {
+      "id": "7799db22-3f0b-5117-80f4-03dd00f6128c",
+      "name": "Running",
+      "parameters": {
+        "jsCode": "const plan = $('Check input').first().json.plan;\nreturn [{ json: { ok: true, result: { status: 'running', path: null }, provider: plan.provider, model: plan.model, usage: {},\n  cost: { estimated_usd: 0, actual_usd: 0, is_estimated_actual: false, cost_entry_ids: [plan.entry_id] }, prompt_version: null, error: null } }];"
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "ab60f1a2-6d91-53fa-952c-2ce87fb07724",
+      "name": "Folder input",
+      "parameters": {
+        "jsCode": "return [{ json: { operation: 'workdir', path: $('Check input').first().json.plan.dir, video_url: $json.video_url || null } }];"
+      },
+      "position": [
+        2400,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "a0a154da-53be-56f6-b062-a2a3221d1703",
+      "name": "Folder",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntRenderer00001"
+        }
+      },
+      "position": [
+        2640,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "b288e024-130b-5002-af0e-91b944625aa7",
+      "name": "Use fixture?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ab0fe64c-deef-57b9-be5a-128f7fbcafe8",
+              "leftValue": "={{ $('Check input').first().json.plan.mock === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        0,
+        400
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "7f8bcc60-90e7-50b3-be83-bcfc452b8fc7",
+      "name": "Read fixture",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "fileSelector": "={{ $('Check input').first().json.plan.fixture }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        240,
+        400
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "674e0e9f-216a-5478-9de8-41c5de1b35a9",
+      "name": "Download",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "GET",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 120000
+        },
+        "url": "={{ $('Folder input').first().json.video_url }}"
+      },
+      "position": [
+        480,
+        400
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "1f474017-0f8d-5284-91c3-3780d7279cab",
+      "name": "Write clip",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "dataPropertyName": "data",
+        "fileName": "={{ $('Check input').first().json.plan.output_path }}",
+        "operation": "write",
+        "options": {}
+      },
+      "position": [
+        720,
+        400
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "02e4062c-0bb1-5a1e-8fe3-bd5f9934763a",
+      "name": "Probe input",
+      "parameters": {
+        "jsCode": "return [{ json: { operation: 'probe', path: $('Check input').first().json.plan.output_path } }];"
+      },
+      "position": [
+        960,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "abd8e306-a2a2-54bf-be81-226ea90c914c",
+      "name": "Probe",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntRenderer00001"
+        }
+      },
+      "position": [
+        1200,
+        400
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "481f6f06-7911-53c9-bb20-74e5bf084748",
+      "name": "Settle input",
+      "parameters": {
+        "jsCode": "const p = $json, plan = $('Check input').first().json.plan;\nif (!p.ok) return [{ json: { state: 'failed', error: p.error } }];\nreturn [{ json: { operation: 'settle', entry_id: plan.entry_id, units: { video_second: plan.duration_s }, probe: p.result } }];"
+      },
+      "position": [
+        1440,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "4db241da-043a-5a2c-9b25-07e790b3b697",
+      "name": "Usable?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ad161833-a95f-5dc4-843e-3409bb6a7fc3",
+              "leftValue": "={{ $json.state !== 'failed' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1680,
+        400
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "8e10dd79-6f46-55f5-b9f7-b5d472a29081",
+      "name": "Settle",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntBudget0000001"
+        }
+      },
+      "position": [
+        1920,
+        400
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "ae3fcc6c-09b8-5e2c-bf5f-4f80829b7e9c",
+      "name": "Done",
+      "parameters": {
+        "jsCode": "const plan = $('Check input').first().json.plan, s = $json, p = $('Settle input').first().json.probe;\nreturn [{ json: { ok: true, result: { status: 'done', path: plan.output_path, duration_ms: p.duration_ms, width: p.width, height: p.height, bytes: p.bytes },\n  provider: plan.provider, model: plan.model, usage: { video_second: plan.duration_s },\n  cost: { estimated_usd: Number(s.estimated_usd || 0), actual_usd: Number(s.actual_usd || 0), is_estimated_actual: !!s.is_estimated_actual, cost_entry_ids: [plan.entry_id] },\n  prompt_version: null, error: s.ok === false ? s.error : null } }];"
+      },
+      "position": [
+        2160,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "e0c041c3-7e97-5947-aac6-313e71c2dfeb",
+      "name": "Release failed",
+      "parameters": {
+        "jsCode": "// The provider has delivered (and charges) once 'Download' ran: the money is booked even when saving fails.\n// Submit path: a failed request (an error). Poll path: a failed or unusable job (a result with status failed).\nconst ci = $('Check input').first().json, plan = ci.plan;\nconst entry = ci.op === 'submit' ? $('Reserve').first().json.entry_id : plan.entry_id;\nconst err = $json.http_error || $json.error || { retryable: false, code: 'provider_failed', message: 'the clip job failed', provider: plan.provider, http_status: null };\nreturn [{ json: { ...($('Download').isExecuted ? { operation: 'settle', units: { video_second: plan.duration_s } } : { operation: 'release' }), entry_id: entry, http_error: err, clip_failed: ci.op === 'poll' } }];"
+      },
+      "position": [
+        2400,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "3b92b3fb-e0b2-5e69-952b-bb4b24c11e74",
+      "name": "HTTP error",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nconst text = String(e.message || e.description || JSON.stringify(e));\nconst status = Number(e.httpCode || e.status || (text.match(/\\b(4\\d\\d|5\\d\\d)\\b/) || [])[1]) || null;\nconst retryable = status === null || status === 429 || status >= 500;\nconst code = status === null ? 'provider_timeout' : status === 429 ? 'provider_rate_limited' : status === 401 || status === 403 ? 'auth_failed'\n  : status === 422 && /safety|nsfw|content|policy/i.test(text) ? 'provider_refused' : status >= 500 ? 'provider_unavailable' : 'provider_error';\nreturn [{ json: { http_error: { retryable: code !== 'provider_refused' && retryable, code, message: text.slice(0, 500), provider: $('Check input').first().json.plan.provider, http_status: status } } }];"
+      },
+      "position": [
+        2640,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "11b4cf7b-97e2-5869-ae70-db2b39422d67",
+      "name": "Release",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntBudget0000001"
+        }
+      },
+      "position": [
+        0,
+        600
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "4d345b27-5d9d-5633-8b7c-f0c7b8efcfd7",
+      "name": "Released",
+      "parameters": {
+        "jsCode": "const x = $('Release failed').first().json, plan = $('Check input').first().json.plan;\nconst cost = { estimated_usd: 0, actual_usd: 0, is_estimated_actual: false, cost_entry_ids: [x.entry_id] };\nif (x.clip_failed) return [{ json: { ok: true, result: { status: 'failed', path: null, error: x.http_error }, provider: plan.provider, model: plan.model, usage: {}, cost, prompt_version: null, error: null } }];\nreturn [{ json: { ok: false, result: null, provider: plan.provider, model: plan.model, usage: {}, cost, prompt_version: null, error: x.http_error } }];"
+      },
+      "position": [
+        240,
+        600
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "fcb2a183-4103-5d44-b3a9-851e1454a67f",
+      "name": "Return error",
+      "parameters": {
+        "jsCode": "const j = $json;\nconst error = j.http_error || j.error || { retryable: true, code: 'cap_failed', message: 'the capability failed', provider: null, http_status: null };\nlet plan = null;\ntry { plan = $('Check input').first().json.plan; } catch (e) { plan = null; }\nreturn [{ json: { ok: false, result: null, provider: plan ? plan.provider : null, model: plan ? plan.model : null, usage: {},\n  cost: { estimated_usd: 0, actual_usd: 0, is_estimated_actual: false, cost_entry_ids: [] }, prompt_version: null, error } }];"
+      },
+      "position": [
+        480,
+        600
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "f240b541-1f6b-5bcd-88f3-08a8bbbdda66",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        720,
+        600
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "a8a27b8d-eb07-59c6-b6e4-47a53c9c5c9c",
+      "name": "Route input",
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 5,
+        "output": "={{ $json.error ? 0 : $json.op === 'submit' ? 1 : $json.plan.mock ? 2 : $json.plan.job.p === 'elevenlabs' ? 4 : 3 }}"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2
+    },
+    {
+      "id": "7fd9ad43-67f2-58be-a5b4-88644877e261",
+      "name": "Submit how?",
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 3,
+        "output": "={{ (p => p.mock ? 0 : p.provider === 'elevenlabs' ? 2 : 1)($('Check input').first().json.plan) }}"
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2
+    },
+    {
+      "id": "9df251b6-042f-541c-9e58-01f8eb6de80a",
+      "name": "ElevenLabs input",
+      "parameters": {
+        "jsCode": "return [{ json: $('Check input').first().json.plan.el }];"
+      },
+      "position": [
+        0,
+        800
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "54afd0d3-0ea4-588c-96d8-3f6bad8d85d2",
+      "name": "ElevenLabs submit",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntElevenFlows01"
+        }
+      },
+      "position": [
+        240,
+        800
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "18b27695-e3b4-5e68-b3dc-c4a26e7df6ee",
+      "name": "ElevenLabs status",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntElevenFlows01"
+        }
+      },
+      "position": [
+        480,
+        800
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

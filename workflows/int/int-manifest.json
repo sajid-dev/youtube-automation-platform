@@ -1,0 +1,421 @@
+{
+  "connections": {
+    "Check input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Valid?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "File": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "File ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "File ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Write",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "File",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store request": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Write": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Written?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Written?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store request",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Channel manifest (FR-1104; T084, T085). Input {channel_id, date: YYYY-MM-DD}. Builds manifest.json for the channel and production date from the database (channel_manifest: every video's sequence number, format, title, status, Drive folder, YouTube URL, cost, reason) and stores it in Channels/<Name>/Daily-Production/<date>/ through int-drive-file store_channel_file, replacing the previous version in place. Returns {ok, drive_file_id, videos, error}. The _global channel has no manifest (invalid_input).",
+  "id": "IntManifest00001",
+  "name": "int-manifest",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "facc23f1-5299-5470-a570-b72f7b646a3b",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "162dfa6b-66f0-5644-b623-fedc03611a0c",
+      "name": "Check input",
+      "parameters": {
+        "jsCode": "const j = $json;\nconst bad = (message) => [{ json: { invalid: true, ok: false, error: { retryable: false, code: 'invalid_input', message, provider: null, http_status: null } } }];\nif (!Number.isSafeInteger(j.channel_id)) return bad('channel_id must be an integer');\nif (typeof j.date !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(j.date)) return bad('date must be YYYY-MM-DD');\nreturn [{ json: { channel_id: j.channel_id, date: j.date } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "d0cc4f51-32f1-5089-bf41-9a280aa037c6",
+      "name": "Valid?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "4927080e-3013-56c6-9d1c-ac67b799be59",
+              "leftValue": "={{ !$json.invalid }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "ea021242-2a53-5892-ae6e-b6c74abf8c91",
+      "name": "Load",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT c.id AS channel_id, c.slug, c.status::text AS status, channel_manifest(c.id, (j ->> 'date')::date) AS manifest, j ->> 'date' AS date\n  FROM i JOIN channels c ON c.id = (j ->> 'channel_id')::bigint;"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "5a906dc6-9b4c-5fb9-bc05-6e2c589b625e",
+      "name": "File",
+      "parameters": {
+        "jsCode": "const r = $json;\nif (!r.channel_id || r.status === 'system') return [{ json: { ok: false, error: { retryable: false, code: 'invalid_input', message: 'unknown channel or the _global channel', provider: null, http_status: null } } }];\nreturn [{ json: { path: `/work/${r.slug}/${r.date}/manifest.json`, json: r.manifest } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "b4f3b369-e825-54d3-bf1c-a09586a55178",
+      "name": "File ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c2851aec-2c97-5e02-9bbb-e0d5fc85c588",
+              "leftValue": "={{ $json.ok !== false }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "0aa463eb-b3f6-5662-8ee3-875769e41f5e",
+      "name": "Write",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntWorkFile00001"
+        }
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "0b50e4a5-25d7-5148-94e4-9af2a860db5c",
+      "name": "Written?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "2f069ddf-63b9-5e10-aaad-3d9824d558b6",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "d9573636-fe3b-5e52-bbaf-5cf4c38d17d5",
+      "name": "Store request",
+      "parameters": {
+        "jsCode": "const r = $('Load').first().json;\nreturn [{ json: { operation: 'store_channel_file', channel_id: r.channel_id, folder: `Daily-Production/${r.date}`, file_name: 'manifest.json',\n  local_path: $('File').first().json.path } }];"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "7b7bb153-4cc3-50fb-8574-d9854f0de23b",
+      "name": "Store",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntDriveFile0001"
+        }
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "e2d932fd-01d3-5853-a8b0-741ad2106032",
+      "name": "Result",
+      "parameters": {
+        "jsCode": "const o = $json;\nif (o.ok !== true) return [{ json: { ok: false, drive_file_id: null, videos: null, error: o.error || { retryable: true, code: 'drive_error', message: 'manifest not stored', provider: 'google_drive', http_status: null } } }];\nreturn [{ json: { ok: true, drive_file_id: o.drive_file_id, videos: $('Load').first().json.manifest.videos.length, error: null } }];"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "49b8e84f-3251-5f4c-ae95-b9383bf84e4b",
+      "name": "Return error",
+      "parameters": {
+        "jsCode": "return [{ json: { ok: false, drive_file_id: null, videos: null, error: $json.error } }];"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "df7caa67-bf06-580a-aa97-c36777ec2713",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

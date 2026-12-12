@@ -1,0 +1,63 @@
+{
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3200,
+    "output_tokens": 900,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0
+  },
+  "json": {
+    "passed": true,
+    "scores": {
+      "hook": 4,
+      "structure": 4,
+      "clarity": 5,
+      "length": 4
+    },
+    "claims": [
+      {
+        "text": "The browning comes from the Maillard reaction, a chain of reactions between sugars and amino acids from proteins.",
+        "source_ids": [
+          "s1",
+          "s3"
+        ],
+        "supported": true,
+        "note": "Matches the research notes."
+      },
+      {
+        "text": "It speeds up once the surface of the food gets hotter than about 140 degrees Celsius.",
+        "source_ids": [
+          "s1",
+          "s2"
+        ],
+        "supported": true,
+        "note": "Matches the research notes."
+      },
+      {
+        "text": "A microwave mostly heats the water inside the bread, so the surface stays near 100 degrees and never browns.",
+        "source_ids": [
+          "s2"
+        ],
+        "supported": true,
+        "note": "Matches the research notes."
+      },
+      {
+        "text": "The reaction creates hundreds of new flavour and aroma compounds, which is why toast tastes different from bread.",
+        "source_ids": [
+          "s3"
+        ],
+        "supported": true,
+        "note": "Matches the research notes."
+      },
+      {
+        "text": "The same chemistry browns seared steak, roasted coffee beans and fried onions.",
+        "source_ids": [
+          "s1"
+        ],
+        "supported": true,
+        "note": "Matches the research notes."
+      }
+    ],
+    "issues": []
+  }
+}

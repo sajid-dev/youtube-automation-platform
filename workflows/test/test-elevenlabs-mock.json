@@ -1,0 +1,245 @@
+{
+  "connections": {
+    "Create": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Create answer",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Create answer": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Answer create",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "File": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "File path",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "File path": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read file",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Get": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Status answer",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read file": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Send file",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Status answer": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Answer status",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "TEST STACK ONLY. A stand-in for the ElevenLabs image and video API at http://localhost:5678/webhook/test-elevenlabs (a provider configuration's params.base_url): POST /v1/flows/<kind> checks the request the way the tests need it (model_id, prompt, aspect_ratio 9:16 or 16:9; video: duration_secs 4, 6 or 8, generate_audio false, an inline base64 start_frame) and answers {id, status: pending}, or 422 with detail; GET /v1/flows/<kind>/<id> answers completed with a content_url on this mock, or generating when the prompt held el:pending, or failed (moderated) when it held el:moderated; GET /files/<kind>-<9x16|16x9> serves fixtures/image/provider-*.jpg (an aspect-ratio provider's own size, JPEG) or fixtures/video_clip/*.mp4. Never imported into production (scripts/import-workflows.sh skips test/).",
+  "id": "TestElevenMock01",
+  "name": "test-elevenlabs-mock",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "1d9d0684-3839-5b36-8a2b-4f751c6db7b6",
+      "name": "Create",
+      "parameters": {
+        "httpMethod": "POST",
+        "options": {},
+        "path": "v1/flows/:kind",
+        "responseMode": "responseNode"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "test-elevenlabs"
+    },
+    {
+      "id": "754c3be8-b752-590f-9aa3-435cec4be26f",
+      "name": "Create answer",
+      "parameters": {
+        "jsCode": "const kind = $json.params.kind, b = $json.body || {};\nconst bad = (msg) => [{ json: { code: 422, answer: { detail: [{ loc: ['body'], msg, type: 'value_error' }] } } }];\nif (!['image', 'video'].includes(kind)) return [{ json: { code: 404, answer: { detail: 'Not Found' } } }];\nif (typeof b.model_id !== 'string' || !b.model_id) return bad('model_id is required');\nif (typeof b.prompt !== 'string' || !b.prompt) return bad('prompt is required');\nif (!['9:16', '16:9'].includes(b.aspect_ratio)) return bad('aspect_ratio must be 9:16 or 16:9 here');\nif (kind === 'video') {\n  if (![4, 6, 8].includes(b.duration_secs)) return bad('duration_secs must be 4, 6 or 8');\n  if (b.generate_audio !== false) return bad('the mock expects generate_audio false');\n  const f = b.start_frame || {};\n  if (f.type !== 'inline_base64' || !f.content_base64 || !['image/png', 'image/jpeg'].includes(f.mime_type)) return bad('start_frame must be an inline base64 PNG or JPEG');\n}\nif (/el:error500/.test(b.prompt)) return [{ json: { code: 500, answer: { detail: 'mock server error' } } }];\nconst variant = /el:moderated/.test(b.prompt) ? 'moderated' : /el:pending/.test(b.prompt) ? 'pending' : 'done';\nconst id = `${kind}.${variant}.${b.aspect_ratio.replace(':', 'x')}.${kind === 'video' ? b.duration_secs : 0}`;\nreturn [{ json: { code: 200, answer: { id, status: 'pending' } } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "8bc798f6-b5f3-5b45-92f6-30de7657352c",
+      "name": "Answer create",
+      "parameters": {
+        "options": {
+          "responseCode": "={{ $json.code || 200 }}"
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.answer) }}"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "7b7bdc4e-35b6-5a2a-90ba-abb96b16be36",
+      "name": "Get",
+      "parameters": {
+        "httpMethod": "GET",
+        "options": {},
+        "path": "v1/flows/:kind/:id",
+        "responseMode": "responseNode"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "test-elevenlabs"
+    },
+    {
+      "id": "69abf721-f965-5688-9938-a12ea7f2796d",
+      "name": "Status answer",
+      "parameters": {
+        "jsCode": "const [kind, variant, aspect] = String($json.params.id || '').split('.');\nconst id = $json.params.id;\nif (!['image', 'video'].includes(kind) || kind !== $json.params.kind) return [{ json: { code: 404, answer: { detail: 'generation not found' } } }];\nif (variant === 'pending') return [{ json: { code: 200, answer: { status: 'generating', id } } }];\nif (variant === 'moderated') return [{ json: { code: 200, answer: { status: 'failed', id, error_message: 'The prompt was blocked by moderation', failure_reason: 'moderated' } } }];\nreturn [{ json: { code: 200, answer: { status: 'completed', id, content_mime_type: kind === 'image' ? 'image/jpeg' : 'video/mp4',\n  content_url: `http://localhost:5678/webhook/test-elevenlabs/files/${kind}-${aspect}` } } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "476d1baa-f932-515f-9950-b37ef6c15465",
+      "name": "Answer status",
+      "parameters": {
+        "options": {
+          "responseCode": "={{ $json.code || 200 }}"
+        },
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.answer) }}"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "b7b0f49f-9e99-5ade-b03a-1dbdda77cb4b",
+      "name": "File",
+      "parameters": {
+        "httpMethod": "GET",
+        "options": {},
+        "path": "files/:name",
+        "responseMode": "responseNode"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "test-elevenlabs"
+    },
+    {
+      "id": "619c08c5-4187-5d5e-8325-77a785184376",
+      "name": "File path",
+      "parameters": {
+        "jsCode": "const m = String($json.params.name || '').match(/^(image|video)-(9x16|16x9)$/);\nif (!m) return [{ json: { path: '/data/fixtures/none' } }];\nreturn [{ json: { path: m[1] === 'image' ? `/data/fixtures/image/provider-${m[2]}.jpg` : `/data/fixtures/video_clip/${m[2]}.mp4` } }];"
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "03965c82-6500-5e48-a991-6c417d39a418",
+      "name": "Read file",
+      "parameters": {
+        "fileSelector": "={{ $json.path }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "dfb441fa-eefd-5583-8712-2de45b382e77",
+      "name": "Send file",
+      "parameters": {
+        "options": {},
+        "respondWith": "binary"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

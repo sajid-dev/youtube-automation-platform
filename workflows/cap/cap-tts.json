@@ -1,0 +1,1177 @@
+{
+  "connections": {
+    "Alignment": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Alignment ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Alignment ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "To file",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Release request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Audio file": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Write audio",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Call ElevenLabs": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Has audio?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "HTTP error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Input ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Folder": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Folder ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Folder input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Folder",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Folder ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mock?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Release request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "HTTP error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Has audio?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Audio file",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "No audio",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Index": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mock pick",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Input ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Reserve",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load config": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Missing fixture": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mock pick": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read tone",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mock?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read index",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Call ElevenLabs",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "No audio": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Probe": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Settle input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Probe input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Probe",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read index": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Index",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Missing fixture",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read tone": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Write audio",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Missing fixture",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Release": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Released error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Release request": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Released error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Reserve": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Reserved?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Reserved?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Folder input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Settle": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Settle input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Settle",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load config",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "To file": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Write alignment",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Write alignment": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Probe input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Write failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Write audio": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Alignment",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Write failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Write failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release request",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Voiceover capability (contracts/capabilities.md cap-tts; research R8; T065). Input {channel_id, video_id, stage_run_id, route?, dry_run, text, voice {voice_id, settings?}, speed (default 1), previous_text?, next_text?, output_path (/work/...mp3), alignment_path? (default <output>.alignment.json), mock_variant?}. Provider from provider_configs (capability tts; a channel override row selects a channel's provider; dry_run forces mock). The text must fit the model's character limit (params.max_chars, default 5000) or the call fails text_too_long before any request. Reserves tts_1k_chars, then ElevenLabs POST /v1/text-to-speech/<voice_id>/with-timestamps (credential elevenlabs-api, model_id = config model, voice_settings with speed, previous_text/next_text for continuity, output_format params.output_format or mp3_44100_128) and writes the MP3 and the character alignment JSON; or, for a provider named mock*, copies the fixtures/tts tone whose length is nearest to len(text) / (14 x speed) characters per second (mock_variant or settings.mock_media.tts: slow = 0.72x, very_slow = 0.5x that rate) and writes an alignment spreading the text evenly over it. The MP3 is probed for its duration; cost settled from the characters. Returns {ok, result {path, alignment_path, duration_ms, characters}, provider, model, usage, cost, error}. The live ElevenLabs call is unverified.",
+  "id": "CapTts0000000001",
+  "name": "cap-tts",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "9972e542-5159-5fb8-8a99-ce559eadcaf0",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "ff5272f2-c262-5122-b83b-51ed4ee374e0",
+      "name": "Load config",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT j AS input,\n       provider_config_for('tts', j) AS config,\n       setting('mock_media') ->> 'tts' AS mock_setting\n  FROM i;"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "48bd8e99-409b-55a8-8cd9-7c529eb4f047",
+      "name": "Check input",
+      "parameters": {
+        "jsCode": "const { input: j, config: cfg, mock_setting } = $json;\nconst fail = (code, message) => [{ json: { error: { retryable: false, code, message, provider: cfg ? cfg.provider : null, http_status: null } } }];\nif (!Number.isSafeInteger(j.channel_id)) return fail('invalid_input', 'channel_id must be an integer');\nif (typeof j.text !== 'string' || !j.text.trim()) return fail('invalid_input', 'text is required');\nconst out = j.output_path, al = j.alignment_path || (typeof out === 'string' ? out.replace(/\\.mp3$/, '.alignment.json') : null);\nfor (const p of [out, al]) if (typeof p !== 'string' || !/^\\/work\\/[A-Za-z0-9._\\/-]+$/.test(p) || /(^|\\/)\\.\\.?(\\/|$)/.test(p)) return fail('invalid_path', 'output paths must be under /work/');\nif (!/\\.mp3$/.test(out)) return fail('invalid_path', 'output_path must end in .mp3');\nconst speed = j.speed === undefined || j.speed === null ? 1 : Number(j.speed);\nif (!(speed >= 0.5 && speed <= 2)) return fail('invalid_input', 'speed must be between 0.5 and 2');\nif (!cfg) return fail('provider_not_configured', 'no active tts provider');\nconst max = Number(cfg.params.max_chars) || 5000;\nif (j.text.length > max) return fail('text_too_long', `text has ${j.text.length} characters; the model accepts ${max}`);\nconst mock = /^mock/.test(cfg.provider);\nconst voice = j.voice && typeof j.voice === 'object' ? j.voice : {};\nif (!mock && !voice.voice_id) return fail('voice_not_configured', 'the channel has no voice_id (channels.voice)');\nconst variant = j.mock_variant || mock_setting || null;\nconst plan = { provider: cfg.provider, model: cfg.model, mock, variant, speed, text: j.text, chars: j.text.length, output_path: out, alignment_path: al,\n  dir: out.replace(/\\/[^/]+$/, ''), url: `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice.voice_id || '')}/with-timestamps?output_format=${cfg.params.output_format || 'mp3_44100_128'}`,\n  request: { text: j.text, model_id: cfg.model, voice_settings: { ...(voice.settings || {}), speed } } };\nif (j.previous_text) plan.request.previous_text = String(j.previous_text).slice(-1000);\nif (j.next_text) plan.request.next_text = String(j.next_text).slice(0, 1000);\nreturn [{ json: { operation: 'reserve', channel_id: j.channel_id, video_id: j.video_id ?? null, stage_run_id: j.stage_run_id ?? null, run_key: j.run_key ?? null, route: j.route ?? null, step: j.step ?? j.prompt_name ?? null,\n  capability: 'tts', provider: cfg.provider, model: cfg.model, units: { tts_1k_chars: j.text.length / 1000 }, plan } }];"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "a86b9700-fa90-57fa-a5fa-c6ce6e68faff",
+      "name": "Input ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "83a08dab-f7c1-5f41-86a7-9944949e9878",
+              "leftValue": "={{ !$json.error }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "ecbfdef9-48a3-54bf-927e-51ef426d84e7",
+      "name": "Reserve",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntBudget0000001"
+        }
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "526a155c-a9d4-5abe-8305-6446d16b564d",
+      "name": "Reserved?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "416d01f1-573d-5d98-af02-5d5f93a05c6f",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "47ba2696-73dc-57bf-ac4c-fe1bc3ad33c3",
+      "name": "Folder input",
+      "parameters": {
+        "jsCode": "return [{ json: { operation: 'workdir', path: $('Check input').first().json.plan.dir } }];"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "e1ec809d-2497-56a2-a019-f0816ca281c2",
+      "name": "Folder",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntRenderer00001"
+        }
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "c00602f6-1707-5976-885f-8d96e1eb41e0",
+      "name": "Folder ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "308c5e51-19e8-5811-bde3-626b01b1b7f7",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "73a12cd5-09e6-53e8-9e17-27a78af6b380",
+      "name": "Mock?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "97158489-44f2-5b3d-aca2-f15f97607418",
+              "leftValue": "={{ $('Check input').first().json.plan.mock === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "f46a51bc-0cb8-58ff-ae93-8a0f0220de40",
+      "name": "Read index",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "fileSelector": "/data/fixtures/tts/index.json",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "6971296d-69bd-5b58-9f4f-8a8fac229819",
+      "name": "Index",
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "75379f3f-1be3-5dc3-8073-a1a596395868",
+      "name": "Mock pick",
+      "parameters": {
+        "jsCode": "// Speech at 14 characters per second times the speed (slower for the length-control variants); the nearest tone wins.\nconst plan = $('Check input').first().json.plan;\nconst files = ($json.data || $json).files || [];\nconst factor = plan.variant === 'very_slow' ? 0.5 : plan.variant === 'slow' ? 0.72 : 1;\nconst target = plan.chars / (14 * plan.speed * factor) * 1000;\nconst f = files.reduce((a, b) => Math.abs(b.duration_ms - target) < Math.abs(a.duration_ms - target) ? b : a, files[0]);\nconst dur = f.duration_ms / 1000, lead = 0.05, tail = 0.15, n = plan.chars, span = Math.max(dur - lead - tail, 0.1) / n;\nconst r3 = (x) => Math.round(x * 1000) / 1000;\nconst alignment = { characters: [...plan.text], character_start_times_seconds: [], character_end_times_seconds: [] };\nalignment.characters = alignment.characters.slice(0, n);\nfor (let i = 0; i < alignment.characters.length; i++) {\n  alignment.character_start_times_seconds.push(r3(lead + i * span));\n  alignment.character_end_times_seconds.push(r3(lead + (i + 1) * span));\n}\nreturn [{ json: { fixture: `/data/fixtures/tts/${f.file}`, alignment } }];"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "236fb616-58c8-5d7c-b305-bca8bce45eb0",
+      "name": "Read tone",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "fileSelector": "={{ $json.fixture }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ElevenLabsCred01",
+          "name": "elevenlabs-api"
+        }
+      },
+      "id": "04526a63-ce26-5beb-8990-60d930bb9114",
+      "name": "Call ElevenLabs",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "contentType": "json",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonBody": "={{ JSON.stringify($('Check input').first().json.plan.request) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 180000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "={{ $('Check input').first().json.plan.url }}"
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "0d56ca32-e4d4-529d-a851-3968deab037c",
+      "name": "Has audio?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "4cd5eb5f-e0a6-5722-806f-4295ee523876",
+              "leftValue": "={{ typeof $json.audio_base64 === 'string' && $json.audio_base64.length > 0 }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "a5fc4908-13bb-552b-88ca-8b86f598c777",
+      "name": "Audio file",
+      "parameters": {
+        "binaryPropertyName": "data",
+        "operation": "toBinary",
+        "options": {
+          "fileName": "audio.mp3",
+          "mimeType": "audio/mpeg"
+        },
+        "sourceProperty": "audio_base64"
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "02ca6a1d-7f2e-5387-ab9f-f917c6290588",
+      "name": "Write audio",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "dataPropertyName": "data",
+        "fileName": "={{ $('Check input').first().json.plan.output_path }}",
+        "operation": "write",
+        "options": {}
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "a2c7c778-9ac4-5818-85f9-00d6c773e610",
+      "name": "Alignment",
+      "parameters": {
+        "jsCode": "// The provider's character alignment (ElevenLabs `alignment`) or the mock's even spread.\nlet a = null;\nconst plan = $('Check input').first().json.plan;\nif (plan.mock) a = $('Mock pick').first().json.alignment;\nelse { const r = $('Call ElevenLabs').first().json; a = r.alignment || r.normalized_alignment || null; }\nif (!a || !Array.isArray(a.characters)) return [{ json: { http_error: { retryable: true, code: 'invalid_output', message: 'the provider returned no alignment', provider: plan.provider, http_status: 200 } } }];\nreturn [{ json: { content: JSON.stringify(a) + '\\n' } }];"
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "5b28953b-9463-53b2-a639-8337bc0c99f5",
+      "name": "Alignment ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "9936da60-946d-5bad-81df-2b1223ae87ba",
+              "leftValue": "={{ !$json.http_error }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "2ee9ab69-4232-5d10-8bcf-037c8ad70ac6",
+      "name": "To file",
+      "parameters": {
+        "binaryPropertyName": "data",
+        "operation": "toText",
+        "options": {
+          "encoding": "utf8"
+        },
+        "sourceProperty": "content"
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "06085ff9-94e1-5356-9531-839eafb01a74",
+      "name": "Write alignment",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "dataPropertyName": "data",
+        "fileName": "={{ $('Check input').first().json.plan.alignment_path }}",
+        "operation": "write",
+        "options": {}
+      },
+      "position": [
+        2160,
+        200
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "0180d770-dae5-5c5a-a7d4-c0e2201ea9dc",
+      "name": "Probe input",
+      "parameters": {
+        "jsCode": "return [{ json: { operation: 'probe', path: $('Check input').first().json.plan.output_path } }];"
+      },
+      "position": [
+        2400,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "4564a9a8-3817-5273-9015-762ffe8e1174",
+      "name": "Probe",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntRenderer00001"
+        }
+      },
+      "position": [
+        2640,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "876c89a9-fa7d-5b26-9be7-5427d648c92f",
+      "name": "Settle input",
+      "parameters": {
+        "jsCode": "const p = $json, plan = $('Check input').first().json.plan;\nreturn [{ json: { operation: 'settle', entry_id: $('Reserve').first().json.entry_id, units: { tts_1k_chars: plan.chars / 1000 },\n  probe: p.ok ? p.result : null, probe_error: p.ok ? null : p.error } }];"
+      },
+      "position": [
+        0,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "b3e42470-42df-534c-9a88-21f12f5c4b84",
+      "name": "Settle",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntBudget0000001"
+        }
+      },
+      "position": [
+        240,
+        400
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "242468f0-4e02-592b-9f1a-bb2a223072ec",
+      "name": "Result",
+      "parameters": {
+        "jsCode": "const plan = $('Check input').first().json.plan, s = $json, si = $('Settle input').first().json, p = si.probe;\nconst error = si.probe_error || (p && !p.has_audio ? { retryable: true, code: 'invalid_output', message: 'the audio file has no audio stream', provider: plan.provider, http_status: null } : null);\nreturn [{ json: { ok: !error, result: error ? null : { path: plan.output_path, alignment_path: plan.alignment_path, duration_ms: p.audio_duration_ms || p.duration_ms, characters: plan.chars },\n  provider: plan.provider, model: plan.model, usage: { tts_1k_chars: plan.chars / 1000 },\n  cost: { estimated_usd: Number(s.estimated_usd || 0), actual_usd: Number(s.actual_usd || 0), is_estimated_actual: !!s.is_estimated_actual,\n    cost_entry_ids: [$('Reserve').first().json.entry_id] }, prompt_version: null, error } }];"
+      },
+      "position": [
+        480,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "8f747c2e-f0b4-5cae-9833-0fadc474a511",
+      "name": "HTTP error",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nconst text = String(e.message || e.description || JSON.stringify(e));\nconst status = Number(e.httpCode || e.status || (text.match(/\\b(4\\d\\d|5\\d\\d)\\b/) || [])[1]) || null;\nconst retryable = status === null || status === 429 || status >= 500;\nconst code = status === null ? 'provider_timeout' : status === 429 ? 'provider_rate_limited' : status === 401 || status === 403 ? 'auth_failed'\n  : status === 422 && /safety|nsfw|content|policy/i.test(text) ? 'provider_refused' : status >= 500 ? 'provider_unavailable' : 'provider_error';\nreturn [{ json: { http_error: { retryable: code !== 'provider_refused' && retryable, code, message: text.slice(0, 500), provider: 'elevenlabs', http_status: status } } }];"
+      },
+      "position": [
+        720,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "14a13c27-4995-5f0a-a536-e29f6af8a235",
+      "name": "No audio",
+      "parameters": {
+        "jsCode": "return [{ json: { http_error: { retryable: true, code: 'invalid_output', message: 'the provider returned no audio', provider: 'elevenlabs', http_status: 200 } } }];"
+      },
+      "position": [
+        960,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "94f822d0-efae-5e53-a7cc-aa8695383acc",
+      "name": "Missing fixture",
+      "parameters": {
+        "jsCode": "return [{ json: { http_error: { retryable: false, code: 'mock_fixture_missing', message: 'a tts fixture is missing (fixtures/tts)', provider: 'mock', http_status: null } } }];"
+      },
+      "position": [
+        1200,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "f5d80720-74c5-541e-bb01-a6bb06586d5f",
+      "name": "Write failed",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nreturn [{ json: { http_error: { retryable: true, code: 'write_failed', message: String(e.message || 'the audio could not be written').slice(0, 500), provider: null, http_status: null } } }];"
+      },
+      "position": [
+        1440,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "44418de6-d3b1-5fba-a692-0411b3f0552b",
+      "name": "Release request",
+      "parameters": {
+        "jsCode": "// The provider has delivered (and charges) once 'Audio file' ran: the money is booked even when saving fails.\n// A failure after the reservation: close it and pass the error on.\nlet entry = null;\ntry { entry = $('Reserve').first().json.entry_id; } catch (e) { entry = null; }\nconst err = $json.http_error || $json.error || { retryable: true, code: 'cap_failed', message: 'the request failed', provider: null, http_status: null };\nreturn [{ json: { ...($('Audio file').isExecuted ? { operation: 'settle', units: { tts_1k_chars: $('Check input').first().json.plan.chars / 1000 } } : { operation: 'release' }), entry_id: entry, http_error: err } }];"
+      },
+      "position": [
+        1680,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "bb65e882-b22f-5468-926b-49d2ff6648f1",
+      "name": "Release",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntBudget0000001"
+        }
+      },
+      "position": [
+        1920,
+        400
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "598bc928-1e73-50b1-9170-1addff9dcf92",
+      "name": "Released error",
+      "parameters": {
+        "jsCode": "return [{ json: { http_error: $('Release request').first().json.http_error } }];"
+      },
+      "position": [
+        2160,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "32f8b373-9fe9-5ece-91dc-8a306bf616e9",
+      "name": "Return error",
+      "parameters": {
+        "jsCode": "const j = $json;\nconst error = j.http_error || j.error || { retryable: true, code: 'cap_failed', message: 'the capability failed', provider: null, http_status: null };\nlet plan = null;\ntry { plan = $('Check input').first().json.plan; } catch (e) { plan = null; }\nreturn [{ json: { ok: false, result: null, provider: plan ? plan.provider : null, model: plan ? plan.model : null, usage: {},\n  cost: { estimated_usd: 0, actual_usd: 0, is_estimated_actual: false, cost_entry_ids: [] }, prompt_version: null, error } }];"
+      },
+      "position": [
+        2400,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "9d614da7-aaab-5829-a8c2-bec37384bf67",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        2640,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

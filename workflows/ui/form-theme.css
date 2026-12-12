@@ -1,0 +1,392 @@
+/* n8n form pages in the web app's theme ("Vercel" by tweakcn, web/src/app/globals.css): black primary on
+   white cards, light borders, small medium-weight labels, left-aligned text, the YouTube Automation mark
+   above the card; dark when the system is dark. n8n sets this per node (options.customCss): edit this file,
+   then run scripts/apply-form-theme.py, which copies it into every form node of workflows/ui/. Geist is
+   served only by the web app, so the forms use the same system fallbacks. */
+:root {
+  --font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-size-body: 14px;
+  --font-size-label: 14px;
+  --font-size-input: 14px;
+  --font-size-header: 18px;
+  --font-size-subheader: 14px;
+  --font-size-paragraph: 14px;
+  --font-size-link: 13px;
+  --font-size-error: 13px;
+  --color-background: oklch(0.99 0 0);
+  --color-card-bg: oklch(1 0 0);
+  --color-card-border: oklch(0.92 0 0);
+  --color-card-shadow: hsl(0 0% 0% / 0.09);
+  --color-header: oklch(0 0 0);
+  --color-header-subtext: oklch(0.44 0 0);
+  --color-label: oklch(0 0 0);
+  --color-link: oklch(0.44 0 0);
+  --color-input-border: oklch(0.87 0 0);
+  --color-input-text: oklch(0 0 0);
+  --color-input-bg: transparent;
+  --color-focus-border: oklch(0 0 0);
+  --color-submit-btn-bg: oklch(0 0 0);
+  --color-submit-btn-text: oklch(1 0 0);
+  --color-error: #bf1f2a;
+  --color-required: #bf1f2a;
+  --color-clear-button-bg: oklch(0.44 0 0);
+  --color-html-text: oklch(0 0 0);
+  --color-html-link: #005fc4;
+  --color-muted: oklch(0.97 0 0);
+  --color-option-bg: oklch(1 0 0);
+  --border-radius-card: 12px;
+  --card-border-radius: 12px;
+  --border-radius-input: 6px;
+  --container-width: 520px;
+  --padding-container-top: 48px;
+  --padding-card: 24px;
+  --card-padding: 24px;
+  --padding-form-input: 8px 12px;
+  --submit-btn-height: 36px;
+  --checkbox-size: 16px;
+  --box-shadow-card: 0px 1px 2px 0px var(--color-card-shadow);
+  --opacity-placeholder: 1;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: oklch(0 0 0);
+    --color-card-bg: oklch(0.14 0 0);
+    --color-card-border: oklch(0.26 0 0);
+    --color-card-shadow: hsl(0 0% 0% / 0.4);
+    --color-header: oklch(1 0 0);
+    --color-header-subtext: oklch(0.72 0 0);
+    --color-label: oklch(1 0 0);
+    --color-link: oklch(0.72 0 0);
+    --color-input-border: oklch(0.32 0 0);
+    --color-input-text: oklch(1 0 0);
+    --color-focus-border: oklch(0.72 0 0);
+    --color-submit-btn-bg: oklch(1 0 0);
+    --color-submit-btn-text: oklch(0 0 0);
+    --color-error: oklch(0.69 0.2 23.91);
+    --color-required: oklch(0.69 0.2 23.91);
+    --color-clear-button-bg: oklch(0.72 0 0);
+    --color-html-text: oklch(1 0 0);
+    --color-html-link: #52a8ff;
+    --color-muted: oklch(0.23 0 0);
+    --color-option-bg: oklch(0.14 0 0);
+    color-scheme: dark;
+  }
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-body);
+  line-height: 1.5;
+  color: var(--color-header);
+  background-color: var(--color-background);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.container {
+  width: var(--container-width);
+  max-width: 100%;
+  padding: var(--padding-container-top) 16px;
+  text-align: left;
+}
+
+/* The app mark (red play tile) and name above the card, like the sidebar of the web app. */
+.container::before {
+  content: "YouTube Automation";
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin-bottom: 16px;
+  padding-left: 42px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-header);
+  background: no-repeat left center / 32px 32px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff0000'/%3E%3Cpath d='M13 10.5v11l9-5.5z' fill='%23ffffff'/%3E%3C/svg%3E");
+}
+
+.card {
+  padding: var(--padding-card);
+  background-color: var(--color-card-bg);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--border-radius-card);
+  box-shadow: var(--box-shadow-card);
+}
+
+/* Page title and description (form pages use .form-header, completion pages .header). */
+.form-header h1,
+.header h1 {
+  color: var(--color-header);
+  font-size: var(--font-size-header);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  padding-bottom: 0;
+}
+
+.form-header p,
+.header p {
+  padding-top: 6px;
+  color: var(--color-header-subtext);
+  font-size: var(--font-size-paragraph);
+  line-height: 1.5;
+}
+
+.form-header {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--color-card-border);
+}
+
+.inputs-wrapper {
+  padding-top: 20px;
+  padding-bottom: 8px;
+}
+
+form label {
+  font-size: var(--font-size-label);
+  font-weight: 500;
+  color: var(--color-label);
+  padding-bottom: 6px;
+}
+
+label.form-required::after {
+  color: var(--color-required);
+}
+
+form .form-input,
+.select-input {
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--border-radius-input);
+  background-color: var(--color-input-bg);
+  box-shadow: 0px 1px 2px 0px hsl(0 0% 0% / 0.05);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+form .form-input {
+  min-height: 36px;
+  font-family: var(--font-family);
+  font-size: var(--font-size-input);
+  color: var(--color-input-text);
+  padding: var(--padding-form-input);
+}
+
+form textarea.form-input {
+  min-height: 80px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  resize: vertical;
+}
+
+form textarea:focus,
+form input:focus,
+.select-input:focus-within {
+  outline: none;
+  border-color: var(--color-focus-border);
+  box-shadow: 0 0 0 1px var(--color-focus-border);
+}
+
+form select {
+  height: 34px;
+  font-family: var(--font-family);
+  font-size: var(--font-size-input);
+  color: var(--color-input-text);
+  background-color: transparent;
+  padding: 0 12px 0 8px;
+  cursor: pointer;
+}
+
+form select option {
+  background-color: var(--color-option-bg);
+  color: var(--color-input-text);
+}
+
+::placeholder {
+  color: var(--color-header-subtext);
+  opacity: 1;
+}
+
+/* File fields: the browser's "Choose file" button drawn as an outline button. */
+input[type="file"].form-input {
+  padding: 4px;
+  color: var(--color-header-subtext);
+  cursor: pointer;
+}
+
+input[type="file"]::file-selector-button {
+  height: 26px;
+  margin-right: 10px;
+  padding: 0 10px;
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-input-text);
+  background-color: var(--color-muted);
+  border: 1px solid var(--color-input-border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.clear-button {
+  font-family: var(--font-family);
+  color: var(--color-card-bg);
+}
+
+/* Checkboxes and radios: a bordered box that fills with the primary colour. */
+.multiselect {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.multiselect-option {
+  padding-top: 8px;
+  align-items: center;
+}
+
+.multiselect-option label {
+  padding: 0 0 0 10px;
+  color: var(--color-label);
+  font-weight: 400;
+}
+
+input[type="checkbox"] {
+  border: 1px solid var(--color-focus-border);
+  border-radius: 4px;
+  background: transparent;
+}
+
+.multiselect-checkbox:checked {
+  background: var(--color-submit-btn-bg);
+  border-color: var(--color-submit-btn-bg);
+}
+
+.multiselect-checkbox:checked::after {
+  color: var(--color-submit-btn-text);
+  font-size: 11px;
+}
+
+.multiselect[data-radio-select] .multiselect-checkbox:checked {
+  background: var(--color-card-bg);
+  border-color: var(--color-submit-btn-bg);
+}
+
+/* n8n keeps room for each field's error line; a short one keeps the fields close, as in the web app. */
+.error-hidden {
+  line-height: 16px;
+  padding-top: 4px;
+  padding-bottom: 6px;
+}
+
+#submit-btn {
+  height: var(--submit-btn-height);
+  padding: 0 16px;
+  border-radius: var(--border-radius-input);
+  font-family: var(--font-family);
+  font-size: var(--font-size-input);
+  font-weight: 500;
+  box-shadow: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
+  transition: opacity 0.15s;
+}
+
+#submit-btn:hover {
+  opacity: 0.9;
+}
+
+#submit-btn:focus-visible {
+  outline: 2px solid var(--color-focus-border);
+  outline-offset: 2px;
+}
+
+#submit-btn:disabled {
+  background-color: var(--color-muted);
+  color: var(--color-header-subtext);
+}
+
+.test-notice {
+  border-radius: var(--border-radius-input);
+  font-size: 13px;
+}
+
+div.html {
+  color: var(--color-html-text);
+}
+
+div.html a {
+  color: var(--color-html-link);
+}
+
+/* Long forms (six fields or more, e.g. Register a channel) on wide screens: a wider card with the fields in
+   three columns, so the whole form fits on one screen without scrolling. Short forms keep one column. */
+@media only screen and (min-width: 900px) {
+  .container:has(.inputs-wrapper > div:nth-of-type(6)) {
+    --container-width: 1040px;
+    padding: 20px 16px 8px;
+  }
+
+  .container:has(.inputs-wrapper > div:nth-of-type(6))::before {
+    margin-bottom: 12px;
+  }
+
+  .card:has(.inputs-wrapper > div:nth-of-type(6)) .form-header {
+    padding-bottom: 16px;
+  }
+
+  .inputs-wrapper:has(> div:nth-of-type(6)) {
+    padding-top: 16px;
+  }
+
+  .inputs-wrapper:has(> div:nth-of-type(6)) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 20px;
+    align-items: start;
+  }
+
+  .inputs-wrapper:has(> div:nth-of-type(6)) textarea.form-input {
+    min-height: 36px;
+    height: 36px;
+  }
+
+  .inputs-wrapper:has(> div:nth-of-type(6)) .multiselect-option {
+    display: inline-flex;
+    padding: 8px 20px 0 0;
+  }
+
+  .card:has(.inputs-wrapper > div:nth-of-type(6)) #submit-btn {
+    display: block;
+    width: auto;
+    min-width: 200px;
+    margin-left: auto;
+  }
+}
+
+@media only screen and (max-width: 500px) {
+  .container {
+    width: 100%;
+    padding: 24px 16px;
+  }
+
+  .card {
+    padding: var(--padding-card);
+    border: 1px solid var(--color-card-border);
+    border-radius: var(--border-radius-card);
+    box-shadow: var(--box-shadow-card);
+  }
+
+  hr {
+    display: none;
+  }
+
+  form .form-input,
+  form select {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

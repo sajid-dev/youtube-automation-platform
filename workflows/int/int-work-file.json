@@ -1,0 +1,319 @@
+{
+  "connections": {
+    "Check input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Input ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "File content": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "To file",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Folder error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Input ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Make folder",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Make folder": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "File content",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Folder error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "To file": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Write file",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Write error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Write file": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Write error",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Writes one text or JSON file under /work (shared volume), creating its folder through the renderer's POST /workdirs (n8n's file node does not create folders). Input {path: /work/..., json?: any, text?: string}; json is written pretty-printed with a final newline. Paths must stay under /work (no '..'). Returns {ok, path, bytes, error}. Used for content calendars and stage artifacts before int-drive-file stores them.",
+  "id": "IntWorkFile00001",
+  "name": "int-work-file",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "b447bd0d-15c1-5f92-b4ca-c9f274b1672c",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "d1678bfd-468d-5590-9057-ba0de32f6c5b",
+      "name": "Check input",
+      "parameters": {
+        "jsCode": "const j = $json;\nconst fail = (message) => [{ json: { error: { retryable: false, code: 'invalid_path', message, provider: null, http_status: null } } }];\nif (typeof j.path !== 'string' || !/^\\/work\\/[A-Za-z0-9._\\/-]+$/.test(j.path) || /(^|\\/)\\.\\.?(\\/|$)/.test(j.path) || j.path.endsWith('/')) {\n  return fail('path must be a file path under /work/ (letters, digits, . _ - /)');\n}\nif ((j.json === undefined) === (j.text === undefined)) {\n  return [{ json: { error: { retryable: false, code: 'invalid_input', message: 'give exactly one of json or text', provider: null, http_status: null } } }];\n}\nconst content = j.json !== undefined ? JSON.stringify(j.json, null, 2) + '\\n' : String(j.text);\nreturn [{ json: { path: j.path, dir: j.path.replace(/\\/[^/]+$/, ''), content, bytes: Buffer.byteLength(content, 'utf8') } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "62193eff-c43f-5882-a2bd-c893ecd96d22",
+      "name": "Input ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "63a8b003-7ffa-5ec2-aae4-97575d476e6a",
+              "leftValue": "={{ !$json.error }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "366a3f8f-f6f2-590f-9b25-d5a072c9684c",
+      "name": "Make folder",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify({ path: $json.dir }) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "http://renderer:8080/workdirs"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "6ce7c691-370b-5ff0-9a43-44a81b59957e",
+      "name": "File content",
+      "parameters": {
+        "jsCode": "const c = $('Check input').first().json;\nreturn [{ json: { content: c.content } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "8ab9aa81-08af-5f24-b46f-922c69446b80",
+      "name": "To file",
+      "parameters": {
+        "binaryPropertyName": "data",
+        "operation": "toText",
+        "options": {
+          "encoding": "utf8"
+        },
+        "sourceProperty": "content"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "aa6cc4c3-991e-548e-b7de-6363136a6e27",
+      "name": "Write file",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "dataPropertyName": "data",
+        "fileName": "={{ $('Check input').first().json.path }}",
+        "operation": "write",
+        "options": {}
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "77880c35-ab0e-5e1f-bbcf-2afcb20a2084",
+      "name": "Result",
+      "parameters": {
+        "jsCode": "const c = $('Check input').first().json;\nreturn [{ json: { ok: true, path: c.path, bytes: c.bytes, error: null } }];"
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "63431a39-f304-58bd-8f8c-39b341d147ed",
+      "name": "Folder error",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nconst text = String(e.message || e.description || JSON.stringify(e));\nreturn [{ json: { error: { retryable: !/invalid_path/.test(text), code: /invalid_path/.test(text) ? 'invalid_path' : 'renderer_unavailable', message: text.slice(0, 500), provider: 'renderer', http_status: Number(e.httpCode) || null } } }];"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "7f680fc7-8a30-59a9-acc4-d82fd829e415",
+      "name": "Write error",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nconst text = String(e.message || e.description || JSON.stringify(e));\nreturn [{ json: { error: { retryable: /ENOSPC|EBUSY|EAGAIN/.test(text), code: 'write_failed', message: text.slice(0, 500), provider: null, http_status: null } } }];"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "e964242e-409b-5806-b702-7c3167dffa52",
+      "name": "Return error",
+      "parameters": {
+        "jsCode": "return [{ json: { ok: false, path: null, bytes: 0, error: $json.error } }];"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

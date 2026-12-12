@@ -1,0 +1,178 @@
+{
+  "type": "object",
+  "properties": {
+    "niches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "channel_names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scores": {
+            "type": "object",
+            "properties": {
+              "demand": {
+                "type": "object",
+                "properties": {
+                  "score": {
+                    "type": "number"
+                  },
+                  "rationale": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "score",
+                  "rationale"
+                ],
+                "additionalProperties": false
+              },
+              "competition": {
+                "type": "object",
+                "properties": {
+                  "score": {
+                    "type": "number"
+                  },
+                  "rationale": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "score",
+                  "rationale"
+                ],
+                "additionalProperties": false
+              },
+              "opportunity": {
+                "type": "object",
+                "properties": {
+                  "score": {
+                    "type": "number"
+                  },
+                  "rationale": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "score",
+                  "rationale"
+                ],
+                "additionalProperties": false
+              },
+              "feasibility": {
+                "type": "object",
+                "properties": {
+                  "score": {
+                    "type": "number"
+                  },
+                  "rationale": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "score",
+                  "rationale"
+                ],
+                "additionalProperties": false
+              },
+              "monetization": {
+                "type": "object",
+                "properties": {
+                  "score": {
+                    "type": "number"
+                  },
+                  "rationale": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "score",
+                  "rationale"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "demand",
+              "competition",
+              "opportunity",
+              "feasibility",
+              "monetization"
+            ],
+            "additionalProperties": false
+          },
+          "overall_score": {
+            "type": "number"
+          },
+          "risk_flags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "content_pillars": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "name",
+                "description"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "example_topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence_source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommended": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "channel_names",
+          "scores",
+          "overall_score",
+          "risk_flags",
+          "content_pillars",
+          "example_topics",
+          "evidence_source_ids",
+          "recommended"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "niches"
+  ],
+  "additionalProperties": false
+}

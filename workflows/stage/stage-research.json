@@ -1,0 +1,732 @@
+{
+  "connections": {
+    "Cap failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check domains": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Enough sources?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Db failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Enough sources?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Write file",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Db failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Planned?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Planned?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Research",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Research": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Research ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Research ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check domains",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Cap failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Validate input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Step failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Stored?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Stored?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Succeeded",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Step failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Succeeded": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Validate input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Valid?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Write file": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Written?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Written?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Step failed",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Stage research (FR-108, BR-104, AC-103; T054). Stage contract in/out. Calls cap-web-research (prompt research/notes with the topic, format and language; extraction research/extract_sources through cap-llm route extract). FR-112: research_memory() finds up to 3 earlier research runs of the channel on a topic of similar meaning (topic embeddings); their key facts and pages go into the prompt (prior_research, known_sources) and the research then makes at most 2 searches; reused pages count as sources only when the extraction cites them. Requires sources from at least 2 independent domains (registrable domain, so two pages of one site count once); fewer -> failed, retryable until the attempt limit. Writes research_sources.json (contracts/artifacts.md) to the video's work folder with int-work-file and stores it in the video's Drive folder with int-drive-file (asset research_sources). The notes, summary, key facts and caveats are the stage run's outputs.",
+  "id": "StageResearch001",
+  "name": "stage-research",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "18885268-7eb1-5fd9-a938-24ff48b27f28",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "48eee652-6736-5aaa-8d4d-00ae5f2fa64c",
+      "name": "Validate input",
+      "parameters": {
+        "jsCode": "// Stage contract input (contracts/stage-workflow.schema.json).\nconst j = $json, STAGE = 'research';\nconst bad = (message) => [{ json: { invalid: true, out: { outcome: 'failed', error: { retryable: false, code: 'invalid_input', message, provider: null, http_status: null } } } }];\nfor (const k of ['video_id', 'channel_id', 'stage_run_id', 'attempt']) if (!Number.isSafeInteger(j[k])) return bad(`${k} must be an integer`);\nif (j.stage !== STAGE) return bad(`stage must be ${STAGE}`);\nif (!['short', 'long'].includes(j.format)) return bad('format must be short or long');\nif (typeof j.work_dir !== 'string' || !j.work_dir.startsWith('/work/')) return bad('work_dir must be under /work/');\nreturn [{ json: { ...j, dry_run: !!j.dry_run } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "95f27efb-d821-5ae0-a64d-0ba1a85e1f77",
+      "name": "Valid?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "69ce397b-1d22-5283-8a86-2243d263cb41",
+              "leftValue": "={{ !$json.invalid }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "4639786c-9b1b-5ea4-94af-d537d0d0668d",
+      "name": "Load",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT j AS input, t.title, t.summary, c.language, video_work_dir(v.id) AS work_dir, research_memory(v.id) AS memory\n  FROM i JOIN videos v ON v.id = (j ->> 'video_id')::bigint AND v.channel_id = (j ->> 'channel_id')::bigint\n  JOIN channels c ON c.id = v.channel_id LEFT JOIN topics t ON t.id = v.topic_id;"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "50aad526-99f0-5b30-8ee2-a10079b5080e",
+      "name": "Plan",
+      "parameters": {
+        "jsCode": "const r = $json;\nconst fail = (code, message) => [{ json: { out: { outcome: 'failed', error: { retryable: false, code, message, provider: null, http_status: null } } } }];\nif (!r.input) return fail('invalid_input', 'the video does not exist on this channel');\nif (!r.title || !r.work_dir) return fail('topic_missing', 'the video has no selected topic; topic_select must run first');\nconst j = r.input;\n// FR-112: earlier research of the channel on a topic of similar meaning (research_memory) is offered for reuse\n// with its pages; the model then needs at most 2 searches instead of the route's default.\nconst memory = Array.isArray(r.memory) ? r.memory : [];\nconst known = [], lines = [];\nfor (const m of memory) {\n  const byId = Object.fromEntries((m.sources || []).map(s => [s.id, s]));\n  lines.push(`Video \"${m.title}\":`);\n  for (const f of (m.key_facts || []).slice(0, 12)) {\n    const urls = (f.source_ids || []).map(id => byId[id] && byId[id].url).filter(Boolean);\n    if (!urls.length) continue;\n    lines.push(`- ${f.fact} (${urls.join(', ')})`);\n    for (const id of f.source_ids || []) {\n      const s = byId[id];\n      if (s && s.url && !known.some(k => k.url === s.url) && known.length < 20) known.push({ url: s.url, title: s.title || '' });\n    }\n  }\n}\nconst reuse = known.length > 0;\nconst out = { channel_id: j.channel_id, video_id: j.video_id, stage_run_id: j.stage_run_id, route: 'default', dry_run: j.dry_run,\n  prompt_name: 'research/notes', variables: { title: r.title, summary: r.summary || '', language: r.language,\n    format_label: j.format === 'short' ? 'YouTube Short (30-60 seconds)' : 'long-form YouTube video (5-10 minutes)',\n    prior_research: reuse ? lines.join('\\n') : '- none' },\n  extract_prompt: 'research/extract_sources', extract_route: 'extract', extract_variables: { },\n  reused_from: reuse ? memory.map(m => m.video_id) : [] };\nif (reuse) { out.known_sources = known; out.max_searches = 2; }\nreturn [{ json: out }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "b354139d-02ed-5ef9-bef1-b7767258424e",
+      "name": "Planned?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ab74d2d8-27fa-51ea-ae17-298b52100a35",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "b2bfe3dc-8db8-5e8c-b6c4-589c77b7960f",
+      "name": "Research",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CapWebResearch01"
+        }
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "ebb8161e-b09d-56d7-b3c4-464fb4668cac",
+      "name": "Research ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "0916f47f-8369-5ff8-bfac-e54a19feb70c",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "8d0ded6f-a16f-5dc9-b1e3-caf0f2daf9a6",
+      "name": "Check domains",
+      "parameters": {
+        "jsCode": "// BR-104: two independent websites. The registrable domain approximates \"website\" (last two labels, three\n// for country domains such as example.co.uk).\nconst r = $json.result, load = $('Load').first().json, v = $('Validate input').first().json;\nconst site = (d) => { const p = d.split('.'); const cc = p.length > 2 && p[p.length - 1].length === 2 && ['co', 'com', 'org', 'net', 'ac', 'gov', 'edu'].includes(p[p.length - 2]);\n  return p.slice(cc ? -3 : -2).join('.'); };\nconst sites = [...new Set(r.sources.map(s => site(s.domain)))];\nif (sites.length < 2) {\n  return [{ json: { out: { outcome: 'failed', outputs: { sources: r.sources, notes: r.notes }, error: { retryable: true, code: 'insufficient_sources',\n    message: `research found ${sites.length} independent website(s); at least 2 are required (BR-104)`, provider: null, http_status: null } } } }];\n}\nconst now = new Date().toISOString().replace(/\\.\\d+Z$/, 'Z');\nreturn [{ json: { path: `${load.work_dir}/research_sources.json`, json: { schema_version: 1, video_id: v.video_id, topic: load.title,\n  sources: r.sources.map(s => ({ id: s.id, url: s.url, title: s.title, domain: s.domain, retrieved_at: now, ...(s.reused ? { reused: true } : {}) })), independent_domains: sites.length } } }];"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "704a1e7d-ac1c-5a58-95e7-c2e2b5c02194",
+      "name": "Enough sources?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "7c557b00-5892-59ec-a751-ba84c7e1adaf",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "28008f82-3b8a-5254-9eb5-a9269f330e76",
+      "name": "Write file",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntWorkFile00001"
+        }
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "1f8083a6-6567-5349-b7de-cd6cbe489dde",
+      "name": "Written?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c2a1d927-57cf-5f37-8ea1-ab8da3c76785",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "bc1dbbf0-0e97-5920-abca-1f38af83562c",
+      "name": "Store input",
+      "parameters": {
+        "jsCode": "const v = $('Validate input').first().json;\nreturn [{ json: { operation: 'store', channel_id: v.channel_id, video_id: v.video_id, asset_type: 'research_sources', relative_path: 'research_sources.json' } }];"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "e697e616-42b0-5cff-b22e-58168ffe4f4a",
+      "name": "Store",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntDriveFile0001"
+        }
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "af1777d3-08b0-5468-977d-74146a95b531",
+      "name": "Stored?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "3aeceb8f-6d71-53ff-b772-6cf47a3b0297",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "8586b8ae-25d3-5d51-bdfb-b03048730514",
+      "name": "Succeeded",
+      "parameters": {
+        "jsCode": "const r = $('Research').first().json, f = $('Check domains').first().json.json, s = $json, x = r.result.extracted || {};\nreturn [{ json: { out: { outcome: 'succeeded', error: null,\n  assets: [{ asset_type: 'research_sources', relative_path: 'research_sources.json', drive_file_id: s.drive_file_id, asset_id: s.asset_id }],\n  outputs: { notes: r.result.notes, summary: x.summary || null, key_facts: x.key_facts || [], caveats: x.caveats || [],\n    sources: f.sources, independent_domains: f.independent_domains, search_count: r.result.search_count, warnings: r.result.warnings,\n    reused_from: $('Plan').first().json.reused_from, reused_sources: r.result.sources.filter(s => s.reused).length,\n    cost_usd: r.cost.actual_usd, prompt_version: r.prompt_version, extract_prompt_version: r.extract_prompt_version } } } }];"
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "173d511a-4f67-55fb-b8f5-5fe29267037b",
+      "name": "Cap failed",
+      "parameters": {
+        "jsCode": "const e = $json.error || { retryable: true, code: 'capability_failed', message: 'the capability returned no result', provider: null, http_status: null };\nconst outcome = /^budget_exceeded_/.test(e.code) ? 'budget_blocked' : 'failed';\nreturn [{ json: { out: { outcome, error: { retryable: outcome === 'failed' && !!e.retryable, code: e.code, message: String(e.message || '').slice(0, 500), provider: e.provider ?? null, http_status: e.http_status ?? null } } } }];"
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "6c53cc98-e001-5fc3-88cc-7ee962f694f5",
+      "name": "Step failed",
+      "parameters": {
+        "jsCode": "const e = $json.error || { retryable: true, code: 'stage_failed', message: 'the step returned no result' };\nreturn [{ json: { out: { outcome: 'failed', error: { retryable: e.retryable !== false, code: e.code || 'stage_failed', message: String(e.message || '').slice(0, 500), provider: e.provider ?? null, http_status: e.http_status ?? null } } } }];"
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "fccd04eb-e714-577b-a8c0-8f3a2a7814ab",
+      "name": "Db failed",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nreturn [{ json: { out: { outcome: 'failed', error: { retryable: e.code === 'db_error' || !e.code, code: e.code || 'db_error', message: String(e.message || 'database error').slice(0, 500), provider: null, http_status: null } } } }];"
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "eff66b18-458c-551e-ae32-2d635f6d4498",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "3f3303c2-8381-5dc1-9dec-92333fdf180e",
+      "name": "Output",
+      "parameters": {
+        "jsCode": "return [{ json: $json.out }];"
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

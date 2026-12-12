@@ -1,0 +1,852 @@
+{
+  "connections": {
+    "API error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Any items?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Charge stats",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Channels API": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Live stats",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "API error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Charge search": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Search charged?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Charge stats": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Stats charged?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Input ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Fixture missing": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Fixture text": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mock search",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Input ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Charge search",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Live stats": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mock search": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Any items?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mock stats?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Videos API",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mock?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read fixture",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Search API",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Quota error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read fixture": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Fixture text",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Fixture missing",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Search API": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Search items",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "API error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Search charged?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mock?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Quota error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Search items": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Any items?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Stats charged?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mock stats?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Videos API": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Channels API",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "API error",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Public YouTube research data (FR-102, FR-110; API key, no channel OAuth). Input {query, max_results? (1-25, default 10), published_after? (RFC 3339), region_code?, relevance_language?, mock_variant?}. Charges quota with quota_charge() before each call (search.list, then videos.list + channels.list together) against provider_quotas, then calls the YouTube Data API v3 with the credential youtube-api-key (query auth `key`) or, when integration_modes.youtube = mock, reads /data/fixtures/youtube_research/search[--<variant>].json. Returns {ok, result {items [{video_id, title, channel_id, channel_title, published_at, view_count, like_count, comment_count, channel_subscriber_count}], partial, partial_reason, quota_units}, error}. When the search is found but the statistics no longer fit the quota, the items come back without statistics with partial = true and partial_reason = quota_exhausted; when the search itself does not fit, ok = false with quota_exhausted (retryable after the Pacific-midnight reset). 400 keyInvalid and 403 forbidden -> auth_failed; 403 quotaExceeded -> quota_exhausted; 429/5xx retryable.",
+  "id": "IntYtResearch001",
+  "name": "int-youtube-research",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "b3d5a662-1b6f-5725-a3a9-8f3f4e314b86",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "255754e9-48bd-51c3-9fe9-30d2b1c4bb65",
+      "name": "Check input",
+      "parameters": {
+        "jsCode": "const j = $json;\nconst fail = (message) => [{ json: { error: { retryable: false, code: 'invalid_input', message, provider: 'youtube', http_status: null } } }];\nif (typeof j.query !== 'string' || !j.query.trim() || j.query.length > 200) return fail('query must be 1-200 characters');\nconst max = j.max_results === undefined ? 10 : Number(j.max_results);\nif (!Number.isInteger(max) || max < 1 || max > 25) return fail('max_results must be 1-25');\nif (j.published_after != null && !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$/.test(j.published_after)) return fail('published_after must be RFC 3339');\nif (j.region_code != null && !/^[A-Z]{2}$/.test(j.region_code)) return fail('region_code must be two capital letters');\nif (j.relevance_language != null && !/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(j.relevance_language)) return fail('relevance_language must be a language code');\nif (j.mock_variant != null && !/^[a-z0-9_]+$/.test(j.mock_variant)) return fail('mock_variant must be lowercase letters, digits, _');\nconst p = [['part', 'snippet'], ['type', 'video'], ['q', j.query.trim()], ['maxResults', String(max)]];\nif (j.published_after) p.push(['publishedAfter', j.published_after]);\nif (j.region_code) p.push(['regionCode', j.region_code]);\nif (j.relevance_language) p.push(['relevanceLanguage', j.relevance_language]);\nconst qs = p.map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');\nreturn [{ json: { url: `https://www.googleapis.com/youtube/v3/search?${qs}`, max,\n  fixture: `/data/fixtures/youtube_research/search${j.mock_variant ? '--' + j.mock_variant : ''}.json` } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "cba2f3cd-15c0-5c46-bda1-bb7f3ad250c9",
+      "name": "Input ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "51726182-56c8-50e3-9dbd-6146e8c9df8e",
+              "leftValue": "={{ !$json.error }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "2160c51b-721f-55dc-b50a-dcb88f48ece5",
+      "name": "Charge search",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": ""
+        },
+        "query": "SELECT quota_charge('youtube', ARRAY['search.list']) AS q,\n       coalesce(setting('integration_modes') ->> 'youtube', 'live') AS mode;"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "b69f4472-f819-5d94-91b0-89060e795c5f",
+      "name": "Search charged?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "6b545bd9-44ba-5398-ac58-39927cf4fd67",
+              "leftValue": "={{ $json.q.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "4c5980b4-a989-5818-9d92-666e835cb191",
+      "name": "Mock?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "0cf13b79-2686-52d9-bb3c-1c7921621ddd",
+              "leftValue": "={{ $('Charge search').first().json.mode === 'mock' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "b211f692-e6a6-5d29-8a7e-5a7cd3ea24b5",
+      "name": "Read fixture",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "fileSelector": "={{ $('Check input').first().json.fixture }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "d69fffb1-7344-5424-a710-472c6ea051d1",
+      "name": "Fixture text",
+      "parameters": {
+        "destinationKey": "text",
+        "operation": "text",
+        "options": {}
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "ec4cabaa-87da-5491-9d04-dad78fc73a5f",
+      "name": "Mock search",
+      "parameters": {
+        "jsCode": "// The fixture holds items with statistics; they are split so the statistics step can be charged like the live calls.\nconst c = $('Check input').first().json;\nlet f;\ntry { f = JSON.parse($json.text); } catch (e) {\n  return [{ json: { error: { retryable: false, code: 'mock_fixture_invalid', message: `${c.fixture} is not valid JSON`, provider: 'youtube', http_status: null } } }];\n}\nconst all = (f.items || []).slice(0, c.max);\nconst items = all.map(i => ({ video_id: i.video_id, title: i.title, channel_id: i.channel_id, channel_title: i.channel_title, published_at: i.published_at }));\nconst stats = {};\nfor (const i of all) stats[i.video_id] = { view_count: i.view_count ?? null, like_count: i.like_count ?? null,\n  comment_count: i.comment_count ?? null, channel_subscriber_count: i.channel_subscriber_count ?? null };\nreturn [{ json: { items, mock_stats: stats } }];"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "8d86bded-22ee-50e3-ac1f-c9f6635f6e33",
+      "name": "Fixture missing",
+      "parameters": {
+        "jsCode": "const c = $('Check input').first().json;\nreturn [{ json: { error: { retryable: false, code: 'mock_fixture_missing', message: `no mock fixture ${c.fixture}`, provider: 'youtube', http_status: null } } }];"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "YoutubeApiKeyCr1",
+          "name": "youtube-api-key"
+        }
+      },
+      "id": "78cb1aec-0473-504a-bcba-464ad467d405",
+      "name": "Search API",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "method": "GET",
+        "options": {
+          "timeout": 60000
+        },
+        "url": "={{ $('Check input').first().json.url }}"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "d7cac03f-3128-5538-aa3a-a5d877f08e0b",
+      "name": "Search items",
+      "parameters": {
+        "jsCode": "const items = ($json.items || []).filter(i => i.id && i.id.videoId).map(i => ({ video_id: i.id.videoId,\n  title: (i.snippet || {}).title || '', channel_id: (i.snippet || {}).channelId || null,\n  channel_title: (i.snippet || {}).channelTitle || '', published_at: (i.snippet || {}).publishedAt || null }));\nreturn [{ json: { items, mock_stats: null } }];"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "9f163e6c-ffac-5c1f-a407-52f846e05db2",
+      "name": "Any items?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "78b829bd-f28b-5265-82a4-5ca9dca55810",
+              "leftValue": "={{ !$json.error && $json.items.length > 0 }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "bc1d38b4-393a-593e-97b5-2319cc8192bf",
+      "name": "Charge stats",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "SELECT quota_charge('youtube', ARRAY['videos.list', 'channels.list']) AS q, $1::jsonb AS search;"
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "f98afbfd-27d1-5f90-9dc6-0eba07a43924",
+      "name": "Stats charged?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "540db4d3-6c54-56b7-bdad-5578b44e218f",
+              "leftValue": "={{ $json.q.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "06469e40-afc9-5be0-a862-a03bc0271abd",
+      "name": "Mock stats?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "5669cace-3a91-539c-8ece-a7611ba9e1de",
+              "leftValue": "={{ $('Charge search').first().json.mode === 'mock' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "YoutubeApiKeyCr1",
+          "name": "youtube-api-key"
+        }
+      },
+      "id": "49d612d7-70e8-5675-bf1e-50b2d79ea3d9",
+      "name": "Videos API",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "method": "GET",
+        "options": {
+          "timeout": 60000
+        },
+        "url": "={{ 'https://www.googleapis.com/youtube/v3/videos?part=statistics&id=' + $('Charge stats').first().json.search.items.map(i => i.video_id).join(',') }}"
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "YoutubeApiKeyCr1",
+          "name": "youtube-api-key"
+        }
+      },
+      "id": "4301189f-2623-5f64-829b-82097a9a6660",
+      "name": "Channels API",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "method": "GET",
+        "options": {
+          "timeout": 60000
+        },
+        "url": "={{ 'https://www.googleapis.com/youtube/v3/channels?part=statistics&id=' + [...new Set($('Charge stats').first().json.search.items.map(i => i.channel_id).filter(Boolean))].join(',') }}"
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "416ee02b-3e36-583a-90bd-0d080282f07e",
+      "name": "Live stats",
+      "parameters": {
+        "jsCode": "const n = (v) => (v === undefined || v === null ? null : Number(v));\nconst stats = {};\nfor (const v of $('Videos API').first().json.items || []) {\n  const s = v.statistics || {};\n  stats[v.id] = { view_count: n(s.viewCount), like_count: n(s.likeCount), comment_count: n(s.commentCount) };\n}\nconst subs = {};\nfor (const c of $json.items || []) {\n  const s = c.statistics || {};\n  subs[c.id] = s.hiddenSubscriberCount ? null : n(s.subscriberCount);\n}\nconst items = $('Charge stats').first().json.search.items;\nfor (const i of items) stats[i.video_id] = { ...(stats[i.video_id] || {}), channel_subscriber_count: subs[i.channel_id] ?? null };\nreturn [{ json: { stats } }];"
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "f1f88c93-bfdd-5c16-905d-ef9a9954fba5",
+      "name": "Result",
+      "parameters": {
+        "jsCode": "// Joins search items and statistics; without statistics (quota) the items are returned flagged partial.\nif ($json.error) return [{ json: { ok: false, result: null, error: $json.error } }];\nconst charged = (() => { try { return $('Charge stats').first().json; } catch (e) { return null; } })();\nconst search = charged ? charged.search : $json; // without a stats charge this item came from 'Any items?' (no items)\nconst empty = { view_count: null, like_count: null, comment_count: null, channel_subscriber_count: null };\nlet stats = null, partial = false;\nif ($json.stats) stats = $json.stats;\nelse if (charged && charged.q.ok && search.mock_stats) stats = search.mock_stats;\nelse if (charged && !charged.q.ok) partial = true;\nconst items = (search.items || []).map(i => ({ ...i, ...empty, ...((stats || {})[i.video_id] || {}) }));\nconst units = $('Charge search').first().json.q.units + (charged && charged.q.ok ? charged.q.units : 0);\nreturn [{ json: { ok: true, result: { items, partial, partial_reason: partial ? 'quota_exhausted' : null, quota_units: units }, error: null } }];"
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "7e05fb66-89db-5d76-992f-2c699d12d1a1",
+      "name": "Quota error",
+      "parameters": {
+        "jsCode": "const q = $json.q;\nreturn [{ json: { error: { retryable: true, code: 'quota_exhausted', message: `YouTube quota used ${q.units_used} of ${q.daily_limit}; resets ${q.resets_at}`, provider: 'youtube', http_status: null } } }];"
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "d923de44-5bcf-53e4-b420-4d52d162417e",
+      "name": "API error",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nconst text = String(e.message || e.description || JSON.stringify(e));\nconst status = Number(e.httpCode || e.status || (text.match(/\\b(4\\d\\d|5\\d\\d)\\b/) || [])[1]) || null;\nlet code = 'provider_error', retryable = false;\nif (/quotaExceeded|dailyLimitExceeded/i.test(text)) { code = 'quota_exhausted'; retryable = true; }\nelse if (/rateLimitExceeded|userRateLimitExceeded/i.test(text) || status === 429) { code = 'provider_rate_limited'; retryable = true; }\nelse if (status === 400 && /keyInvalid|API key/i.test(text)) code = 'auth_failed';\nelse if (status === 401 || status === 403) code = 'auth_failed';\nelse if (status === null) { code = 'provider_timeout'; retryable = true; }\nelse if (status >= 500) { code = 'provider_unavailable'; retryable = true; }\nreturn [{ json: { error: { retryable, code, message: text.slice(0, 500), provider: 'youtube', http_status: status } } }];"
+      },
+      "position": [
+        2160,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "f45458e9-4519-511a-a17c-0455ff09fd79",
+      "name": "Return error",
+      "parameters": {
+        "jsCode": "const e = $json.error || { retryable: true, code: 'provider_error', message: 'int-youtube-research failed', provider: 'youtube', http_status: null };\nreturn [{ json: { ok: false, result: null, error: e } }];"
+      },
+      "position": [
+        2400,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "1bf71dcf-435f-56d6-8af0-e1a0619b5e79",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        2640,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

@@ -1,0 +1,696 @@
+{
+  "connections": {
+    "Call OpenAI": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Parse",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "HTTP error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Call Voyage": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Parse",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "HTTP error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Input ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "HTTP error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Input ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Reserve",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load config": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mock vectors": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Settle input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Parse": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Parsed?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Parsed?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Settle input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Release request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Release": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Released error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Release request": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Released error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Reserve": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Reserved?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Reserved?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Route",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Return error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Route": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mock vectors",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Call Voyage",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Call OpenAI",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Settle": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Settle input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Settle",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load config",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Embedding capability (constitution VI; research R10 update). Input {channel_id, video_id?, stage_run_id?, texts: 1-64 strings of at most 8,000 characters, input_type?: document | query, route?, dry_run?}. The provider comes from provider_configs (capability embedding) through provider_config_for(); mock providers return deterministic hashed-word vectors; voyage calls POST <params.endpoint>/embeddings (default https://ai.mongodb.com/v1, the Atlas Embedding API; https://api.voyageai.com/v1 for older Voyage platform keys) with credential voyage-api; openai calls POST https://api.openai.com/v1/embeddings (text-embedding-3 models, dimensions 1024) with credential openai-api. Anthropic offers no embedding model, so Claude cannot fill this capability. Every call is reserved and settled through int-budget (unit embed_mtok). Returns {ok, result {embeddings, dimensions: 1024, tokens}, provider, model, usage, cost, error}; provider_not_configured when no embedding provider is active. The live Voyage AI and OpenAI calls are unverified.",
+  "id": "CapEmbed00000001",
+  "name": "cap-embed",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "0fa10d37-0729-5876-8fb4-45dfc353766f",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "2ab5ccb2-6d17-5a4d-b965-709e6d0917cb",
+      "name": "Load config",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT j AS input, provider_config_for('embedding', j) AS config FROM i;"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "dc8d9f1a-7ae1-517a-bc5f-aa093ac986a7",
+      "name": "Check input",
+      "parameters": {
+        "jsCode": "const { input: j, config: cfg } = $json;\nconst fail = (code, message) => [{ json: { error: { retryable: false, code, message, provider: cfg ? cfg.provider : null, http_status: null } } }];\nif (!Number.isSafeInteger(j.channel_id)) return fail('invalid_input', 'channel_id must be an integer');\nconst texts = j.texts;\nif (!Array.isArray(texts) || texts.length < 1 || texts.length > 64 || !texts.every(t => typeof t === 'string' && t.trim() && t.length <= 8000))\n  return fail('invalid_input', 'texts must be 1 to 64 non-empty strings of at most 8,000 characters');\nconst input_type = j.input_type === 'query' ? 'query' : 'document';\nif (!cfg) return fail('provider_not_configured', 'no active embedding provider');\nconst mock = /^mock/.test(cfg.provider);\nconst route = mock ? 'mock' : cfg.provider;\nif (!['mock', 'voyage', 'openai'].includes(route)) return fail('provider_not_supported', `no embedding client for provider ${cfg.provider}`);\nconst params = cfg.params || {};\nconst dims = Number(params.output_dimension || 1024);\nif (dims !== 1024) return fail('invalid_config', `output_dimension must be 1024 (the topics.embedding column)`);\nif (!mock && (!cfg.model || cfg.model === 'set-at-setup')) return fail('invalid_config', `set the ${cfg.provider} embedding model in Settings > Providers`);\n// Estimate: about one token per 3 characters, plus a little per text.\nconst tokens = texts.reduce((s, t) => s + Math.ceil(t.length / 3) + 8, 0);\nlet url = null, request = null;\nif (route === 'voyage') {\n  // Only the two documented Voyage AI hosts; the model API key decides which one (provider-keys runbook).\n  const hosts = ['https://ai.mongodb.com/v1', 'https://api.voyageai.com/v1'];\n  const base = String(params.endpoint || hosts[0]).replace(/\\/+$/, '');\n  if (!hosts.includes(base)) return fail('invalid_config', `voyage endpoint must be one of ${hosts.join(', ')}`);\n  url = `${base}/embeddings`;\n  request = { input: texts, model: cfg.model, input_type, output_dimension: 1024, truncation: true };\n} else if (route === 'openai') {\n  // Only text-embedding-3 and later take \"dimensions\"; OpenAI has no query/document input type.\n  if (!/^text-embedding-3/.test(cfg.model)) return fail('invalid_config', 'openai embedding model must be a text-embedding-3 model (it must accept dimensions 1024)');\n  url = 'https://api.openai.com/v1/embeddings';\n  request = { input: texts, model: cfg.model, dimensions: 1024, encoding_format: 'float' };\n} else {\n  request = { input: texts, model: cfg.model };\n}\nconst plan = { provider: cfg.provider, model: cfg.model, mock, route, url, tokens, count: texts.length, request };\nreturn [{ json: { operation: 'reserve', channel_id: j.channel_id, video_id: j.video_id ?? null, stage_run_id: j.stage_run_id ?? null, run_key: j.run_key ?? null, route: j.route ?? null, step: j.step ?? j.prompt_name ?? null,\n  capability: 'embedding', provider: cfg.provider, model: cfg.model, units: { embed_mtok: tokens / 1e6 }, plan } }];"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "f84046c7-b5b5-5d10-b401-6cde8ed81da0",
+      "name": "Input ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "e83b33b2-6957-5272-ad06-6c5d4ac1af91",
+              "leftValue": "={{ !$json.error }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "312d14a1-8b76-54c8-8095-8ae39eeceaf3",
+      "name": "Reserve",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntBudget0000001"
+        }
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "938d03a9-067e-5f98-8d85-8d65441f12fc",
+      "name": "Reserved?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "bd763d5a-18b6-5645-8376-7ce540b52482",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "d6eca2e2-3b32-566b-a87f-f979b97295d1",
+      "name": "Route",
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 3,
+        "output": "={{ ({ mock: 0, voyage: 1, openai: 2 })[$('Check input').first().json.plan.route] }}"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2
+    },
+    {
+      "id": "c07c78b4-c310-5ecd-8cf1-12f7ecda9b04",
+      "name": "Mock vectors",
+      "parameters": {
+        "jsCode": "// Deterministic stand-in: words and word pairs hashed into DIM signed buckets, then normalized, so texts\n// that share most words get a high cosine similarity (tests), and nothing is sent anywhere.\nconst DIM = 1024, plan = $('Check input').first().json.plan;\nconst fnv = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };\nconst embed = (text) => {\n  const v = new Array(DIM).fill(0);\n  const words = String(text).toLowerCase().normalize('NFKD').replace(/[^a-z0-9\\s]/g, ' ').split(/\\s+/).filter(w => w.length > 2);\n  const feats = [...words, ...words.slice(1).map((w, i) => `${words[i]} ${w}`)];\n  for (const f of feats) { const h = fnv(f); v[h % DIM] += (h & 1) ? -1 : 1; }\n  const n = Math.sqrt(v.reduce((s, x) => s + x * x, 0)) || 1;\n  return v.map(x => Math.round((x / n) * 1e6) / 1e6);\n};\nreturn [{ json: { embeddings: plan.request.input.map(embed), tokens: plan.tokens, model: plan.model } }];"
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "VoyageApiCred001",
+          "name": "voyage-api"
+        }
+      },
+      "id": "b2f86162-3532-5218-a2a8-79201c2d6dd4",
+      "name": "Call Voyage",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "contentType": "json",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonBody": "={{ JSON.stringify($('Check input').first().json.plan.request) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "={{ $('Check input').first().json.plan.url }}"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "OpenAiApiCred001",
+          "name": "openai-api"
+        }
+      },
+      "id": "5f65870c-d69c-5fdd-a99e-2c322597def9",
+      "name": "Call OpenAI",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "contentType": "json",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonBody": "={{ JSON.stringify($('Check input').first().json.plan.request) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "https://api.openai.com/v1/embeddings"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "a1f94771-dd52-5b84-9247-6bfd0ac4cf10",
+      "name": "Parse",
+      "parameters": {
+        "jsCode": "const r = $json, plan = $('Check input').first().json.plan;\nconst data = Array.isArray(r.data) ? [...r.data].sort((a, b) => a.index - b.index) : [];\nconst ok = data.length === plan.count && data.every(d => Array.isArray(d.embedding) && d.embedding.length === 1024);\nif (!ok) return [{ json: { http_error: { retryable: true, code: 'invalid_output', message: 'the provider returned no or wrongly sized embeddings', provider: plan.provider, http_status: null } } }];\nreturn [{ json: { embeddings: data.map(d => d.embedding), tokens: Number(r.usage && r.usage.total_tokens) || plan.tokens, model: r.model || plan.model } }];"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "688c8c2d-d3e6-5fdc-925d-298425ed5b16",
+      "name": "Parsed?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "19330559-deb6-5c05-a659-44407a3db7a1",
+              "leftValue": "={{ !$json.http_error }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "0d6e8185-bc91-500d-b695-4ddb305caba8",
+      "name": "HTTP error",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nconst text = String(e.message || e.description || JSON.stringify(e));\nconst status = Number(e.httpCode || e.status || (text.match(/\\b(4\\d\\d|5\\d\\d)\\b/) || [])[1]) || null;\nconst code = status === null ? 'provider_timeout' : status === 429 ? 'provider_rate_limited' : status === 401 || status === 403 ? 'auth_failed' : status >= 500 ? 'provider_unavailable' : 'provider_error';\nconst provider = $('Check input').first().json.plan.provider;\nreturn [{ json: { http_error: { retryable: status === null || status === 429 || status >= 500, code, message: text.slice(0, 500), provider, http_status: status } } }];"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "03fb57a9-05db-54ea-ad42-288c95d2aebc",
+      "name": "Settle input",
+      "parameters": {
+        "jsCode": "const v = $json;\nreturn [{ json: { operation: 'settle', entry_id: $('Reserve').first().json.entry_id, units: { embed_mtok: v.tokens / 1e6 }, vectors: v } }];"
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "d4a72bb5-49c7-5db6-abc4-094f3e768c05",
+      "name": "Settle",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntBudget0000001"
+        }
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "97f7daf1-454c-5d70-ad86-3893f49da97d",
+      "name": "Result",
+      "parameters": {
+        "jsCode": "const plan = $('Check input').first().json.plan, s = $json, v = $('Settle input').first().json.vectors;\nreturn [{ json: { ok: true, result: { embeddings: v.embeddings, dimensions: 1024, tokens: v.tokens }, provider: plan.provider, model: v.model || plan.model,\n  usage: { embed_mtok: v.tokens / 1e6 }, cost: { estimated_usd: Number(s.estimated_usd || 0), actual_usd: Number(s.actual_usd || 0),\n    is_estimated_actual: !!s.is_estimated_actual, cost_entry_ids: [$('Reserve').first().json.entry_id] }, error: null } }];"
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "0910dc4d-7811-50b9-b8b1-42b79ec44e3e",
+      "name": "Release request",
+      "parameters": {
+        "jsCode": "// A failure after the reservation: release it (nothing was delivered) and pass the error on.\nlet entry = null;\ntry { entry = $('Reserve').first().json.entry_id; } catch (e) { entry = null; }\nconst err = $json.http_error || $json.error || { retryable: true, code: 'cap_failed', message: 'the request failed', provider: null, http_status: null };\nreturn [{ json: { operation: 'release', entry_id: entry, http_error: err } }];"
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "c73f60c3-6437-5cf4-82a9-b0e479bf0fe1",
+      "name": "Release",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntBudget0000001"
+        }
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "973da1a9-5d04-5430-a5dc-8d7d2fc4ab58",
+      "name": "Released error",
+      "parameters": {
+        "jsCode": "return [{ json: { http_error: $('Release request').first().json.http_error } }];"
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "d2e72bec-8ef9-5877-bf21-0ff92abde11a",
+      "name": "Return error",
+      "parameters": {
+        "jsCode": "const j = $json;\nconst error = j.http_error || j.error || { retryable: true, code: 'cap_failed', message: 'the capability failed', provider: null, http_status: null };\nlet plan = null;\ntry { plan = $('Check input').first().json.plan; } catch (e) { plan = null; }\nreturn [{ json: { ok: false, result: null, provider: plan ? plan.provider : null, model: plan ? plan.model : null, usage: {},\n  cost: { estimated_usd: 0, actual_usd: 0, is_estimated_actual: false, cost_entry_ids: [] }, error } }];"
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "dab862bb-01b1-5127-9881-f38797e3f923",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

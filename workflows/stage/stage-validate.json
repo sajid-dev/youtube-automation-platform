@@ -1,0 +1,758 @@
+{
+  "connections": {
+    "Check": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Write files",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Db failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Decide": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Metadata": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Db failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Planned?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Planned?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Probe",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Probe": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Probed?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Probed?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read metadata",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Step failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read metadata": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Metadata",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Validate input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Step failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Stored",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Store input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Stored": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Stored?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Stored?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Decide",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Validate input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Valid?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Write files": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Written",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Written": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Written?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Written?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Store input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Stage validate (FR-1001-FR-1006, BR-1001; T083). Stage contract in/out. Probes final_video.mp4 through the renderer and checks: dimensions and orientation, duration within settings.duration_range_s, audio present and not silent (integrated loudness and longest silence from settings.quality_thresholds), video and audio length against the voiceover within av_tolerance_ms, the file decodes from start to end, caption timing within caption_tolerance_ms, every required file stored in Drive (video_missing_files, except the two reports), script check passed, at least two independent source domains, metadata.json within YouTube's limits, no channel topic above topic_similarity_threshold, no policy flags, clip scenes within clip_limit. Writes and stores quality_report.json (contracts/artifacts.md). A failed technical check (picture, length, sound, decoding) sends the video back to render once (auto_fix_attempted); any other failure, or a second technical failure, fails the stage with the non-retryable quality_failed error, which stage_finish turns into the quality_failed status and a notification. If the probe cannot run the stage fails retryably (the video is held, not sent for review).",
+  "id": "StageValidate001",
+  "name": "stage-validate",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "72207daf-0783-5327-b547-21cf40038569",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "e8cd0849-71f0-5ffb-b377-e9c40cc2fdb9",
+      "name": "Validate input",
+      "parameters": {
+        "jsCode": "// Stage contract input (contracts/stage-workflow.schema.json).\nconst j = $json, STAGE = 'validate';\nconst bad = (message) => [{ json: { invalid: true, out: { outcome: 'failed', error: { retryable: false, code: 'invalid_input', message, provider: null, http_status: null } } } }];\nfor (const k of ['video_id', 'channel_id', 'stage_run_id', 'attempt']) if (!Number.isSafeInteger(j[k])) return bad(`${k} must be an integer`);\nif (j.stage !== STAGE) return bad(`stage must be ${STAGE}`);\nif (!['short', 'long'].includes(j.format)) return bad('format must be short or long');\nif (typeof j.work_dir !== 'string' || !j.work_dir.startsWith('/work/')) return bad('work_dir must be under /work/');\nreturn [{ json: { ...j, dry_run: !!j.dry_run } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "1db32156-027e-5210-b08e-78d6be941817",
+      "name": "Valid?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "bce72ea0-ef14-5e6f-bff0-700cfcbfe905",
+              "leftValue": "={{ !$json.invalid }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "00078e77-43fe-5387-bbbc-71750a202ab2",
+      "name": "Load",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT j AS input, video_work_dir(v.id) AS work_dir, setting('duration_range_s') -> v.format::text AS duration_range,\n       setting('quality_thresholds') AS thresholds, (setting('caption_tolerance_ms') #>> '{}')::int AS caption_tolerance_ms,\n       (setting('clip_limit') ->> v.format::text)::int AS clip_limit,\n       (setting('topic_similarity_threshold') #>> '{}')::numeric AS similarity_threshold,\n       ((SELECT s.outputs FROM stage_runs s WHERE s.video_id = v.id AND s.stage = 'voiceover' AND s.status = 'succeeded' AND NOT s.outputs ? 'send_back_to' ORDER BY s.attempt DESC LIMIT 1) ->> 'duration_ms')::int AS voiceover_ms,\n       ((SELECT s.outputs FROM stage_runs s WHERE s.video_id = v.id AND s.stage = 'captions' AND s.status = 'succeeded' AND NOT s.outputs ? 'send_back_to' ORDER BY s.attempt DESC LIMIT 1) ->> 'max_offset_error_ms')::int AS caption_error_ms,\n       (SELECT s.outputs FROM stage_runs s WHERE s.video_id = v.id AND s.stage = 'script_check' AND s.status = 'succeeded' AND NOT s.outputs ? 'send_back_to' ORDER BY s.attempt DESC LIMIT 1) AS script_check, ((SELECT s.outputs FROM stage_runs s WHERE s.video_id = v.id AND s.stage = 'research' AND s.status = 'succeeded' AND NOT s.outputs ? 'send_back_to' ORDER BY s.attempt DESC LIMIT 1) ->> 'independent_domains')::int AS domains,\n       to_jsonb(video_missing_files(v.id, ARRAY['quality_report.json', 'cost_report.json'])) AS missing,\n       (SELECT count(*) FROM scenes s WHERE s.video_id = v.id AND s.visual_type = 'clip')::int AS clip_count,\n       (SELECT round(max(similarity(t.normalized_text, t2.normalized_text))::numeric, 2) FROM videos v2 JOIN topics t2 ON t2.id = v2.topic_id\n         WHERE v2.channel_id = v.channel_id AND v2.id <> v.id AND v2.status <> 'skipped') AS max_similarity,\n       (SELECT count(*) FROM stage_runs s WHERE s.video_id = v.id AND s.stage = 'validate' AND s.outputs ? 'send_back_to')::int AS auto_fixes\n  FROM i JOIN videos v ON v.id = (j ->> 'video_id')::bigint AND v.channel_id = (j ->> 'channel_id')::bigint\n  JOIN channels c ON c.id = v.channel_id LEFT JOIN topics t ON t.id = v.topic_id;"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "fb526c01-f37e-55e4-9b7c-1bdea122d6dd",
+      "name": "Plan",
+      "parameters": {
+        "jsCode": "const r = $json;\nif (!r.input) return [{ json: { out: { outcome: 'failed', error: { retryable: false, code: 'invalid_input', message: 'the video does not exist on this channel', provider: null, http_status: null } } } }];\nreturn [{ json: { operation: 'probe', path: `${r.work_dir}/final_video.mp4` } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "d37b2b72-7084-5be0-bc0e-ae7ecd71dc29",
+      "name": "Planned?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "9f43ced2-a1be-518e-a8f6-9ad0aa60ac6b",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "97fa34ce-1cb7-5ff7-a80a-57129ff06279",
+      "name": "Probe",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntRenderer00001"
+        }
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "ab1ec5fd-cf4f-588c-be0b-24c86b2c4090",
+      "name": "Probed?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "f4c23dc1-e0af-5d86-9d76-bef1a0c972da",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "fac7ecea-6cad-5a03-bffa-38a3e3cf8029",
+      "name": "Read metadata",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "fileSelector": "={{ $('Load').first().json.work_dir + '/metadata.json' }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "572e7533-b1cf-5f0e-8139-e18544b59e1e",
+      "name": "Metadata",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "4bc38235-f06d-5680-b53d-9434649fc31c",
+      "name": "Check",
+      "parameters": {
+        "jsCode": "const r = $('Load').first().json, v = $('Validate input').first().json, p = $('Probe').first().json.result || {};\nconst th = r.thresholds || {}, tol = th.av_tolerance_ms ?? 500, range = r.duration_range || [0, 1e9];\nlet meta = null;\ntry { meta = ($json.data || $json); if (!meta || typeof meta.title !== 'string') meta = null; } catch (e) { meta = null; }\nconst [w, h] = v.format === 'short' ? [1080, 1920] : [1920, 1080];\nconst checks = [], add = (c) => { checks.push(c); return c.passed; };\nadd({ name: 'dimensions', technical: true, passed: p.width === w && p.height === h, expected: `${w}x${h}`, actual: `${p.width}x${p.height}` });\nadd({ name: 'duration', technical: true, passed: p.duration_ms >= range[0] * 1000 && p.duration_ms <= range[1] * 1000,\n  expected: `${range[0] * 1000}-${range[1] * 1000} ms`, actual: p.duration_ms });\nadd({ name: 'audio_present', technical: true, passed: !!p.has_audio && p.integrated_lufs != null && p.integrated_lufs >= th.min_loudness_lufs\n  && (p.max_silence_ms ?? 0) <= th.max_silence_ms, integrated_lufs: p.integrated_lufs ?? null, max_silence_ms: p.max_silence_ms ?? null,\n  min_loudness_lufs: th.min_loudness_lufs, max_allowed_silence_ms: th.max_silence_ms });\nconst voice = r.voiceover_ms ?? p.audio_duration_ms;\nconst avDiff = Math.max(Math.abs(p.duration_ms - voice), Math.abs((p.audio_duration_ms ?? 0) - voice), Math.abs(p.duration_ms - (p.audio_duration_ms ?? 0)));\nadd({ name: 'av_length_match', technical: true, passed: p.has_audio && avDiff <= tol, tolerance_ms: tol, actual: avDiff, voiceover_ms: voice });\nadd({ name: 'plays_fully', technical: true, passed: p.decodes_fully === true });\nadd({ name: 'caption_timing', passed: r.caption_error_ms != null && r.caption_error_ms <= r.caption_tolerance_ms, tolerance_ms: r.caption_tolerance_ms, actual: r.caption_error_ms });\nadd({ name: 'artifacts_complete', passed: (r.missing || []).length === 0, missing: r.missing || [] });\nadd({ name: 'script_check', passed: !!(r.script_check && r.script_check.passed === true) });\nadd({ name: 'sources', passed: (r.domains ?? 0) >= 2, independent_domains: r.domains ?? 0 });\nconst tagLen = (ts) => ts.reduce((a, t) => a + t.length + (t.includes(' ') ? 2 : 0), 0) + Math.max(ts.length - 1, 0);\nadd({ name: 'metadata_limits', passed: !!meta && meta.title.length > 0 && meta.title.length <= 100 && String(meta.description || '').length <= 5000\n  && tagLen(meta.tags || []) <= 500 && (v.format !== 'short' || (meta.hashtags || []).some(x => x.toLowerCase() === '#shorts')),\n  title_chars: meta ? meta.title.length : null, description_chars: meta ? String(meta.description || '').length : null, tag_chars: meta ? tagLen(meta.tags || []) : null });\nconst sim = r.max_similarity == null ? 0 : Number(r.max_similarity);\nadd({ name: 'duplicate_topic', passed: sim < Number(r.similarity_threshold), max_similarity: sim, threshold: Number(r.similarity_threshold) });\nconst flags = (r.script_check && (r.script_check.policy_flags || [])) || [];\nadd({ name: 'policy_flags', passed: flags.length === 0, flags });\nadd({ name: 'clip_limit', passed: r.clip_count <= r.clip_limit, limit: r.clip_limit, actual: r.clip_count });\nconst failed = checks.filter(c => !c.passed);\nconst technical = failed.filter(c => c.technical);\nconst decision = !failed.length ? 'passed' : (technical.length === failed.length && r.auto_fixes === 0 ? 'auto_fix' : 'failed');\nconst report = { schema_version: 1, video_id: v.video_id, passed: !failed.length, checked_at: new Date().toISOString(),\n  checks: checks.map(({ technical, ...c }) => c), auto_fix_attempted: r.auto_fixes > 0 || decision === 'auto_fix',\n  final_video_sha256: p.sha256 || null };\nreturn [{ json: { path: `${r.work_dir}/quality_report.json`, json: report, asset_type: 'quality_report', relative_path: 'quality_report.json',\n  decision, failed: failed.map(c => c.name) } }];"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "8757c879-a79f-5ad7-9b9c-9218da6c3c07",
+      "name": "Decide",
+      "parameters": {
+        "jsCode": "const c = $('Check').first().json, assets = $('Stored').first().json.assets;\nconst outputs = { passed: c.json.passed, failed_checks: c.failed, auto_fix_attempted: c.json.auto_fix_attempted, final_video_sha256: c.json.final_video_sha256 };\nif (c.decision === 'passed') return [{ json: { out: { outcome: 'succeeded', error: null, assets, outputs } } }];\nif (c.decision === 'auto_fix') return [{ json: { out: { outcome: 'send_back', send_back_to: 'render', error: null, assets, outputs,\n  feedback: { issues: c.failed.map(n => `quality check ${n} failed`), from_stage: 'validate' } } } }];\nreturn [{ json: { out: { outcome: 'failed', assets, outputs, error: { retryable: false, code: 'quality_failed',\n  message: `failed quality checks: ${c.failed.join(', ')}${c.json.auto_fix_attempted ? ' (after one re-render)' : ''}`, provider: null, http_status: null } } } }];"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "8a0d1e5e-e38a-5ed7-94d7-30d3cd9e35bb",
+      "name": "Write files",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntWorkFile00001"
+        }
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "38653c92-1697-5005-a1b8-fd0e58347a32",
+      "name": "Written",
+      "parameters": {
+        "jsCode": "const outs = $input.all().map(i => i.json);\nconst bad = outs.find(o => o.ok !== true);\nif (bad) {\n  const e = bad.error || { retryable: true, code: 'stage_failed', message: 'a step returned no result' };\n  const budget = /^budget_exceeded_|^pricing_missing$/.test(e.code || '');\n  return [{ json: { out: { outcome: budget ? 'budget_blocked' : 'failed', error: { retryable: !budget && e.retryable !== false, code: e.code || 'stage_failed',\n    message: String(e.message || '').slice(0, 500), provider: e.provider ?? null, http_status: e.http_status ?? null } } } }];\n}\nreturn [{ json: { assets: outs.filter(o => o.drive_file_id).map(o => ({ asset_type: o.asset_type, relative_path: o.relative_path, drive_file_id: o.drive_file_id, asset_id: o.asset_id, version: o.version })) } }];"
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "580f363d-6464-5221-b1a0-87e9696ea14a",
+      "name": "Written?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "7c62919f-221b-5bc6-8201-9d09b1fa5037",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "674b4d93-69f9-53bd-8796-09681c6ed7cb",
+      "name": "Store input",
+      "parameters": {
+        "jsCode": "const v = $('Validate input').first().json;\nreturn $('Check').all().map(i => ({ json: { operation: 'store', channel_id: v.channel_id, video_id: v.video_id, asset_type: i.json.asset_type,\n  relative_path: i.json.relative_path, prompt_version: i.json.prompt_version || null, provider: i.json.provider || null, model: i.json.model || null } }));"
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "1a6d175d-a9f1-55a7-9fe6-1f4d6bc66584",
+      "name": "Store",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntDriveFile0001"
+        }
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "32196659-c4b0-56c9-bd8d-4c8986580294",
+      "name": "Stored",
+      "parameters": {
+        "jsCode": "const outs = $input.all().map(i => i.json);\nconst bad = outs.find(o => o.ok !== true);\nif (bad) {\n  const e = bad.error || { retryable: true, code: 'stage_failed', message: 'a step returned no result' };\n  const budget = /^budget_exceeded_|^pricing_missing$/.test(e.code || '');\n  return [{ json: { out: { outcome: budget ? 'budget_blocked' : 'failed', error: { retryable: !budget && e.retryable !== false, code: e.code || 'stage_failed',\n    message: String(e.message || '').slice(0, 500), provider: e.provider ?? null, http_status: e.http_status ?? null } } } }];\n}\nreturn [{ json: { assets: outs.filter(o => o.drive_file_id).map(o => ({ asset_type: o.asset_type, relative_path: o.relative_path, drive_file_id: o.drive_file_id, asset_id: o.asset_id, version: o.version })) } }];"
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "9db02327-37e1-5a24-86d8-ef3fce9300d2",
+      "name": "Stored?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "bd8ac6a0-eff3-5858-a0cf-ba4ab2af403b",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "27ccd44e-a89f-554b-a89c-f5865f006be2",
+      "name": "Step failed",
+      "parameters": {
+        "jsCode": "const e = $json.error || { retryable: true, code: 'stage_failed', message: 'the step returned no result' };\nreturn [{ json: { out: { outcome: 'failed', error: { retryable: e.retryable !== false, code: e.code || 'stage_failed', message: String(e.message || '').slice(0, 500), provider: e.provider ?? null, http_status: e.http_status ?? null } } } }];"
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "0555ba04-0fba-5d0e-b3b8-b4bfc8d8062f",
+      "name": "Db failed",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nreturn [{ json: { out: { outcome: 'failed', error: { retryable: e.code === 'db_error' || !e.code, code: e.code || 'db_error', message: String(e.message || 'database error').slice(0, 500), provider: null, http_status: null } } } }];"
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "ff31979d-7f48-5e56-8744-8e4720d3183b",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        2160,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "8e4277ed-ad9b-549f-b3e2-c5ead6566824",
+      "name": "Output",
+      "parameters": {
+        "jsCode": "return [{ json: $json.out }];"
+      },
+      "position": [
+        2400,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

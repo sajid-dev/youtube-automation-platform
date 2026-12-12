@@ -1,0 +1,1400 @@
+{
+  "connections": {
+    "Adopt?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Adopted",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Upload input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Adopted": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Record upload",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Begin": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan files",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Channel check": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Channel ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Channel ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Begin",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "YT failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check earlier?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Find input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Upload input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Channel check",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Db failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Deferred notice": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Notify deferred",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Deferred out": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Deferred?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Deferred notice",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Ensure files": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Files ok",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Extras": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Extras ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Extras input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Extras",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Extras ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Succeeded",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "YT failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Files ok": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Files ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Files ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read metadata",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Find input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Find upload",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Find upload": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Searched?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Db failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notify deferred": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Deferred out",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Parse metadata": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Prepare",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Step failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan files": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Planned?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Planned?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Ensure files",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Prepare": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Uploaded already?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read metadata": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Parse metadata",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Step failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Record upload": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Extras input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Searched?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Adopt?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "YT failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Sent?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Uploaded",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "YT failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Validate input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Step failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Succeeded": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Upload": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Sent?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Upload input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Upload",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Uploaded": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Record upload",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Uploaded already?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Extras input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Check earlier?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Output",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Validate input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Valid?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "YT failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Deferred?",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Stage upload (FR-1301, FR-1302, FR-1304, FR-1306, FR-1604; T090). Stage contract in/out; runs only for an approved video. Checks the channel adapter (channel_mismatch uploads nothing), records the upload intent (publication_begin_upload, which re-checks the approval and sets the video publishing), makes sure the work copies of the video, metadata, captions and thumbnail have the approved and stored hashes (int-local-asset), adopts an earlier upload when an intent exists without a video ID (int-youtube-find-upload), otherwise uploads with privacyStatus private and never publishAt, stores the YouTube ID at once, then captions and thumbnail (int-youtube-extras). A used-up quota waits for its reset and notifies. Outputs: youtube_video_id, youtube_url, adopted, captions_uploaded, thumbnail_applied, thumbnail_error.",
+  "id": "StageUpload00001",
+  "name": "stage-upload",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "55a4d89c-c459-5717-8c95-985e1faaff96",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "9e89ccbb-0fc4-582a-a170-f12bd38d4bc8",
+      "name": "Validate input",
+      "parameters": {
+        "jsCode": "// Stage contract input (contracts/stage-workflow.schema.json).\nconst j = $json, STAGE = 'upload';\nconst bad = (message) => [{ json: { invalid: true, out: { outcome: 'failed', error: { retryable: false, code: 'invalid_input', message, provider: null, http_status: null } } } }];\nfor (const k of ['video_id', 'channel_id', 'stage_run_id', 'attempt']) if (!Number.isSafeInteger(j[k])) return bad(`${k} must be an integer`);\nif (j.stage !== STAGE) return bad(`stage must be ${STAGE}`);\nif (!['short', 'long'].includes(j.format)) return bad('format must be short or long');\nif (typeof j.work_dir !== 'string' || !j.work_dir.startsWith('/work/')) return bad('work_dir must be under /work/');\nreturn [{ json: { ...j, dry_run: !!j.dry_run } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "fc6a9a32-483b-5eb7-879d-06099d06852b",
+      "name": "Valid?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "94eeceaa-4835-5ada-a9f9-13c4b5958da1",
+              "leftValue": "={{ !$json.invalid }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "b7b3ef80-4ab8-5a18-b736-390e3cad92f3",
+      "name": "Check input",
+      "parameters": {
+        "jsCode": "return [{ json: { channel_id: $json.channel_id, operation: 'channel_check', method_name: 'channels.list' } }];"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "b84fe4a7-fa43-5101-bce4-5ef8a5827124",
+      "name": "Channel check",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntYoutube000001"
+        }
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "df7f06c2-9f92-520e-a480-fdd66a1d411e",
+      "name": "Channel ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a883dae3-b010-5489-9bf8-5c90fbd0b257",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "103f914e-4958-5ec7-bd68-00bd622ae409",
+      "name": "Begin",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($('Validate input').first().json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT j AS input, publication_begin_upload(v.id) AS begin, c.language, c.made_for_kids, coalesce(v.title, t.title) AS title,\n       (SELECT jsonb_object_agg(a.relative_path, jsonb_build_object('sha', a.sha256, 'duration_ms', a.duration_ms))\n          FROM assets a WHERE a.video_id = v.id AND a.stored_at IS NOT NULL\n           AND a.relative_path IN ('final_video.mp4', 'captions.srt', 'thumbnail.png', 'thumbnail-9x16.png')) AS files\n  FROM i JOIN videos v ON v.id = (j ->> 'video_id')::bigint AND v.channel_id = (j ->> 'channel_id')::bigint\n  JOIN channels c ON c.id = v.channel_id LEFT JOIN topics t ON t.id = v.topic_id;"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "b4a55d93-642e-57e2-8cfc-895762229f64",
+      "name": "Plan files",
+      "parameters": {
+        "jsCode": "const fail = (code, message, retryable = false) => [{ json: { out: { outcome: 'failed', error: { retryable, code, message, provider: null, http_status: null } } } }];\n\nconst r = $json, v = $('Validate input').first().json, b = r.begin;\nif (!b || b.ok !== true) return fail(b?.code || 'invalid_input', b?.message || 'the video does not exist on this channel');\nconst thumb = v.format === 'short' ? 'thumbnail-9x16.png' : 'thumbnail.png', f = r.files || {};\nconst wanted = [['final_video.mp4', b.approval.video_sha256], ['metadata.json', b.approval.metadata_sha256],\n  ['captions.srt', f['captions.srt']?.sha], [thumb, f[thumb]?.sha]];\nconst missing = wanted.filter(([, sha]) => !sha).map(([p]) => p);\nif (missing.length) return fail('missing_input', `not stored: ${missing.join(', ')}`);\nreturn wanted.map(([relative_path, sha256]) => ({ json: { channel_id: v.channel_id, video_id: v.video_id, relative_path, sha256 } }));"
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "80882436-209e-569b-97d6-69cd4495c9d7",
+      "name": "Planned?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1e732f72-6912-5725-9dde-cf9d43351a1e",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "4195aa40-2bbd-5c30-9e3c-570cb5e501de",
+      "name": "Ensure files",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntLocalAsset001"
+        }
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "6527c7bc-f90b-5d89-8ea2-f5176c4fbcf4",
+      "name": "Files ok",
+      "parameters": {
+        "jsCode": "const fail = (code, message, retryable = false) => [{ json: { out: { outcome: 'failed', error: { retryable, code, message, provider: null, http_status: null } } } }];\n\nconst outs = $input.all().map(i => i.json);\nconst bad = outs.find(o => o.ok !== true);\nif (bad) {\n  const e = bad.error || { retryable: true, code: 'file_check_failed', message: 'a file could not be checked' };\n  const approved = ['final_video.mp4', 'metadata.json'].includes(bad.relative_path);\n  if (e.code === 'file_changed' && approved) return fail('approval_invalid', `${bad.relative_path} is not the approved file`);\n  return fail(e.code, e.message, e.retryable !== false);\n}\nreturn [{ json: { paths: Object.fromEntries(outs.map(o => [o.relative_path, o.local_path])) } }];"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "b19f1484-df4b-525d-b796-39d8c629e63a",
+      "name": "Files ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c05ddb2f-5eec-53fc-be86-fb06b14e9364",
+              "leftValue": "={{ !$json.out }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "01eb30b6-8851-58d0-8f63-4666bcaa863d",
+      "name": "Read metadata",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "fileSelector": "={{ $json.paths['metadata.json'] }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "974b733e-fc8f-543b-9250-44925b1869d0",
+      "name": "Parse metadata",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "b9571a22-f0aa-57a8-b329-9d9019aaf588",
+      "name": "Prepare",
+      "parameters": {
+        "jsCode": "const meta = $json.data || $json, v = $('Validate input').first().json, r = $('Begin').first().json, b = r.begin;\nconst paths = $('Files ok').first().json.paths, video = r.files['final_video.mp4'];\nconst tags = (meta.hashtags || []).join(' ');\nconst description = tags && (meta.description.length + tags.length + 2) <= 5000 ? `${meta.description}\\n\\n${tags}` : meta.description;\nconst upload = { channel_id: v.channel_id, operation: 'upload_video', method_name: 'videos.insert', file_path: paths['final_video.mp4'],\n  request: { part: 'snippet,status', duration_ms: video.duration_ms },\n  metadata: { snippet: { title: meta.title, description, tags: meta.tags || [], categoryId: meta.category_id, defaultLanguage: meta.default_language, defaultAudioLanguage: meta.default_language },\n    status: { privacyStatus: 'private', selfDeclaredMadeForKids: r.made_for_kids, containsSyntheticMedia: b.approval.contains_synthetic_media } } };\nreturn [{ json: { uploaded: !!b.publication.youtube_video_id, check_earlier: !!b.prior_intent_at, upload,\n  find: { channel_id: v.channel_id, title: meta.title, since: b.prior_intent_at, duration_ms: video.duration_ms } } }];"
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "8d56a392-1dc2-5226-b65a-51478f57d8be",
+      "name": "Uploaded already?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "55443d3b-2255-573f-a9b5-be34975046c2",
+              "leftValue": "={{ $json.uploaded }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "47700498-86f9-5043-bdf9-ee33ff231f2f",
+      "name": "Check earlier?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "f1d0e95d-c683-5ab4-9915-6665bf794b06",
+              "leftValue": "={{ $json.check_earlier }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "2e0472f9-c0bf-573b-b116-ee69a0eef670",
+      "name": "Find input",
+      "parameters": {
+        "jsCode": "return [{ json: $('Prepare').first().json.find }];"
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "367aff48-9727-5b36-a449-db080686d5a3",
+      "name": "Find upload",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntYtFindUpload1"
+        }
+      },
+      "position": [
+        1440,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "bd543e7c-0fb1-5018-b178-b93353535b79",
+      "name": "Searched?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b840aebe-0131-5f3c-8930-49ecc4819293",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1680,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "d9d388f0-24ab-57d5-8470-6c2b2f030d53",
+      "name": "Adopt?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1fb69302-1682-5469-a84d-4307cf61d33f",
+              "leftValue": "={{ $json.found === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1920,
+        200
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "1719d889-4749-518b-be5b-8663d43f2309",
+      "name": "Adopted",
+      "parameters": {
+        "jsCode": "return [{ json: { youtube_video_id: $json.youtube_video_id, adopted: true } }];"
+      },
+      "position": [
+        2160,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "54a94894-c232-559c-8961-c251f33c5b68",
+      "name": "Upload input",
+      "parameters": {
+        "jsCode": "return [{ json: $('Prepare').first().json.upload }];"
+      },
+      "position": [
+        2400,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "e465148a-68f8-5550-ac17-49107cfb0f55",
+      "name": "Upload",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntYoutube000001"
+        }
+      },
+      "position": [
+        2640,
+        200
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "66e9c4c6-3e79-597d-8931-22d7f758b67f",
+      "name": "Sent?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "16ca3f63-74ef-56e0-af2c-464488b256c6",
+              "leftValue": "={{ $json.ok === true && !!$json.response?.id }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        0,
+        400
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "553da66b-7ed4-52f0-beaa-1321f49da165",
+      "name": "Uploaded",
+      "parameters": {
+        "jsCode": "return [{ json: { youtube_video_id: $json.response.id, adopted: false } }];"
+      },
+      "position": [
+        240,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "33b85973-ad80-597e-8d00-673dbf76927f",
+      "name": "Record upload",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ video_id: $('Validate input').first().json.video_id, ...$json }) ] }}"
+        },
+        "query": "SELECT publication_uploaded(($1::jsonb ->> 'video_id')::bigint, $1::jsonb ->> 'youtube_video_id', ($1::jsonb ->> 'adopted')::boolean) AS publication,\n       ($1::jsonb ->> 'adopted')::boolean AS adopted;"
+      },
+      "position": [
+        480,
+        400
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "cd62eda3-7171-538b-97b2-68887b853b62",
+      "name": "Extras input",
+      "parameters": {
+        "jsCode": "const v = $('Validate input').first().json, r = $('Begin').first().json, paths = $('Files ok').first().json.paths;\nconst pub = $json.publication || r.begin.publication;\nreturn [{ json: { channel_id: v.channel_id, video_id: v.video_id, format: v.format, youtube_video_id: pub.youtube_video_id, youtube_url: pub.youtube_url,\n  language: r.language, captions_path: paths['captions.srt'], thumbnail_path: paths[v.format === 'short' ? 'thumbnail-9x16.png' : 'thumbnail.png'],\n  need_captions: !pub.captions_uploaded, need_thumbnail: !pub.thumbnail_applied, adopted: !!$json.adopted } }];"
+      },
+      "position": [
+        720,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "23aeddfb-0578-5e8f-9677-193580e94bbe",
+      "name": "Extras",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntYtExtras00001"
+        }
+      },
+      "position": [
+        960,
+        400
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "920327b3-2ecf-52cc-a1e0-edfb5475e6f9",
+      "name": "Extras ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "24ac0054-2db8-57c4-8aa5-a0dccd4ab2a2",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        400
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "e1c171d4-5b4b-533b-9884-ec176c67494a",
+      "name": "Succeeded",
+      "parameters": {
+        "jsCode": "const x = $('Extras input').first().json, r = $json;\nreturn [{ json: { out: { outcome: 'succeeded', error: null, outputs: { youtube_video_id: x.youtube_video_id, youtube_url: x.youtube_url, adopted: x.adopted,\n  captions_uploaded: r.captions_uploaded, thumbnail_applied: r.thumbnail_applied, thumbnail_error: r.thumbnail_error } } } }];"
+      },
+      "position": [
+        1440,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "243d06e4-bc76-545f-b6a9-294fe0f01284",
+      "name": "YT failed",
+      "parameters": {
+        "jsCode": "const raw = $json.error;\nconst e = raw && typeof raw === 'object' ? raw : { retryable: true, code: 'youtube_failed', message: raw ? String(raw) : 'YouTube returned no result', provider: 'youtube', http_status: null };\nif (e.code === 'quota_exhausted') {\n  const wait = Math.ceil((Date.parse($json.retry_after) - Date.now()) / 1000);\n  return [{ json: { out: { outcome: 'waiting', external_job_id: 'quota', poll_after_seconds: Number.isFinite(wait) ? Math.max(wait, 60) : 3600, error: null,\n    outputs: { waiting_for: 'youtube_quota', retry_after: $json.retry_after ?? null } } } }];\n}\nreturn [{ json: { out: { outcome: 'failed', error: { retryable: !!e.retryable, code: e.code, message: String(e.message || '').slice(0, 500), provider: e.provider ?? 'youtube', http_status: e.http_status ?? null } } } }];"
+      },
+      "position": [
+        1680,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "68d35c69-2050-59f9-b4be-a927949b5a5c",
+      "name": "Deferred?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "3a93a46c-9f65-5a3d-8f00-70fd3dbf906c",
+              "leftValue": "={{ $json.out.outcome === 'waiting' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1920,
+        400
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "0becd0df-8bd9-5a8c-987b-feed82a863cf",
+      "name": "Deferred notice",
+      "parameters": {
+        "jsCode": "const v = $('Validate input').first().json, o = $json.out;\nreturn [{ json: { kind: 'upload_deferred', channel_id: v.channel_id, video_id: v.video_id, subject: `Video ${v.video_id}: upload waits for the YouTube quota`,\n  body_text: `The day's YouTube quota is used up. The upload continues after ${o.outputs.retry_after || 'the next reset'}.` } }];"
+      },
+      "position": [
+        2160,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "3b84e85a-c696-5ac6-80f1-ea4b74252386",
+      "name": "Notify deferred",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntNotify0000001"
+        }
+      },
+      "position": [
+        2400,
+        400
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "6f760b17-60ad-5b28-8ef2-6ca1b39f0ee7",
+      "name": "Deferred out",
+      "parameters": {
+        "jsCode": "return [{ json: $('YT failed').first().json }];"
+      },
+      "position": [
+        2640,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "b65c6c5a-c816-562c-bc34-abb7bee3bf71",
+      "name": "Step failed",
+      "parameters": {
+        "jsCode": "const e = $json.error || { retryable: true, code: 'stage_failed', message: 'the step returned no result' };\nreturn [{ json: { out: { outcome: 'failed', error: { retryable: e.retryable !== false, code: e.code || 'stage_failed', message: String(e.message || '').slice(0, 500), provider: e.provider ?? null, http_status: e.http_status ?? null } } } }];"
+      },
+      "position": [
+        0,
+        600
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "f92b6d7e-08fb-5b96-8b99-77e3afab28e0",
+      "name": "Db failed",
+      "parameters": {
+        "jsCode": "const e = $json.error || {};\nreturn [{ json: { out: { outcome: 'failed', error: { retryable: e.code === 'db_error' || !e.code, code: e.code || 'db_error', message: String(e.message || 'database error').slice(0, 500), provider: null, http_status: null } } } }];"
+      },
+      "position": [
+        240,
+        600
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "7ff6ac7a-c80e-53c0-80dd-3d9e0b34aebc",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        480,
+        600
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "3606e0b3-a35e-597d-a685-480570ca2bcb",
+      "name": "Output",
+      "parameters": {
+        "jsCode": "return [{ json: $json.out }];"
+      },
+      "position": [
+        720,
+        600
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

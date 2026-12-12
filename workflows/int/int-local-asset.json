@@ -1,0 +1,530 @@
+{
+  "connections": {
+    "Check input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Valid?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Compare": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Match?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Download": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Downloaded?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Download input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Download",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Downloaded?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read copy",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Download failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Hash": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Compare",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Hash copy": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Compare copy",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Lookup": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Match?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Present",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Download input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Hash",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read copy": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Hash copy",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check input",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Lookup",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Refused",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Makes sure one stored asset of a video is present in its work folder with exactly the expected bytes (FR-1301, constitution V). Input {channel_id, video_id, relative_path, sha256}: hashes the local file; when it is missing or different, downloads it from Drive (int-drive-file) and hashes it again. Returns {ok, relative_path, local_path, sha256, downloaded, error}; file_changed when even the Drive copy does not have the expected hash.",
+  "id": "IntLocalAsset001",
+  "name": "int-local-asset",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "025397da-198d-5411-92a7-6f2a957827a9",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "f11fbdfb-3d89-5ece-8065-46acbca72685",
+      "name": "Check input",
+      "parameters": {
+        "jsCode": "const fail = (code, message) => [{ json: { invalid: true, ok: false, error: { retryable: false, code, message, provider: null, http_status: null } } }];\nconst j = $json;\nif (!Number.isSafeInteger(j.channel_id) || !Number.isSafeInteger(j.video_id)) return fail('invalid_input', 'channel_id and video_id must be integers');\nif (typeof j.relative_path !== 'string' || !j.relative_path) return fail('invalid_input', 'relative_path is required');\nif (!/^[0-9a-f]{64}$/.test(j.sha256 || '')) return fail('invalid_input', `no stored hash for ${j.relative_path}`);\nreturn [{ json: j }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "0c832f9a-9b21-5450-813a-ad70c89522a6",
+      "name": "Valid?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c4b56353-9ac5-584a-be9a-956a7cefd4de",
+              "leftValue": "={{ !$json.invalid }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "0490cc19-fad9-5a4a-bedf-ccf2fbdcb8c0",
+      "name": "Lookup",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "SELECT $1::jsonb AS input,\n       (SELECT video_work_dir(v.id) || '/' || ($1::jsonb ->> 'relative_path') FROM videos v\n         WHERE v.id = ($1::jsonb ->> 'video_id')::bigint AND v.channel_id = ($1::jsonb ->> 'channel_id')::bigint) AS local_path,\n       (SELECT a.asset_type FROM assets a WHERE a.video_id = ($1::jsonb ->> 'video_id')::bigint\n           AND a.relative_path = $1::jsonb ->> 'relative_path' AND a.stored_at IS NOT NULL ORDER BY a.id LIMIT 1) AS asset_type;"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "bb5038a2-53d3-5c2a-a5b1-f5f94086a36a",
+      "name": "Read",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "fileSelector": "={{ $json.local_path }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "06926a8e-1c9f-596f-a318-19c6baf46189",
+      "name": "Hash",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "action": "hash",
+        "binaryData": true,
+        "binaryPropertyName": "data",
+        "dataPropertyName": "sha256",
+        "encoding": "hex",
+        "type": "SHA256"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2
+    },
+    {
+      "id": "fd626079-7f59-50be-9252-d7c2ac6aeffe",
+      "name": "Compare",
+      "parameters": {
+        "jsCode": "const want = $('Lookup').first().json.input.sha256;\nreturn [{ json: { match: $input.first().json.sha256 === want } }];"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "d6140a15-89eb-5a59-8ec8-6eb05ed97c85",
+      "name": "Match?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "9f86a04c-dd71-595e-9019-517683dae8ff",
+              "leftValue": "={{ $json.match }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "4f6c8ade-294f-5455-996f-0243a77247f2",
+      "name": "Download input",
+      "parameters": {
+        "jsCode": "const l = $('Lookup').first().json, j = l.input;\nreturn [{ json: { operation: 'download', channel_id: j.channel_id, video_id: j.video_id, asset_type: l.asset_type, relative_path: j.relative_path } }];"
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "eed9904d-b85b-56e2-a2b9-e8755b51c544",
+      "name": "Download",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntDriveFile0001"
+        }
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "004c96ce-60f9-5271-99c8-070f5a437307",
+      "name": "Downloaded?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "54dd608c-f88e-5594-bf95-6ad870c381ee",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "9ea04ffb-0ef4-5afc-924c-c8e9ac6c25f6",
+      "name": "Read copy",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "fileSelector": "={{ $('Lookup').first().json.local_path }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "22f8f4db-27ec-5ac8-94ab-b93ec1f66ce4",
+      "name": "Hash copy",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "action": "hash",
+        "binaryData": true,
+        "binaryPropertyName": "data",
+        "dataPropertyName": "sha256",
+        "encoding": "hex",
+        "type": "SHA256"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2
+    },
+    {
+      "id": "23337002-fdc4-5e54-8125-fd6df4fd2457",
+      "name": "Compare copy",
+      "parameters": {
+        "jsCode": "const l = $('Lookup').first().json, got = $input.first().json.sha256;\nconst base = { relative_path: l.input.relative_path, local_path: l.local_path };\nif (got === l.input.sha256) return [{ json: { ...base, ok: true, sha256: got, downloaded: true, error: null } }];\nreturn [{ json: { ...base, ok: false, sha256: got || null, downloaded: true, error: { retryable: false, code: 'file_changed', message: `${l.input.relative_path} does not have the expected content`, provider: null, http_status: null } } }];"
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "c3a0ea56-6f65-5bb1-933d-a11ab6c24e79",
+      "name": "Present",
+      "parameters": {
+        "jsCode": "const l = $('Lookup').first().json;\nreturn [{ json: { ok: true, relative_path: l.input.relative_path, local_path: l.local_path, sha256: l.input.sha256, downloaded: false, error: null } }];"
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "efdb9b76-766b-5ed1-ab24-6bcb61f34217",
+      "name": "Download failed",
+      "parameters": {
+        "jsCode": "const l = $('Lookup').first().json;\nconst e = $json.error || { retryable: true, code: 'drive_error', message: 'the file could not be downloaded', provider: 'google_drive', http_status: null };\nreturn [{ json: { ok: false, relative_path: l.input.relative_path, local_path: l.local_path, sha256: null, downloaded: false, error: e } }];"
+      },
+      "position": [
+        720,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "958dd04e-fb8f-564b-85de-9153b60b7049",
+      "name": "Refused",
+      "parameters": {
+        "jsCode": "return [{ json: { ok: false, relative_path: $json.relative_path || null, error: $json.error } }];"
+      },
+      "position": [
+        960,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "2afc2934-fd77-53a0-8e0d-5adaa1a30a9c",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        1200,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

@@ -1,0 +1,65 @@
+{
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "TEST STACK ONLY. Webhook POST /webhook/ui/echo, Header Auth credential web-api-auth (X-Ytauto-Key). Answers {ok: true, echo: <request body>, key_header_present: true} so tests prove the web application's write path (key, internal URL, error mapping) before the real ui- workflows exist. Never imported into production (scripts/import-workflows.sh skips test/). A wrong or missing key gets n8n's 403 before any node runs.",
+  "id": "TestUiEcho000001",
+  "name": "test-ui-echo",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "WebApiAuthCred01",
+          "name": "web-api-auth"
+        }
+      },
+      "id": "0e7c4f3a-5d1b-4f6e-9a2c-6b3d8e1f2a01",
+      "name": "Webhook",
+      "parameters": {
+        "authentication": "headerAuth",
+        "httpMethod": "POST",
+        "options": {},
+        "path": "ui/echo",
+        "responseMode": "responseNode"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "7b1e2d3c-4a5f-4e6d-8c7b-9a0f1e2d3c4b"
+    },
+    {
+      "id": "3f2a1b0c-9d8e-4c7b-a6f5-e4d3c2b1a002",
+      "name": "Respond",
+      "parameters": {
+        "options": {},
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, echo: $json.body, key_header_present: Boolean($json.headers['x-ytauto-key']) } }}"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

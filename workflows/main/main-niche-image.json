@@ -1,0 +1,515 @@
+{
+  "connections": {
+    "Draw": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Draw ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Draw ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Save",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Failure",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Failure": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Log failed",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Image input": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Draw",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Load": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Log failed": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Failed result",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Failed result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize db error": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Failure",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Plan ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Plan ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Prompt",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Failure",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Prompt": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Prompt ok?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Prompt ok?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Image input",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Failure",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Save": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Result",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Normalize db error",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Load",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "The image of one approved niche (spec 027, FR-2705). Started without waiting by ui-review-decision after a niche approval or the web action generate_niche_image, after start_niche_image() checked the niche and logged niche_image_started. Input {niche_id, run_key, dry_run?}. Output {ok, niche_id, image_path, error}. cap-image for channel _global (prompt niche/image, 16:9, 1280x720) writes /work/niches/<id>.png; sets niches.image_path and logs niche_image_created; any failure is logged as niche_image_failed and leaves the approval as it is.",
+  "id": "MainNicheImage01",
+  "name": "main-niche-image",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "8d79097d-4e2c-5624-905c-9a913eb07208",
+      "name": "Start",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "53352b9d-7037-5a32-b2bc-d872f1258f50",
+      "name": "Load",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j)\nSELECT i.j AS input, n.id AS niche_id, n.name, n.status::text AS status, n.image_path,\n       (SELECT id FROM channels WHERE slug = '_global') AS global_id\n  FROM i LEFT JOIN niches n ON n.id = (i.j ->> 'niche_id')::bigint;"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "a69bfe2c-57bc-5512-89fb-b04fd22ca60d",
+      "name": "Plan",
+      "parameters": {
+        "jsCode": "const b = $json, j = b.input || {};\nconst stop = (code, message) => [{ json: { stop: { retryable: false, code, message } } }];\nif (!b.niche_id) return stop('invalid_input', `no niche with ID ${j.niche_id}`);\nif (b.status !== 'approved') return stop('not_approved', `the niche is ${b.status}`);\nif (b.image_path) return stop('image_exists', 'the niche already has an image');\nreturn [{ json: { name: 'niche/image', variables: { niche: b.name } } }];"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "09099f59-c04f-5be8-b082-a271d5360b41",
+      "name": "Plan ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "36699bc4-0715-56fe-84ec-50fc7e876347",
+              "leftValue": "={{ $json.stop === undefined }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "7f69fc24-9eed-5dc2-a5c2-ee105b67ab91",
+      "name": "Prompt",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IntPrompt0000001"
+        }
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "518cf44e-79f7-5605-bfdc-b1dbbf9e9059",
+      "name": "Prompt ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "29e7d961-4785-5e31-8aff-5c2c7946491b",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "34fba02b-a3ea-5b24-a599-8e3d1f97bdaf",
+      "name": "Image input",
+      "parameters": {
+        "jsCode": "const b = $('Load').first().json, j = b.input;\nreturn [{ json: { channel_id: Number(b.global_id), video_id: null, stage_run_id: null, run_key: j.run_key || null,\n  step: 'niche/image', dry_run: !!j.dry_run, prompt: String($json.text).slice(0, 2000), aspect_ratio: '16:9',\n  width: 1280, height: 720, output_path: `/work/niches/${Number(b.niche_id)}.png` } }];"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "f7134c5d-df7f-5903-a062-cad6fcc0e73b",
+      "name": "Draw",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CapImage00000001"
+        }
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "59e6dff8-c22b-50ef-a79b-6561424ea42c",
+      "name": "Draw ok?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "183d2cbe-085d-5fea-8e16-f5e0ae1307fe",
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "e623d52d-7a1b-5e0d-af3a-0da66f2ca84d",
+      "name": "Save",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify({ niche_id: $('Load').first().json.niche_id, run_key: $('Load').first().json.input.run_key, path: $json.result.path, cost_usd: Number(($json.cost || {}).actual_usd || 0) }) ] }}"
+        },
+        "query": "WITH i AS (SELECT $1::jsonb AS j),\nu AS (UPDATE niches n SET image_path = j ->> 'path' FROM i WHERE n.id = (j ->> 'niche_id')::bigint RETURNING n.id)\nSELECT log_event('info', 'niche_image_created', NULL, NULL, NULL, format('Image made for niche %s', j ->> 'niche_id'),\n                 jsonb_build_object('run_key', j ->> 'run_key', 'niche_id', (j ->> 'niche_id')::bigint,\n                                    'cost_usd', (j ->> 'cost_usd')::numeric)) AS event_id\n  FROM i, u;"
+      },
+      "position": [
+        2160,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "44dc5ac3-d23d-5261-aeaa-fcacc25d7446",
+      "name": "Result",
+      "parameters": {
+        "jsCode": "const b = $('Load').first().json;\nreturn [{ json: { ok: true, niche_id: b.niche_id, image_path: $('Draw').first().json.result.path, error: null } }];"
+      },
+      "position": [
+        2400,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "b850d957-846e-5b2b-8606-2ad9fcff64bb",
+      "name": "Normalize db error",
+      "parameters": {
+        "jsCode": "const errText = (j) => {\n  const e = j.error;\n  if (typeof e === 'string') return e;\n  if (e && typeof e === 'object') return e.message || (typeof j.message === 'string' ? j.message : '') || e.description || JSON.stringify(e);\n  return String(j.message || 'error');\n};\nconst KNOWN = ['budget_exceeded_video', 'budget_exceeded_day', 'budget_exceeded_channel', 'budget_exceeded_run',\n  'pricing_missing', 'invalid_input', 'settings_missing', 'timezone_missing', 'cost_entry_not_open',\n  'invalid_video_transition', 'channel_mismatch', 'system_channel_cannot_produce'];\nreturn $input.all().map(i => {\n  const text = String(errText(i.json));\n  const code = KNOWN.find(k => text === k || text.startsWith(k + ' ') || text.startsWith(k + ':')) || 'db_error';\n  return { json: { ok: false, error: { retryable: code === 'db_error', code, message: text.slice(0, 500), provider: null, http_status: null } } };\n});"
+      },
+      "position": [
+        2640,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "91494916-1c48-5a35-a5fc-e9a389a3292e",
+      "name": "Failure",
+      "parameters": {
+        "jsCode": "// Every failure after the start event is logged as niche_image_failed; the niche page shows it.\nconst j = $json, e = j.stop || j.error || { retryable: true, code: 'image_failed', message: 'the image request failed' };\nlet input = {};\ntry { input = $('Start').first().json || {}; } catch (x) { input = {}; }\nreturn [{ json: { niche_id: Number(input.niche_id) || null, run_key: input.run_key || null,\n  error: { retryable: !!e.retryable, code: e.code, message: String(e.message || '').slice(0, 500), provider: e.provider || null, http_status: e.http_status ?? null } } }];"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "0cbb0ced-6e26-5ab8-b8ec-8db6c45b860e",
+      "name": "Log failed",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        },
+        "query": "SELECT log_event('error', 'niche_image_failed', NULL, NULL, NULL,\n                 format('Image for niche %s failed: %s', j ->> 'niche_id', j #>> '{error,message}'),\n                 jsonb_build_object('run_key', j ->> 'run_key', 'niche_id', (j ->> 'niche_id')::bigint, 'error', j -> 'error')) AS event_id\n  FROM (SELECT $1::jsonb AS j) i;"
+      },
+      "position": [
+        240,
+        200
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "f521acb3-d1db-540c-b199-523e3eb7e24d",
+      "name": "Failed result",
+      "parameters": {
+        "jsCode": "const f = $('Failure').first().json;\nreturn [{ json: { ok: false, niche_id: f.niche_id, image_path: null, error: f.error } }];"
+      },
+      "position": [
+        480,
+        200
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}
