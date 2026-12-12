@@ -53,7 +53,11 @@ export default async function NichePage({ params }: { params: Promise<{ id: stri
         {n.status === "recommended" && !n.channel ? (
           <><dt>Suggested names</dt>
             <dd className="flex flex-col items-start gap-2">
-              <span data-testid="channel-name-suggestions">{n.channel_name_suggestions.length ? n.channel_name_suggestions.join(" · ") : "none yet"}</span>
+              <div data-testid="channel-name-suggestions">
+                {/* Keyed by the number of names, so new suggestions start with one selected. */}
+                <DecisionButtons key={n.channel_name_suggestions.length} open subjectType="niche" subjectId={n.id}
+                  channelNames={{ suggestions: n.channel_name_suggestions, current: n.channel_name }} />
+              </div>
               <SuggestNamesButton nicheId={n.id} request={n.name_request} />
             </dd></>
         ) : null}
@@ -64,7 +68,7 @@ export default async function NichePage({ params }: { params: Promise<{ id: stri
             {n.decision.reason ? <> — {n.decision.reason}</> : null}</> : "not decided"}
         </dd>
       </Facts>
-      {n.status === "recommended" ? (
+      {n.status === "recommended" && n.channel ? (
         <Toolbar data-testid="niche-actions">
           <DecisionButtons subjectType="niche" subjectId={n.id}
             channelNames={{ suggestions: n.channel_name_suggestions, current: n.channel_name }} />
