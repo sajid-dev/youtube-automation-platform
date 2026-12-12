@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "properties": {
+    "style": {
+      "type": "object",
+      "properties": {
+        "palette": { "type": "array", "items": { "type": "string" } },
+        "look": { "type": "string" }
+      },
+      "required": ["palette", "look"],
+      "additionalProperties": false
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "narration": { "type": "string" },
+          "visual_type": { "type": "string", "enum": ["image", "clip"] },
+          "visual_prompt": { "type": "string" },
+          "motion": { "type": "string", "enum": ["zoom_in", "zoom_out", "pan_left", "pan_right", "none"] },
+          "onscreen_text": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "framing": { "type": "string" },
+          "transition": { "type": "string", "enum": ["cut", "fade"] }
+        },
+        "required": ["narration", "visual_type", "visual_prompt", "motion", "onscreen_text", "framing", "transition"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["style", "scenes"],
+  "additionalProperties": false
+}

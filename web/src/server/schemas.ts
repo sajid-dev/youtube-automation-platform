@@ -82,6 +82,18 @@ export const StoryBody = z.union([
   z.object({ action: z.literal("reject_story"), video_id: id, reason: storyNotes }).strict(),
 ]);
 
+// POST /api/violations -> n8n /webhook/ui/violations (spec 029).
+const lessonText = z.string().trim().min(10).max(300);
+export const ViolationBody = z.union([
+  z.object({
+    action: z.literal("report"), video_id: id, violation_type: z.enum(["strike", "restriction", "removal", "other"]),
+    notice: z.string().trim().min(10).max(5000), comment: z.string().trim().max(1000).optional(),
+  }).strict(),
+  z.object({ action: z.literal("retry"), report_id: id }).strict(),
+  z.object({ action: z.literal("decide_lesson"), lesson_id: id, decision: z.enum(["approve", "reject"]),
+    text: lessonText.optional(), scope: z.enum(["channel", "all"]).optional() }).strict(),
+]);
+
 // FR-1707: no field accepts an API key, token, password or secret.
 // "max_tokens" is a model parameter, not a secret: a token name matches only as a whole word at the end.
 const SECRET_KEY = /(api[_-]?key|secret|password|credential|(^|[_-])token$)/i;

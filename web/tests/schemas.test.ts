@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ActionBody, DecisionBody, OperationsBody, SettingsBody } from "@/server/schemas";
+import { ActionBody, DecisionBody, OperationsBody, SettingsBody, ViolationBody } from "@/server/schemas";
 
 const H = "a".repeat(64);
 const video = { subject_type: "video", subject_id: 42, contains_synthetic_media: true, video_sha256: H, metadata_sha256: H };
@@ -106,5 +106,20 @@ describe("settings body", () => {
   it("refuses an empty change set and an unknown kind", () => {
     expect(SettingsBody.safeParse({ kind: "settings", changes: {} }).success).toBe(false);
     expect(SettingsBody.safeParse({ kind: "users", changes: { a: 1 } }).success).toBe(false);
+  });
+});
+
+describe("ViolationBody", () => {
+  const report = { action: "report", video_id: 1, violation_type: "strike", notice: "Your video was removed." };
+  it("accepts a report, a retry and a lesson decision", () => {
+    expect(ViolationBody.safeParse(report).success).toBe(true);
+    expect(ViolationBody.safeParse({ action: "retry", report_id: 2 }).success).toBe(true);
+    expect(ViolationBody.safeParse({ action: "decide_lesson", lesson_id: 3, decision: "approve", scope: "all" }).success).toBe(true);
+  });
+  it("refuses an unknown type, a short notice and extra fields", () => {
+    for (const bad of [{ ...report, violation_type: "ban" }, { ...report, notice: "short" }, { ...report, extra: 1 },
+      { action: "decide_lesson", lesson_id: 3, decision: "approve", text: "no" }]) {
+      expect(ViolationBody.safeParse(bad).success).toBe(false);
+    }
   });
 });

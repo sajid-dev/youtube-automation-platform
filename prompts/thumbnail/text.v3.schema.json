@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "text": { "type": "string" },
+    "background_prompt": { "type": "string" }
+  },
+  "required": ["text", "background_prompt"],
+  "additionalProperties": false
+}

@@ -30,7 +30,8 @@ DESC = ("Stage script_write (FR-501, FR-502, FR-505; T067). Stage contract in/ou
 w = Wf("StageScriptWrite", "stage-script-write", DESC)
 head(w, "script_write")
 w.pg("Load", load_sql(f"""t.title, t.summary, c.display_name, c.language, video_work_dir(v.id) AS work_dir,
-       setting('duration_range_s') AS duration_range, {last_out('research')} AS research"""), alwaysOutputData=True)
+       setting('duration_range_s') AS duration_range, {last_out('research')} AS research,
+       violation_lessons_text(c.id) AS lessons"""), alwaysOutputData=True)
 w.code("Plan", FORMAT_JS + FACT_JS + r"""
 const r = $json;
 const fail = (code, message) => [{ json: { out: { outcome: 'failed', error: { retryable: false, code, message, provider: null, http_status: null } } } }];
@@ -50,7 +51,7 @@ return [{ json: { channel_id: j.channel_id, video_id: j.video_id, stage_run_id: 
   variables: { channel_name: r.display_name, language: r.language, format_label: fmtLabel(j.format, range), title: r.title, summary: r.summary || '',
     research_notes: notes || '(none)', sources: rs.sources.map(s => `- ${s.id}: ${s.title} (${s.domain})`).join('\n'),
     word_min: wmin, word_max: wmax, length_note: `Aim for about ${target} words.`,
-    hook_rule: %s, feedback: items.length ? items.join('\n') : 'none' } } }];
+    hook_rule: %s, feedback: items.length ? items.join('\n') : 'none', lessons: r.lessons } } }];
 """ % HOOK_RULE)
 w.if_("Planned?", "={{ !$json.out }}")
 w.call("Write", LLM, onError="continueRegularOutput")
@@ -167,7 +168,8 @@ DESC = ("Stage storyboard (FR-601, FR-602, FR-605; T069). Stage contract in/out.
 w = Wf("StageStoryboard1", "stage-storyboard", DESC)
 head(w, "storyboard")
 w.pg("Load", load_sql(f"""c.display_name, coalesce(c.branding ->> 'style_notes', '') AS style_notes, video_work_dir(v.id) AS work_dir,
-       setting('duration_range_s') AS duration_range, setting('clip_limit') AS clip_limit, {last_out('script_write')} AS script"""),
+       setting('duration_range_s') AS duration_range, setting('clip_limit') AS clip_limit, {last_out('script_write')} AS script,
+       violation_lessons_text(c.id) AS lessons"""),
      alwaysOutputData=True)
 w.code("Plan", FORMAT_JS + r"""
 const r = $json;
@@ -179,7 +181,7 @@ return [{ json: { channel_id: j.channel_id, video_id: j.video_id, stage_run_id: 
   prompt_name: 'storyboard/plan', mock_fallback_variant: j.format, clip_limit: r.clip_limit[j.format],
   variables: { format_label: fmtLabel(j.format, r.duration_range[j.format]), orientation: j.format === 'short' ? 'vertical 9:16' : 'horizontal 16:9',
     channel_name: r.display_name, script_text: r.script.spoken_text, scene_range: j.format === 'short' ? '4-8' : '12-30',
-    clip_limit: r.clip_limit[j.format], style_notes: r.style_notes || 'none' } } }];
+    clip_limit: r.clip_limit[j.format], style_notes: r.style_notes || 'none', lessons: r.lessons } } }];
 """)
 w.if_("Planned?", "={{ !$json.out }}")
 w.call("Plan scenes", LLM, onError="continueRegularOutput")

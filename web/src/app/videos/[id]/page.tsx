@@ -9,6 +9,7 @@ import { CompliancePanel } from "@/components/compliance-panel";
 import { ExecutionLink } from "@/components/execution-link";
 import { PipelineProgress } from "@/components/pipeline-progress";
 import { StatusBadge } from "@/components/status-badge";
+import { ViolationPanel } from "@/components/violation-panel";
 import { buttonVariants } from "@/components/ui/button";
 import { deciderLabel } from "@/lib/actor";
 import { formatDateTime, formatDuration, formatUsd, intParam, label } from "@/lib/format";
@@ -16,6 +17,7 @@ import { isMoving } from "@/lib/progress";
 import { RECOVERABLE_STATUSES, videoHistory } from "@/server/queries/history";
 import { complianceChecks } from "@/server/queries/review";
 import { executionLink, stageWorkflows } from "@/server/queries/status";
+import { violationReports } from "@/server/queries/violations";
 import { Empty, Facts, Page, PageHeader, Section, Toolbar } from "@/components/ui/page";
 import { Table } from "@/components/ui/table";
 
@@ -25,7 +27,8 @@ export const dynamic = "force-dynamic";
 export default async function VideoPage({ params }: { params: Promise<{ id: string }> }) {
   const id = intParam((await params).id);
   if (id === undefined) notFound();
-  const [history, workflows, compliance] = await Promise.all([videoHistory(id), stageWorkflows(), complianceChecks(id)]);
+  const [history, workflows, compliance, violations] = await Promise.all(
+    [videoHistory(id), stageWorkflows(), complianceChecks(id), violationReports(id)]);
   if (!history) notFound();
   const { video, stageRuns, events, costEntries, approvals, publication, counts } = history;
 
@@ -129,6 +132,8 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
         </Facts>
       )}
       </Section>
+
+      {publication?.youtube_video_id ? <ViolationPanel videoId={video.id} reports={violations} /> : null}
 
       <Section title="Events">
       {events.length === 0 ? <Empty>No events.</Empty> : (

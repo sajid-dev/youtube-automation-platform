@@ -35,6 +35,11 @@ mounted read-only into n8n at `/data/prompts`.
 | `thumbnail/text` | `stage-thumbnail` → `cap-llm` (route `thumbnail`): headline (1-40 characters) and background prompt | yes |
 | `metadata/write` | `stage-metadata` → `cap-llm` (route `metadata`): title, description, tags, hashtags, category | yes |
 | `compliance/youtube` | `stage-compliance` → `cap-llm` (route `compliance`, Claude Haiku 5.5, with contact sheets and thumbnails): findings against YouTube's rules (spec 028) | yes |
+| `violation/policies` | `main-violation-analysis` → `cap-web-research` (YouTube's help pages only, spec 029) | — |
+| `violation/analyze` | `main-violation-analysis` → `cap-llm` (route `violation`): likely causes, policies, corrections, proposed lessons | yes |
+
+`topic/candidates`, `script/write`, `storyboard/plan`, `thumbnail/text`, `metadata/write` and `compliance/youtube` take
+`{{lessons}}`: the approved violation lessons (`violation_lessons_text()`, spec 029).
 
 Mock fixtures for the Milestone 4 prompts: `script/write--short` and `--long` (chosen by the stage from the
 video's format through `mock_fallback_variant`), `script/check` (pass) and `--fail` (an unsupported claim and

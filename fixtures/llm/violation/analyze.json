@@ -1,0 +1,41 @@
+{
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 3000,
+    "output_tokens": 600,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0
+  },
+  "json": {
+    "issue": "Mock: the notice points to a misleading thumbnail.",
+    "reasons": [
+      {
+        "reason": "Mock: the thumbnail promises more than the video shows.",
+        "where": "thumbnail",
+        "likelihood": "high"
+      }
+    ],
+    "policies": [
+      {
+        "name": "Spam and deceptive practices",
+        "why": "Mock: the thumbnail misleads.",
+        "source_ids": [
+          "s1"
+        ]
+      },
+      {
+        "name": "Invented policy",
+        "why": "Mock: cites no known source.",
+        "source_ids": [
+          "s9"
+        ]
+      }
+    ],
+    "corrections": [
+      "Mock: use a thumbnail that shows what the video explains."
+    ],
+    "lessons": [
+      "Mock: a thumbnail shows only what the video actually explains."
+    ]
+  }
+}

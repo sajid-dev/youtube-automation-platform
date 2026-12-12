@@ -203,7 +203,7 @@ head(w, "thumbnail")
 w.pg("Load", load_sql(f"""t.title, t.summary, c.language, c.branding, video_work_dir(v.id) AS work_dir,
        setting('duration_range_s') AS duration_range, {last_out('storyboard')} AS storyboard,
        compliance_feedback(v.id, 'thumbnail') AS feedback,
-       CASE WHEN compliance_feedback(v.id, 'thumbnail') IS NULL THEN {reusable('thumbnail')} END AS reuse"""), alwaysOutputData=True)
+       CASE WHEN compliance_feedback(v.id, 'thumbnail') IS NULL THEN {reusable('thumbnail')} END AS reuse, violation_lessons_text(c.id) AS lessons"""), alwaysOutputData=True)
 w.code("Plan", FORMAT_JS + r"""
 const r = $json;
 if (!r.input) return [{ json: { out: { outcome: 'failed', error: { retryable: false, code: 'invalid_input', message: 'the video does not exist on this channel', provider: null, http_status: null } } } }];
@@ -211,7 +211,7 @@ if (r.reuse) return [{ json: { out: { outcome: 'succeeded', error: null, assets:
 const j = r.input, look = r.storyboard && r.storyboard.style ? r.storyboard.style.look : '';
 return [{ json: { channel_id: j.channel_id, video_id: j.video_id, stage_run_id: j.stage_run_id, route: 'thumbnail', dry_run: j.dry_run,
   prompt_name: 'thumbnail/text', variables: { format_label: fmtLabel(j.format, r.duration_range[j.format]), language: r.language,
-    title: r.title || '', summary: r.summary || '', look: look || 'none', feedback: r.feedback || 'none' } } }];
+    title: r.title || '', summary: r.summary || '', look: look || 'none', feedback: r.feedback || 'none', lessons: r.lessons } } }];
 """)
 w.if_("Planned?", "={{ !$json.out }}")
 w.call("Text", LLM, onError="continueRegularOutput")
@@ -304,7 +304,7 @@ head(w, "metadata")
 w.pg("Load", load_sql(f"""t.title, t.summary, c.display_name, c.language, c.made_for_kids, video_work_dir(v.id) AS work_dir,
        setting('duration_range_s') AS duration_range, {last_out('script_write')} ->> 'spoken_text' AS spoken_text,
        {last_out('research')} -> 'sources' AS sources, compliance_feedback(v.id, 'metadata') AS feedback,
-       setting('compliance_blocked_domains') AS blocked"""), alwaysOutputData=True)
+       setting('compliance_blocked_domains') AS blocked, violation_lessons_text(c.id) AS lessons"""), alwaysOutputData=True)
 w.code("Plan", FORMAT_JS + r"""
 const r = $json;
 const fail = (code, message) => [{ json: { out: { outcome: 'failed', error: { retryable: false, code, message, provider: null, http_status: null } } } }];
@@ -313,7 +313,7 @@ if (!r.spoken_text) return fail('script_missing', 'the video has no checked scri
 const j = r.input;
 return [{ json: { channel_id: j.channel_id, video_id: j.video_id, stage_run_id: j.stage_run_id, route: 'metadata', dry_run: j.dry_run,
   prompt_name: 'metadata/write', variables: { format_label: fmtLabel(j.format, r.duration_range[j.format]), channel_name: r.display_name,
-    language: r.language, title: r.title || '', summary: r.summary || '', script_text: r.spoken_text, feedback: r.feedback || 'none' } } }];
+    language: r.language, title: r.title || '', summary: r.summary || '', script_text: r.spoken_text, feedback: r.feedback || 'none', lessons: r.lessons } } }];
 """)
 w.if_("Planned?", "={{ !$json.out }}")
 w.call("Write", LLM, onError="continueRegularOutput")

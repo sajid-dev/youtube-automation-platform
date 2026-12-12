@@ -18,7 +18,7 @@ w.pg("Load", load_sql(f"""video_work_dir(v.id) AS work_dir, c.language, setting(
           FROM assets a WHERE a.video_id = v.id AND a.stored_at IS NOT NULL AND a.asset_type IN ('final_video', 'metadata', 'thumbnail')) AS files,
        (SELECT h.video_sha256 FROM video_review_hashes(v.id) h) AS video_sha256, (SELECT h.metadata_sha256 FROM video_review_hashes(v.id) h) AS metadata_sha256,
        to_jsonb(compliance_thumbnails(v.id)) AS thumbnail_sha256s, {last_out('script_write')} ->> 'spoken_text' AS spoken_text,
-       {last_out('voiceover')} AS voiceover,
+       {last_out('voiceover')} AS voiceover, violation_lessons_text(c.id) AS lessons,
        (SELECT string_agg(s.onscreen_text, E'\\n' ORDER BY s.scene_no) FROM scenes s WHERE s.video_id = v.id) AS screen_text,
        setting('compliance_blocked_domains') AS blocked, (setting('compliance_cap_usd') #>> '{{}}')::numeric AS cap_usd,
        (SELECT coalesce(sum(coalesce(e.actual_usd, e.estimated_usd)), 0) FROM cost_entries e
@@ -56,7 +56,7 @@ return [{ json: { channel_id: j.channel_id, video_id: j.video_id, stage_run_id: 
   prompt_name: 'compliance/youtube', images: [...sheets, ...thumbs], limit_usd: Math.max(Number(load.cap_usd) - Number(load.spent_usd), 0),
   variables: { format_label: fmtLabel(j.format, load.duration_range[j.format]), language: load.language, sheet_count: sheets.length, thumbnail_count: thumbs.length,
     title: meta.title || '', description: meta.description || '', tags: (meta.tags || []).join(', '), hashtags: (meta.hashtags || []).join(' '),
-    script: load.spoken_text || 'none', screen_text: load.screen_text || 'none' } } }];
+    script: load.spoken_text || 'none', screen_text: load.screen_text || 'none', lessons: load.lessons } } }];
 """)
 w.call("Judge", LLM, onError="continueRegularOutput")
 w.if_("Judged?", "={{ $json.ok === true }}")

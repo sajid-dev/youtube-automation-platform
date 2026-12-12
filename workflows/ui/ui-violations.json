@@ -1,0 +1,287 @@
+{
+  "connections": {
+    "Answer": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond",
+            "type": "main"
+          },
+          {
+            "index": 0,
+            "node": "To analyze",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Apply": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Answer",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Error answer",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check body": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Valid?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Error answer": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "To analyze": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Analyze",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Apply",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Respond",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Violations": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Check body",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": "Violation reports from the web application (spec 029; contracts/violations.md). Webhook POST /webhook/ui/violations with Header Auth credential web-api-auth; JSON {action: report, video_id, violation_type, notice, comment?}, {action: retry, report_id} or {action: decide_lesson, lesson_id, decision, text?, scope?}. The database functions make the change in one transaction and stamp the signed-in web account (X-Ytauto-Actor). report and retry start main-violation-analysis without waiting (202 {ok, report_id}); decide_lesson answers 200 {ok}.",
+  "id": "UiViolations0001",
+  "name": "ui-violations",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "WebApiAuthCred01",
+          "name": "web-api-auth"
+        }
+      },
+      "id": "5365818a-bbf9-50a5-92d6-9d41d15c2159",
+      "name": "Violations",
+      "parameters": {
+        "authentication": "headerAuth",
+        "httpMethod": "POST",
+        "options": {},
+        "path": "ui/violations",
+        "responseMode": "responseNode"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "197ce4d4-276f-5097-8ac2-c3500d983332"
+    },
+    {
+      "id": "4e3be39a-4ebf-5ae9-a972-9a3e6ea6c72e",
+      "name": "Check body",
+      "parameters": {
+        "jsCode": "const b = $json.body;\nconst answer = (message) => [{ json: { route: 'answer', http_status: 400, body: { ok: false, retryable: false, code: 'invalid_input', message } } }];\nif (b === null || typeof b !== 'object' || Array.isArray(b)) return answer('The body must be a JSON object.');\nconst ALLOWED = { report: ['action', 'video_id', 'violation_type', 'notice', 'comment'], retry: ['action', 'report_id'],\n  decide_lesson: ['action', 'lesson_id', 'decision', 'text', 'scope'] };\nconst allowed = ALLOWED[b.action];\nif (!allowed) return answer('Unknown action.');\nconst extra = Object.keys(b).filter(k => !allowed.includes(k));\nif (extra.length) return answer(`Unexpected field: ${extra[0]}.`);\nconst id = b.action === 'report' ? b.video_id : b.action === 'retry' ? b.report_id : b.lesson_id;\nif (!Number.isSafeInteger(id) || id < 1) return answer('The ID must be a positive integer.');\nfor (const k of ['violation_type', 'notice', 'comment', 'decision', 'text', 'scope'])\n  if (b[k] !== undefined && b[k] !== null && (typeof b[k] !== 'string' || b[k].length > 5000)) return answer(`${k} must be text of at most 5000 characters.`);\nreturn [{ json: { route: 'apply', request: b } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "ed9904d0-8d43-51ec-a28d-77ef7c4df457",
+      "name": "Valid?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8bb68bc3-a37d-5f59-8076-cd856505a6bf",
+              "leftValue": "={{ $json.route === 'apply' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "postgres": {
+          "id": "YtautoDbCred0001",
+          "name": "ytauto-db"
+        }
+      },
+      "id": "2ad87e7d-3174-5cf0-bc8e-2185cf606329",
+      "name": "Apply",
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json.request), ($('Violations').first().json.headers['x-ytauto-actor'] ?? '') ] }}"
+        },
+        "query": "-- The signed-in web account, for this transaction's events and approvals (web_actor_set, FR-1720).\nSELECT * FROM web_actor_set($2);\nWITH i AS (SELECT $1::jsonb AS j)\nSELECT i.j ->> 'action' AS action, CASE i.j ->> 'action'\n         WHEN 'report' THEN violation_report_create(i.j)\n         WHEN 'retry' THEN violation_report_retry((i.j ->> 'report_id')::bigint)\n         ELSE violation_lesson_decide(i.j) END AS result\n  FROM i;"
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6
+    },
+    {
+      "id": "01d2f097-40a4-5641-90ea-05de3350285e",
+      "name": "Answer",
+      "parameters": {
+        "jsCode": "const { action, result: r } = $input.first().json;\nif (r.refuse) return [{ json: { http_status: r.refuse[0], body: { ok: false, retryable: false, code: r.refuse[1], message: r.refuse[2] } } }];\nif (action === 'decide_lesson') return [{ json: { http_status: 200, body: { ok: true, message: 'Saved.' } } }];\nreturn [{ json: { http_status: 202, start: r.report_id, body: { ok: true, report_id: r.report_id, message: 'The analysis has started.' } } }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "d32bfd4d-4893-51ca-8edc-548c3fd58838",
+      "name": "Error answer",
+      "parameters": {
+        "jsCode": "return [{ json: { http_status: 503, body: { ok: false, retryable: true, code: 'database_unavailable',\n  message: 'The database did not complete the change. Nothing was saved; try again.' } } }];"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "2dd0caa5-30ab-57d3-9345-cacd25a6e802",
+      "name": "Respond",
+      "parameters": {
+        "options": {
+          "responseCode": "={{ $json.http_status }}"
+        },
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}"
+      },
+      "position": [
+        1440,
+        0
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "d525fab3-de40-53f1-8fe7-3b17e3cdbfde",
+      "name": "To analyze",
+      "parameters": {
+        "jsCode": "return $json.start ? [{ json: { report_id: $json.start } }] : [];"
+      },
+      "position": [
+        1680,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "5b19b218-e932-5258-96fb-00f81ef4eab4",
+      "name": "Analyze",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": false
+        },
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "MainViolation001"
+        }
+      },
+      "position": [
+        1920,
+        0
+      ],
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2
+    }
+  ],
+  "settings": {
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "OpsErrorHandler1",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null
+}

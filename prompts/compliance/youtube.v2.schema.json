@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": { "type": "string", "enum": ["sexual", "prohibited", "link", "platform_policy"] },
+          "target": { "type": "string", "enum": ["script", "frame", "thumbnail", "title", "description", "tags", "link"] },
+          "detail": { "type": "string" },
+          "fix": { "type": "string" },
+          "sheet": { "type": "integer" },
+          "tile": { "type": "integer" },
+          "replacement_prompt": { "type": "string" }
+        },
+        "required": ["category", "target", "detail", "fix"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["findings"],
+  "additionalProperties": false
+}

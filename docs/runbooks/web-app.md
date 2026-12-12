@@ -214,3 +214,20 @@ The sidebar groups the pages (Production, Content, Insights, System, Account). T
 system, light and dark; the choice is kept in this browser only. Overview, Monitor and Operations
 refresh every 20 seconds while the tab is visible; **Pause** stops that. Animations follow the
 system's reduced-motion setting.
+
+## Strikes and violations
+
+YouTube does not list strikes through its API, so they are reported by hand (spec 029).
+
+1. Open the video's page (**Videos**, then the video). The **Violations** section appears on uploaded videos.
+2. Choose the type, paste YouTube's notice, add a comment if you like, and choose **Report and analyze**. This needs
+   the "Review videos" permission.
+3. The report shows the likely reasons, the policy pages found, corrections and proposed lessons. The reasons are an
+   AI's estimate; YouTube explains no more than its notice.
+4. **Lessons change nothing until approved.** Edit the text if needed, choose this channel or all channels, and
+   **Approve**. Approved lessons guide new topics, scripts, storyboards, thumbnails, metadata and the content check;
+   videos that already passed are not checked again. **Turn off** removes a lesson from later videos.
+
+A failed analysis shows its error code; choose **Retry**. A retry also appears when an analysis has been running for
+over 15 minutes. `budget_exceeded_run` means the analysis would cost more than the `violation_cap_usd` setting
+($2); `budget_exceeded_video` means the video's own cost cap is reached: raise it under Settings, then retry.

@@ -27,6 +27,7 @@ WRITES = [
                         "contains_synthetic_media": True, "video_sha256": "a" * 64, "metadata_sha256": "b" * 64}),
     ("/api/settings", {"kind": "settings", "changes": {"daily_video_count": 3}}),
     ("/api/operations", {"action": "run_daily_plan"}),
+    ("/api/violations", {"action": "retry", "report_id": 1}),
     ("/api/users", {"user_id": 1, "permissions": []}),
 ]
 

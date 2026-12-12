@@ -22,7 +22,7 @@ export const PERMISSION_INFO: Record<Permission, { label: string; detail: string
   channel_names: { label: "Channel names", detail: "Set or force a niche's channel name and ask the AI for more names.", ai: true },
   manage_channels: { label: "Manage channels", detail: "Create a channel's n8n workflow; verify, pause and resume channels.", ai: false },
   produce_videos: { label: "Produce videos", detail: "Create stories, produce now, retry and abandon videos.", ai: true },
-  review_videos: { label: "Review videos", detail: "Approve, send back or reject stories; approve, schedule or reject a video for YouTube.", ai: false },
+  review_videos: { label: "Review videos", detail: "Approve, send back or reject stories; approve, schedule or reject a video for YouTube; report a violation and approve its lessons.", ai: true },
   edit_settings: { label: "Edit settings", detail: "Change settings, budgets, providers, prices and quotas.", ai: false },
   run_operations: { label: "Run operations", detail: "Pause or resume production, run the daily plan or housekeeping, take a backup, bulk retry or abandon.", ai: true },
 };
@@ -79,7 +79,7 @@ const STORY_PERMISSION: Record<string, Permission> = {
   reject_story: "review_videos",
 };
 
-export type WriteRoute = "action" | "decision" | "settings" | "operations" | "stories";
+export type WriteRoute = "action" | "decision" | "settings" | "operations" | "stories" | "violations";
 
 /** The permission a request body needs on a write route; null when the body names nothing known (refused). */
 export function permissionFor(route: WriteRoute, body: unknown): Permission | null {
@@ -95,6 +95,8 @@ export function permissionFor(route: WriteRoute, body: unknown): Permission | nu
       return "run_operations";
     case "stories":
       return STORY_PERMISSION[String(b.action)] ?? null;
+    case "violations":
+      return "review_videos";
   }
 }
 
@@ -111,6 +113,8 @@ export function routePermissions(route: WriteRoute): Permission[] {
       return ["run_operations"];
     case "stories":
       return [...new Set(Object.values(STORY_PERMISSION))];
+    case "violations":
+      return ["review_videos"];
   }
 }
 
