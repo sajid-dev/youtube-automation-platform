@@ -124,6 +124,14 @@ def test_llm_priced_success_records_the_actual_cost(h):
         assert h.val(f"SELECT count(*) FROM cost_entries WHERE channel_id = {c} AND status = 'settled'") == 1
 
 
+def test_llm_reserves_1600_input_tokens_for_each_image(h):
+    with priced_channel(h) as c:
+        call = {"channel_id": c, "prompt_name": "test/greeting", "variables": {"name": "Ada", "topic": "bread"}}
+        plain, pictured = h.one(LLM, call), h.one(LLM, {**call, "images": ["/work/a/1.jpg", "/work/a/2.jpg"]})
+        # 2 x 1,600 tokens at 5 USD/MTok
+        assert pictured["cost"]["estimated_usd"] - plain["cost"]["estimated_usd"] == pytest.approx(0.016, abs=2e-4)
+
+
 def test_llm_without_pricing_is_refused(h):
     with priced_channel(h, model=f"mock-unpriced-{uuid.uuid4().hex[:6]}", priced=False) as c:
         out = h.one(LLM, {"channel_id": c, "prompt_name": "test/greeting", "variables": {"name": "Ada", "topic": "bread"}})

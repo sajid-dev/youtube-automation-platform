@@ -75,7 +75,7 @@ def test_a_blocked_link_is_found_and_blocked_sources_are_not_credited(h, ch):
     cited = h.val(f"""SELECT outputs -> 'sources' -> 0 ->> 'url' FROM stage_runs
                        WHERE video_id = {v} AND stage = 'research' AND status = 'succeeded' ORDER BY id DESC LIMIT 1""")
     domain = cited.split("/")[2]
-    meta["description"] += "\nMore at https://bit.ly/abc"
+    meta["description"] += "\nMore at https://bit.ly/abc and http://192.168.1.1/x"
     h.work_file(h.val(f"SELECT video_work_dir({v})") + "/metadata.json", __import__("json").dumps(meta).encode())
     stored = h.one("drive_file", {"operation": "store", "channel_id": ch["id"], "video_id": v, "asset_type": "metadata",
                                   "relative_path": "metadata.json"})
@@ -86,4 +86,32 @@ def test_a_blocked_link_is_found_and_blocked_sources_are_not_credited(h, ch):
     found = checks(h, v)
     assert [c["verdict"] for c in found] == ["fail", "pass"]
     assert any(f["category"] == "link" and f.get("url", "").startswith("https://bit.ly") for f in found[0]["findings"])
+    assert any(f["category"] == "link" and f.get("url", "").startswith("http://192.168.1.1") for f in found[0]["findings"])
     assert cited not in work_json(h, v, "metadata.json")["description"]
+    # A file changed after the pass is no longer covered by it.
+    h.exec(f"UPDATE assets SET sha256 = repeat('0', 64) WHERE video_id = {v} AND asset_type = 'metadata';")
+    assert h.val(f"SELECT compliance_ok({v})") is False
+
+
+def test_a_judge_refusal_fails_the_video(h, ch):
+    v = due_video(h, ch, "short")
+    with h.setting("mock_llm", {"compliance/youtube": "refusal"}):
+        produce(h, v)
+    assert video(h, v)["status"] == "failed" and "compliance_failed" in video(h, v)["failure_reason"], runs(h, v)
+    assert checks(h, v) == []
+
+
+def test_a_cap_below_the_estimate_makes_no_model_call(h, ch):
+    v = due_video(h, ch, "short")
+    h.exec(f"""INSERT INTO provider_configs (capability, route, channel_id, provider, model, params, is_active)
+               VALUES ('llm', 'compliance', {ch["id"]}, 'mock', 'mock-priced', '{{}}', true);
+               INSERT INTO provider_pricing (provider, model, unit, usd_per_unit, effective_from) VALUES
+               ('mock', 'mock-priced', 'input_mtok', 5, '2026-01-01'), ('mock', 'mock-priced', 'output_mtok', 25, '2026-01-01')
+               ON CONFLICT DO NOTHING;""")
+    try:
+        with h.setting("compliance_cap_usd", 0.0001):
+            produce(h, v)
+    finally:
+        h.exec(f"DELETE FROM provider_configs WHERE channel_id = {ch['id']} AND route = 'compliance';")
+    assert video(h, v)["stage"] == "compliance" and video(h, v)["status"] != "ready_for_review", runs(h, v)
+    assert checks(h, v) == [] and entries(h, v, "compliance") == 0
