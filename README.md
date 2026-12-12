@@ -16,9 +16,8 @@ the approved ones. It runs entirely on one Mac with Docker Compose.
   clip, voiceover), never a provider directly. Mock providers make the whole pipeline runnable at
   zero cost.
 
-The full specification is in [specs/001-youtube-automation-pipeline/](specs/001-youtube-automation-pipeline/)
-([spec](specs/001-youtube-automation-pipeline/spec.md), [plan](specs/001-youtube-automation-pipeline/plan.md),
-[tasks](specs/001-youtube-automation-pipeline/tasks.md)); the original brief is
+The specification is split by feature; start at the [specification index](specs/README.md).
+The original brief is
 [PROJECT_REQUIREMENTS.md](PROJECT_REQUIREMENTS.md).
 
 ## Status
@@ -38,7 +37,7 @@ The full specification is in [specs/001-youtube-automation-pipeline/](specs/001-
 Everything marked done was tested against **mock providers**. On this installation Anthropic, fal.ai,
 ElevenLabs voiceover, Google Drive and private YouTube uploads have also run live (December 2026); SMTP,
 public publishing and ElevenLabs images are not verified. The per-task evidence is in
-[tasks.md](specs/001-youtube-automation-pipeline/tasks.md).
+`tasks.md` of each feature ([index](specs/README.md)).
 
 ## Architecture
 

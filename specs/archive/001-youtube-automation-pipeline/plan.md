@@ -9,9 +9,9 @@ clarifications recorded there (session 2026-12-02), `PROJECT_REQUIREMENTS.md` (i
 2026-12-06), and the constitution v1.2.0 (amended 2026-12-02 for the web application and 2026-12-06
 for the admin dashboard, principle XII).
 
-**Companion documents**: [research.md](research.md) (decisions and alternatives),
-[data-model.md](data-model.md) (tables), [contracts/](contracts/) (interfaces),
-[quickstart.md](quickstart.md) (validation guide).
+**Companion documents**: [research.md](../../000-platform-foundation/research.md) (decisions and alternatives),
+[data-model.md](../../000-platform-foundation/data-model.md) (tables), [contracts/](../../000-platform-foundation/contracts-index.md) (interfaces),
+[quickstart.md](../../000-platform-foundation/quickstart.md) (validation guide).
 
 ## Summary
 
@@ -82,7 +82,7 @@ adapter per channel; 20 application tables; Drive growth about 0.5–1 GB per da
 
 | Principle | How this plan complies | Status |
 | --------- | ---------------------- | ------ |
-| I. Modular n8n workflows | One workflow per stage; contracts in [contracts/stage-workflow.schema.json](contracts/stage-workflow.schema.json); orchestration split into tick, advance, daily plan; Code nodes only shape data; FFmpeg only in `renderer`; all workflows exported to `workflows/`; prefixes `main-`, `stage-`, `cap-`, `int-`, `ui-`, `ops-`, `test-`; lint enforces ≤ 40 nodes and ≤ 100-line Code nodes. The web application orchestrates nothing: it reads state and calls `ui-` webhooks, so n8n stays the single orchestration layer | Pass |
+| I. Modular n8n workflows | One workflow per stage; contracts in [contracts/stage-workflow.schema.json](../../000-platform-foundation/contracts/stage-workflow.schema.json); orchestration split into tick, advance, daily plan; Code nodes only shape data; FFmpeg only in `renderer`; all workflows exported to `workflows/`; prefixes `main-`, `stage-`, `cap-`, `int-`, `ui-`, `ops-`, `test-`; lint enforces ≤ 40 nodes and ≤ 100-line Code nodes. The web application orchestrates nothing: it reads state and calls `ui-` webhooks, so n8n stays the single orchestration layer | Pass |
 | II. Reusable integrations | One shared workflow per external operation (`int-drive-*`, `int-youtube`, `int-renderer`, `int-notify`, `int-budget`); every HTTP call has a timeout and returns the normalized error object; quotas in `provider_quotas`; configuration in tables and `.env` | Pass |
 | III. Credentials (non-negotiable) | Secrets only in n8n credentials and `.env`; per-channel YouTube credential; `drive.file`, `youtube.upload`, `youtube.force-ssl` scopes; `N8N_ENCRYPTION_KEY` explicit and stored separately; editor on `127.0.0.1` with login; web application on `127.0.0.1` with Operator sign-in; `ui-` webhooks require the `web-api-auth` header secret held only in `.env` and the n8n credential store; no secret in browser code (`server-only` modules, no `NEXT_PUBLIC_` secrets, automated bundle scan); provider keys never entered in the web application; env access blocked in nodes; gitleaks + workflow lint | Pass |
 | IV. Channel isolation (non-negotiable) | `channel_id NOT NULL` on videos, assets, cost entries, approvals, publications; per-channel Drive tree; adapter verifies authenticated channel ID before every YouTube write; work files under `/work/<channel>/<date>/<video>/`. Records that precede any channel (niche discovery costs, niche approvals) belong to a reserved system channel row (`_global`) that can never be eligible or upload | Pass (see Complexity Tracking) |
@@ -281,12 +281,12 @@ Operator can retry from the failed stage or abandon it.
 | 44 | `ops-housekeeping` | Schedule hourly | Review reminders (> 24 h); expired leases; delete working copies of videos in a final status (published, rejected, abandoned, skipped) after `work_retention_days`; disk-space check | FR-1205, FR-906 |
 
 The stage input and output contract is in
-[contracts/stage-workflow.schema.json](contracts/stage-workflow.schema.json); capability contracts
-are in [contracts/capabilities.md](contracts/capabilities.md).
+[contracts/stage-workflow.schema.json](../../000-platform-foundation/contracts/stage-workflow.schema.json); capability contracts
+are in [contracts/capabilities.md](../../002-ai-provider-integrations/contracts/capabilities.md).
 
 ### 3. PostgreSQL data model
 
-Full definitions are in [data-model.md](data-model.md). Summary:
+Full definitions are in [data-model.md](../../000-platform-foundation/data-model.md). Summary:
 
 - **Configuration**: `settings`, `provider_configs`, `provider_pricing`, `provider_quotas`,
   `quota_usage`.
@@ -319,7 +319,7 @@ workflow passes the wrong pair.
   (`Daily-Summaries/` only for `_global`); `int-drive-file` always stores into the video's own
   folder and accepts only relative paths inside it.
 - `manifest.json` (per channel per date) and `Daily-Summaries/YYYY-MM-DD.json` are rewritten at
-  packaging, publishing, and end of day. Schemas: [contracts/artifacts.md](contracts/artifacts.md).
+  packaging, publishing, and end of day. Schemas: [contracts/artifacts.md](../../011-drive-assets/contracts/artifacts.md).
 
 ### 5. YouTube OAuth and publishing integration
 
@@ -390,7 +390,7 @@ flowchart LR
 
 ### 8. FFmpeg rendering process
 
-- `stage-render` builds a render spec ([contracts/renderer-api.yaml](contracts/renderer-api.yaml))
+- `stage-render` builds a render spec ([contracts/renderer-api.yaml](../../010-rendering-and-quality/contracts/renderer-api.yaml))
   with format, fps 30, resolution, scenes (visual path, motion, duration from audio, on-screen
   text), voiceover, optional burned captions, branding (logo corner mark), and output path; it
   submits a job and returns `waiting`.
@@ -513,19 +513,19 @@ de-duplication, housekeeping, settings, backups and restore are implemented and 
 | Workflow lint | `scripts/check_workflows.py` | Constitution I/III rules: node count, Code node size and no network, Error Workflow set, description present, naming prefix, no secret-like values |
 | Secrets | `gitleaks` pre-commit | No keys or tokens committed |
 | Database | pytest + psycopg on an empty database | Migrations apply; constraints reject bad data (missing channel, duplicate production key, cross-channel asset); `budget_reserve` blocks over-cap requests and counts retries |
-| Renderer | pytest | Contract matches [renderer-api.yaml](contracts/renderer-api.yaml); render output dimensions, duration, audio; caption files and timing; thumbnail size |
+| Renderer | pytest | Contract matches [renderer-api.yaml](../../010-rendering-and-quality/contracts/renderer-api.yaml); render output dimensions, duration, audio; caption files and timing; thumbnail size |
 | Workflow end-to-end | pytest driver + `test-*` workflows in the test stack, mock providers | One Short and one long-form to `ready_for_review`; budget breach; duplicate plan and duplicate upload; approval gate (no publish without approval, void after change); wrong-channel adapter refused; resume after killing n8n mid-stage; quality failure path |
 | Integrations | `test-int-*` workflows | One success and one failure path per `int-*` and `cap-*` (mock and, opt-in, real provider with a tiny request) |
 | Web application | Vitest (unit: auth, validation, path checks) in the `web` image's test stage; pytest HTTP tests against the test stack's `web` service | Every page and API refuses unauthenticated and cross-origin requests; decisions reach `ui-review-decision` and produce the same rows as the n8n path; outdated hashes refused; preview path checks; no secret strings in `.next/static` |
-| Acceptance | [quickstart.md](quickstart.md) | Manual end-to-end with real providers on one test channel, kept private |
+| Acceptance | [quickstart.md](../../000-platform-foundation/quickstart.md) | Manual end-to-end with real providers on one test channel, kept private |
 
 A workflow change is imported into the production instance only after its lint and tests pass
 (constitution XI). Real-provider tests go through the same budget checks.
 
 ### 14. Web application (Next.js)
 
-Architecture update 2026-12-02 (spec F17, US8). Contracts: [contracts/web-app.md](contracts/web-app.md)
-(pages and server API) and [contracts/review-webhooks.md](contracts/review-webhooks.md) (the n8n
+Architecture update 2026-12-02 (spec F17, US8). Contracts: [contracts/web-app.md](../../015-web-operator-console/contracts/web-app.md)
+(pages and server API) and [contracts/review-webhooks.md](../../012-human-approval-and-stories/contracts/review-webhooks.md) (the n8n
 webhooks it calls).
 
 **Responsibilities and boundaries**
@@ -790,7 +790,7 @@ Next.js application in `web/` that holds pages and a thin server API only. No ot
 
 ## Post-Design Constitution Re-check
 
-Re-run after writing [data-model.md](data-model.md) and [contracts/](contracts/): every table in
+Re-run after writing [data-model.md](../../000-platform-foundation/data-model.md) and [contracts/](../../000-platform-foundation/contracts-index.md): every table in
 scope of IV has `channel_id NOT NULL`; uniqueness rules from VIII and IX are database constraints;
 budget functions match VII; contracts include the normalized error object (II) and the provider,
 model, usage, cost fields (VI); test coverage in section 13 covers every item listed in XI.

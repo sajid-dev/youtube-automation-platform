@@ -57,7 +57,7 @@ Workflows reference credentials by ID and name only; secrets never appear in wor
   `provider_error`. Database errors raised by the schema carry a stable code as their message
   (`budget_exceeded_video`, `channel_mismatch`, `invalid_video_transition`, ...).
 - `int-` workflows return `{ok, ..., error}`; `stage-` workflows return the stage contract
-  `{outcome, error, assets, outputs}` ([contracts/stage-workflow.schema.json](../specs/001-youtube-automation-pipeline/contracts/stage-workflow.schema.json)).
+  `{outcome, error, assets, outputs}` ([contracts/stage-workflow.schema.json](../specs/000-platform-foundation/contracts/stage-workflow.schema.json)).
 
 ## Templates
 

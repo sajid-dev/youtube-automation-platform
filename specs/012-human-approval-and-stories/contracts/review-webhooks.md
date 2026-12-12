@@ -1,7 +1,7 @@
 # Operator Webhook Contracts (n8n `ui-` workflows)
 
 Updated for the architecture update 2026-12-02: the review UI is the web application
-([web-app.md](web-app.md)). These webhooks are its **only** write path. They are called by the web
+([web-app.md](../../015-web-operator-console/contracts/web-app.md)). These webhooks are its **only** write path. They are called by the web
 application's server code over the internal Compose network (`http://n8n:5678`), never by browser
 code. They are also reachable on `http://127.0.0.1:5678` (n8n's single port), but only with the
 secret header, so a browser cannot use them.

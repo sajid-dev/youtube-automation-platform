@@ -3,7 +3,7 @@
 Spec F17 / US8; plan section 14. Served on `http://127.0.0.1:3000` (test stack `3001`). All
 pages and `/api/*` routes require the Operator session except `/login`, `/api/login`, and
 `/api/health`. State-changing routes are `POST` only, require `Origin` equal to the app's own
-origin, and forward to the n8n webhooks in [review-webhooks.md](review-webhooks.md).
+origin, and forward to the n8n webhooks in [review-webhooks.md](../../012-human-approval-and-stories/contracts/review-webhooks.md).
 
 ## Environment (server only; none is exposed to the browser)
 

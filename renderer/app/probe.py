@@ -1,7 +1,7 @@
 """POST /probe (media facts and technical checks), POST /image-check (generated image usability) and
 POST /image-fit (a generated image brought to the size a scene needs).
 
-Contract: specs/001-youtube-automation-pipeline/contracts/renderer-api.yaml (ProbeResult).
+Contract: specs/010-rendering-and-quality/contracts/renderer-api.yaml (ProbeResult).
 """
 
 from __future__ import annotations

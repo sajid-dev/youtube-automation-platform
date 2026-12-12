@@ -36,7 +36,7 @@ passes `run_key` on to its extraction call.
 ```
 
 On failure `ok` is false, `result` is null, and `error` is the normalized error object from
-[stage-workflow.schema.json](stage-workflow.schema.json). Budget refusals return
+[stage-workflow.schema.json](../../000-platform-foundation/contracts/stage-workflow.schema.json). Budget refusals return
 `budget_exceeded_*` with `retryable: false`.
 
 ## `cap-llm`
@@ -177,7 +177,7 @@ the renderer probe. **The live ElevenLabs call is unverified.**
 `audio_concat`, `captions`, `thumbnail` (synchronous, 120 s), `submit_job` / `get_job` (render jobs,
 Milestone 5; a repeated `idempotency_key` returns the existing job as a success) and `remove_scratch`
 (Milestone 5, `POST /scratch/remove`). Returns `{ok, result, error}`; renderer errors keep their `code` and
-`retryable` flag ([renderer-api.yaml](renderer-api.yaml)); no answer → `renderer_unavailable` (retryable).
+`retryable` flag ([renderer-api.yaml](../../010-rendering-and-quality/contracts/renderer-api.yaml)); no answer → `renderer_unavailable` (retryable).
 A failed job is a successful `get_job` call whose `result.status` is `failed` and `result.error` holds the
 job's error; `stage-render` turns that into the stage error, and an unknown job ID (`not_found`) into
 `render_job_lost` (retryable: the job is submitted again).

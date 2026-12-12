@@ -6,8 +6,8 @@ description: "Task list for the end-to-end AI YouTube production and publishing 
 # Tasks: End-to-End AI YouTube Production and Publishing Automation
 
 **Input**: Design documents from `specs/001-youtube-automation-pipeline/` — [spec.md](spec.md),
-[plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
-[contracts/](contracts/), [quickstart.md](quickstart.md); constitution v1.1.0.
+[plan.md](plan.md), [research.md](../../000-platform-foundation/research.md), [data-model.md](../../000-platform-foundation/data-model.md),
+[contracts/](../../000-platform-foundation/contracts-index.md), [quickstart.md](../../000-platform-foundation/quickstart.md); constitution v1.1.0.
 
 **Prerequisites**: plan.md and spec.md (required); all other design documents are available.
 
@@ -101,7 +101,7 @@ restart automatically; nothing but n8n is published, and only on `127.0.0.1`.
   - Depends: T001
   - Files: `renderer/Dockerfile`, `renderer/requirements.txt`, `renderer/app/main.py`, `renderer/tests/test_health.py`
   - Do: `python:3.12-slim` base with Debian `ffmpeg` and an open-licence font package; FastAPI + uvicorn on port 8080; non-root user; `/work` as the only writable data path.
-  - Verify: pytest `test_health.py` passes in the container; `/health` returns `status: ok` and an FFmpeg version string ([contracts/renderer-api.yaml](contracts/renderer-api.yaml) `/health`).
+  - Verify: pytest `test_health.py` passes in the container; `/health` returns `status: ok` and an FFmpeg version string ([contracts/renderer-api.yaml](../../010-rendering-and-quality/contracts/renderer-api.yaml) `/health`).
   - Done: image builds on arm64 and amd64.
 
 - [X] T007 Add the `renderer` service (backend network only, `work` volume, health check, 3 CPUs / 4 GB limits) in docker-compose.yml
@@ -263,7 +263,7 @@ authorization; all tables exist with constraints; core integrations have passing
 - [X] T027 [P] Create stage and integration workflow templates implementing the contract envelope and normalized error object in workflows/templates/stage.template.json and workflows/templates/int.template.json
   - Depends: T026
   - Files: `workflows/templates/stage.template.json`, `workflows/templates/int.template.json`, `docs/workflow-conventions.md`
-  - Do: Execute Workflow Trigger; input validation against [contracts/stage-workflow.schema.json](contracts/stage-workflow.schema.json); try/catch pattern producing `{retryable, code, message, provider, http_status}`; Error Workflow preset; naming and description conventions documented.
+  - Do: Execute Workflow Trigger; input validation against [contracts/stage-workflow.schema.json](../../000-platform-foundation/contracts/stage-workflow.schema.json); try/catch pattern producing `{retryable, code, message, provider, http_status}`; Error Workflow preset; naming and description conventions documented.
   - Verify: linter passes both templates; a copy with an invalid input returns `invalid_input`.
   - Done: templates used by every later stage and integration.
   - Implemented (Milestone 2): the copy test uses `workflows/test/test-stage-template-copy.json`; conventions in `docs/workflow-conventions.md`.
@@ -327,7 +327,7 @@ authorization; all tables exist with constraints; core integrations have passing
 - [X] T035 [US7] Build the channel onboarding form that registers a channel, uploads brand assets, and creates the channel Drive tree in workflows/ui/ui-channel-onboarding.json
   - Depends: T034, T030
   - Files: `workflows/ui/ui-channel-onboarding.json`
-  - Do: n8n Form (Basic Auth credential `review-basic-auth`) with fields from [contracts/review-webhooks.md](contracts/review-webhooks.md) "Forms"; only approved niches selectable; creates `Channels/<Name>/{Brand,Content-Calendar,Daily-Production}`; stores logo/font in `Brand/` via `int-drive-file`; submitting records a pending niche-to-channel link for review; the channel stays `onboarding` until that link is approved on the review page and "verify" runs `ops-auth-health` successfully, then `active` (FR-203–206, FR-1201).
+  - Do: n8n Form (Basic Auth credential `review-basic-auth`) with fields from [contracts/review-webhooks.md](../../012-human-approval-and-stories/contracts/review-webhooks.md) "Forms"; only approved niches selectable; creates `Channels/<Name>/{Brand,Content-Calendar,Daily-Production}`; stores logo/font in `Brand/` via `int-drive-file`; submitting records a pending niche-to-channel link for review; the channel stays `onboarding` until that link is approved on the review page and "verify" runs `ops-auth-health` successfully, then `active` (FR-203–206, FR-1201).
   - Verify: covered by T037.
   - Done: a channel can be onboarded without SQL.
   - Implemented (Milestone 2): a JSON Execute Workflow entry point shares the registration path with the form; a second form `/form/channel-verify` runs `ops-auth-health`. The form's second page (approved-niche dropdown) is not submitted by automated tests; the query behind it and the JSON path are.
@@ -355,7 +355,7 @@ authorization; all tables exist with constraints; core integrations have passing
 **Purpose**: Add the Next.js + TypeScript web application to the existing stack as one Compose
 service with sign-in, a read-only database role, an authenticated server-side path to n8n, the
 workflow status read models, and the pages whose data already exists (spec F17, US8; plan section
-14 "Delivery milestones"; [contracts/web-app.md](contracts/web-app.md)). No completed workflow or
+14 "Delivery milestones"; [contracts/web-app.md](../../015-web-operator-console/contracts/web-app.md)). No completed workflow or
 table changes. Web milestones are named W1–W4 so they do not collide with pipeline milestones
 M1–M7; W3 pages that need a webhook still to be built, and the W4 tests, sit in M3, M6, and M7
 (see "Web milestone map" under Dependencies).
@@ -379,7 +379,7 @@ database; no secret value appears in browser-delivered files.
 - [X] T112 [P] Scaffold the Next.js + TypeScript application and its container image in web/package.json, web/tsconfig.json, web/next.config.ts, web/Dockerfile, web/.dockerignore, web/src/app/layout.tsx (minimal root layout; navigation is T127), web/src/app/api/health/route.ts
   - Depends: T111
   - Files: as named, `web/package-lock.json`, `web/eslint.config.mjs`, `web/vitest.config.ts`
-  - Do: exact pinned versions (Next.js current major, React, TypeScript strict, `zod`, `pg`, `iron-session`, `server-only`; Vitest, ESLint) with a committed lockfile; `output: "standalone"`, `poweredByHeader: false`, security headers from [contracts/web-app.md](contracts/web-app.md); multi-stage Dockerfile on a pinned Node LTS Alpine tag (`deps` → `test` target running lint, typecheck, unit tests → `build` → runtime as a non-root user); `NEXT_TELEMETRY_DISABLED=1`; `/api/health` returns `{"ok": true}` without auth or data; `.gitignore` covers `web/node_modules/` and `web/.next/`.
+  - Do: exact pinned versions (Next.js current major, React, TypeScript strict, `zod`, `pg`, `iron-session`, `server-only`; Vitest, ESLint) with a committed lockfile; `output: "standalone"`, `poweredByHeader: false`, security headers from [contracts/web-app.md](../../015-web-operator-console/contracts/web-app.md); multi-stage Dockerfile on a pinned Node LTS Alpine tag (`deps` → `test` target running lint, typecheck, unit tests → `build` → runtime as a non-root user); `NEXT_TELEMETRY_DISABLED=1`; `/api/health` returns `{"ok": true}` without auth or data; `.gitignore` covers `web/node_modules/` and `web/.next/`.
   - Verify: `docker build --target test web` passes; runtime image runs as non-root; `/api/health` answers 200.
   - Done: an empty, buildable web application.
   - Implemented (2026-12-03): next 16.5.0, react 19.3.1, TypeScript 6.0.3 (strict), zod 4.6.7, pg 8.23.1, iron-session 9.1.1, Vitest 5.1.2, ESLint 9.39.5; base image `node:24.23.0-alpine3.24`; runtime runs as uid 1000 (`node`). Deviations: Vitest config is `web/vitest.config.mts`; the Content-Security-Policy is set per request with a script nonce in `web/src/proxy.ts` instead of `next.config.ts`, because App Router pages carry inline bootstrap scripts that a static `script-src 'self'` would block (checked in a browser: hydration works, no CSP violations). Evidence: `scripts/run-tests.sh` on a fresh test stack, all six steps passed (2026-12-03: static 32, web image lint/typecheck/Vitest 68, stack 238).
@@ -411,7 +411,7 @@ database; no secret value appears in browser-delivered files.
 - [X] T116 Add the `web` service to Compose and the test stack with smoke tests in docker-compose.yml, docker-compose.test.yml, tests/smoke/test_stack_health.py, tests/lint/test_compose.py, scripts/run-tests.sh
   - Depends: T112, T113, T115
   - Files: as named
-  - Do: per plan section 12 `web` row: build `./web`, `127.0.0.1:3000:3000`, networks `backend` + `egress`, `work:/work:ro`, environment from [contracts/web-app.md](contracts/web-app.md) (`DATABASE_URL` with `ytauto_web`, `N8N_INTERNAL_URL=http://n8n:5678`, secrets from `.env`), health check on `/api/health`, `restart: unless-stopped`, shared logging anchor, 512 MB limit, `depends_on` postgres healthy, migrate completed, n8n healthy; test override publishes `127.0.0.1:3001` and sets `N8N_EDITOR_URL`; `run-tests.sh` runs `docker build --target test web` and creates the web role in the test stack.
+  - Do: per plan section 12 `web` row: build `./web`, `127.0.0.1:3000:3000`, networks `backend` + `egress`, `work:/work:ro`, environment from [contracts/web-app.md](../../015-web-operator-console/contracts/web-app.md) (`DATABASE_URL` with `ytauto_web`, `N8N_INTERNAL_URL=http://n8n:5678`, secrets from `.env`), health check on `/api/health`, `restart: unless-stopped`, shared logging anchor, 512 MB limit, `depends_on` postgres healthy, migrate completed, n8n healthy; test override publishes `127.0.0.1:3001` and sets `N8N_EDITOR_URL`; `run-tests.sh` runs `docker build --target test web` and creates the web role in the test stack.
   - Verify: smoke test asserts the only published ports are n8n and web, both on `127.0.0.1`; `web` healthy; restart policy, log rotation, memory limit present; `/work` is read-only in `web`.
   - Done: the web application runs with the stack.
   - Implemented (2026-12-03): the test override also sets `TZ=UTC` and `WEB_ENABLE_TEST_ROUTES=1` (enables `/api/test/echo`, 404 otherwise); smoke tests also assert that `web` holds neither the database owner password nor the n8n encryption key. Evidence: `scripts/run-tests.sh` on a fresh test stack, all six steps passed (2026-12-03: static 32, web image lint/typecheck/Vitest 68, stack 238).
@@ -437,7 +437,7 @@ database; no secret value appears in browser-delivered files.
 - [X] T118 [US8] Build the server-side data layer and the n8n client with the decision, action, and settings routes in web/src/server/db.ts, web/src/server/n8n.ts, web/src/app/api/decisions/route.ts, web/src/app/api/actions/route.ts, web/src/app/api/settings/route.ts
   - Depends: T117
   - Files: as named, `workflows/test/test-ui-echo.json` (test stack only: Header Auth webhook that echoes the body), `tests/web/test_api.py`
-  - Do: every module imports `server-only`; pool as `ytauto_web` with read-only transactions and a 5-second statement timeout; n8n client posts JSON to `N8N_INTERNAL_URL/webhook/ui/<name>` with `X-Ytauto-Key`, 15-second timeout, and maps results to `{ok, code, message}` per [contracts/web-app.md](contracts/web-app.md) (n8n down → `503 orchestrator_unavailable`; n8n 403 → `500 orchestrator_auth_failed`); `zod` schemas mirror [contracts/review-webhooks.md](contracts/review-webhooks.md) and reject bad bodies before any call (FR-1703, FR-1706).
+  - Do: every module imports `server-only`; pool as `ytauto_web` with read-only transactions and a 5-second statement timeout; n8n client posts JSON to `N8N_INTERNAL_URL/webhook/ui/<name>` with `X-Ytauto-Key`, 15-second timeout, and maps results to `{ok, code, message}` per [contracts/web-app.md](../../015-web-operator-console/contracts/web-app.md) (n8n down → `503 orchestrator_unavailable`; n8n 403 → `500 orchestrator_auth_failed`); `zod` schemas mirror [contracts/review-webhooks.md](../../012-human-approval-and-stories/contracts/review-webhooks.md) and reject bad bodies before any call (FR-1703, FR-1706).
   - Verify: unit tests for schemas and error mapping; against the test stack: request reaches `test-ui-echo` with the header; wrong key → mapped error; n8n stopped → 503; none of the `.env` secret values occurs in `web/.next/static` or any HTML response (AC-1703).
   - Done: one tested write path and one database access path (read models are T128).
   - Implemented (2026-12-03): extra error mappings beyond the contract: n8n 404 → `503 workflow_not_active`, 5xx or a non-JSON body → `502 orchestrator_error` (contracts/web-app.md updated); test route `/api/test/echo` only with `WEB_ENABLE_TEST_ROUTES=1`. The real `ui-` workflows do not exist yet, so decision, action, and settings calls currently end in `workflow_not_active`. Evidence: `scripts/run-tests.sh` on a fresh test stack, all six steps passed (2026-12-03: static 32, web image lint/typecheck/Vitest 68, stack 238).
@@ -479,7 +479,7 @@ database; no secret value appears in browser-delivered files.
 - [X] T122 [P] [US8] Build the asset preview route in web/src/app/api/assets/[id]/file/route.ts with tests in web/tests/assets.test.ts and tests/web/test_assets.py
   - Depends: T118
   - Files: as named
-  - Do: per [contracts/web-app.md](contracts/web-app.md): asset must exist; path from `video_work_dir()` and `relative_path`, resolved with symlinks and kept under `/work`; MIME allow-list; HTTP Range; `Cache-Control: private, no-store`; missing file → 404 so the page shows the Drive link (FR-1711).
+  - Do: per [contracts/web-app.md](../../015-web-operator-console/contracts/web-app.md): asset must exist; path from `video_work_dir()` and `relative_path`, resolved with symlinks and kept under `/work`; MIME allow-list; HTTP Range; `Cache-Control: private, no-store`; missing file → 404 so the page shows the Drive link (FR-1711).
   - Verify: unauthenticated → 401; symlink or path escaping `/work` → refused; disallowed type → refused; Range request → 206 with correct bytes; missing file → 404.
   - Done: previews play locally and safely.
   - Implemented (2026-12-03): extra codes `415 type_not_allowed`, `403 path_not_allowed`, `404 file_missing`, `416` for an unsatisfiable range (contracts/web-app.md updated). Evidence: `scripts/run-tests.sh` on a fresh test stack, all six steps passed (2026-12-03: static 32, web image lint/typecheck/Vitest 68, stack 238).
@@ -524,7 +524,7 @@ videos through topic selection and research.
 - [ ] T040 [US2] Build the text capability (Claude Messages over HTTP, structured output, effort per route, server-side refusal fallback, usage → units, mock branch) in workflows/cap/cap-llm.json
   - Depends: T039, T038, T028
   - Files: `workflows/cap/cap-llm.json`
-  - Do: per [contracts/capabilities.md](contracts/capabilities.md) `cap-llm` and research R6: `anthropic-version: 2026-10-21`; credential `anthropic-api` (header auth, created by the Operator); `output_config.format` when a schema is given; no temperature or prefill; server-side refusal fallback off unless the route's config names an approved fallback model with pricing (research R6), with costs settled against the model the response reports; reserve before, settle after with token and cache units; 429/500/529/timeouts retryable; refusal → `provider_refused`; `max_tokens` stop → one larger retry; explicit timeout.
+  - Do: per [contracts/capabilities.md](../../002-ai-provider-integrations/contracts/capabilities.md) `cap-llm` and research R6: `anthropic-version: 2026-10-21`; credential `anthropic-api` (header auth, created by the Operator); `output_config.format` when a schema is given; no temperature or prefill; server-side refusal fallback off unless the route's config names an approved fallback model with pricing (research R6), with costs settled against the model the response reports; reserve before, settle after with token and cache units; 429/500/529/timeouts retryable; refusal → `provider_refused`; `max_tokens` stop → one larger retry; explicit timeout.
   - Verify: covered by T042.
   - Done: returns the common envelope.
   - Implemented except one item, left open: mock-verified in `tests/e2e/test_caps_text.py` (success with one settled entry, refusal not retried, max-tokens retry, invalid JSON, budget refusals, pricing missing, input checks). Not done: the server-side refusal fallback for a route that names an approved fallback model (research R6 says to verify the beta at setup; there is no API key here). **The live Anthropic call is unverified.**
@@ -572,7 +572,7 @@ videos through topic selection and research.
 - [X] T046 [US7] Build the niche and channel-link review pages in the web application in web/src/app/niches/page.tsx, web/src/app/niches/[id]/page.tsx, web/src/app/review/page.tsx
   - Depends: T047, T118, T127
   - Files: as named, `web/src/server/queries/niches.ts`, `tests/web/test_niches.py`
-  - Do: replaces the n8n `ui-review-page` (plan section 14, never built); pages per [contracts/web-app.md](contracts/web-app.md): niches with five scores and rationale, risk flags, pillars, example topics, evidence links; pending channel links; approve / reject through `POST /api/decisions`; "Run niche discovery" through `POST /api/actions`.
+  - Do: replaces the n8n `ui-review-page` (plan section 14, never built); pages per [contracts/web-app.md](../../015-web-operator-console/contracts/web-app.md): niches with five scores and rationale, risk flags, pillars, example topics, evidence links; pending channel links; approve / reject through `POST /api/decisions`; "Run niche discovery" through `POST /api/actions`.
   - Verify: covered by T048 (n8n path) and `tests/web/test_niches.py`: pending niches and links listed from fixture data; a decision made in the web application produces the same `approvals` row and status change as the webhook called directly.
   - Done: Operator reviews niches and links in the web application.
   - Implemented (Milestone 3): `/niches`, `/niches/[id]`, `/review`, `web/src/server/queries/niches.ts`, `web/src/components/decision-buttons.tsx`; `tests/web/test_niches.py` (16 tests: pages from fixture data, sessions required, web decisions equal to direct webhook calls in approvals rows, status and events).
@@ -580,7 +580,7 @@ videos through topic selection and research.
 - [X] T047 [US7] Build the decision and action webhooks for niche and channel-link approvals in workflows/ui/ui-review-decision.json
   - Depends: T020, T115
   - Files: `workflows/ui/ui-review-decision.json`
-  - Do: per [contracts/review-webhooks.md](contracts/review-webhooks.md): `POST /webhook/ui/decision` with Header Auth `web-api-auth` and JSON for `subject_type` `niche` and `channel_link`; writes `approvals` (channel `_global` for niches; reviewer from `settings.operator_name`) and status changes in one transaction; JSON answers 200 / 400 / 409 / 422; `POST /webhook/ui/action` with `run_niche_discovery` and `verify_channel` (calls `ops-auth-health` for the channel); events with `data.source = "web"` (FR-1201, FR-1703).
+  - Do: per [contracts/review-webhooks.md](../../012-human-approval-and-stories/contracts/review-webhooks.md): `POST /webhook/ui/decision` with Header Auth `web-api-auth` and JSON for `subject_type` `niche` and `channel_link`; writes `approvals` (channel `_global` for niches; reviewer from `settings.operator_name`) and status changes in one transaction; JSON answers 200 / 400 / 409 / 422; `POST /webhook/ui/action` with `run_niche_discovery` and `verify_channel` (calls `ops-auth-health` for the channel); events with `data.source = "web"` (FR-1201, FR-1703).
   - Verify: covered by T048; request without or with a wrong `X-Ytauto-Key` → 403 and nothing written.
   - Done: niche activation requires a recorded approval.
   - Implemented (Milestone 3): `/webhook/ui/decision` for `niche` and `channel_link` (video decisions `501` until T088) and `run_niche_discovery` (`202 {run_key}`, `409 discovery_running`). Tests: `tests/web/test_niches.py`, `tests/e2e/test_niche_discovery.py`; wrong key → 403 in `tests/web/test_channels.py`.
@@ -636,7 +636,7 @@ videos through topic selection and research.
 - [X] T054 [US2] Build topic research with source collection and the two-domain rule in workflows/stage/stage-research.json
   - Depends: T053, T041
   - Files: `workflows/stage/stage-research.json`
-  - Do: call `cap-web-research`; require ≥ 2 independent domains (BR-104) else `failed` (not retryable after the attempt limit); write `research_sources.json` per [contracts/artifacts.md](contracts/artifacts.md) via `int-drive-file`; store notes in `stage_runs.outputs` (FR-108).
+  - Do: call `cap-web-research`; require ≥ 2 independent domains (BR-104) else `failed` (not retryable after the attempt limit); write `research_sources.json` per [contracts/artifacts.md](../../011-drive-assets/contracts/artifacts.md) via `int-drive-file`; store notes in `stage_runs.outputs` (FR-108).
   - Verify: covered by T056 and T077.
   - Done: AC-103 satisfied for produced videos.
   - Implemented (Milestone 3): fewer than two independent domains → `failed` with `insufficient_sources`, retryable until `max_attempts`. Tests: `tests/e2e/test_scheduling.py` (sources and `research_sources.json` stored as an asset; one-domain variant retried later).
@@ -644,7 +644,7 @@ videos through topic selection and research.
 - [X] T055 [US6] Add Operator actions for on-demand production and channel pause/resume in workflows/ui/ui-review-decision.json
   - Depends: T047, T051
   - Files: `workflows/ui/ui-review-decision.json` (buttons are in the web channel pages, T121)
-  - Do: action `produce_now` (channel, format) creates a video for today with the next slot number only while today has fewer videos of that format than `daily_mix` allows (skipped excluded), otherwise refuses with a message; same budget and approval rules (FR-307); actions per [contracts/review-webhooks.md](contracts/review-webhooks.md); actions `pause_channel`/`resume_channel` (FR-208); each action logged as an event.
+  - Do: action `produce_now` (channel, format) creates a video for today with the next slot number only while today has fewer videos of that format than `daily_mix` allows (skipped excluded), otherwise refuses with a message; same budget and approval rules (FR-307); actions per [contracts/review-webhooks.md](../../012-human-approval-and-stories/contracts/review-webhooks.md); actions `pause_channel`/`resume_channel` (FR-208); each action logged as an event.
   - Verify: covered by T056.
   - Done: Operator can trigger and pause production without SQL.
   - Implemented (Milestone 3): `produce_now()` behind the `produce_now` action. Tests: `tests/db/test_scheduling_functions.py` (slot rules, refusals, on-demand before the plan), `tests/web/test_channels.py` (web and direct calls agree: not active → 422, full mix → 409).
@@ -660,7 +660,7 @@ videos through topic selection and research.
 - [X] T121 [US8] Build channel management pages in web/src/app/channels/page.tsx and web/src/app/channels/[id]/page.tsx
   - Depends: T055, T118, T127
   - Files: as named, `web/src/server/queries/channels.ts`, `tests/web/test_channels.py`
-  - Do: per [contracts/web-app.md](contracts/web-app.md): status, `last_auth_check_at` / `last_auth_ok`, niche, allocation weight, Drive folder, today's videos and spend; verify, pause, resume, and produce-now (format) through `POST /api/actions`; "Register channel" links to the unchanged n8n form `http://localhost:5678/form/channel-onboarding` (FR-1702).
+  - Do: per [contracts/web-app.md](../../015-web-operator-console/contracts/web-app.md): status, `last_auth_check_at` / `last_auth_ok`, niche, allocation weight, Drive folder, today's videos and spend; verify, pause, resume, and produce-now (format) through `POST /api/actions`; "Register channel" links to the unchanged n8n form `http://localhost:5678/form/channel-onboarding` (FR-1702).
   - Verify: each action made in the web application produces the same rows and events as the webhook called directly; a full day's mix refuses produce-now with the message.
   - Done: responsibility 2 covered without SQL.
   - Completed (Milestone 3): Produce now works (T055); a full day's mix refuses it with the message (`tests/web/test_channels.py`).
@@ -686,7 +686,7 @@ to and including metadata, with all intermediate artifacts stored in Drive.
 - [X] T058 [P] [US2] Implement renderer `/probe` and `/image-check` with tests in renderer/app/probe.py and renderer/tests/test_probe.py
   - Depends: T006
   - Files: `renderer/app/probe.py`, `renderer/app/main.py`, `renderer/tests/test_probe.py`
-  - Do: per [contracts/renderer-api.yaml](contracts/renderer-api.yaml): duration, dimensions, fps, codec, audio presence and duration, integrated loudness, longest silence, full-decode check, size, SHA-256; image-check for size and blank/near-uniform images; reject paths outside `/work`.
+  - Do: per [contracts/renderer-api.yaml](../../010-rendering-and-quality/contracts/renderer-api.yaml): duration, dimensions, fps, codec, audio presence and duration, integrated loudness, longest silence, full-decode check, size, SHA-256; image-check for size and blank/near-uniform images; reject paths outside `/work`.
   - Verify: tests with fixtures, a corrupt file, and a path outside `/work`.
   - Done: probe matches the contract.
   - Implemented (Milestone 4): `renderer/app/probe.py`, `/probe` and `/image-check`; `renderer/tests/test_probe.py` covers fixtures, a corrupt file and paths outside `/work`. Evidence: `scripts/run-tests.sh` on a fresh test stack, all six steps passed (2026-12-05: lint 43 workflow files, static 57, renderer and web image tests, stack 393).
@@ -767,7 +767,7 @@ to and including metadata, with all intermediate artifacts stored in Drive.
 - [X] T068 [US2] Build script generation with source-linked claims and format word targets in workflows/stage/stage-script-write.json
   - Depends: T054, T067
   - Files: `workflows/stage/stage-script-write.json`
-  - Do: structured output (hook, sections, claims with source IDs); uses `feedback` from script check or voiceover length; writes `script.md` with `[sN]` markers and front matter per [contracts/artifacts.md](contracts/artifacts.md) (FR-501).
+  - Do: structured output (hook, sections, claims with source IDs); uses `feedback` from script check or voiceover length; writes `script.md` with `[sN]` markers and front matter per [contracts/artifacts.md](../../011-drive-assets/contracts/artifacts.md) (FR-501).
   - Verify: covered by T077.
   - Done: script stored in Drive and recorded as an asset.
   - Implemented (Milestone 4): `workflows/stage/stage-script-write.json` (generated by `scripts/wfgen/stages_m4a.py`); tested in `tests/e2e/test_production_m4.py`. Evidence: `scripts/run-tests.sh` on a fresh test stack, all six steps passed (2026-12-05: lint 43 workflow files, static 57, renderer and web image tests, stack 393).
@@ -902,7 +902,7 @@ report, complete Drive folder, reconciled cost report, and updated manifest.
 - [X] T083 [US2] Build quality validation with one automatic fix and the quality report in workflows/stage/stage-validate.json
   - Depends: T082, T058
   - Files: `workflows/stage/stage-validate.json`
-  - Do: checks from [contracts/artifacts.md](contracts/artifacts.md) `quality_report.json`: dimensions and orientation, duration range, audio present and not silent, A/V length within 0.5 s, caption timing within tolerance, artifacts complete in Drive, script check passed, ≥ 2 source domains, metadata limits, duplicate topic, clip limit; first technical failure → `send_back` to `render` (FR-1005); otherwise `quality_failed` with reasons and notification; thresholds from `settings` (FR-1001–1006).
+  - Do: checks from [contracts/artifacts.md](../../011-drive-assets/contracts/artifacts.md) `quality_report.json`: dimensions and orientation, duration range, audio present and not silent, A/V length within 0.5 s, caption timing within tolerance, artifacts complete in Drive, script check passed, ≥ 2 source domains, metadata limits, duplicate topic, clip limit; first technical failure → `send_back` to `render` (FR-1005); otherwise `quality_failed` with reasons and notification; thresholds from `settings` (FR-1001–1006).
   - Verify: covered by T087.
   - Done: only passing videos continue (BR-1001).
   - Implemented (Milestone 5): `stage-validate`, 13 checks; failure paths in `tests/e2e/test_production_m5.py`. Evidence (2026-12-05): `tests/e2e/test_caps_media.py` + `tests/e2e/test_production_m5.py` 23 passed on the test stack; workflow lint 49 files, 0 violations. The last full `scripts/run-tests.sh` was stopped at the user's request during the stack tests (lint, secret scan, 57 static, renderer and web image tests had passed; no failure shown up to about 72% of the stack tests), so full regression is still pending.
@@ -954,7 +954,7 @@ video is never published.
 - [X] T088 [US3] Build the video review page with preview, captions, thumbnail, reports, hashes, and synthetic-content toggle in web/src/app/review/videos/[id]/page.tsx
   - Depends: T046, T084, T122, T127
   - Files: as named, `web/src/server/queries/review.ts`
-  - Do: per [contracts/web-app.md](contracts/web-app.md) `/review/videos/[id]` (replaces section 1 of the former n8n review page): preview player with captions track (T122), thumbnail, title, description, tags, duration, Drive links, cost vs cap, quality summary, synthetic-content toggle (default on); decision form posting the displayed `video_sha256` and `metadata_sha256` to `POST /api/decisions`; a `409 hash_mismatch` reloads the current version (FR-1708).
+  - Do: per [contracts/web-app.md](../../015-web-operator-console/contracts/web-app.md) `/review/videos/[id]` (replaces section 1 of the former n8n review page): preview player with captions track (T122), thumbnail, title, description, tags, duration, Drive links, cost vs cap, quality summary, synthetic-content toggle (default on); decision form posting the displayed `video_sha256` and `metadata_sha256` to `POST /api/decisions`; a `409 hash_mismatch` reloads the current version (FR-1708).
   - Verify: covered by T093 and T124.
   - Done: review package complete on one page (SC-007).
   - Implemented (Milestone 6): `web/src/app/review/videos/[id]/page.tsx`, `web/src/server/queries/review.ts`, `web/src/components/video-decision.tsx`; tests in `tests/web/test_review_flow.py`.
@@ -963,7 +963,7 @@ video is never published.
 - [X] T089 [US3] Add video decisions (publish now, at a time, keep private, reject with reason) with hash re-check to workflows/ui/ui-review-decision.json
   - Depends: T088, T047
   - Files: `workflows/ui/ui-review-decision.json`
-  - Do: per [contracts/review-webhooks.md](contracts/review-webhooks.md) `POST /webhook/ui/decision` (Header Auth, JSON): recompute hashes and refuse on mismatch with `409 hash_mismatch`; future `publish_at` converted from local time; write `approvals` (video) and set `approved` or `rejected` in one transaction; store the rejection reason on the topic (FR-1206); no default or automatic approval path (BR-1201).
+  - Do: per [contracts/review-webhooks.md](../../012-human-approval-and-stories/contracts/review-webhooks.md) `POST /webhook/ui/decision` (Header Auth, JSON): recompute hashes and refuse on mismatch with `409 hash_mismatch`; future `publish_at` converted from local time; write `approvals` (video) and set `approved` or `rejected` in one transaction; store the rejection reason on the topic (FR-1206); no default or automatic approval path (BR-1201).
   - Verify: covered by T093.
   - Done: FR-1201, FR-1203–1204 for videos.
   - Implemented (Milestone 6): video branch in `ui-review-decision` calling `record_video_decision()` (migration `20261205000014_publishing.sql`); tests in `tests/db/test_publishing.py`, `tests/e2e/test_publishing.py`.
@@ -1046,7 +1046,7 @@ use.
 - [X] T095 [US4] Build the settings webhook for caps, mix, start time, timezone, allocations, thresholds, provider configurations, prices, and quotas with validation in workflows/ui/ui-settings.json
   - Depends: T115, T022
   - Files: `workflows/ui/ui-settings.json`
-  - Do: per [contracts/review-webhooks.md](contracts/review-webhooks.md) `POST /webhook/ui/settings` (Header Auth, JSON; replaces the planned n8n Form): rejects non-positive caps, caps above $10 per video or $30 per day, and allocations over the daily cap (FR-1406); warns when a cap is below $5 per video or $15 per day (allowed for test runs); provider configs, new price rows, and quotas validated by the existing constraints; no field accepts a key or token (FR-1707); changes apply to steps not yet started (FR-304, FR-1402); logs `settings_changed` with old and new values. Pages are T126.
+  - Do: per [contracts/review-webhooks.md](../../012-human-approval-and-stories/contracts/review-webhooks.md) `POST /webhook/ui/settings` (Header Auth, JSON; replaces the planned n8n Form): rejects non-positive caps, caps above $10 per video or $30 per day, and allocations over the daily cap (FR-1406); warns when a cap is below $5 per video or $15 per day (allowed for test runs); provider configs, new price rows, and quotas validated by the existing constraints; no field accepts a key or token (FR-1707); changes apply to steps not yet started (FR-304, FR-1402); logs `settings_changed` with old and new values. Pages are T126.
   - Verify: covered by T096.
   - Done: Operator changes configuration without SQL.
   - Implemented (Milestone 7): `workflows/ui/ui-settings.json` with `apply_settings()`; adds kind `channel_allocation`; fixes the web secret filter that refused `max_tokens`.
@@ -1065,7 +1065,7 @@ use.
 - [X] T126 [US8] Build the settings and provider configuration pages in web/src/app/settings/page.tsx and web/src/app/settings/providers/page.tsx
   - Depends: T095, T118, T127
   - Files: as named, `web/src/server/queries/settings.ts`, `tests/web/test_settings.py`
-  - Do: per [contracts/web-app.md](contracts/web-app.md): schedule, mix, caps, thresholds, timezone, operator name, notify email; provider configs per capability and route, prices (new rows only), quotas with `confirmed`; saves through `POST /api/settings`; shows refusals and warnings returned by n8n; no input for API keys or tokens, with a note that keys are entered in n8n credentials (FR-1707).
+  - Do: per [contracts/web-app.md](../../015-web-operator-console/contracts/web-app.md): schedule, mix, caps, thresholds, timezone, operator name, notify email; provider configs per capability and route, prices (new rows only), quotas with `confirmed`; saves through `POST /api/settings`; shows refusals and warnings returned by n8n; no input for API keys or tokens, with a note that keys are entered in n8n credentials (FR-1707).
   - Verify: a cap above the approved maximum is refused with its reason and the old value stays (US8 scenario 5); a new price row appears and is used by the next `budget_reserve`; the page HTML contains no secret.
   - Done: responsibility 11 covered.
   - Implemented (Milestone 7): `web/src/app/settings/`, `components/settings-form.tsx`, `server/queries/settings.ts`; tests `tests/web/test_settings.py`.

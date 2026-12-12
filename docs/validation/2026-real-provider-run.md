@@ -5,7 +5,7 @@ the record to fill in. It needs the Operator's own accounts, keys and one privat
 nothing in the repository supplies them.
 
 Set low caps first (for example 2 USD per Short, 5 USD per day). Scenarios are in
-[quickstart.md](../../specs/001-youtube-automation-pipeline/quickstart.md).
+[quickstart.md](../../specs/000-platform-foundation/quickstart.md).
 
 | Step | Check | Result | Notes |
 | ---- | ----- | ------ | ----- |
