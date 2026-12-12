@@ -5,19 +5,19 @@ It is a **static search**: a file listed here names the requirement; it does not
 passes. Tasks that are still unchecked in
 the feature's `tasks.md` ([index](../specs/README.md)) are not verified.
 
-- Requirements and criteria: 188
-- Not named by any test file: 121
-- Not named by any implementation file: 60
+- Requirements and criteria: 340
+- Not named by any test file: 273
+- Not named by any implementation file: 212
 
 A requirement that no file names may still be covered by the tasks of its feature (third column).
 
 ## Without a test that names it
 
-FR-101, FR-102, FR-103, FR-104, FR-105, FR-106, FR-107, FR-108, FR-110, AC-101, AC-103, FR-201, FR-202, FR-203, FR-204, FR-205, FR-206, FR-207, FR-208, FR-301, FR-302, FR-303, FR-304, FR-305, FR-306, FR-307, AC-301, AC-302, FR-401, FR-402, FR-403, FR-404, AC-401, FR-501, FR-502, FR-503, FR-504, FR-505, FR-506, AC-501, AC-502, FR-601, FR-602, FR-603, FR-604, FR-605, AC-601, FR-701, FR-702, FR-703, FR-704, FR-705, AC-701, FR-801, FR-802, FR-803, FR-804, FR-805, AC-801, FR-901, FR-902, FR-903, FR-904, FR-1001, FR-1002, FR-1003, FR-1004, FR-1005, FR-1006, AC-1001, FR-1102, FR-1103, FR-1104, FR-1105, FR-1106, AC-1102, FR-1201, FR-1202, FR-1203, FR-1204, FR-1205, FR-1206, FR-1207, AC-1201, AC-1202, FR-1301, FR-1302, FR-1303, FR-1304, FR-1305, FR-1306, FR-1307, AC-1302, FR-1401, FR-1402, FR-1403, FR-1404, FR-1407, FR-1408, FR-1409, FR-1508, AC-1501, FR-1601, FR-1602, FR-1603, FR-1604, FR-1605, FR-1606, FR-1702, FR-1704, FR-1705, FR-1708, AC-1709, SC-003, SC-004, SC-005, SC-007, SC-008, SC-009, SC-010, SC-012
+FR-101, FR-102, FR-103, FR-104, FR-105, FR-106, FR-107, FR-108, FR-110, AC-101, AC-103, FR-201, FR-202, FR-203, FR-204, FR-205, FR-206, FR-207, FR-208, FR-301, FR-302, FR-303, FR-304, FR-305, FR-306, FR-307, AC-301, AC-302, FR-401, FR-402, FR-403, FR-404, AC-401, FR-501, FR-502, FR-503, FR-504, FR-505, FR-506, AC-501, AC-502, FR-601, FR-602, FR-603, FR-604, FR-605, AC-601, FR-701, FR-702, FR-703, FR-704, FR-705, AC-701, FR-801, FR-802, FR-803, FR-804, FR-805, AC-801, FR-901, FR-902, FR-903, FR-904, FR-1001, FR-1002, FR-1003, FR-1004, FR-1005, FR-1006, AC-1001, FR-1102, FR-1103, FR-1104, FR-1105, FR-1106, AC-1102, FR-1201, FR-1202, FR-1203, FR-1204, FR-1205, FR-1206, FR-1207, AC-1201, AC-1202, FR-1301, FR-1302, FR-1303, FR-1304, FR-1305, FR-1306, FR-1307, AC-1302, FR-1401, FR-1402, FR-1403, FR-1404, FR-1407, FR-1408, FR-1409, FR-1508, AC-1501, FR-1601, FR-1602, FR-1603, FR-1604, FR-1605, FR-1606, FR-1702, FR-1704, FR-1705, FR-1708, AC-1709, FR-1801, FR-1802, FR-1803, FR-1804, FR-1805, FR-1806, FR-1807, FR-1808, FR-1809, FR-1810, FR-1811, FR-1812, FR-1813, FR-1814, FR-1815, FR-1816, FR-1817, FR-1818, FR-1819, FR-1820, FR-1821, FR-1822, FR-1823, FR-1824, FR-1825, FR-1826, FR-1827, FR-1828, FR-1829, FR-1830, FR-1831, FR-1832, FR-1833, FR-1834, FR-1835, FR-1836, FR-1837, FR-1838, FR-1901, FR-1902, FR-1903, FR-1904, FR-1905, FR-2001, FR-2002, FR-2003, FR-2004, FR-2005, FR-2006, FR-2007, FR-2101, FR-2102, FR-2103, FR-2104, FR-2105, FR-2106, FR-2107, FR-2201, FR-2202, FR-2203, FR-2204, FR-2205, FR-2206, FR-2207, FR-2301, FR-2302, FR-2303, FR-2401, FR-2402, FR-2403, FR-2404, FR-2405, FR-2406, FR-2407, FR-2501, FR-2502, FR-2503, FR-2504, FR-2505, FR-2506, FR-2507, FR-2601, FR-2602, FR-2603, FR-2604, FR-2605, AC-2601, AC-2602, AC-2603, FR-2701, FR-2702, FR-2703, FR-2704, FR-2705, FR-2706, FR-2801, FR-2802, FR-2803, FR-2804, FR-2805, FR-2806, FR-2807, FR-2808, FR-2809, FR-2810, FR-2811, FR-2812, FR-2813, FR-2814, FR-2815, FR-2901, FR-2902, FR-2903, FR-2904, FR-2905, FR-2906, FR-2907, FR-2908, FR-2909, FR-2910, FR-2911, FR-2912, FR-3001, FR-3002, FR-3003, FR-3004, FR-3005, FR-3006, FR-3007, FR-3008, FR-3009, FR-3010, FR-3011, FR-3012, FR-3013, FR-3014, FR-3015, FR-3101, FR-3102, FR-3103, FR-3104, FR-3105, FR-3106, FR-3107, FR-3108, FR-3109, FR-3110, FR-3111, FR-3112, FR-3113, FR-3114, FR-3115, SC-003, SC-004, SC-005, SC-007, SC-008, SC-009, SC-010, SC-012
 
 ## Without an implementation file that names it
 
-FR-201, FR-202, AC-201, AC-202, AC-301, AC-302, FR-401, FR-402, FR-403, FR-404, AC-401, AC-501, AC-502, AC-601, AC-701, FR-805, AC-801, AC-901, AC-1001, AC-1102, FR-1207, AC-1202, AC-1301, AC-1302, FR-1401, AC-1401, FR-1501, FR-1502, FR-1503, FR-1504, FR-1505, FR-1507, FR-1508, AC-1501, AC-1502, FR-1601, FR-1602, FR-1605, FR-1606, AC-1601, FR-1701, FR-1706, FR-1710, AC-1701, AC-1702, AC-1703, AC-1705, AC-1706, AC-1708, AC-1709, SC-001, SC-002, SC-003, SC-004, SC-005, SC-006, SC-008, SC-009, SC-010, SC-011
+FR-201, FR-202, AC-201, AC-202, AC-301, AC-302, FR-401, FR-402, FR-403, FR-404, AC-401, AC-501, AC-502, AC-601, AC-701, FR-805, AC-801, AC-901, AC-1001, AC-1102, FR-1207, AC-1202, AC-1301, AC-1302, FR-1401, AC-1401, FR-1501, FR-1502, FR-1503, FR-1504, FR-1505, FR-1507, FR-1508, AC-1501, AC-1502, FR-1601, FR-1602, FR-1605, FR-1606, AC-1601, FR-1701, FR-1706, FR-1710, AC-1701, AC-1702, AC-1703, AC-1705, AC-1706, AC-1708, AC-1709, FR-1801, FR-1802, FR-1803, FR-1804, FR-1805, FR-1806, FR-1807, FR-1808, FR-1809, FR-1810, FR-1811, FR-1812, FR-1813, FR-1814, FR-1815, FR-1816, FR-1817, FR-1818, FR-1819, FR-1820, FR-1821, FR-1822, FR-1823, FR-1824, FR-1825, FR-1826, FR-1827, FR-1828, FR-1829, FR-1830, FR-1831, FR-1832, FR-1833, FR-1834, FR-1835, FR-1836, FR-1837, FR-1838, FR-1901, FR-1902, FR-1903, FR-1904, FR-1905, FR-2001, FR-2002, FR-2003, FR-2004, FR-2005, FR-2006, FR-2007, FR-2101, FR-2102, FR-2103, FR-2104, FR-2105, FR-2106, FR-2107, FR-2201, FR-2202, FR-2203, FR-2204, FR-2205, FR-2206, FR-2207, FR-2301, FR-2302, FR-2303, FR-2401, FR-2402, FR-2403, FR-2404, FR-2405, FR-2406, FR-2407, FR-2501, FR-2502, FR-2503, FR-2504, FR-2505, FR-2506, FR-2507, FR-2601, FR-2602, FR-2603, FR-2604, FR-2605, AC-2601, AC-2602, AC-2603, FR-2701, FR-2702, FR-2703, FR-2704, FR-2705, FR-2706, FR-2801, FR-2802, FR-2803, FR-2804, FR-2805, FR-2806, FR-2807, FR-2808, FR-2809, FR-2810, FR-2811, FR-2812, FR-2813, FR-2814, FR-2815, FR-2901, FR-2902, FR-2903, FR-2904, FR-2905, FR-2906, FR-2907, FR-2908, FR-2909, FR-2910, FR-2911, FR-2912, FR-3001, FR-3002, FR-3003, FR-3004, FR-3005, FR-3006, FR-3007, FR-3008, FR-3009, FR-3010, FR-3011, FR-3012, FR-3013, FR-3014, FR-3015, FR-3101, FR-3102, FR-3103, FR-3104, FR-3105, FR-3106, FR-3107, FR-3108, FR-3109, FR-3110, FR-3111, FR-3112, FR-3113, FR-3114, FR-3115, SC-001, SC-002, SC-003, SC-004, SC-005, SC-006, SC-008, SC-009, SC-010, SC-011
 
 ## All requirements
 
@@ -199,6 +199,158 @@ FR-201, FR-202, AC-201, AC-202, AC-301, AC-302, FR-401, FR-402, FR-403, FR-404, 
 | AC-1707 | [015](../specs/015-web-operator-console/spec.md) | For any range, the trends page's spend total equals the sum of the cos… | T111–T137, T146, T147, T149, T046, T047, T088, T089, T092, T095, T154, T155, T156, T157, T162 | 8 | `web/src/server/queries/trends.ts` | `tests/web/test_admin.py` | `web/test_auth`, `web/test_pages`, `web/test_integration`, `web/test_settings` |
 | AC-1708 | [017](../specs/017-web-accounts-permissions/spec.md) | A newly signed-up account can open every page and is refused (403) on … | T111–T137, T146, T147, T149, T046, T047, T088, T089, T092, T095, T154, T155, T156, T157, T162 | 8 | — | `tests/web/test_accounts.py` | `web/test_auth`, `web/test_pages`, `web/test_integration`, `web/test_settings` |
 | AC-1709 | [017](../specs/017-web-accounts-permissions/spec.md) | A decision made by a signed-up account shows that account's name on th… | T111–T137, T146, T147, T149, T046, T047, T088, T089, T092, T095, T154, T155, T156, T157, T162 | 8 | — | — | `web/test_auth`, `web/test_pages`, `web/test_integration`, `web/test_settings` |
+| FR-1801 | [018](../specs/018-quality-testing-and-docs/spec.md) | Review all existing unit, integration, and end-to-end (E2E) tests. | no tasks yet | 0 | — | — | — |
+| FR-1802 | [018](../specs/018-quality-testing-and-docs/spec.md) | Identify slow, redundant, flaky, and unnecessary test cases. | no tasks yet | 0 | — | — | — |
+| FR-1803 | [018](../specs/018-quality-testing-and-docs/spec.md) | Identify tests that can be moved from browser-based E2E testing to Rea… | no tasks yet | 0 | — | — | — |
+| FR-1804 | [018](../specs/018-quality-testing-and-docs/spec.md) | Avoid using browser-based E2E tests for functionality that can be reli… | no tasks yet | 0 | — | — | — |
+| FR-1805 | [018](../specs/018-quality-testing-and-docs/spec.md) | Wherever possible, migrate existing web UI test cases to React Testing… | no tasks yet | 0 | — | — | — |
+| FR-1806 | [018](../specs/018-quality-testing-and-docs/spec.md) | Prioritize testing: | no tasks yet | 0 | — | — | — |
+| FR-1807 | [018](../specs/018-quality-testing-and-docs/spec.md) | Follow RTL best practices by testing components from the user's perspe… | no tasks yet | 0 | — | — | — |
+| FR-1808 | [018](../specs/018-quality-testing-and-docs/spec.md) | Use appropriate mocks for external APIs, services, and dependencies. | no tasks yet | 0 | — | — | — |
+| FR-1809 | [018](../specs/018-quality-testing-and-docs/spec.md) | Avoid unnecessary component rendering and repeated setup operations. | no tasks yet | 0 | — | — | — |
+| FR-1810 | [018](../specs/018-quality-testing-and-docs/spec.md) | Keep browser-based E2E tests only for critical workflows that require … | no tasks yet | 0 | — | — | — |
+| FR-1811 | [018](../specs/018-quality-testing-and-docs/spec.md) | Prioritize workflows such as: | no tasks yet | 0 | — | — | — |
+| FR-1812 | [018](../specs/018-quality-testing-and-docs/spec.md) | Avoid duplicating test coverage between RTL/Jest and browser-based E2E… | no tasks yet | 0 | — | — | — |
+| FR-1813 | [018](../specs/018-quality-testing-and-docs/spec.md) | Use E2E tests to verify important end-to-end functionality rather than… | no tasks yet | 0 | — | — | — |
+| FR-1814 | [018](../specs/018-quality-testing-and-docs/spec.md) | Ensure the complete test suite does not take unnecessarily long to exe… | no tasks yet | 0 | — | — | — |
+| FR-1815 | [018](../specs/018-quality-testing-and-docs/spec.md) | Identify and optimize slow-running tests. | no tasks yet | 0 | — | — | — |
+| FR-1816 | [018](../specs/018-quality-testing-and-docs/spec.md) | Run independent tests in parallel wherever possible. | no tasks yet | 0 | — | — | — |
+| FR-1817 | [018](../specs/018-quality-testing-and-docs/spec.md) | Avoid unnecessary network requests and external service dependencies d… | no tasks yet | 0 | — | — | — |
+| FR-1818 | [018](../specs/018-quality-testing-and-docs/spec.md) | Use mocks, fixtures, and reusable test data where appropriate. | no tasks yet | 0 | — | — | — |
+| FR-1819 | [018](../specs/018-quality-testing-and-docs/spec.md) | Avoid repeated database setup and teardown when it is not necessary. | no tasks yet | 0 | — | — | — |
+| FR-1820 | [018](../specs/018-quality-testing-and-docs/spec.md) | Optimize test initialization and cleanup. | no tasks yet | 0 | — | — | — |
+| FR-1821 | [018](../specs/018-quality-testing-and-docs/spec.md) | Remove obsolete and duplicate test cases. | no tasks yet | 0 | — | — | — |
+| FR-1822 | [018](../specs/018-quality-testing-and-docs/spec.md) | Eliminate flaky tests and inconsistent test results. | no tasks yet | 0 | — | — | — |
+| FR-1823 | [018](../specs/018-quality-testing-and-docs/spec.md) | Avoid arbitrary sleep and timeout operations. | no tasks yet | 0 | — | — | — |
+| FR-1824 | [018](../specs/018-quality-testing-and-docs/spec.md) | Use proper asynchronous testing and reliable waiting strategies. | no tasks yet | 0 | — | — | — |
+| FR-1825 | [018](../specs/018-quality-testing-and-docs/spec.md) | Ensure tests are isolated and do not depend on execution order. | no tasks yet | 0 | — | — | — |
+| FR-1826 | [018](../specs/018-quality-testing-and-docs/spec.md) | Clean up mocks, timers, and test data appropriately. | no tasks yet | 0 | — | — | — |
+| FR-1827 | [018](../specs/018-quality-testing-and-docs/spec.md) | Ensure tests produce meaningful error messages when failures occur. | no tasks yet | 0 | — | — | — |
+| FR-1828 | [018](../specs/018-quality-testing-and-docs/spec.md) | Organize tests into clear categories: | no tasks yet | 0 | — | — | — |
+| FR-1829 | [018](../specs/018-quality-testing-and-docs/spec.md) | Configure separate commands to execute each category. | no tasks yet | 0 | — | — | — |
+| FR-1830 | [018](../specs/018-quality-testing-and-docs/spec.md) | Ensure fast unit and component tests can run independently of the full… | no tasks yet | 0 | — | — | — |
+| FR-1831 | [018](../specs/018-quality-testing-and-docs/spec.md) | Run critical tests as part of the CI/CD pipeline. | no tasks yet | 0 | — | — | — |
+| FR-1832 | [018](../specs/018-quality-testing-and-docs/spec.md) | Provide clear test execution and reporting summaries. | no tasks yet | 0 | — | — | — |
+| FR-1833 | [018](../specs/018-quality-testing-and-docs/spec.md) | Track test execution time and identify regressions in performance. | no tasks yet | 0 | — | — | — |
+| FR-1834 | [018](../specs/018-quality-testing-and-docs/spec.md) | Reduce overall test execution time without sacrificing meaningful test… | no tasks yet | 0 | — | — | — |
+| FR-1835 | [018](../specs/018-quality-testing-and-docs/spec.md) | Prefer RTL/Jest for tests that do not require browser automation. | no tasks yet | 0 | — | — | — |
+| FR-1836 | [018](../specs/018-quality-testing-and-docs/spec.md) | Keep E2E tests focused on critical user journeys. | no tasks yet | 0 | — | — | — |
+| FR-1837 | [018](../specs/018-quality-testing-and-docs/spec.md) | Avoid introducing unnecessary testing dependencies. | no tasks yet | 0 | — | — | — |
+| FR-1838 | [018](../specs/018-quality-testing-and-docs/spec.md) | Establish baseline execution times and continuously improve them. | no tasks yet | 0 | — | — | — |
+| FR-1901 | [019](../specs/019-social-platforms/spec.md) | Add support for Instagram alongside existing supported platforms. | no tasks yet | 0 | — | — | — |
+| FR-1902 | [019](../specs/019-social-platforms/spec.md) | Allow users to publish videos directly to Instagram. | no tasks yet | 0 | — | — | — |
+| FR-1903 | [019](../specs/019-social-platforms/spec.md) | Support uploading, updating metadata, and managing content across all … | no tasks yet | 0 | — | — | — |
+| FR-1904 | [019](../specs/019-social-platforms/spec.md) | Add an option to re-upload previously generated videos to YouTube, Ins… | no tasks yet | 0 | — | — | — |
+| FR-1905 | [019](../specs/019-social-platforms/spec.md) | Allow users to update titles, descriptions, tags, and other metadata b… | no tasks yet | 0 | — | — | — |
+| FR-2001 | [020](../specs/020-generation-settings-channel-types/spec.md) | Add configurable video duration settings. | no tasks yet | 0 | — | — | — |
+| FR-2002 | [020](../specs/020-generation-settings-channel-types/spec.md) | Allow users to specify the desired video length. | no tasks yet | 0 | — | — | — |
+| FR-2003 | [020](../specs/020-generation-settings-channel-types/spec.md) | Support separate duration settings for YouTube Shorts and regular vide… | no tasks yet | 0 | — | — | — |
+| FR-2004 | [020](../specs/020-generation-settings-channel-types/spec.md) | Add video resolution selection, including: | no tasks yet | 0 | — | — | — |
+| FR-2005 | [020](../specs/020-generation-settings-channel-types/spec.md) | Add support for different channel types: | no tasks yet | 0 | — | — | — |
+| FR-2006 | [020](../specs/020-generation-settings-channel-types/spec.md) | For music-only channels, allow users to configure the desired music du… | no tasks yet | 0 | — | — | — |
+| FR-2007 | [020](../specs/020-generation-settings-channel-types/spec.md) | Allow users to select fonts for text displayed in each channel. | no tasks yet | 0 | — | — | — |
+| FR-2101 | [021](../specs/021-story-duplicate-prevention/spec.md) | Integrate our existing vector database throughout the platform. | no tasks yet | 0 | — | — | — |
+| FR-2102 | [021](../specs/021-story-duplicate-prevention/spec.md) | Use the vector database to identify and prevent duplicate or highly si… | no tasks yet | 0 | — | — | — |
+| FR-2103 | [021](../specs/021-story-duplicate-prevention/spec.md) | Before generating a new story, compare it against previously generated… | no tasks yet | 0 | — | — | — |
+| FR-2104 | [021](../specs/021-story-duplicate-prevention/spec.md) | Detect duplicate plots, storylines, characters, and substantially simi… | no tasks yet | 0 | — | — | — |
+| FR-2105 | [021](../specs/021-story-duplicate-prevention/spec.md) | Store previously generated stories and their relevant metadata in the … | no tasks yet | 0 | — | — | — |
+| FR-2106 | [021](../specs/021-story-duplicate-prevention/spec.md) | Use similarity searches to avoid generating repetitive content. | no tasks yet | 0 | — | — | — |
+| FR-2107 | [021](../specs/021-story-duplicate-prevention/spec.md) | Ensure the system maintains story uniqueness while allowing users to g… | no tasks yet | 0 | — | — | — |
+| FR-2201 | [022](../specs/022-integration-status/spec.md) | Whether credentials are configured correctly. | no tasks yet | 0 | — | — | — |
+| FR-2202 | [022](../specs/022-integration-status/spec.md) | Whether authentication is successful. | no tasks yet | 0 | — | — | — |
+| FR-2203 | [022](../specs/022-integration-status/spec.md) | Whether an integration has expired or failed. | no tasks yet | 0 | — | — | — |
+| FR-2204 | [022](../specs/022-integration-status/spec.md) | Whether additional configuration or authorization is required. | no tasks yet | 0 | — | — | — |
+| FR-2205 | [022](../specs/022-integration-status/spec.md) | Provide an option to test each integration individually. | no tasks yet | 0 | — | — | — |
+| FR-2206 | [022](../specs/022-integration-status/spec.md) | Display clear success and failure messages. | no tasks yet | 0 | — | — | — |
+| FR-2207 | [022](../specs/022-integration-status/spec.md) | Provide guidance for resolving authentication errors. | no tasks yet | 0 | — | — | — |
+| FR-2301 | [023](../specs/023-settings-search-script-docs/spec.md) | Add a search feature to the Settings page so users can quickly find co… | no tasks yet | 0 | — | — | — |
+| FR-2302 | [023](../specs/023-settings-search-script-docs/spec.md) | Provide documentation for every script in the platform. | no tasks yet | 0 | — | — | — |
+| FR-2303 | [023](../specs/023-settings-search-script-docs/spec.md) | Each script should include: | no tasks yet | 0 | — | — | — |
+| FR-2401 | [024](../specs/024-drive-verified-cleanup/spec.md) | Once a video and its associated assets have been successfully uploaded… | no tasks yet | 0 | — | — | — |
+| FR-2402 | [024](../specs/024-drive-verified-cleanup/spec.md) | Clean up associated local files, including: | no tasks yet | 0 | — | — | — |
+| FR-2403 | [024](../specs/024-drive-verified-cleanup/spec.md) | Maintain Google Drive links for all uploaded content so users can acce… | no tasks yet | 0 | — | — | — |
+| FR-2404 | [024](../specs/024-drive-verified-cleanup/spec.md) | If uploaded content still exists locally, display an option to delete … | no tasks yet | 0 | — | — | — |
+| FR-2405 | [024](../specs/024-drive-verified-cleanup/spec.md) | Only allow local file deletion after confirming that the corresponding… | no tasks yet | 0 | — | — | — |
+| FR-2406 | [024](../specs/024-drive-verified-cleanup/spec.md) | Never delete local files if the Google Drive upload has failed or is i… | no tasks yet | 0 | — | — | — |
+| FR-2407 | [024](../specs/024-drive-verified-cleanup/spec.md) | Ensure the system verifies file integrity and upload completion before… | no tasks yet | 0 | — | — | — |
+| FR-2501 | [025](../specs/025-channel-branding/spec.md) | When creating a channel, provide an option to automatically generate a… | no tasks yet | 0 | — | — | — |
+| FR-2502 | [025](../specs/025-channel-branding/spec.md) | Add separate settings to configure the AI model and image-generation p… | no tasks yet | 0 | — | — | — |
+| FR-2503 | [025](../specs/025-channel-branding/spec.md) | Allow users to choose whether they want to generate a channel image du… | no tasks yet | 0 | — | — | — |
+| FR-2504 | [025](../specs/025-channel-branding/spec.md) | If a channel does not have a brand image, provide an option to generat… | no tasks yet | 0 | — | — | — |
+| FR-2505 | [025](../specs/025-channel-branding/spec.md) | Allow users to upload or generate channel-specific branding assets. | no tasks yet | 0 | — | — | — |
+| FR-2506 | [025](../specs/025-channel-branding/spec.md) | Add the channel's brand image as the first frame of every generated vi… | no tasks yet | 0 | — | — | — |
+| FR-2507 | [025](../specs/025-channel-branding/spec.md) | Add a subscribe image or subscribe screen as the final frame of every … | no tasks yet | 0 | — | — | — |
+| FR-2601 | [026](../specs/026-videos-page/spec.md) | A progress bar, on the Videos list and on a video's page, MUST show th… | T163, T164, T165, T166, T167, T168, T169 | 7 | — | — | — |
+| FR-2602 | [026](../specs/026-videos-page/spec.md) | Progress MUST be worked out from stored production state only, so a re… | T163, T164, T165, T166, T167, T168, T169 | 7 | — | — | — |
+| FR-2603 | [026](../specs/026-videos-page/spec.md) | The Videos page MUST offer one-click status filters in the manner of t… | T163, T164, T165, T166, T167, T168, T169 | 7 | — | — | — |
+| FR-2604 | [026](../specs/026-videos-page/spec.md) | The Stories page MUST show all stories in numbered pages instead of st… | T163, T164, T165, T166, T167, T168, T169 | 7 | — | — | — |
+| FR-2605 | [026](../specs/026-videos-page/spec.md) | Filters and page numbers MUST work together: changing a filter returns… | T163, T164, T165, T166, T167, T168, T169 | 7 | — | — | — |
+| AC-2601 | [026](../specs/026-videos-page/spec.md) | No page's HTML contains an inline `style` attribute. | T163, T164, T165, T166, T167, T168, T169 | 7 | — | — | — |
+| AC-2602 | [026](../specs/026-videos-page/spec.md) | Choosing a status chip keeps the channel, date, format, search and "st… | T163, T164, T165, T166, T167, T168, T169 | 7 | — | — | — |
+| AC-2603 | [026](../specs/026-videos-page/spec.md) | With more stories than one page holds, every story is reachable and ea… | T163, T164, T165, T166, T167, T168, T169 | 7 | — | — | — |
+| FR-2701 | [027](../specs/027-custom-niches/spec.md) | Allow users to enter their own custom niche on the Niches page. | no tasks yet | 0 | — | — | — |
+| FR-2702 | [027](../specs/027-custom-niches/spec.md) | Use AI to suggest suitable and relevant channel names based on the sub… | no tasks yet | 0 | — | — | — |
+| FR-2703 | [027](../specs/027-custom-niches/spec.md) | Perform AI-powered research on the submitted niche. | no tasks yet | 0 | — | — | — |
+| FR-2704 | [027](../specs/027-custom-niches/spec.md) | Provide insights and recommendations based on the research. | no tasks yet | 0 | — | — | — |
+| FR-2705 | [027](../specs/027-custom-niches/spec.md) | Generate or assign an image to each selected niche. | no tasks yet | 0 | — | — | — |
+| FR-2706 | [027](../specs/027-custom-niches/spec.md) | Allow users to customize the font used for text in each channel. | no tasks yet | 0 | — | — | — |
+| FR-2801 | [028](../specs/028-content-compliance/spec.md) | Video content. | no tasks yet | 0 | — | — | — |
+| FR-2802 | [028](../specs/028-content-compliance/spec.md) | Images and thumbnails. | no tasks yet | 0 | — | — | — |
+| FR-2803 | [028](../specs/028-content-compliance/spec.md) | Video frames. | no tasks yet | 0 | — | — | — |
+| FR-2804 | [028](../specs/028-content-compliance/spec.md) | Titles. | no tasks yet | 0 | — | — | — |
+| FR-2805 | [028](../specs/028-content-compliance/spec.md) | Descriptions. | no tasks yet | 0 | — | — | — |
+| FR-2806 | [028](../specs/028-content-compliance/spec.md) | Tags and metadata. | no tasks yet | 0 | — | — | — |
+| FR-2807 | [028](../specs/028-content-compliance/spec.md) | External links included in descriptions. | no tasks yet | 0 | — | — | — |
+| FR-2808 | [028](../specs/028-content-compliance/spec.md) | Other associated content and assets. | no tasks yet | 0 | — | — | — |
+| FR-2809 | [028](../specs/028-content-compliance/spec.md) | Detect and block pornography, sexually explicit content, and prohibite… | no tasks yet | 0 | — | — | — |
+| FR-2810 | [028](../specs/028-content-compliance/spec.md) | Detect inappropriate or prohibited external links, including adult-con… | no tasks yet | 0 | — | — | — |
+| FR-2811 | [028](../specs/028-content-compliance/spec.md) | Check content against the individual platform's policies. | no tasks yet | 0 | — | — | — |
+| FR-2812 | [028](../specs/028-content-compliance/spec.md) | Identify potential policy violations before uploading. | no tasks yet | 0 | — | — | — |
+| FR-2813 | [028](../specs/028-content-compliance/spec.md) | Prevent publishing when content fails compliance checks. | no tasks yet | 0 | — | — | — |
+| FR-2814 | [028](../specs/028-content-compliance/spec.md) | Provide a clear explanation of detected issues and allow users to corr… | no tasks yet | 0 | — | — | — |
+| FR-2815 | [028](../specs/028-content-compliance/spec.md) | Allow users to review compliance results before proceeding with publis… | no tasks yet | 0 | — | — | — |
+| FR-2901 | [029](../specs/029-violation-reports/spec.md) | Add an option to report videos that receive strikes, restrictions, rem… | no tasks yet | 0 | — | — | — |
+| FR-2902 | [029](../specs/029-violation-reports/spec.md) | When a user reports a violation, trigger an AI-powered analysis. | no tasks yet | 0 | — | — | — |
+| FR-2903 | [029](../specs/029-violation-reports/spec.md) | Analyze the video, metadata, description, links, images, and other rel… | no tasks yet | 0 | — | — | — |
+| FR-2904 | [029](../specs/029-violation-reports/spec.md) | The reported issue. | no tasks yet | 0 | — | — | — |
+| FR-2905 | [029](../specs/029-violation-reports/spec.md) | Possible reasons for the strike or restriction. | no tasks yet | 0 | — | — | — |
+| FR-2906 | [029](../specs/029-violation-reports/spec.md) | Relevant platform policies. | no tasks yet | 0 | — | — | — |
+| FR-2907 | [029](../specs/029-violation-reports/spec.md) | Recommended corrections. | no tasks yet | 0 | — | — | — |
+| FR-2908 | [029](../specs/029-violation-reports/spec.md) | Preventive measures for future content. | no tasks yet | 0 | — | — | — |
+| FR-2909 | [029](../specs/029-violation-reports/spec.md) | Attach and save the generated report to the corresponding video. | no tasks yet | 0 | — | — | — |
+| FR-2910 | [029](../specs/029-violation-reports/spec.md) | Store violation details and analysis in our vector database. | no tasks yet | 0 | — | — | — |
+| FR-2911 | [029](../specs/029-violation-reports/spec.md) | Use historical violation data to identify similar risks. | no tasks yet | 0 | — | — | — |
+| FR-2912 | [029](../specs/029-violation-reports/spec.md) | Apply lessons from previous violations to prevent recurring issues in … | no tasks yet | 0 | — | — | — |
+| FR-3001 | [030](../specs/030-model-catalog/spec.md) | **Image Generation:** Display image-generation models only. | no tasks yet | 0 | — | — | — |
+| FR-3002 | [030](../specs/030-model-catalog/spec.md) | **Video Generation:** Display video-generation models only. | no tasks yet | 0 | — | — | — |
+| FR-3003 | [030](../specs/030-model-catalog/spec.md) | **Text Generation:** Display language and text-generation models only. | no tasks yet | 0 | — | — | — |
+| FR-3004 | [030](../specs/030-model-catalog/spec.md) | **Audio Generation:** Display audio and music-generation models only. | no tasks yet | 0 | — | — | — |
+| FR-3005 | [030](../specs/030-model-catalog/spec.md) | **Voice Generation:** Display text-to-speech and voice-generation mode… | no tasks yet | 0 | — | — | — |
+| FR-3006 | [030](../specs/030-model-catalog/spec.md) | **Other Providers:** Display relevant supported providers and integrat… | no tasks yet | 0 | — | — | — |
+| FR-3007 | [030](../specs/030-model-catalog/spec.md) | List available providers and their supported models. | no tasks yet | 0 | — | — | — |
+| FR-3008 | [030](../specs/030-model-catalog/spec.md) | Allow users to select different models for different generation tasks. | no tasks yet | 0 | — | — | — |
+| FR-3009 | [030](../specs/030-model-catalog/spec.md) | Provide centralized model configuration settings. | no tasks yet | 0 | — | — | — |
+| FR-3010 | [030](../specs/030-model-catalog/spec.md) | Display relevant model information, including provider and supported c… | no tasks yet | 0 | — | — | — |
+| FR-3011 | [030](../specs/030-model-catalog/spec.md) | Add an admin-only option to refresh the model and provider database. | no tasks yet | 0 | — | — | — |
+| FR-3012 | [030](../specs/030-model-catalog/spec.md) | Allow administrators to retrieve newly released models and update the … | no tasks yet | 0 | — | — | — |
+| FR-3013 | [030](../specs/030-model-catalog/spec.md) | Ensure newly discovered models are categorized correctly and made avai… | no tasks yet | 0 | — | — | — |
+| FR-3014 | [030](../specs/030-model-catalog/spec.md) | Avoid hardcoding model names wherever possible. | no tasks yet | 0 | — | — | — |
+| FR-3015 | [030](../specs/030-model-catalog/spec.md) | Dynamically manage model availability through the provider/model confi… | no tasks yet | 0 | — | — | — |
+| FR-3101 | [031](../specs/031-story-upload-analysis/spec.md) | Grammar and spelling mistakes. | no tasks yet | 0 | — | — | — |
+| FR-3102 | [031](../specs/031-story-upload-analysis/spec.md) | Plot inconsistencies. | no tasks yet | 0 | — | — | — |
+| FR-3103 | [031](../specs/031-story-upload-analysis/spec.md) | Character development issues. | no tasks yet | 0 | — | — | — |
+| FR-3104 | [031](../specs/031-story-upload-analysis/spec.md) | Structural problems. | no tasks yet | 0 | — | — | — |
+| FR-3105 | [031](../specs/031-story-upload-analysis/spec.md) | Pacing and storytelling issues. | no tasks yet | 0 | — | — | — |
+| FR-3106 | [031](../specs/031-story-upload-analysis/spec.md) | Continuity errors. | no tasks yet | 0 | — | — | — |
+| FR-3107 | [031](../specs/031-story-upload-analysis/spec.md) | Repetitive content. | no tasks yet | 0 | — | — | — |
+| FR-3108 | [031](../specs/031-story-upload-analysis/spec.md) | Duplicate or highly similar storylines. | no tasks yet | 0 | — | — | — |
+| FR-3109 | [031](../specs/031-story-upload-analysis/spec.md) | Other narrative weaknesses. | no tasks yet | 0 | — | — | — |
+| FR-3110 | [031](../specs/031-story-upload-analysis/spec.md) | Generate a detailed analysis report identifying problems and suggestin… | no tasks yet | 0 | — | — | — |
+| FR-3111 | [031](../specs/031-story-upload-analysis/spec.md) | Provide an option to automatically correct identified issues. | no tasks yet | 0 | — | — | — |
+| FR-3112 | [031](../specs/031-story-upload-analysis/spec.md) | Allow AI to rewrite and improve the uploaded story while preserving it… | no tasks yet | 0 | — | — | — |
+| FR-3113 | [031](../specs/031-story-upload-analysis/spec.md) | Allow users to generate a complete improved story based on the uploade… | no tasks yet | 0 | — | — | — |
+| FR-3114 | [031](../specs/031-story-upload-analysis/spec.md) | Provide an option to review and approve the revised story before using… | no tasks yet | 0 | — | — | — |
+| FR-3115 | [031](../specs/031-story-upload-analysis/spec.md) | Save the original story and revised version separately so users can co… | no tasks yet | 0 | — | — | — |
 | SC-001 | [000](../specs/000-platform-foundation/spec.md) | On at least 90% of days over a 30-day period with an eligible channel … | see tasks.md | 0 | — | `tests/e2e/test_full_day.py` | — |
 | SC-002 | [000](../specs/000-platform-foundation/spec.md) | Zero videos become public without a recorded approval for the exact ve… | see tasks.md | 0 | — | `tests/e2e/test_publishing.py` | — |
 | SC-003 | [000](../specs/000-platform-foundation/spec.md) | Over 30 days, no video costs more than its format's cap, the average c… | see tasks.md | 0 | — | — | — |

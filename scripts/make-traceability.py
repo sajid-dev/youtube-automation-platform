@@ -80,7 +80,7 @@ def short(paths: list[str]) -> str:
 
 def main() -> None:
     specs = {d.name: (d / "spec.md").read_text() for d in SPEC_DIRS}
-    tasks = "".join((d / "tasks.md").read_text() for d in SPEC_DIRS)
+    tasks = "".join((d / "tasks.md").read_text() for d in SPEC_DIRS if (d / "tasks.md").is_file())  # specified-only features have none
     coverage = {}  # feature number -> tasks cell of the "Requirements Coverage" table
     for number, cell in re.findall(r"^\| F(\d+) [^|]*\| ([^|]+) \|$", tasks, re.M):
         coverage[int(number)] = cell.strip()
@@ -95,7 +95,7 @@ def main() -> None:
     for rid, text, where in requirements:
         number = int(rid.split("-")[1])
         feature = number // 100 if not rid.startswith("SC") else None
-        cell = coverage.get(feature, "see the success-criteria row of tasks.md") if feature else "see tasks.md"
+        cell = coverage.get(feature, "no tasks yet") if feature else "see tasks.md"
         listed = re.findall(r"T\d{3}", cell)
         open_tasks = sorted({t for t in listed if states.get(t) == " "})
         if rid not in tests:

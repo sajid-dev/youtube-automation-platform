@@ -26,6 +26,27 @@ Status counts task checkboxes. A checked task is not proof that its tests pass.
 | [017](017-web-accounts-permissions/spec.md) | **Web accounts and permissions**: Sign-up and per-task permissions | FR-1719–1721, AC-1708–1709 | 0 of 1 tasks checked, 1 open |
 | [018](018-quality-testing-and-docs/spec.md) | **Quality, testing and docs**: Test entry point, lint, gates, traceability, project docs | Constitution XI | 6 of 9 tasks checked, 3 open |
 
+## Enhancements
+
+These have `spec.md` only. Run `/speckit-clarify`, then `/speckit-plan` and `/speckit-tasks`.
+Test performance (§15) is part of 018.
+
+| Feature | Name | Source | Status |
+| --- | --- | --- | --- |
+| [019](019-social-platforms/spec.md) | **Social Media Platform Integration** | §1 | Specified, not planned |
+| [020](020-generation-settings-channel-types/spec.md) | **Video and Audio Generation Settings** | §2 | Specified, not planned |
+| [021](021-story-duplicate-prevention/spec.md) | **Vector Database and Duplicate Story Prevention** | §3 | Specified, not planned |
+| [022](022-integration-status/spec.md) | **Credentials and Authentication Management** | §4 | Specified, not planned |
+| [023](023-settings-search-script-docs/spec.md) | **Settings Improvements and Documentation** | §5 | Specified, not planned |
+| [024](024-drive-verified-cleanup/spec.md) | **Google Drive Storage and Local File Cleanup** | §6 | Specified, not planned |
+| [025](025-channel-branding/spec.md) | **Channel Creation and Branding** | §7 | Specified, not planned |
+| [026](026-videos-page/spec.md) | **Video Management Page** | §8 | Planned, not implemented (0 of 7 tasks) |
+| [027](027-custom-niches/spec.md) | **Custom Niches and Niche Research** | §9 | Specified, not planned |
+| [028](028-content-compliance/spec.md) | **Content Compliance and Safety Checks** | §10 | Specified, not planned |
+| [029](029-violation-reports/spec.md) | **Video Strike and Violation Reporting** | §11 | Specified, not planned |
+| [030](030-model-catalog/spec.md) | **AI Model and Provider Management** | §12 | Specified, not planned |
+| [031](031-story-upload-analysis/spec.md) | **Story Upload, Analysis, and Improvement** | §13 | Specified, not planned |
+
 ## Dependencies
 
 Hard means the feature cannot work without it. 000 holds the shared data model and conventions; 001 the shared runtime; 004 the shared budget guard every paid call goes through. The web features call n8n; n8n features never call the web application.
@@ -58,7 +79,7 @@ Hard means the feature cannot work without it. 000 holds the shared data model a
 2. Constitution XII limits dashboard charts to 90 days; FR-1714 and T156 (015) allow up to 3 years.
 3. Most tasks of the 2026-12-07 decisions are implemented but unchecked because their tests were not run.
 4. The open questions in [000 spec](000-platform-foundation/spec.md) still have only working defaults.
-5. [docs/enhancements/new_enhancements.md](../docs/enhancements/new_enhancements.md) is not specified yet. Start a new feature directory (019 onward) with `/speckit-specify` when one is picked up.
+5. Enhancement 020 (durations, music-only) conflicts with the constitution's quality gate.
 
 ## Where old names point
 
