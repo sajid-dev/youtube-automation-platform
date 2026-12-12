@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { CompliancePanel } from "@/components/compliance-panel";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { VideoDecision } from "@/components/video-decision";
@@ -23,7 +24,7 @@ export default async function ReviewVideoPage({ params }: { params: Promise<{ id
   if (id === undefined) notFound();
   const review = await videoReview(id);
   if (!review) notFound();
-  const { video, finalVideo, captions, thumbnails, metadataAsset, metadata: meta, quality, cost, files } = review;
+  const { video, finalVideo, captions, thumbnails, metadataAsset, metadata: meta, quality, cost, files, compliance } = review;
   const pending = video.status === "ready_for_review";
 
   return (
@@ -90,6 +91,8 @@ export default async function ReviewVideoPage({ params }: { params: Promise<{ id
         </>
       )}
       </Section>
+
+      <CompliancePanel checks={compliance} />
 
       <Section title="Cost">
       <p data-testid="review-cost">

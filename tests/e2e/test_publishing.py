@@ -13,6 +13,7 @@ import urllib.error
 import urllib.request
 import uuid
 
+from tests.conftest import compliance_pass_sql
 from tests.e2e.conftest import N8N
 from tests.e2e.test_production_m5 import produce
 from tests.e2e.test_scheduling import advance, due_video, food_channel, runs
@@ -40,7 +41,8 @@ def reviewable(h, ch: dict | None = None) -> int:
         assert out["ok"] is True, out
     h.exec(f"UPDATE assets SET duration_ms = 48000 WHERE video_id = {v} AND relative_path = 'final_video.mp4';"
            f"UPDATE videos SET status = 'producing', title = '{title}' WHERE id = {v};"
-           f"UPDATE videos SET status = 'ready_for_review', current_stage = 'upload' WHERE id = {v};")
+           f"UPDATE videos SET status = 'ready_for_review', current_stage = 'upload' WHERE id = {v};"
+           + compliance_pass_sql(v))
     return v
 
 

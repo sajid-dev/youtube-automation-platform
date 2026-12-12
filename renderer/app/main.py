@@ -3,7 +3,7 @@
 Milestone 1: /health. Milestone 2: /workdirs (folder creation under WORK_ROOT, which n8n's file node
 cannot do). Milestone 4: /probe, /image-check, /image-fit, /audio/concat, /captions, /thumbnail. Milestone 5: render
 jobs (/jobs, one at a time, see jobs.py and render.py) and /scratch/remove. Milestone 7: /disk and
-/workdirs/remove. The service works only on
+/workdirs/remove. Spec 028: /contact-sheets. The service works only on
 files under WORK_ROOT, holds no credentials, and has no internet access. Errors use the contract's
 {retryable, code, message}.
 """
@@ -23,7 +23,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from . import audio, captions, common, jobs, probe, render, templates, thumbnail
+from . import audio, captions, common, frames, jobs, probe, render, templates, thumbnail
 from .common import RendererError
 
 engine = jobs.JobEngine(render.render)
@@ -152,6 +152,17 @@ class ImageFitRequest(BaseModel):
 @app.post("/image-fit")
 def image_fit(req: ImageFitRequest) -> dict:
     return probe.image_fit(req.path, req.width, req.height, req.output_path)
+
+
+class ContactSheetsRequest(BaseModel):
+    video_path: str
+    output_dir: str
+    max_frames: int = Field(default=160, ge=1, le=320)
+
+
+@app.post("/contact-sheets")
+def contact_sheets(req: ContactSheetsRequest) -> dict:
+    return frames.contact_sheets(req.video_path, req.output_dir, req.max_frames)
 
 
 class ConcatRequest(BaseModel):

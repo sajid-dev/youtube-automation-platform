@@ -70,3 +70,20 @@ def test_decisions_need_a_session_and_the_app_origin(h, anon, client):
     foreign = client.post("/api/decisions", web_body(h, v, "approve_publish_now"), origin="http://evil.example.org")
     assert foreign.status == 403
     assert approval(h, v) == [] and status(h, v) == "ready_for_review"
+
+
+def test_content_check_is_shown_as_text_and_blocks_approval(h, client, anon):
+    v = reviewable(h)
+    h.exec(f"""WITH r AS (INSERT INTO stage_runs (video_id, stage, attempt, status) VALUES ({v}, 'compliance', 2, 'succeeded') RETURNING id)
+        INSERT INTO compliance_checks (video_id, channel_id, stage_run_id, verdict, round, findings, video_sha256, metadata_sha256,
+                                       thumbnail_sha256s, prompt_version, model)
+        SELECT v.id, v.channel_id, r.id, 'fail', 1, '[{{"category": "link", "target": "description", "detail": "<b>Blocked</b> link.",
+               "fix": "Remove it.", "url": "https://bit.ly/abc"}}]', h.video_sha256, h.metadata_sha256, compliance_thumbnails(v.id), '1', 'mock'
+          FROM r, videos v, video_review_hashes(v.id) h WHERE v.id = {v};""")
+    page = client.get(f"/review/videos/{v}").text
+    assert "Did not pass" in page and "&lt;b&gt;Blocked&lt;/b&gt; link." in page and "https://bit.ly/abc" in page
+    assert 'href="https://bit.ly' not in page
+    r = client.post("/api/decisions", web_body(h, v, "approve_publish_now"))
+    assert r.status == 422 and r.json()["code"] == "compliance_missing", r.text
+    assert approval(h, v) == [] and status(h, v) == "ready_for_review"
+    assert "bit.ly" not in anon.get(f"/review/videos/{v}").text

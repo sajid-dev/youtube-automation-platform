@@ -34,9 +34,11 @@ mounted read-only into n8n at `/data/prompts`.
 | `storyboard/plan` | `stage-storyboard` → `cap-llm` (route `storyboard`): scenes with the narration word for word, visual type, prompt, motion, framing | yes |
 | `thumbnail/text` | `stage-thumbnail` → `cap-llm` (route `thumbnail`): headline (1-40 characters) and background prompt | yes |
 | `metadata/write` | `stage-metadata` → `cap-llm` (route `metadata`): title, description, tags, hashtags, category | yes |
+| `compliance/youtube` | `stage-compliance` → `cap-llm` (route `compliance`, Claude Haiku 5.5, with contact sheets and thumbnails): findings against YouTube's rules (spec 028) | yes |
 
 Mock fixtures for the Milestone 4 prompts: `script/write--short` and `--long` (chosen by the stage from the
 video's format through `mock_fallback_variant`), `script/check` (pass) and `--fail` (an unsupported claim and
 a hook issue), `storyboard/plan--short` and `--long` (narration equal to the matching script),
-`thumbnail/text`, `metadata/write` and `--too_long` (over YouTube's limits). Tests pick a failing variant
+`thumbnail/text`, `metadata/write` and `--too_long` (over YouTube's limits), `compliance/youtube` (no findings) and `--fail`
+(one frame and one title finding). Tests pick a failing variant
 with `settings.mock_llm`, for example `{"script/check": "fail"}`.

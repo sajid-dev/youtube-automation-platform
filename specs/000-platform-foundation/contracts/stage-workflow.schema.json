@@ -5,7 +5,7 @@
   "description": "Input and output of every stage-* workflow called by main-advance-video. Stages never call providers directly; they use cap-* and int-* workflows. Binaries never travel in this contract; files are referenced by /work paths and assets rows.",
   "$defs": {
     "stageName": {
-      "enum": ["topic_select", "research", "script_write", "script_check", "storyboard", "images", "video_clips", "voiceover", "captions", "thumbnail", "metadata", "render", "validate", "package", "review_request", "upload", "publish"]
+      "enum": ["topic_select", "research", "script_write", "script_check", "storyboard", "images", "video_clips", "voiceover", "captions", "thumbnail", "metadata", "render", "validate", "compliance", "package", "review_request", "upload", "publish"]
     },
     "error": {
       "type": "object",

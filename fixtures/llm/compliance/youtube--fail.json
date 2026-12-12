@@ -1,0 +1,23 @@
+{
+  "stop_reason": "end_turn",
+  "usage": { "input_tokens": 20000, "output_tokens": 500, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0 },
+  "json": {
+    "findings": [
+      {
+        "category": "sexual",
+        "target": "frame",
+        "detail": "A frame shows a suggestive pose.",
+        "fix": "Show the subject without a person.",
+        "sheet": 1,
+        "tile": 2,
+        "replacement_prompt": "A loaf of bread browning in a warm oven, close-up, no people"
+      },
+      {
+        "category": "platform_policy",
+        "target": "title",
+        "detail": "The title promises something the video does not show.",
+        "fix": "Name only what the video explains."
+      }
+    ]
+  }
+}

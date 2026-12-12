@@ -2,14 +2,15 @@
 // from the video's status, its current stage and its stage runs. Pure functions, shared by the pages and tests.
 
 export const PRODUCTION_STAGES = ["topic_select", "research", "script_write", "script_check", "storyboard", "images",
-  "video_clips", "voiceover", "captions", "thumbnail", "metadata", "render", "validate", "package", "review_request"] as const;
+  "video_clips", "voiceover", "captions", "thumbnail", "metadata", "render", "validate", "compliance",
+  "package", "review_request"] as const;
 export const PUBLISHING_STAGES = ["upload", "publish"] as const;
 const STAGES: readonly string[] = [...PRODUCTION_STAGES, ...PUBLISHING_STAGES];
 
 const STAGE_NAMES: Record<string, string> = {
   topic_select: "Topic", research: "Research", script_write: "Script", script_check: "Script check", storyboard: "Storyboard",
   images: "Images", video_clips: "Video clips", voiceover: "Voiceover", captions: "Captions", thumbnail: "Thumbnail",
-  metadata: "Title and description", render: "Render", validate: "Quality check", package: "Package",
+  metadata: "Title and description", render: "Render", validate: "Quality check", compliance: "Content check", package: "Package",
   review_request: "Review request", upload: "Upload", publish: "Publish",
 };
 export const stageName = (stage: string) => STAGE_NAMES[stage] ?? stage.replace(/_/g, " ");

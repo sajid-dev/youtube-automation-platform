@@ -76,3 +76,15 @@ def stack() -> Stack:
     if st.compose("ps", "-q", "n8n", check=False).stdout.strip() == "":
         pytest.skip("test stack not running; run scripts/run-tests.sh")
     return st
+
+
+def compliance_pass_sql(vid: int | str) -> str:
+    """SQL recording a passing compliance check of the video's stored files (spec 028), without which it can be
+    neither approved nor uploaded. For fixtures that put a video in review without running the stages."""
+    return f"""
+WITH r AS (INSERT INTO stage_runs (video_id, stage, attempt, status) VALUES ({vid}, 'compliance', 1, 'succeeded') RETURNING id)
+INSERT INTO compliance_checks (video_id, channel_id, stage_run_id, verdict, round, findings, video_sha256, metadata_sha256,
+                               thumbnail_sha256s, prompt_version, model)
+SELECT v.id, v.channel_id, r.id, 'pass', 1, '[]', h.video_sha256, h.metadata_sha256, compliance_thumbnails(v.id), '1', 'mock'
+  FROM r, videos v, video_review_hashes(v.id) h WHERE v.id = {vid};
+"""

@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "properties": {
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "category_id": { "type": "string", "enum": ["22", "24", "26", "27", "28"] },
+    "hashtags": { "type": "array", "items": { "type": "string" } }
+  },
+  "required": ["title", "description", "tags", "category_id", "hashtags"],
+  "additionalProperties": false
+}

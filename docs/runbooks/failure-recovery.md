@@ -37,11 +37,24 @@ Completed stages are not repeated and not paid again.
 | `quality_failed` | Read `quality_report.json`; retrying renders again from the same content |
 | `channel_mismatch` | The channel's YouTube credential belongs to another channel: sign it in again ([channel-onboarding.md](channel-onboarding.md)) |
 | `approval_invalid` | The files changed after approval. If nothing was uploaded the video is back in review; otherwise it can only be abandoned. Delete the private upload in YouTube Studio |
+| `compliance_failed` | The content check still found problems after `compliance_fix_limit` rounds of fixes. The video page lists each finding (**Content check**). **Retry** gives new rounds; **Abandon** if the story itself breaks the rules |
+| `compliance_missing` | The video has no passing check of the files as stored now, so it cannot be approved or uploaded. Let production run the `compliance` stage again; a video that is already uploaded is not affected |
 | `video_missing`, `processing_failed` | Check the upload in YouTube Studio |
 
 Temporary errors are retried automatically up to `max_attempts` with growing delays.
 
 A video **skipped** for budget cannot be retried: free up budget and create a new story.
+
+## Content check
+
+Every video is checked before review (stage `compliance`): contact sheets of the video, the thumbnails and all
+text, judged against YouTube's rules, plus a link check against `compliance_blocked_domains`. Settings (table
+`settings`): `compliance_fix_limit` (0-3 rounds of automatic fixes, default 2), `compliance_cap_usd` (all checks
+of one video together, default 0.10) and `compliance_blocked_domains` (hosts and their subdomains). There is no
+override.
+
+After the upgrade that adds the check, videos not yet uploaded that were waiting for review, approved, or failed
+or budget-blocked after validation go back to it, and their approvals are voided: review them again.
 
 ## Outages
 

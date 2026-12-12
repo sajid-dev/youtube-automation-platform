@@ -24,6 +24,17 @@ export type QualityReport = {
 };
 export type CostReport = { total_usd: number; by_provider: Record<string, number>; by_stage: Record<string, number> };
 
+export type ComplianceCheck = {
+  id: number; verdict: "pass" | "fail"; round: number; created_at: string;
+  findings: { category: string; target: string; detail: string; fix: string; scene_no?: number; url?: string }[];
+};
+
+// Newest first (spec 028).
+export function complianceChecks(videoId: number) {
+  return query<ComplianceCheck>(
+    "SELECT id, verdict, round, findings, created_at FROM compliance_checks WHERE video_id = $1 ORDER BY id DESC", [videoId]);
+}
+
 function parseJson(text: string | null): unknown {
   if (!text) return null;
   try {
@@ -80,6 +91,7 @@ export async function videoReview(videoId: number) {
     quality: parseJson(qualityText) as QualityReport | null,
     cost: parseJson(costText) as CostReport | null,
     files: assets,
+    compliance: await complianceChecks(videoId),
   };
 }
 

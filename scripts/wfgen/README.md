@@ -19,6 +19,7 @@ to keep consistent in one place.
 | `niche_image.py` | `main-niche-image` |
 | `users.py` | `ui-users` |
 | `stories.py` | `ui-stories` |
+| `compliance.py` | `stage-compliance` |
 | `elevenlabs_flows.py` | `int-elevenlabs-flows`, `test-elevenlabs-mock` |
 
 `wfgen.py` is the builder (stable node IDs: uuid5 of the workflow ID and node name, so a rerun changes

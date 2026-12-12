@@ -23,6 +23,7 @@ DATE = "2001-01-01"  # due_video's production date
 SUMMARY = "OpsDailySummary1"
 MANIFEST = "IntManifest00001"
 STAGE_WF = {"render": "StageRender00001", "validate": "StageValidate001", "package": "StagePackage0001",
+            "compliance": "StageCompliance1",
             "review_request": "StageReviewReq01"}
 
 
@@ -93,7 +94,8 @@ def long_video(h, ch) -> int:
 @pytest.mark.parametrize("fixture,size,burn", [("short_video", (1080, 1920), True), ("long_video", (1920, 1080), False)])
 def test_video_reaches_review_with_every_file_and_a_passing_report(h, request, fixture, size, burn):
     v = request.getfixturevalue(fixture)
-    assert runs(h, v)[-4:] == ["render:succeeded", "validate:succeeded", "package:succeeded", "review_request:succeeded"]
+    assert runs(h, v)[-5:] == ["render:succeeded", "validate:succeeded", "compliance:succeeded", "package:succeeded",
+                              "review_request:succeeded"]
     assert h.val(f"SELECT to_jsonb(video_missing_files({v}))") == []  # AC-1101: every FR-1101 file has a Drive ID
     render = outputs(h, v, "render")
     voice = outputs(h, v, "voiceover")["duration_ms"]

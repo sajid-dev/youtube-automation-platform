@@ -134,6 +134,37 @@ paths:
                   changed: { type: boolean }
         "422":
           description: Not a readable image, or a path outside /work
+  /contact-sheets:
+    post:
+      summary: The finished video as 4x4 grids of frames (spec 028, compliance check)
+      description: >
+        One frame every max(1 s, duration / max_frames), long edge 320 px, read left to right and top down. Tile n
+        of the whole series (from 0) shows the time n * interval_ms. Older sheet_*.jpg files in output_dir are
+        replaced.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [video_path, output_dir]
+              properties:
+                video_path: { type: string, pattern: "^/work/" }
+                output_dir: { type: string, pattern: "^/work/" }
+                max_frames: { type: integer, default: 160, minimum: 1, maximum: 320 }
+      responses:
+        "200":
+          description: The sheets, in order
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [interval_ms, frames, sheets]
+                properties:
+                  interval_ms: { type: integer }
+                  frames: { type: integer }
+                  sheets: { type: array, items: { type: string } }
+        "422": { $ref: "#/components/responses/Error" }
   /audio/concat:
     post:
       summary: Join scene audio, normalize loudness, return offsets

@@ -3,6 +3,16 @@ Run: .venv/bin/python scripts/wfgen/stages_m4c.py"""
 from stage_common import (Wf, LLM, IMAGE, TTS, RENDERER, DRIVEFILE, ALL_OK, CAP_FAIL, FORMAT_JS, head, tail,
                           last_out, load_sql, store_files)
 
+def reusable(stage):
+    """The stage's latest result if it is newer than the last storyboard run: its inputs have not changed, so a redo
+    (spec 028: a compliance fix) returns it instead of paying the provider again."""
+    return (f"(SELECT s.outputs FROM stage_runs s WHERE s.video_id = v.id AND s.stage = '{stage}' AND s.status = 'succeeded' "
+            "AND NOT s.outputs ? 'send_back_to' AND s.id > coalesce((SELECT max(x.id) FROM stage_runs x WHERE x.video_id = v.id "
+            f"AND x.stage = 'storyboard' AND x.status = 'succeeded'), 0) ORDER BY s.id DESC LIMIT 1)")
+
+
+REUSE_JS = "if (r.reuse) return [{ json: { out: { outcome: 'succeeded', error: null, assets: [], outputs: r.reuse } } }];\n"
+
 NN = "const nn = (n) => String(n).padStart(2, '0');"
 
 
@@ -30,7 +40,8 @@ DESC = ("Stage voiceover (FR-701-FR-704; T072). Stage contract in/out. One cap-t
 w = Wf("StageVoiceover01", "stage-voiceover", DESC)
 head(w, "voiceover")
 w.pg("Load", load_sql(f"""video_work_dir(v.id) AS work_dir, c.voice, setting('duration_range_s') AS duration_range,
-       setting('voice_speed_range') AS speed_range, ({last_out('script_write')} ->> 'word_count')::int AS words,
+       setting('voice_speed_range') AS speed_range, {reusable('voiceover')} AS reuse,
+       ({last_out('script_write')} ->> 'word_count')::int AS words,
        (SELECT coalesce(jsonb_agg(jsonb_build_object('scene_id', s.id, 'scene_no', s.scene_no, 'narration', s.narration) ORDER BY s.scene_no), '[]')
           FROM scenes s WHERE s.video_id = v.id) AS scenes"""), alwaysOutputData=True)
 w.code("Plan", r"""
@@ -38,6 +49,7 @@ const r = $json;
 const fail = (code, message) => [{ json: { out: { outcome: 'failed', error: { retryable: false, code, message, provider: null, http_status: null } } } }];
 if (!r.input) return fail('invalid_input', 'the video does not exist on this channel');
 if (!r.scenes.length) return fail('storyboard_missing', 'the video has no scenes; storyboard must run first');
+""" + REUSE_JS + r"""
 return [{ json: { speed: 1, pass: 1 } }];
 """)
 w.if_("Planned?", "={{ !$json.out }}")
@@ -189,14 +201,17 @@ DESC = ("Stage thumbnail (FR-901, FR-902; T074, T075). Stage contract in/out. ca
 w = Wf("StageThumbnail01", "stage-thumbnail", DESC)
 head(w, "thumbnail")
 w.pg("Load", load_sql(f"""t.title, t.summary, c.language, c.branding, video_work_dir(v.id) AS work_dir,
-       setting('duration_range_s') AS duration_range, {last_out('storyboard')} AS storyboard"""), alwaysOutputData=True)
+       setting('duration_range_s') AS duration_range, {last_out('storyboard')} AS storyboard,
+       compliance_feedback(v.id, 'thumbnail') AS feedback,
+       CASE WHEN compliance_feedback(v.id, 'thumbnail') IS NULL THEN {reusable('thumbnail')} END AS reuse"""), alwaysOutputData=True)
 w.code("Plan", FORMAT_JS + r"""
 const r = $json;
 if (!r.input) return [{ json: { out: { outcome: 'failed', error: { retryable: false, code: 'invalid_input', message: 'the video does not exist on this channel', provider: null, http_status: null } } } }];
+if (r.reuse) return [{ json: { out: { outcome: 'succeeded', error: null, assets: [], outputs: r.reuse } } }];
 const j = r.input, look = r.storyboard && r.storyboard.style ? r.storyboard.style.look : '';
 return [{ json: { channel_id: j.channel_id, video_id: j.video_id, stage_run_id: j.stage_run_id, route: 'thumbnail', dry_run: j.dry_run,
   prompt_name: 'thumbnail/text', variables: { format_label: fmtLabel(j.format, r.duration_range[j.format]), language: r.language,
-    title: r.title || '', summary: r.summary || '', look: look || 'none' } } }];
+    title: r.title || '', summary: r.summary || '', look: look || 'none', feedback: r.feedback || 'none' } } }];
 """)
 w.if_("Planned?", "={{ !$json.out }}")
 w.call("Text", LLM, onError="continueRegularOutput")
@@ -288,7 +303,8 @@ w = Wf("StageMetadata001", "stage-metadata", DESC)
 head(w, "metadata")
 w.pg("Load", load_sql(f"""t.title, t.summary, c.display_name, c.language, c.made_for_kids, video_work_dir(v.id) AS work_dir,
        setting('duration_range_s') AS duration_range, {last_out('script_write')} ->> 'spoken_text' AS spoken_text,
-       {last_out('research')} -> 'sources' AS sources"""), alwaysOutputData=True)
+       {last_out('research')} -> 'sources' AS sources, compliance_feedback(v.id, 'metadata') AS feedback,
+       setting('compliance_blocked_domains') AS blocked"""), alwaysOutputData=True)
 w.code("Plan", FORMAT_JS + r"""
 const r = $json;
 const fail = (code, message) => [{ json: { out: { outcome: 'failed', error: { retryable: false, code, message, provider: null, http_status: null } } } }];
@@ -297,7 +313,7 @@ if (!r.spoken_text) return fail('script_missing', 'the video has no checked scri
 const j = r.input;
 return [{ json: { channel_id: j.channel_id, video_id: j.video_id, stage_run_id: j.stage_run_id, route: 'metadata', dry_run: j.dry_run,
   prompt_name: 'metadata/write', variables: { format_label: fmtLabel(j.format, r.duration_range[j.format]), channel_name: r.display_name,
-    language: r.language, title: r.title || '', summary: r.summary || '', script_text: r.spoken_text } } }];
+    language: r.language, title: r.title || '', summary: r.summary || '', script_text: r.spoken_text, feedback: r.feedback || 'none' } } }];
 """)
 w.if_("Planned?", "={{ !$json.out }}")
 w.call("Write", LLM, onError="continueRegularOutput")
@@ -309,7 +325,10 @@ const cut = (s, n) => { if (s.length <= n) return s; const t = s.slice(0, n - 1)
 let title = clean(m.title).replace(/\s+/g, ' ');
 if (!title) return [{ json: { out: { outcome: 'failed', error: { retryable: true, code: 'invalid_output', message: 'the metadata has no title', provider: $json.provider, http_status: null } } } }];
 if (title.length > 100) { title = cut(title, 100); trimmed.push('title'); }
-const credits = '\n\nSources:\n' + (load.sources || []).map(s => `- ${s.title}: ${s.url}`).join('\n');
+// A source on a blocked domain is not linked (spec 028): the compliance check would refuse the description.
+const host = (u) => (String(u).match(/^https?:\/\/(?:[^\/?#]*@)?([^\/?#:]+)/i) || [])[1]?.toLowerCase().replace(/\.$/, '') || '';
+const linked = (load.sources || []).filter(s => !(load.blocked || []).some(d => host(s.url) === d || host(s.url).endsWith('.' + d)));
+const credits = '\n\nSources:\n' + linked.map(s => `- ${s.title}: ${s.url}`).join('\n');
 let desc = clean(m.description);
 if (desc.length + credits.length > 5000) { desc = cut(desc, 5000 - credits.length); trimmed.push('description'); }
 // YouTube counts tag characters plus a comma between tags, and two quotes around a tag with a space.

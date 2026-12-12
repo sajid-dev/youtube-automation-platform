@@ -91,6 +91,13 @@ def test_llm_validates_its_input(h, payload, code):
     assert_error(h.one(LLM, payload), code, retryable=False)
 
 
+def test_llm_images_are_validated_and_the_mock_does_not_read_them(h, ch):
+    call = {"channel_id": ch, "prompt_name": "test/greeting", "variables": {"name": "Ada", "topic": "bread"}}
+    assert h.one(LLM, {**call, "images": ["/work/a/sheet_001.jpg"]})["ok"] is True
+    for images in (["/etc/hosts.png"], ["/work/../etc/a.png"], ["/work/a.txt"], ["/work/a.jpg"] * 21, "/work/a.jpg"):
+        assert_error(h.one(LLM, {**call, "images": images}), "invalid_input", retryable=False)
+
+
 def test_llm_missing_fixture_or_prompt_fails_cleanly(h, ch):
     out = h.one(LLM, {"channel_id": ch, "prompt_name": "test/greeting", "mock_variant": "no_such_variant",
                       "variables": {"name": "Ada", "topic": "bread"}})

@@ -3,6 +3,8 @@ its status history (T089-T092, data-model.md)."""
 
 from __future__ import annotations
 
+from tests.conftest import compliance_pass_sql
+
 HASH_V = "d" * 64
 HASH_M = "e" * 64
 
@@ -17,7 +19,7 @@ INSERT INTO assets (video_id, channel_id, asset_type, relative_path, drive_file_
 VALUES (:vid, :ch, 'final_video', 'final_video.mp4', 'drv-video', '{HASH_V}', 10, now()),
        (:vid, :ch, 'metadata', 'metadata.json', 'drv-meta', '{HASH_M}', 10, now());
 UPDATE videos SET status = 'ready_for_review', current_stage = 'upload' WHERE id = :vid;
-"""
+""" + compliance_pass_sql(':vid')
 
 
 def decide(decision: str, *, video_hash: str = HASH_V, metadata_hash: str = HASH_M, extra: str = "") -> str:

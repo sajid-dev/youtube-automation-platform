@@ -1,5 +1,16 @@
 {
   "connections": {
+    "Add images": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Images read?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
     "Call Claude": {
       "main": [
         [
@@ -53,6 +64,53 @@
     },
     "HTTP error": {
       "main": [
+        [
+          {
+            "index": 0,
+            "node": "Release request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Has images?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Image list",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Call Claude",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Image list": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read images",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Images read?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Call Claude",
+            "type": "main"
+          }
+        ],
         [
           {
             "index": 0,
@@ -121,7 +179,7 @@
         [
           {
             "index": 0,
-            "node": "Call Claude",
+            "node": "Has images?",
             "type": "main"
           }
         ]
@@ -202,6 +260,17 @@
           {
             "index": 0,
             "node": "Fixture missing",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read images": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Add images",
             "type": "main"
           }
         ]
@@ -321,7 +390,7 @@
       ]
     }
   },
-  "description": "Text capability (contracts/capabilities.md cap-llm; research R6). Input {channel_id, video_id?, stage_run_id?, route, dry_run, prompt_name, variables, output_schema?, max_output_tokens?, limit_usd?, mock_variant?, mock_fallback_variant?}. Picks the active provider_configs row for capability llm (channel override first, then the route, then default; dry_run forces mock), loads the prompt with int-prompt (its schema file is used when output_schema is not given), reserves the budget with int-budget, then calls the Claude Messages API (anthropic-version 2026-10-21, credential anthropic-api, output_config.effort from the route params, output_config.format for JSON) or, for the mock provider, reads /data/fixtures/llm/<prompt_name>[--<variant>].json (variant from mock_variant, else settings.mock_llm[prompt_name], else mock_fallback_variant). Settles the cost from the reported usage and model and returns {ok, result {json, text, stop_reason}, provider, model, usage, cost {estimated_usd, actual_usd, is_estimated_actual, cost_entry_ids}, prompt_version, error}. Refusal -> provider_refused (not retryable); max_tokens -> one retry with twice the limit, then invalid_output; 429/500/529 and timeouts retryable, other 4xx not; a request that failed before any usage is released. The server-side refusal fallback is not sent (off per R6 until verified at setup).",
+  "description": "Text capability (contracts/capabilities.md cap-llm; research R6). Input {channel_id, video_id?, stage_run_id?, route, dry_run, prompt_name, variables, output_schema?, max_output_tokens?, limit_usd?, images? (up to 20 JPEG/PNG paths under /work, sent before the prompt; the mock does not read them), mock_variant?, mock_fallback_variant?}. Picks the active provider_configs row for capability llm (channel override first, then the route, then default; dry_run forces mock), loads the prompt with int-prompt (its schema file is used when output_schema is not given), reserves the budget with int-budget, then calls the Claude Messages API (anthropic-version 2026-10-21, credential anthropic-api, output_config.effort from the route params, output_config.format for JSON) or, for the mock provider, reads /data/fixtures/llm/<prompt_name>[--<variant>].json (variant from mock_variant, else settings.mock_llm[prompt_name], else mock_fallback_variant). Settles the cost from the reported usage and model and returns {ok, result {json, text, stop_reason}, provider, model, usage, cost {estimated_usd, actual_usd, is_estimated_actual, cost_entry_ids}, prompt_version, error}. Refusal -> provider_refused (not retryable); max_tokens -> one retry with twice the limit, then invalid_output; 429/500/529 and timeouts retryable, other 4xx not; a request that failed before any usage is released. The server-side refusal fallback is not sent (off per R6 until verified at setup).",
   "id": "CapLlm0000000001",
   "name": "cap-llm",
   "nodeGroups": [],
@@ -367,7 +436,7 @@
       "id": "8d650768-0c21-50b3-80b9-d45dfa0ddabe",
       "name": "Check input",
       "parameters": {
-        "jsCode": "const { input: j, config: cfg, mock_setting } = $json;\nconst fail = (code, message) => [{ json: { error: { retryable: false, code, message, provider: cfg ? cfg.provider : null, http_status: null } } }];\nif (!Number.isSafeInteger(j.channel_id)) return fail('invalid_input', 'channel_id must be an integer');\nif (typeof j.prompt_name !== 'string' || !/^[a-z0-9_]+\\/[a-z0-9_]+$/.test(j.prompt_name)) return fail('invalid_input', 'prompt_name must be \"area/name\"');\nif (!cfg) return fail('provider_not_configured', `no active llm provider for route ${j.route || 'default'}`);\n// mock_fallback_variant (e.g. the video format) applies only when neither mock_variant nor settings.mock_llm names one.\nconst variant = j.mock_variant || (typeof mock_setting === 'string' ? mock_setting : null) || j.mock_fallback_variant || null;\nif (variant !== null && !/^[a-z0-9_]+$/.test(variant)) return fail('invalid_input', 'mock_variant must be lowercase letters, digits, _');\nconst max = Number(j.max_output_tokens) || Number(cfg.params.max_tokens) || 16000;\nreturn [{ json: { input: j, config: cfg, variant, attempt: 1, max_tokens: max, name: j.prompt_name, variables: j.variables || {},\n  prior: { entry_ids: [], estimated_usd: 0, actual_usd: 0, usage: {} } } }];"
+        "jsCode": "const { input: j, config: cfg, mock_setting } = $json;\nconst fail = (code, message) => [{ json: { error: { retryable: false, code, message, provider: cfg ? cfg.provider : null, http_status: null } } }];\nif (!Number.isSafeInteger(j.channel_id)) return fail('invalid_input', 'channel_id must be an integer');\nif (typeof j.prompt_name !== 'string' || !/^[a-z0-9_]+\\/[a-z0-9_]+$/.test(j.prompt_name)) return fail('invalid_input', 'prompt_name must be \"area/name\"');\nif (!cfg) return fail('provider_not_configured', `no active llm provider for route ${j.route || 'default'}`);\n// mock_fallback_variant (e.g. the video format) applies only when neither mock_variant nor settings.mock_llm names one.\nconst variant = j.mock_variant || (typeof mock_setting === 'string' ? mock_setting : null) || j.mock_fallback_variant || null;\nif (variant !== null && !/^[a-z0-9_]+$/.test(variant)) return fail('invalid_input', 'mock_variant must be lowercase letters, digits, _');\n// Optional pictures sent before the prompt text (spec 028); read only for a real provider.\nconst images = j.images ?? [];\nif (!Array.isArray(images) || images.length > 20 || !images.every(p => typeof p === 'string'\n    && /^\\/work(\\/[A-Za-z0-9._-]+)+\\.(png|jpe?g)$/.test(p) && !p.split('/').some(s => s === '.' || s === '..')))\n  return fail('invalid_input', 'images must be at most 20 JPEG or PNG files under /work');\nconst max = Number(j.max_output_tokens) || Number(cfg.params.max_tokens) || 16000;\nreturn [{ json: { input: j, config: cfg, variant, attempt: 1, max_tokens: max, name: j.prompt_name, variables: j.variables || {},\n  prior: { entry_ids: [], estimated_usd: 0, actual_usd: 0, usage: {} } } }];"
       },
       "position": [
         480,
@@ -438,7 +507,7 @@
       "id": "6c7729b3-3eb2-55d6-9f19-4294eb41caaa",
       "name": "Plan request",
       "parameters": {
-        "jsCode": "// Builds the Messages request and the reservation estimate. Runs again (attempt 2) after a max_tokens stop.\nconst base = $('Check input').first().json;\nconst st = $input.first().json.retry ? $input.first().json : base;\nconst p = $('Prompt').first().json;\nconst { input: j, config: cfg } = base;\nif (!p.ok) return [{ json: { error: p.error || { retryable: false, code: 'prompt_failed', message: 'the prompt could not be loaded', provider: null, http_status: null } } }];\nconst schema = j.output_schema === undefined ? (p.output_schema || null) : j.output_schema;\nconst output_config = { effort: cfg.params.effort || 'medium' };\nif (schema) output_config.format = { type: 'json_schema', schema };\nconst request = { model: cfg.model, max_tokens: st.max_tokens, output_config, messages: [{ role: 'user', content: p.text }] };\nconst inTok = Math.ceil((p.text.length + (schema ? JSON.stringify(schema).length : 0)) / 3) + 300;\nconst reserve = { operation: 'reserve', channel_id: j.channel_id, video_id: j.video_id ?? null, stage_run_id: j.stage_run_id ?? null, run_key: j.run_key ?? null, route: j.route ?? null, step: j.step ?? j.prompt_name ?? null,\n  capability: 'llm', provider: cfg.provider, model: cfg.model, units: { input_mtok: inTok / 1e6, output_mtok: st.max_tokens / 1e6 } };\nif (j.limit_usd !== undefined && j.limit_usd !== null) reserve.limit_usd = Math.max(Number(j.limit_usd) - st.prior.actual_usd, 0);\nreturn [{ json: { ...reserve, plan: { request, schema: !!schema, attempt: st.attempt, max_tokens: st.max_tokens, prior: st.prior,\n  provider: cfg.provider, model: cfg.model, prompt_version: p.prompt_version,\n  fixture: `/data/fixtures/llm/${j.prompt_name}${base.variant ? '--' + base.variant : ''}.json` } } }];"
+        "jsCode": "// Builds the Messages request and the reservation estimate. Runs again (attempt 2) after a max_tokens stop.\nconst base = $('Check input').first().json;\nconst st = $input.first().json.retry ? $input.first().json : base;\nconst p = $('Prompt').first().json;\nconst { input: j, config: cfg } = base;\nif (!p.ok) return [{ json: { error: p.error || { retryable: false, code: 'prompt_failed', message: 'the prompt could not be loaded', provider: null, http_status: null } } }];\nconst schema = j.output_schema === undefined ? (p.output_schema || null) : j.output_schema;\nconst output_config = { effort: cfg.params.effort || 'medium' };\nif (schema) output_config.format = { type: 'json_schema', schema };\nconst request = { model: cfg.model, max_tokens: st.max_tokens, output_config, messages: [{ role: 'user', content: p.text }] };\nconst inTok = Math.ceil((p.text.length + (schema ? JSON.stringify(schema).length : 0)) / 3) + 300 + 1600 * (j.images || []).length; // about 1,600 tokens a picture\nconst reserve = { operation: 'reserve', channel_id: j.channel_id, video_id: j.video_id ?? null, stage_run_id: j.stage_run_id ?? null, run_key: j.run_key ?? null, route: j.route ?? null, step: j.step ?? j.prompt_name ?? null,\n  capability: 'llm', provider: cfg.provider, model: cfg.model, units: { input_mtok: inTok / 1e6, output_mtok: st.max_tokens / 1e6 } };\nif (j.limit_usd !== undefined && j.limit_usd !== null) reserve.limit_usd = Math.max(Number(j.limit_usd) - st.prior.actual_usd, 0);\nreturn [{ json: { ...reserve, plan: { request, schema: !!schema, attempt: st.attempt, max_tokens: st.max_tokens, prior: st.prior,\n  provider: cfg.provider, model: cfg.model, prompt_version: p.prompt_version,\n  fixture: `/data/fixtures/llm/${j.prompt_name}${base.variant ? '--' + base.variant : ''}.json` } } }];"
       },
       "position": [
         1200,
@@ -654,7 +723,7 @@
             }
           ]
         },
-        "jsonBody": "={{ JSON.stringify($('Plan request').first().json.plan.request) }}",
+        "jsonBody": "={{ JSON.stringify($json.images_request || $('Plan request').first().json.plan.request) }}",
         "method": "POST",
         "options": {
           "timeout": 600000
@@ -855,6 +924,119 @@
       ],
       "type": "n8n-nodes-base.code",
       "typeVersion": 2
+    },
+    {
+      "id": "6babd3d3-f803-5bd0-827f-ec23caff787c",
+      "name": "Has images?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "4ae6ed64-6acd-5234-ae27-33a25c874e13",
+              "leftValue": "={{ ($('Check input').first().json.input.images || []).length > 0 }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        240,
+        400
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "0951489f-55c4-5edc-9b8e-9eda17c58185",
+      "name": "Image list",
+      "parameters": {
+        "jsCode": "return $('Check input').first().json.input.images.map(path => ({ json: { path } }));"
+      },
+      "position": [
+        480,
+        600
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "alwaysOutputData": true,
+      "id": "81283b01-5960-55ea-87bf-caf6fb28bd50",
+      "name": "Read images",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "fileSelector": "={{ $json.path }}",
+        "operation": "read",
+        "options": {}
+      },
+      "position": [
+        720,
+        600
+      ],
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "a73ba93f-4b0e-57f4-bbe5-1e5ee57f6b28",
+      "name": "Add images",
+      "parameters": {
+        "jsCode": "// The pictures go before the prompt text, in the order they were named.\nconst plan = $('Plan request').first().json.plan, paths = $('Check input').first().json.input.images;\nconst found = $input.all().map((it, i) => ({ it, i })).filter(x => x.it.binary && x.it.binary.data);\nif (found.length !== paths.length) return [{ json: { http_error: { retryable: false, code: 'invalid_input', message: 'an image file does not exist', provider: plan.provider, http_status: null } } }];\nconst blocks = [];\nfor (const { i } of found) {\n  const buf = await this.helpers.getBinaryDataBuffer(i, 'data');\n  blocks.push({ type: 'image', source: { type: 'base64', media_type: buf[0] === 0x89 ? 'image/png' : 'image/jpeg', data: buf.toString('base64') } });\n}\nconst [first] = plan.request.messages;\nreturn [{ json: { images_request: { ...plan.request, messages: [{ role: 'user', content: [...blocks, { type: 'text', text: first.content }] }] } } }];"
+      },
+      "position": [
+        960,
+        600
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "230a3cb0-73de-5e70-b6f1-9bd181590dc7",
+      "name": "Images read?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "863c9545-233d-5b8c-8edb-3434d852a7a1",
+              "leftValue": "={{ !$json.http_error }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          }
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "position": [
+        1200,
+        600
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
     }
   ],
   "settings": {
