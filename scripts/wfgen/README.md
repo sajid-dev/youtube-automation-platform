@@ -16,6 +16,7 @@ to keep consistent in one place.
 | `stages_m7.py` | `ui-settings`, `ops-housekeeping`, `int-brand-file`, `ui-operations` |
 | `stages_m8.py` | `cap-embed` |
 | `niche_names.py` | `main-niche-names` |
+| `niche_image.py` | `main-niche-image` |
 | `users.py` | `ui-users` |
 | `stories.py` | `ui-stories` |
 | `elevenlabs_flows.py` | `int-elevenlabs-flows`, `test-elevenlabs-mock` |

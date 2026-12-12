@@ -59,6 +59,9 @@ export const DecisionBody = z.union([VideoDecision, OtherDecision]);
 export const ActionBody = z.union([
   z.object({ action: z.enum(["retry_video", "abandon_video"]), subject_id: id }).strict(),
   z.object({ action: z.literal("run_niche_discovery") }).strict(),
+  // Spec 027: research a typed niche; make (or retry) the image of an approved one.
+  z.object({ action: z.literal("research_niche"), niche_name: z.string().trim().min(3).max(100) }).strict(),
+  z.object({ action: z.literal("generate_niche_image"), subject_id: id }).strict(),
   z.object({ action: z.enum(["verify_channel", "pause_channel", "resume_channel"]), subject_id: id }).strict(),
   z.object({ action: z.literal("produce_now"), subject_id: id, format: z.enum(["short", "long"]) }).strict(),
   z.object({ action: z.literal("set_channel_name"), subject_id: id, channel_name: channelName }).strict(),

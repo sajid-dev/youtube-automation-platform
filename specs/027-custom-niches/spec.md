@@ -1,6 +1,6 @@
 # Feature Specification: Custom Niches and Niche Research
 
-**Feature ID**: 027 · **Status**: Clarified and planned, not implemented · **Depends on**: 005, 006
+**Feature ID**: 027 · **Status**: Implemented; end-to-end and web tests not run · **Depends on**: 005, 006
 
 **Source**: section 9 of [new_enhancements.md](../../docs/enhancements/new_enhancements.md), bullets copied as written. Section 14 of that file applies to every enhancement. User stories and acceptance criteria are not written yet.
 

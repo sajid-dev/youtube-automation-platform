@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { ActionButton } from "@/components/action-button";
 import { ChannelNameForm } from "@/components/channel-name-form";
+import { RefreshWhile } from "@/components/custom-niche-form";
 import { Icon } from "@/components/icons";
 import { SuggestNamesButton } from "@/components/suggest-names-button";
 import { DecisionButtons } from "@/components/decision-buttons";
@@ -43,6 +44,12 @@ export default async function NichePage({ params }: { params: Promise<{ id: stri
         <dt>Status</dt><dd data-status={n.status}><StatusBadge value={n.status} /></dd>
         <dt>Overall score</dt><dd>{n.overall_score.toFixed(1)} of 10</dd>
         <dt>Risk flags</dt><dd>{n.risk_flags.length ? n.risk_flags.map(label).join(", ") : "none"}</dd>
+        {n.advice ? (
+          <><dt>AI advice</dt>
+            <dd data-testid="niche-advice" data-recommends={String(n.ai_recommends)}>
+              <strong>{n.ai_recommends ? "Recommended." : "Not recommended."}</strong> {n.advice}
+            </dd></>
+        ) : null}
         <dt>Channel name</dt>
         <dd data-channel-name={n.channel?.display_name ?? n.channel_name ?? ""}>
           {n.channel ? <><Link href={`/channels/${n.channel.id}`}>{n.channel.display_name}</Link> (<code>{n.channel.slug}</code>, {label(n.channel.status)})</>
@@ -74,6 +81,7 @@ export default async function NichePage({ params }: { params: Promise<{ id: stri
             channelNames={{ suggestions: n.channel_name_suggestions, current: n.channel_name }} />
         </Toolbar>
       ) : null}
+      {n.status === "approved" || n.image_path ? <NicheImage n={n} /> : null}
       {n.status === "approved" ? <NicheChannel n={n} editorUrl={config().N8N_EDITOR_URL} /> : null}
 
       <Section title="Scores">
@@ -132,6 +140,28 @@ export default async function NichePage({ params }: { params: Promise<{ id: stri
       )}
       </Section>
     </Page>
+  );
+}
+
+// The niche's image (spec 027, FR-2705): made after approval; the button covers a failed or earlier one.
+function NicheImage({ n }: { n: NicheDetail }) {
+  const request = n.image_request;
+  return (
+    <Section title="Image" data-testid="niche-image" data-state={request?.state ?? "none"}>
+      {n.image_path ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a session-checked local file, not optimisable
+        <img src={`/api/niches/${n.id}/image`} alt={`Picture for the niche ${n.name}`} width={640} height={360}
+          className="h-auto w-full max-w-2xl rounded-xl border" />
+      ) : request?.state === "running" ? (
+        <p role="status" className="text-sm text-muted-foreground">Making the image…</p>
+      ) : (
+        <div className="flex flex-col items-start gap-2">
+          {request?.state === "failed" ? <p className="text-sm text-destructive">The last request failed: {request.error ?? "unknown error"}.</p> : null}
+          <ActionButton label="Generate image" body={{ action: "generate_niche_image", subject_id: n.id }} />
+        </div>
+      )}
+      <RefreshWhile running={!n.image_path && request?.state === "running"} />
+    </Section>
   );
 }
 

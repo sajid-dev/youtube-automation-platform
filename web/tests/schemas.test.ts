@@ -43,6 +43,7 @@ describe("action body", () => {
       { action: "produce_now", subject_id: 2, format: "short" },
       { action: "set_channel_name", subject_id: 4, channel_name: "Kitchen Physics" },
       { action: "suggest_channel_names", subject_id: 4 },
+      { action: "research_niche", niche_name: "Deep sea animals" }, { action: "generate_niche_image", subject_id: 4 },
       { action: "create_channel_workflow", subject_id: 4 },
       { action: "force_channel_name", subject_id: 4, channel_name: "Kitchen Chemistry" },
     ]) expect(ActionBody.safeParse(body).success).toBe(true);
@@ -52,6 +53,8 @@ describe("action body", () => {
       { action: "retry_video" }, { action: "run_niche_discovery", subject_id: 1 },
       { action: "set_channel_name", subject_id: 4 }, { action: "suggest_channel_names" }, { action: "suggest_channel_names", subject_id: 4, count: 9 }, { action: "set_channel_name", subject_id: 4, channel_name: " " },
       { action: "create_channel_workflow" }, { action: "create_channel_workflow", subject_id: 4, workflow_id: "X" },
+      { action: "research_niche", niche_name: "ab" }, { action: "research_niche", niche_name: "x".repeat(101) },
+      { action: "research_niche" }, { action: "generate_niche_image" },
       { action: "force_channel_name", subject_id: 4 }, { action: "force_channel_name", subject_id: 4, channel_name: "x".repeat(101) }, null, "x"]) {
       expect(ActionBody.safeParse(body).success).toBe(false);
     }

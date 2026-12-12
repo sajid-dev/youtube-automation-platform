@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ActionButton } from "@/components/action-button";
+import { CustomNicheForm } from "@/components/custom-niche-form";
 import { StatusBadge } from "@/components/status-badge";
 import { enumParam, formatDateTime, label, pageParam } from "@/lib/format";
-import { listNiches, NICHE_PAGE_SIZE, NICHE_STATUSES, scoreList } from "@/server/queries/niches";
+import { latestResearch, listNiches, NICHE_PAGE_SIZE, NICHE_STATUSES, scoreList } from "@/server/queries/niches";
 import { Pager } from "@/components/pager";
 import { FilterBar, FilterField } from "@/components/ui/filters";
 import { NativeSelect } from "@/components/ui/input";
@@ -18,12 +19,13 @@ export default async function NichesPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const status = enumParam(sp.status, NICHE_STATUSES);
   const page = pageParam(sp.page);
-  const { rows: niches, total } = await listNiches(status, page);
+  const [{ rows: niches, total }, research] = await Promise.all([listNiches(status, page), latestResearch()]);
   return (
     <Page>
       <PageHeader title="Niches" description="Recommended niches and their scores. Approve one before channels can be linked to it."
         actions={<ActionButton body={{ action: "run_niche_discovery" }} label="Run niche discovery"
           confirm="Start a niche discovery run now? It uses the niche discovery budget." />} />
+      <CustomNicheForm request={research} />
       <FilterBar label="Filter niches" clearHref="/niches">
         <FilterField label="Status">
           <NativeSelect name="status" defaultValue={status ?? ""}>

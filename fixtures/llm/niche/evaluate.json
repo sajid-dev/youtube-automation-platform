@@ -66,7 +66,8 @@
           "s2",
           "y1"
         ],
-        "recommended": true
+        "recommended": true,
+        "advice": "Mock: start a channel on everyday food science; demand is steady and the visuals are easy to make. Lead with single-question Shorts and avoid unsourced claims."
       },
       {
         "name": "History of everyday objects",
@@ -128,7 +129,8 @@
           "s4",
           "y2"
         ],
-        "recommended": true
+        "recommended": true,
+        "advice": "Mock: start a channel on history of everyday objects; demand is steady and the visuals are easy to make. Lead with single-question Shorts and avoid unsourced claims."
       },
       {
         "name": "Space facts for beginners",
@@ -189,7 +191,8 @@
           "s5",
           "y3"
         ],
-        "recommended": true
+        "recommended": true,
+        "advice": "Mock: start a channel on space facts for beginners; demand is steady and the visuals are easy to make. Lead with single-question Shorts and avoid unsourced claims."
       }
     ]
   }

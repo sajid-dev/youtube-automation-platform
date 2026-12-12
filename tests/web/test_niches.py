@@ -353,3 +353,10 @@ def test_names_are_not_requested_for_a_decided_niche(h, client):
     h.exec(f"UPDATE niches SET status = 'rejected' WHERE id = {n};")
     r = client.post("/api/actions", {"action": "suggest_channel_names", "subject_id": n})
     assert r.status == 409 and r.json()["code"] == "not_pending", r.text
+
+
+def test_niche_image_needs_a_session_and_an_image(anon, client, h):
+    n = h.niche()
+    assert anon.get(f"/api/niches/{n}/image").status == 401
+    r = client.get(f"/api/niches/{n}/image")
+    assert r.status == 404 and r.json()["code"] == "not_found"

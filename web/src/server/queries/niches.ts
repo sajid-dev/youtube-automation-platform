@@ -26,13 +26,23 @@ export type NicheRow = {
    * YouTube sign-in credential it uses (kept across a forced rename). */
   adapter: { workflow_id: string; slug: string; credential_id: string | null; credential_name: string | null; created_at: string | null } | null;
   created_at: Date; updated_at: Date;
+  /** Spec 027: the evaluation's advice and verdict (null for older niches) and the image under /work. */
+  advice: string | null; ai_recommends: boolean | null; image_path: string | null;
 };
 
 export type NameRequest = {
   state: "running" | "done" | "failed"; at: string; added: string[] | null; error: string | null;
 };
 
+export type ImageRequest = { state: "running" | "done" | "failed"; error: string | null };
+
+export type ResearchRequest = {
+  state: "running" | "done" | "rejected" | "failed"; niche: string; at: Date; error: string | null; niche_id: number | null;
+};
+
 export type NicheDetail = NicheRow & {
+  /** The latest request for the niche's image, or null. */
+  image_request: ImageRequest | null;
   content_pillars: Pillar[]; example_topics: string[]; approved_at: Date | null;
   decision: { decision: string; reviewer: string; decided_by: string | null; decided_by_name: string | null; reason: string | null;
     decided_at: Date } | null;
@@ -71,6 +81,7 @@ const NICHE_COLUMNS = `
     WHERE e.type IN ('niche_channel_names_started', 'niche_channel_names_suggested', 'niche_channel_names_failed')
       AND e.data ->> 'niche_id' = n.id::text
     ORDER BY e.id DESC LIMIT 1) AS name_request,
+  n.advice, n.ai_recommends, n.image_path,
   n.created_at, n.updated_at`;
 
 export const NICHE_PAGE_SIZE = 50;
@@ -90,6 +101,15 @@ export async function listNiches(status?: string, page = 1): Promise<{ rows: Nic
 export async function nicheDetail(id: number) {
   const niche = await queryOne<NicheDetail>(
     `SELECT ${NICHE_COLUMNS}, n.content_pillars, n.example_topics, n.approved_at,
+            (SELECT jsonb_build_object(
+                      'state', CASE e.type WHEN 'niche_image_created' THEN 'done' WHEN 'niche_image_failed' THEN 'failed'
+                               ELSE CASE WHEN e.created_at > now() - interval '10 minutes' THEN 'running' ELSE 'failed' END END,
+                      'error', CASE WHEN e.type = 'niche_image_started' THEN 'no answer within 10 minutes'
+                                    ELSE e.data #>> '{error,message}' END)
+               FROM events e
+              WHERE e.type IN ('niche_image_started', 'niche_image_created', 'niche_image_failed')
+                AND e.data ->> 'niche_id' = n.id::text
+              ORDER BY e.id DESC LIMIT 1) AS image_request,
             (SELECT jsonb_build_object('decision', a.decision, 'reviewer', a.reviewer, 'decided_by', a.decided_by,
                                        'decided_by_name', a.decided_by_name, 'reason', a.reason,
                                        'decided_at', a.decided_at)
@@ -104,6 +124,27 @@ export async function nicheDetail(id: number) {
     pendingLinks(id),
   ]);
   return { niche, evidence, links };
+}
+
+// The latest research of a typed niche (spec 027), read from its events: there is no row until it succeeds.
+export async function latestResearch(): Promise<ResearchRequest | null> {
+  return queryOne<ResearchRequest>(
+    `SELECT s.data ->> 'niche' AS niche, s.occurred_at AS at,
+            CASE WHEN f.type = 'niche_discovery_failed' THEN 'failed'
+                 WHEN f.type = 'niche_discovery_completed' THEN CASE WHEN d.reason IS NULL THEN 'done' ELSE 'rejected' END
+                 WHEN s.created_at > now() - interval '60 minutes' THEN 'running' ELSE 'failed' END AS state,
+            coalesce(d.reason, f.data #>> '{error,message}',
+                     CASE WHEN f.id IS NULL AND s.created_at <= now() - interval '60 minutes' THEN 'no answer within 60 minutes' END) AS error,
+            (SELECT n.id FROM niches n WHERE lower(n.name) = lower(s.data ->> 'niche') LIMIT 1) AS niche_id
+       FROM events s
+       LEFT JOIN LATERAL (SELECT id, type, data FROM events e
+                           WHERE e.type IN ('niche_discovery_completed', 'niche_discovery_failed')
+                             AND e.data ->> 'run_key' = s.data ->> 'run_key'
+                           ORDER BY e.id DESC LIMIT 1) f ON true
+       LEFT JOIN LATERAL (SELECT x ->> 'reason' AS reason FROM jsonb_array_elements(coalesce(f.data -> 'dropped', '[]')) x
+                           WHERE x ->> 'name' = s.data ->> 'niche' LIMIT 1) d ON true
+      WHERE s.type = 'niche_discovery_started' AND s.data ? 'niche'
+      ORDER BY s.id DESC LIMIT 1`);
 }
 
 // Links waiting for a decision; nicheId narrows them to one niche.

@@ -17,8 +17,8 @@ export const PERMISSIONS = [
 export type Permission = (typeof PERMISSIONS)[number];
 
 export const PERMISSION_INFO: Record<Permission, { label: string; detail: string; ai: boolean }> = {
-  discover_niches: { label: "Discover niches", detail: "Run niche discovery.", ai: true },
-  decide_niches: { label: "Decide niches", detail: "Approve or reject niches and niche-to-channel links.", ai: true },
+  discover_niches: { label: "Discover niches", detail: "Run niche discovery and research a typed niche.", ai: true },
+  decide_niches: { label: "Decide niches", detail: "Approve or reject niches and niche-to-channel links; make a niche image.", ai: true },
   channel_names: { label: "Channel names", detail: "Set or force a niche's channel name and ask the AI for more names.", ai: true },
   manage_channels: { label: "Manage channels", detail: "Create a channel's n8n workflow; verify, pause and resume channels.", ai: false },
   produce_videos: { label: "Produce videos", detail: "Create stories, produce now, retry and abandon videos.", ai: true },
@@ -58,6 +58,8 @@ export function roleLabel(viewer: Pick<Viewer, "admin" | "permissions">): string
 
 const ACTION_PERMISSION: Record<string, Permission> = {
   run_niche_discovery: "discover_niches",
+  research_niche: "discover_niches",
+  generate_niche_image: "decide_niches",
   set_channel_name: "channel_names",
   suggest_channel_names: "channel_names",
   force_channel_name: "channel_names",

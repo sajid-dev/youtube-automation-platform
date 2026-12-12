@@ -213,3 +213,62 @@ def test_rejected_niche_never_produces_content(h, stack):
     with pytest.raises(AssertionError, match="channel_activation_refused"):
         h.exec(f"UPDATE channels SET status = 'active' WHERE id = {ch['id']};")
     assert h.val(f"SELECT count(*) FROM videos WHERE channel_id = {ch['id']}") == 0
+
+
+# ---- a typed niche and the niche image (spec 027) ------------------------------------------------
+def ended(h, run_key: str, prefix: str = "niche_discovery") -> dict:
+    ends = "'niche_discovery_completed', 'niche_discovery_failed'" if prefix == "niche_discovery" \
+        else "'niche_image_created', 'niche_image_failed'"
+    return h.wait_for(f"""SELECT type, data FROM events WHERE data ->> 'run_key' = '{run_key}'
+                             AND type IN ({ends})""", timeout=180)[0]
+
+
+def test_a_typed_niche_is_researched_and_saved(h, stack):
+    name = f"Typed niche {uuid.uuid4().hex[:6]}"
+    status, body = ui(stack, "action", {"action": "research_niche", "niche_name": name})
+    assert status == 202, body
+    done = ended(h, body["run_key"])
+    assert done["type"] == "niche_discovery_completed" and done["data"]["saved"] == [name], done
+    row = h.q(f"""SELECT status::text, advice, ai_recommends, cardinality(channel_name_suggestions) AS names
+                    FROM niches WHERE name = '{name}'""")[0]
+    assert row["status"] == "recommended" and row["advice"] and row["ai_recommends"] is True and row["names"] >= 3, row
+    status, body = ui(stack, "action", {"action": "research_niche", "niche_name": name.upper()})
+    assert status == 409 and body["code"] == "name_taken", body
+
+
+def test_a_typed_niche_with_too_little_evidence_is_not_saved(h, stack):
+    name = f"Thin niche {uuid.uuid4().hex[:6]}"
+    with h.setting("mock_web_research", {"niche/research_one": "thin"}):
+        status, body = ui(stack, "action", {"action": "research_niche", "niche_name": name})
+        assert status == 202, body
+        done = ended(h, body["run_key"])
+    assert done["data"]["dropped"] == [{"name": name, "reason": "only 2 evidence sources"}], done
+    assert h.val(f"SELECT count(*) FROM niches WHERE name = '{name}'") == 0
+
+
+def approve_and_wait_for_image(h, stack) -> tuple[int, dict]:
+    n = h.niche(approved=False)
+    status, body = ui(stack, "decision", {"subject_type": "niche", "subject_id": n, "decision": "approve"})
+    assert status == 200 and body["status"] == "approved" and body["approval_id"], body
+    key = h.wait_for(f"""SELECT data ->> 'run_key' AS k FROM events
+                          WHERE type = 'niche_image_started' AND data ->> 'niche_id' = '{n}'""")[0]["k"]
+    return n, ended(h, key, "niche_image")
+
+
+def test_approval_makes_the_image(h, stack):
+    n, done = approve_and_wait_for_image(h, stack)
+    assert done["type"] == "niche_image_created", done
+    assert h.val(f"SELECT image_path FROM niches WHERE id = {n}") == f"/work/niches/{n}.png"
+    assert h.read_work_file(f"/work/niches/{n}.png")
+    status, body = ui(stack, "action", {"action": "generate_niche_image", "subject_id": n})
+    assert status == 409 and body["code"] == "image_exists", body
+
+
+def test_a_refused_image_leaves_the_approval_and_can_be_retried(h, stack):
+    with h.setting("mock_media", {"image": "refuse"}):
+        n, done = approve_and_wait_for_image(h, stack)
+    assert done["type"] == "niche_image_failed" and done["data"]["error"]["code"] == "provider_refused", done
+    assert h.val(f"SELECT status::text FROM niches WHERE id = {n}") == "approved"
+    status, body = ui(stack, "action", {"action": "generate_niche_image", "subject_id": n})
+    assert status == 202, body
+    assert ended(h, body["run_key"], "niche_image")["type"] == "niche_image_created"
